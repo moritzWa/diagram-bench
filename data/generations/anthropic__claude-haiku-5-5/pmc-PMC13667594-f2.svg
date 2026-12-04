@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="955" viewBox="0 0 1600 955">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+    </marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2c5282"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="955" fill="#ffffff"/>
+
+  <text x="800" y="40" font-family="sans-serif" font-size="22" font-weight="bold" text-anchor="middle" fill="#111">Signal processing and deployment workflow of the embedded multi-timescale cardiorespiratory method</text>
+
+  <!-- AWR1843 on-device container -->
+  <rect x="10" y="65" width="1580" height="585" rx="10" fill="#eaf3fb" stroke="#2c5282" stroke-width="2"/>
+  <text x="30" y="92" font-family="sans-serif" font-size="18" font-weight="bold" fill="#2c5282">AWR1843 SoC: on-device processing (radar signal processing, HR and RR estimation)</text>
+
+  <!-- Row A: signal chain -->
+  <g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+    <rect x="40" y="115" width="200" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="140" y="139" font-weight="bold">AWR1843 frame</text>
+    <text x="140" y="157">48 chirps, 16 TDM</text>
+    <text x="140" y="175">MIMO cycles</text>
+    <text x="140" y="193">1 chirp/frame, 20 Hz</text>
+
+    <rect x="280" y="115" width="280" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="420" y="139" font-weight="bold">Range FFT (Eq. 1)</text>
+    <text x="420" y="165">X<tspan font-size="12" dy="4">q</tspan><tspan dy="-4">(k,m) = Σ</tspan><tspan font-size="12" dy="4">n</tspan><tspan dy="-4"> w[n] x</tspan><tspan font-size="12" dy="4">q</tspan><tspan dy="-4">[n,m]</tspan></text>
+    <text x="420" y="190">· exp(−j2πkn/N<tspan font-size="12" dy="4">s</tspan><tspan dy="-4">)</tspan></text>
+
+    <rect x="600" y="115" width="260" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="730" y="139" font-weight="bold">Range-bin tracking (Eq. 2)</text>
+    <text x="730" y="165">P(k,m) = Σ<tspan font-size="12" dy="4">q</tspan><tspan dy="-4">|X</tspan><tspan font-size="12" dy="4">q</tspan><tspan dy="-4">(k,m)|²</tspan></text>
+    <text x="730" y="190">Rx channel: highest mean SNR</text>
+
+    <rect x="900" y="115" width="240" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="1020" y="139" font-weight="bold">Phase extraction</text>
+    <text x="1020" y="165">φ̃<tspan font-size="12" dy="4">m</tspan><tspan dy="-4"> = atan2(Im X*, Re X*)</tspan></text>
+    <text x="1020" y="190">φ<tspan font-size="12" dy="4">m</tspan><tspan dy="-4"> = unwrap(φ̃</tspan><tspan font-size="12" dy="4">m</tspan><tspan dy="-4">)</tspan></text>
+
+    <rect x="900" y="250" width="240" height="90" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="1020" y="274" font-weight="bold">Chest displacement</text>
+    <text x="1020" y="296">ΔR<tspan font-size="12" dy="4">m</tspan><tspan dy="-4"> = λ/(4π)(φ</tspan><tspan font-size="12" dy="4">m</tspan><tspan dy="-4"> − φ</tspan><tspan font-size="12" dy="4">m0</tspan><tspan dy="-4">)</tspan></text>
+    <text x="1020" y="318">(shared by HR and RR)</text>
+
+    <rect x="1280" y="250" width="280" height="70" rx="6" fill="#fff8e1" stroke="#333" stroke-width="1.5"/>
+    <text x="1420" y="274" font-weight="bold">Signal quality index (SQI)</text>
+    <text x="1420" y="300">reference-free, range 0–1</text>
+  </g>
+
+  <!-- HR branch row -->
+  <g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+    <rect x="40" y="385" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="130" y="409" font-weight="bold">HR window</text>
+    <text x="130" y="429">10 s, 200 samples</text>
+    <text x="130" y="449">20 Hz</text>
+
+    <rect x="244" y="385" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="334" y="409" font-weight="bold">Causal BPF</text>
+    <text x="334" y="429">4th-order Butterworth</text>
+    <text x="334" y="449">0.7–3.5 Hz (SOS)</text>
+
+    <rect x="448" y="385" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="538" y="409" font-weight="bold">Normalization</text>
+    <text x="538" y="429">z = (s − μ)/(σ + ε)</text>
+    <text x="538" y="449">per window (Eq. 6)</text>
+
+    <rect x="652" y="385" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="742" y="409" font-weight="bold">Tiny 1D CNN</text>
+    <text x="742" y="429">HR branch</text>
+
+    <rect x="856" y="385" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="946" y="409" font-weight="bold">HR estimate</text>
+    <text x="946" y="429">beats/min, 1 s</text>
+  </g>
+
+  <!-- RR branch row -->
+  <g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+    <rect x="40" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="130" y="549" font-weight="bold">RR window</text>
+    <text x="130" y="569">30 s, 20 Hz</text>
+
+    <rect x="244" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="334" y="549" font-weight="bold">Causal BPF</text>
+    <text x="334" y="569">4th-order Butterworth</text>
+    <text x="334" y="589">0.1–0.7 Hz (SOS)</text>
+
+    <rect x="448" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="538" y="549" font-weight="bold">Decimation ×4</text>
+    <text x="538" y="569">20 → 5 Hz</text>
+    <text x="538" y="589">150 samples</text>
+
+    <rect x="652" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="742" y="549" font-weight="bold">Normalization</text>
+    <text x="742" y="569">z = (s − μ)/(σ + ε)</text>
+    <text x="742" y="589">per window (Eq. 6)</text>
+
+    <rect x="856" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="946" y="549" font-weight="bold">Tiny 1D CNN</text>
+    <text x="946" y="569">RR branch</text>
+
+    <rect x="1060" y="525" width="180" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="1150" y="549" font-weight="bold">RR estimate</text>
+    <text x="1150" y="569">breaths/min, 1 s</text>
+  </g>
+
+  <!-- Output packet -->
+  <rect x="1280" y="385" width="280" height="240" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+  <g font-family="sans-serif" font-size="16" fill="#111">
+    <text x="1300" y="411" font-weight="bold">Output packet (every 1 s)</text>
+    <text x="1300" y="441">• timestamp</text>
+    <text x="1300" y="469">• HR estimate (beats/min)</text>
+    <text x="1300" y="497">• RR estimate (breaths/min)</text>
+    <text x="1300" y="525">• SQI (reliability indicator)</text>
+    <text x="1300" y="553">• diagnostic information</text>
+  </g>
+
+  <!-- Arrows: Row A -->
+  <g fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#ah)">
+    <path d="M240,165 H280"/>
+    <path d="M560,165 H600"/>
+    <path d="M860,165 H900"/>
+    <path d="M1020,215 V250"/>
+    <path d="M1140,165 H1300 V250"/>
+    <path d="M1420,320 V385"/>
+    <!-- shared displacement bus to HR and RR -->
+    <path d="M1020,340 V365 H26 V575 H40"/>
+    <path d="M130,365 V385"/>
+    <!-- HR chain -->
+    <path d="M220,435 H244"/>
+    <path d="M424,435 H448"/>
+    <path d="M628,435 H652"/>
+    <path d="M832,435 H856"/>
+    <path d="M1036,435 H1280"/>
+    <!-- RR chain -->
+    <path d="M220,575 H244"/>
+    <path d="M424,575 H448"/>
+    <path d="M628,575 H652"/>
+    <path d="M832,575 H856"/>
+    <path d="M1036,575 H1060"/>
+    <path d="M1240,575 H1280"/>
+  </g>
+
+  <!-- Lower band: offline model preparation -->
+  <text x="40" y="712" font-family="sans-serif" font-size="18" font-weight="bold" fill="#111">Model preparation (offline, outside the radar)</text>
+
+  <g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+    <rect x="40" y="735" width="280" height="120" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="1.5"/>
+    <text x="180" y="762" font-weight="bold">Radar and reference</text>
+    <text x="180" y="784">signals, synchronized</text>
+    <text x="180" y="806">ECG R peaks → HR labels</text>
+    <text x="180" y="828">respiration belt → RR labels</text>
+
+    <rect x="380" y="735" width="280" height="120" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="1.5"/>
+    <text x="520" y="762" font-weight="bold">Offline training</text>
+    <text x="520" y="784">Huber loss, δ = 1.0</text>
+    <text x="520" y="806">Adam, lr 10⁻³, batch 64</text>
+    <text x="520" y="828">20 epochs, best validation loss</text>
+
+    <rect x="720" y="735" width="280" height="120" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="1.5"/>
+    <text x="860" y="762" font-weight="bold">Quantization-aware</text>
+    <text x="860" y="784">fine-tuning</text>
+    <text x="860" y="806">INT8 weights and activations</text>
+    <text x="860" y="828">per-output-channel weights</text>
+
+    <rect x="1060" y="735" width="280" height="120" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="1.5"/>
+    <text x="1200" y="762" font-weight="bold">INT8 model</text>
+    <text x="1200" y="784">weights stored and deployed</text>
+    <text x="1200" y="806">to both Tiny 1D CNN branches</text>
+
+    <rect x="1380" y="735" width="200" height="120" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+    <text x="1480" y="762" font-weight="bold">Host computer</text>
+    <text x="1480" y="784">not part of estimation</text>
+    <text x="1480" y="806">receives output packet</text>
+    <text x="1480" y="828">visualization, logging</text>
+  </g>
+
+  <g fill="none" stroke="#222" stroke-width="1.8" marker-end="url(#ah)">
+    <path d="M320,795 H380"/>
+    <path d="M660,795 H720"/>
+    <path d="M1000,795 H1060"/>
+    <path d="M1480,625 V735"/>
+  </g>
+
+  <!-- Deployment arrow to the AWR1843 SoC container -->
+  <path d="M1200,735 V652" fill="none" stroke="#2c5282" stroke-width="2" stroke-dasharray="8,5" marker-end="url(#ahb)"/>
+  <text x="1212" y="700" font-family="sans-serif" font-size="16" fill="#2c5282">deploy to AWR1843 SoC</text>
+</svg>

@@ -1,0 +1,84 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract A vision–language–action (VLA) policy can finish a manipulation task while knocking over objects unrelated to it, so task success alone does not show that the policy is safe to deploy in clutter. We study how to keep a pretrained VLA policy clear of such hazards at run time without retraining it, which requires guarding more of the arm than the end effector, following the hazard as it moves, and sharing onboard compute with the policy. Our training-free shield covers the gripper, wrist, and forearm with five ellipsoids and filters every commanded motion through one barrier program against a keep-out ellipsoid fitted from RGB-D perception at reset. Sparse optical flow then carries that ellipsoid’s center along with the hazard, with no repeated detection or refitting. Over six simulated hazard-motion conditions, the shield lowers collision from 65.62\% to 27.27\% and raises safe-success, task completion without collision, from 29.35\% to 50.43\% . Ablations show that guarding the arm links protects beyond end-effector shielding, and that tracking recovers most of the protection lost when the hazard estimate is frozen at reset. On heterogeneous edge hardware, the five-ellipsoid barrier runs on the CPU in 2.2 ms at the 99th percentile, and trimming the vision–language prefix and taking fewer flow-matching steps shortens each \pi_{0.5} policy call on the integrated GPU from 343 to 177.3 ms. On a physical SO-101 arm across four tasks, the arm touched the hazard in 3 of 16 shielded episodes versus 11 of 16 unshielded ones. Project page: https://yathag.github.io/multilink-safety-filter/
+
+## Caption of the target figure
+
+Fig. 2: The shield runs perception and control at distinct cadences. (a) At reset, perception names the hazard, detects it, and fits its ellipsoid. (b) Sparse Lucas–Kanade (LK) optical flow transports the ellipsoid center every five steps. (c) The policy returns 10 actions per call; the panel shows the optimized configuration. (d) Five guarded ellipsoids constrain each command at nominal 20 20 Hz. Perception and control exchange only the hazard ellipsoid.
+
+## S3: III System Design
+
+Our shield is a training-free runtime filter between a pretrained VLA policy and the robot. The shield acts only on the policy’s commanded end-effector motion, so it does not depend on the policy’s internal architecture. The evaluation uses the \pi_{0.5} flow-matching policy [ 1 , 2 ] , whose structure Sec. III-D exploits for edge execution. Building on AEGIS [ 8 ] , we retain that system’s semantic hazard naming, open-vocabulary grounding, depth-derived ellipsoid, and ellipsoid-separation control-barrier formulation. This common interface carries three extensions: protection across the arm’s distal links, transport of the fitted barrier when the hazard moves, and execution of the complete loop on heterogeneous edge hardware. The policy returns a chunk of normalized end-effector commands; each command is filtered against the measured robot state immediately before execution. Perception and control exchange only the hazard ellipsoid, allowing motion updates without changing the barrier formulation ( Fig. 2 ).
+
+## S4: III-A The Barrier Program
+
+Let \mathcal{C} index the guarded ellipsoids, each of which contributes a keep-out constraint. The barrier program, a control-barrier-function quadratic program (CBF-QP), jointly adjusts the commanded motion to satisfy these constraints while minimizing the deviation of the commanded motion from the policy’s nominal command. The hazard is represented by one ellipsoid with center p_{\mathrm{o}}\in\mathbb{R}^{3} , rotation R_{\mathrm{o}}\in SO(3) , and semi-axes Q_{\mathrm{o}}=\operatorname{diag}(q_{1},q_{2},q_{3}) with q_{i}>0 ,
+
+For each k\in\mathcal{C} , the guarded ellipsoid \mathcal{B}_{k}(x) of the form ( 1 ), with center p_{k}(x) , rotation R_{k}(x) , and semi-axes Q_{k} , is rigidly attached to its link; the constraint protects this modeled volume. Following rotating-hyperplane barriers [ 25 ] , an auxiliary unit vector z_{k} selects a plane tangent to \mathcal{B}_{k}(x) , and the barrier h_{k}(x,z_{k}) is the minimum signed distance from that plane to \mathcal{O} , positive on the side away from \mathcal{B}_{k}(x) ; h_{k}\geq 0 certifies that the plane separates the two ellipsoids. The map G_{k}(x)=J_{k}(x)J_{\mathrm{ee}}^{+}(x) , with J_{k} and J_{\mathrm{ee}} the Jacobians at the center of \mathcal{B}_{k} and at the end effector and (\cdot)^{+} the pseudoinverse, relates the commanded end-effector twist u\in\mathbb{R}^{6} to motion at the center of \mathcal{B}_{k} , assuming the minimum-norm joint velocity \dot{q}=J_{\mathrm{ee}}^{+}u realizes u . The simulated arm instead executes u through an operational-space controller, whose null-space motion admits a different \dot{q} , so G_{k} predicts rather than reproduces the link motion. At each control step, the inherited program solves
+
+The controller executes the minimizing u^{\star} and integrates \dot{z}^{\star} over the control step, renormalizing each z_{k} to unit length. Here x is the robot configuration, u_{\mathrm{nom}} is the policy’s nominal end-effector twist, z and \dot{z} stack the vectors z_{k} and their rates, and \dot{z}_{\mathrm{nom}} stacks the reference rates inherited from AEGIS.
+
+The coefficients a^{u}_{k}\in\mathbb{R}^{1\times 6} and a^{z}_{k}\in\mathbb{R}^{1\times 3} are the partial derivatives of h_{k} with respect to the pose of \mathcal{B}_{k} and to z_{k} , evaluated at the measured state. The positive-definite weighting matrices W and W_{z} penalize deviations from the nominal inputs, and \alpha=10 sets the linear barrier gain.
+
+## S5: III-B Multi-Link Coverage
+
+An end-effector barrier leaves the swept volume of proximal links outside its modeled safe set. The design therefore instantiates \mathcal{C} with five guarded ellipsoids distributed over the gripper, wrist, and forearm. The elongated forearm link is represented by three overlapping ellipsoids that retain the link’s full cross-section and span its long axis; the remaining ellipsoids are derived directly from the links’ collision geometry. The elbow and upper arm carry no guarded ellipsoid.
+
+Through G_{k} , each ellipsoid’s row in ( 2 ) constrains its own motion rather than treating it as rigidly attached to the gripper. All five rows share the same hazard ellipsoid in a single barrier program, which adds one constraint and one auxiliary vector per ellipsoid while keeping the objective, solver, and hazard representation.
+
+## S6: III-C Hazard Initialization and Tracking
+
+Reset-time initialization The VLM names the hazard from the task instruction and external image, using a short list of candidate hazard phrases when applicable. An open-vocabulary detector grounds the phrase in each camera view, and the selected boxes crop the registered depth images. Workspace, outlier, and density filtering precede a minimum-volume enclosing ellipsoid (MVEE) fit. The selected detection fixes the object identity for the episode.
+
+Motion updates For a static hazard, the reset ellipsoid is held fixed. For a moving hazard, the shield retains its reset orientation and semi-axes, and only its center is transported. Let p_{\mathrm{o}}^{0} be the fitted center, c(t) a three-dimensional tracker position, and c^{0} its value at the reset measurement. The update is p_{\mathrm{o}}(t)=p_{\mathrm{o}}^{0}+(c(t)-c^{0}) , with R_{\mathrm{o}}(t)=R_{\mathrm{o}}^{0} and Q_{\mathrm{o}}(t)=Q_{\mathrm{o}}^{0} . Using an anchored displacement rather than c(t) as an absolute center estimate cancels a fixed projection offset, while retaining one hazard shape avoids frame-to-frame geometric variation. Center transport therefore assumes that the hazard translates without large rotation or change in its visible shape.
+
+The tracker operates in the fixed external camera. At initialization, the fitted ellipsoid’s center is projected onto the image, and a regular grid of nearby pixels is retained only where the measured depth agrees with the center depth. These persistent points are propagated by Lucas–Kanade flow [ 18 ] . Forward–backward agreement and depth consistency retain points that continue to support the hazard, and the median displacement from each point’s seed position yields a robust image-plane translation without summing incremental center updates. The camera ray passing through the translated image center intersects the horizontal plane through p_{\mathrm{o}}^{0} to obtain c(t) , assuming the hazard maintains its reset height. Two gates reject an unsupported translation: a bound on the center displacement per measurement, and a threshold on the normalized correlation with the reset appearance. When either gate fires, the center is held at its last accepted position while a bounded template search looks for the hazard; a match re-seeds the tracker.
+
+The tracker measures this displacement every s=5 control steps and holds the center between measurements, so the hazard ellipsoid updates within an action chunk.
+
+## S7: III-D Edge-Aware Policy Execution
+
+Each policy invocation encodes the current vision–language prefix once [ 1 , 2 ] , then repeatedly integrates the action expert’s flow-matching field. Attention is bidirectional within the prefix, but prefix tokens do not attend to action tokens, so the prefix keys and values are computed once per call and reused across integration steps. A new observation changes the prefix, so the cache does not carry over across calls. Each integration step attends to the cached prefix, so redundant prefix slots increase both the one-time encoding work and the repeated prefix-action attention, whereas reducing the number of integration steps acts directly on the repeated path.
+
+Two changes trim the prefix, and a third shortens the integration loop, none of them touching the policy weights. First, the benchmark provides two camera views, while the serving configuration allocates a third, masked camera slot. Masking does not skip that slot’s image encoder or its 256 prefix positions, so the deployed configuration removes it before encoding. Second, the padded text budget falls from 200 to 64 tokens; the longest benchmark instruction uses 21 tokens. This prefix trimming reduces the prefix from 3\times 256+200=968 to 2\times 256+64=576 positions. Third, the integration steps fall from ten to five, and the resulting approximation is evaluated with the shield active.
+
+Workload size and cadence decide the mapping. The barrier program and the optical-flow update are millisecond-scale, issued at every nominal 50 ms control step and every fifth step, respectively. Each is shorter than the overhead of an accelerator dispatch, so both run on the CPU. Dense policy inference, issued once per ten-action chunk, requires a dedicated accelerator such as an iGPU or an NPU.
+
+## S11: V-B Edge Deployment
+
+Physical deployment We also deploy the shield on an SO-101 arm across four tabletop placement tasks, with instructions such as place the white sugar cube in the cup , with a bottle or a box obstructing the arm’s path. A fixed \pi_{0.5} policy provides the nominal actions. An external Intel RealSense D455 supplies aligned RGB-D observations for fitting the hazard ellipsoid at reset and the image stream on which optical flow transports it; its RGB stream and a wrist-mounted camera provide the policy observations. On the same edge platform and device mapping as in Table II , the transported ellipsoid follows the hazard as it is carried across the arm’s path ( Fig. 3 ). Across the four tasks, four episodes each, the arm touched the hazard in 3 of 16 shielded episodes and in 11 of 16 unshielded ones; it completed the placement in 11 shielded episodes and in 13 unshielded ones. The hardware episode budget is small, and the hazard is hand-carried, so these counts are reported without the paired tests of Sec. V-A .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Hazard naming, localization, ellipsoid fitting and the constraint-based filtering come from the earlier AEGIS system; tracking, the multi-link guard set and the policy trimming are new here.
+- The depth camera feeds both the hazard perception and the policy; the wrist camera and the language instruction feed only the frozen policy.
+- The initially fitted hazard ellipsoid goes to both the filter and the tracker, seeded on the hazard; the tracker's updated ellipsoid also reaches the filter.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="528" viewBox="0 0 1600 528">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 528 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="914" viewBox="0 0 1600 914">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:22px;font-weight:bold}.h{font-size:19px;font-weight:bold}.s{font-size:16px}</style>
+<rect width="1600" height="914" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">Workflow of the main two-term glucose PMB–NN</text>
+
+<!-- Data preparation -->
+<rect x="20" y="60" width="500" height="600" rx="10" fill="#eef4fb" stroke="#2c6aa0" stroke-width="2"/>
+<text x="270" y="88" text-anchor="middle" class="h">Data preparation</text>
+<rect x="40" y="105" width="140" height="42" rx="6" fill="#fff" stroke="#555"/><text x="110" y="132" text-anchor="middle">CGM glucose</text>
+<rect x="40" y="165" width="140" height="42" rx="6" fill="#fff" stroke="#555"/><text x="110" y="192" text-anchor="middle">Bolus insulin</text>
+<rect x="40" y="225" width="140" height="42" rx="6" fill="#fff" stroke="#555"/><text x="110" y="252" text-anchor="middle">Basal insulin</text>
+<rect x="40" y="285" width="140" height="42" rx="6" fill="#fff" stroke="#555"/><text x="110" y="312" text-anchor="middle">Carbohydrates</text>
+<rect x="40" y="345" width="140" height="42" rx="6" fill="#fff" stroke="#555"/><text x="110" y="372" text-anchor="middle">Time of day</text>
+<g class="s">
+<rect x="205" y="165" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="250" y="192" text-anchor="middle" class="s">Filter 1</text>
+<rect x="315" y="165" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="360" y="192" text-anchor="middle" class="s">Filter 2</text>
+<rect x="205" y="225" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="250" y="252" text-anchor="middle" class="s">Filter 1</text>
+<rect x="315" y="225" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="360" y="252" text-anchor="middle" class="s">Filter 2</text>
+<rect x="205" y="285" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="250" y="312" text-anchor="middle" class="s">Filter 1</text>
+<rect x="315" y="285" width="90" height="42" rx="6" fill="#fdf1dc" stroke="#b07a1a"/><text x="360" y="312" text-anchor="middle" class="s">Filter 2</text>
+</g>
+<text x="305" y="150" text-anchor="middle" class="s">two successive action filters</text>
+<g stroke="#333" stroke-width="1.6" marker-end="url(#a)">
+<line x1="180" y1="186" x2="203" y2="186"/><line x1="295" y1="186" x2="313" y2="186"/><line x1="405" y1="186" x2="423" y2="186"/>
+<line x1="180" y1="246" x2="203" y2="246"/><line x1="295" y1="246" x2="313" y2="246"/><line x1="405" y1="246" x2="423" y2="246"/>
+<line x1="180" y1="306" x2="203" y2="306"/><line x1="295" y1="306" x2="313" y2="306"/><line x1="405" y1="306" x2="423" y2="306"/>
+<line x1="180" y1="366" x2="423" y2="366"/>
+</g>
+<text x="472" y="181" text-anchor="middle" class="s">Bolus</text><text x="472" y="199" text-anchor="middle" class="s">IOB</text>
+<text x="472" y="241" text-anchor="middle" class="s">Basal</text><text x="472" y="259" text-anchor="middle" class="s">IOB</text>
+<text x="472" y="312" text-anchor="middle" class="s">COB</text>
+<text x="300" y="358" text-anchor="middle" class="s">sin(hour), cos(hour)</text>
+<rect x="40" y="420" width="460" height="220" rx="8" fill="#fff" stroke="#2c6aa0" stroke-width="1.5"/>
+<text x="270" y="446" text-anchor="middle" class="h">Input history: 36 steps (180 min)</text>
+<text x="60" y="476">Channels: CGM, bolus &amp; basal insulin,</text>
+<text x="60" y="500">carbohydrates, bolus IOB, basal IOB,</text>
+<text x="60" y="524">COB, sin/cos of hour</text>
+<line x1="60" y1="600" x2="480" y2="600" stroke="#333"/>
+<g fill="#2c6aa0"><rect x="62" y="560" width="10" height="38"/><rect x="74" y="560" width="10" height="38"/><rect x="86" y="560" width="10" height="38"/></g>
+<text x="270" y="585" text-anchor="middle" class="s">t−175 … t−5, t</text>
+<rect x="465" y="560" width="12" height="38" fill="#c0392b"/>
+<text x="472" y="625" text-anchor="end" class="s">latest step t → PM</text>
+<line x1="270" y1="390" x2="270" y2="418" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+
+<!-- Neural module -->
+<rect x="580" y="80" width="560" height="250" rx="10" fill="#eaf6ec" stroke="#2e8b57" stroke-width="2"/>
+<text x="860" y="108" text-anchor="middle" class="h">Neural module (TCN)</text>
+<rect x="600" y="140" width="130" height="70" rx="6" fill="#fff" stroke="#2e8b57"/><text x="665" y="170" text-anchor="middle">Causal TCN</text><text x="665" y="192" text-anchor="middle">block 1</text>
+<rect x="760" y="140" width="130" height="70" rx="6" fill="#fff" stroke="#2e8b57"/><text x="825" y="170" text-anchor="middle">Causal TCN</text><text x="825" y="192" text-anchor="middle">block 2</text>
+<rect x="920" y="140" width="130" height="70" rx="6" fill="#fff" stroke="#2e8b57"/><text x="985" y="170" text-anchor="middle">Causal TCN</text><text x="985" y="192" text-anchor="middle">block 3</text>
+<g stroke="#333" stroke-width="1.6" marker-end="url(#a)"><line x1="730" y1="175" x2="758" y2="175"/><line x1="890" y1="175" x2="918" y2="175"/><line x1="985" y1="210" x2="985" y2="248"/></g>
+<rect x="760" y="250" width="360" height="62" rx="6" fill="#d4efdc" stroke="#2e8b57"/>
+<text x="940" y="276" text-anchor="middle">Neural forecast Ĝ<tspan dy="5" font-size="12">NN</tspan><tspan dy="-5"> at</tspan></text>
+<text x="940" y="300" text-anchor="middle">30, 60, 120 min</text>
+<path d="M500 470 L550 470 L550 175 L598 175" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="555" y="455" class="s">full window</text>
+
+<!-- PM -->
+<rect x="580" y="420" width="560" height="240" rx="10" fill="#f4eefa" stroke="#7a4aa0" stroke-width="2"/>
+<text x="860" y="448" text-anchor="middle" class="h">Physiological module (personalized PM)</text>
+<text x="600" y="480">Starts from latest G(t), IOB(t), COB(t) only</text>
+<text x="600" y="508">Parameters:</text>
+<text x="620" y="534">G<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">: glucose operating point</tspan></text>
+<text x="620" y="558">k<tspan dy="5" font-size="12">G</tspan><tspan dy="-5">: return rate</tspan></text>
+<text x="880" y="534">S<tspan dy="5" font-size="12">I</tspan><tspan dy="-5">: insulin-response coeff.</tspan></text>
+<text x="880" y="558">k<tspan dy="5" font-size="12">carb</tspan><tspan dy="-5">: carb-response coeff.</tspan></text>
+<rect x="760" y="580" width="360" height="62" rx="6" fill="#e6daf2" stroke="#7a4aa0"/>
+<text x="940" y="606" text-anchor="middle">PM forecast Ĝ<tspan dy="5" font-size="12">PM</tspan><tspan dy="-5"> at</tspan></text>
+<text x="940" y="630" text-anchor="middle">30, 60, 120 min</text>
+<path d="M471 600 L471 650 L560 650 L560 480 L578 480" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+
+<!-- Output and losses -->
+<rect x="1220" y="230" width="350" height="90" rx="10" fill="#fff" stroke="#2e8b57" stroke-width="2.5"/>
+<text x="1395" y="262" text-anchor="middle" class="h">Final output</text>
+<text x="1395" y="290" text-anchor="middle">TCN forecast (30/60/120 min)</text>
+<line x1="1120" y1="281" x2="1218" y2="281" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1220" y="80" width="350" height="70" rx="10" fill="#fff" stroke="#555"/>
+<text x="1395" y="122" text-anchor="middle">Reference (measured) glucose</text>
+<rect x="1220" y="380" width="350" height="70" rx="8" fill="#fdecea" stroke="#c0392b"/>
+<text x="1395" y="410" text-anchor="middle">L<tspan dy="5" font-size="12">f</tspan><tspan dy="-5">: neural forecast-to-</tspan></text>
+<text x="1395" y="434" text-anchor="middle">reference error</text>
+<rect x="1220" y="480" width="350" height="70" rx="8" fill="#fdecea" stroke="#c0392b"/>
+<text x="1395" y="510" text-anchor="middle">L<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">: neural-to-PM</tspan></text>
+<text x="1395" y="534" text-anchor="middle">disagreement</text>
+<path d="M1570 115 L1590 115 L1590 415 L1572 415" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1150 290 L1180 290 L1180 405 L1218 405" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1180 400 L1180 505 L1218 505" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1120 611 L1200 611 L1200 525 L1218 525" fill="none" stroke="#7a4aa0" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1220" y="590" width="350" height="70" rx="8" fill="#c0392b"/>
+<text x="1395" y="620" text-anchor="middle" style="fill:#fff">Combined loss L = L<tspan dy="5" font-size="12" style="fill:#fff">f</tspan><tspan dy="-5" style="fill:#fff"> + L</tspan><tspan dy="5" font-size="12" style="fill:#fff">c</tspan></text>
+<text x="1395" y="645" text-anchor="middle" style="fill:#fff" class="s">joint training</text>
+<line x1="1395" y1="550" x2="1395" y2="588" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+<path d="M1300 660 L1300 700 L1100 700 L1100 662" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#r)"/>
+<path d="M1100 700 L560 700 L560 690" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="7,4"/>
+<path d="M1160 700 L1160 330 L1142 330" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="7,4" marker-end="url(#r)"/>
+<text x="830" y="725" text-anchor="middle" class="s" style="fill:#c0392b">gradient updates both TCN and PM parameters</text>
+
+<!-- three-term -->
+<rect x="20" y="760" width="1560" height="130" rx="10" fill="#fafafa" stroke="#888" stroke-dasharray="8,5"/>
+<text x="40" y="792" class="h">Three-term extension (variant)</text>
+<text x="40" y="822">Adds L<tspan dy="5" font-size="12">p</tspan><tspan dy="-5">: PM forecast-to-reference error, i.e. Ĝ</tspan><tspan dy="5" font-size="12">PM</tspan><tspan dy="-5"> is also fitted to measured glucose. Loss = weighted sum of L</tspan><tspan dy="5" font-size="12">f</tspan><tspan dy="-5">, L</tspan><tspan dy="5" font-size="12">c</tspan><tspan dy="-5">, L</tspan><tspan dy="5" font-size="12">p</tspan><tspan dy="-5"> (weights as specified in the paper).</tspan></text>
+<text x="40" y="852">In the main two-term model, Ĝ<tspan dy="5" font-size="12">PM</tspan><tspan dy="-5"> is never compared with reference glucose and never reaches the output; it only enters L</tspan><tspan dy="5" font-size="12">c</tspan><tspan dy="-5">.</tspan></text>
+<text x="40" y="878" class="s">CGM: continuous glucose monitoring; IOB: insulin on board; COB: carbohydrate on board; TCN: temporal convolutional network; PM: physiological model.</text>
+</svg>

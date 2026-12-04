@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="824" viewBox="0 0 1600 824">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193246;font-size:17px}.title{font-size:34px;font-weight:700}.head{font-size:21px;font-weight:700}.tag{font-size:16px;font-weight:700;letter-spacing:1px}.mono{font-family:monospace;font-size:16px}.math{font-family:serif;font-size:21px;font-style:italic}.box{fill:white;stroke:#adc2cc;stroke-width:1.6}.q{fill:#e6f3f5;stroke:#5294a0;stroke-width:1.6}.i{fill:#fff2dd;stroke:#ce9a4e;stroke-width:1.6}.r{fill:#eeeafa;stroke:#9584b4;stroke-width:1.6}.line{fill:none;stroke:#435c6b;stroke-width:2.2;marker-end:url(#arrow)}.wire{fill:none;stroke:#435c6b;stroke-width:2.2}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#435c6b"/></marker>
+</defs>
+<rect width="1600" height="824" fill="white"/>
+<text x="28" y="48" class="title">IntentLens <tspan fill="#637888" font-weight="400">/ Inference pipeline</tspan></text>
+<rect x="18" y="74" width="1132" height="727" rx="16" fill="#f6f9fa" stroke="#c7d4da"/>
+<rect x="1164" y="74" width="418" height="727" rx="16" fill="#f8f6fb" stroke="#d2cbdc"/>
+<text x="38" y="111" class="tag" fill="#396671">01   GROUND</text>
+<text x="1186" y="111" class="tag">02   RANK</text>
+<text x="1186" y="146" class="head">Lightweight dual encoder</text>
+<text x="38" y="147" class="head">Parallel tool planning with a shared MLLM policy <tspan class="math">π<tspan dy="5" font-size="14">θ</tspan></tspan></text>
+<!-- Spines and lane connections -->
+<path class="wire" d="M187 399H203V259M203 399V545"/>
+<path class="line" d="M203 259H223"/><path class="line" d="M203 545H223"/>
+<circle cx="203" cy="399" r="4" fill="#435c6b"/>
+<path class="line" d="M425 259H453"/><path class="line" d="M785 259H815"/>
+<path class="line" d="M1130 259H1186"/>
+<path class="line" d="M425 545H453"/><path class="line" d="M785 545H815"/>
+<path class="line" d="M1130 545H1186"/>
+<!-- Input -->
+<rect class="box" x="32" y="304" width="155" height="190" rx="12"/>
+<text x="47" y="331" class="tag">INPUT</text>
+<rect x="48" y="345" width="52" height="35" rx="4" fill="#e7f0f4" stroke="#687f8e"/>
+<circle cx="87" cy="354" r="4" fill="#83a4b7"/><path d="M51 376l14-16 10 10 6-6 16 12Z" fill="#7495a8"/>
+<text x="47" y="408">Reference image</text><text x="47" y="434">+ fuzzy natural-</text><text x="47" y="457">language query</text>
+<!-- user plan -->
+<rect class="q" x="224" y="194" width="201" height="137" rx="11"/>
+<text x="239" y="221" class="tag">ROUND 1 · MLLM</text>
+<text x="239" y="254" class="head">User-side plan</text>
+<text x="239" y="283">Predict ordered</text><text x="239" y="306">tool actions.</text>
+<!-- external execution -->
+<rect class="box" x="454" y="171" width="331" height="248" rx="11"/>
+<text x="470" y="198" class="head">Execute user tools</text>
+<text x="470" y="226" class="math">𝒯<tspan dy="5" font-size="14">user</tspan><tspan dy="-5"> = {T</tspan><tspan dy="5" font-size="14">vis</tspan><tspan dy="-5">, T</tspan><tspan dy="5" font-size="14">hist</tspan><tspan dy="-5">}</tspan></text>
+<text x="470" y="254" font-weight="bold">Visual evidence from image</text>
+<text x="470" y="276" class="mono">dominant_color, color_temperature</text>
+<text x="470" y="297" class="mono">color_histogram, crop_region</text>
+<text x="470" y="318" class="mono">zoom_in</text>
+<text x="470" y="346" font-weight="bold">Memory evidence from history <tspan class="math">ℋ<tspan dy="4" font-size="13">u</tspan></tspan></text>
+<text x="470" y="369" class="mono">GetUserProfileSummary</text>
+<text x="470" y="389" class="mono">RetrieveUserMemory</text>
+<text x="470" y="409" class="mono">GetMemoryNoteDetails</text>
+<!-- synthesis -->
+<rect class="q" x="816" y="185" width="314" height="172" rx="11"/>
+<text x="833" y="213" class="tag">ROUND 2 · SAME MLLM</text>
+<text x="833" y="242">Append tool observations <tspan class="math">𝒪<tspan dy="5" font-size="14">q</tspan></tspan></text>
+<text x="833" y="267">to the query context; synthesize</text>
+<text x="833" y="291">clarified visual and user intent.</text>
+<path d="M833 308H1113" stroke="#99c4cc"/>
+<text x="833" y="337" class="head">Grounded query</text>
+<text x="818" y="386" fill="#476772">No candidate items in MLLM context</text>
+<!-- item plan -->
+<rect class="i" x="224" y="476" width="201" height="144" rx="11"/>
+<text x="239" y="503" class="tag">SAME MLLM</text>
+<text x="239" y="534" class="head">Item-side plan</text>
+<text x="239" y="562">Select relevant tools</text>
+<text x="239" y="596" class="math">𝒯<tspan dy="5" font-size="14">item</tspan><tspan dy="-5"> ⊆ 𝒯</tspan><tspan dy="5" font-size="14">all</tspan></text>
+<!-- deterministic pass -->
+<rect class="i" x="454" y="455" width="331" height="198" rx="11"/>
+<text x="470" y="483" class="tag">DECOUPLED PASS</text>
+<text x="470" y="513" class="head">Apply selected extractors</text>
+<text x="470" y="539">Per candidate · no MLLM calls</text>
+<text x="470" y="572" class="mono">GetReviewInsights, GetRating</text>
+<text x="470" y="596" class="mono">GetPrice, GetHours</text>
+<text x="470" y="620" class="mono">SearchByCondition, GetItemProfile</text>
+<!-- sources -->
+<rect class="box" x="230" y="699" width="186" height="62" rx="10"/>
+<text x="323" y="737" text-anchor="middle">Candidate pool <tspan class="math">𝒞</tspan></text>
+<path class="line" d="M416 730H473V655"/>
+<rect class="box" x="498" y="699" width="145" height="62" rx="10"/>
+<text x="570" y="737" text-anchor="middle">Attribute cache</text>
+<path class="line" d="M571 698V655"/>
+<rect class="box" x="653" y="699" width="132" height="62" rx="10"/>
+<text x="719" y="737" text-anchor="middle">BM25 index</text><path class="line" d="M719 698V655"/>
+<!-- Render -->
+<rect class="box" x="816" y="454" width="314" height="308" rx="11"/>
+<text x="832" y="483" class="tag">PER CANDIDATE</text>
+<text x="832" y="514" class="head">Fine-grained description</text>
+<text x="832" y="548" class="math">Render<tspan dy="5" font-size="14">item</tspan></text>
+<text x="832" y="578">Combine in fixed textual order:</text>
+<text x="832" y="608">• Base description and attributes</text>
+<text x="832" y="633">• Selected cached outputs</text>
+<text x="832" y="658">• Precomputed image colors for</text>
+<text x="847" y="681">matching query-side visual tools</text>
+<path d="M832 697H1114" stroke="#c4d1d8"/>
+<text x="832" y="722" font-weight="bold">Location, amenities, price,</text>
+<text x="832" y="745" font-weight="bold">ratings and reviews</text>
+<!-- scoring -->
+<rect class="r" x="1187" y="202" width="189" height="110" rx="11"/>
+<text x="1201" y="234" class="head">Query encoder</text>
+<text x="1201" y="270" class="math">e<tspan dy="5" font-size="14">q</tspan><tspan dy="-5"> = Enc</tspan><tspan dy="5" font-size="14">φ</tspan><tspan dy="-5">(query)</tspan></text>
+<rect class="r" x="1187" y="492" width="189" height="110" rx="11"/>
+<text x="1201" y="524" class="head">Item encoder</text>
+<text x="1201" y="560" class="math">e<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> = Enc</tspan><tspan dy="5" font-size="14">φ</tspan><tspan dy="-5">(item i)</tspan></text>
+<path d="M1281 313V348M1281 452V491" fill="none" stroke="#9787b0" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="1281" y="370" text-anchor="middle" font-weight="bold">Shared BGE-M3</text>
+<text x="1281" y="397" text-anchor="middle">CLS pooling</text>
+<text x="1281" y="424" text-anchor="middle">L2 normalization</text>
+<path class="line" d="M1376 259H1480V339"/><path class="line" d="M1376 545H1480V454"/>
+<rect class="r" x="1398" y="341" width="164" height="111" rx="11"/>
+<text x="1480" y="379" text-anchor="middle" font-weight="bold">Inner product</text>
+<text x="1480" y="416" class="math" text-anchor="middle">s<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> = ⟨e</tspan><tspan dy="5" font-size="14">q</tspan><tspan dy="-5">, e</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5">⟩</tspan></text>
+<path class="line" d="M1562 397H1571V650H1479V684"/>
+<rect x="1190" y="686" width="368" height="77" rx="12" fill="#493e66"/>
+<text x="1208" y="715" class="tag" style="fill:white">OUTPUT</text>
+<text x="1208" y="745" class="head" style="fill:white">Ranked recommendations</text>
+</svg>

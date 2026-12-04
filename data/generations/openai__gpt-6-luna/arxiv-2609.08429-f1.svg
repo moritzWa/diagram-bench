@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#526579"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#3978a8"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203040; }
+      .title { font-size: 25px; font-weight: 700; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .smallhead { font-size: 16px; font-weight: 700; }
+      .muted { fill: #526579; }
+      .box { stroke-width: 1.6; rx: 12; }
+      .arrow { fill: none; stroke: #526579; stroke-width: 2.2; marker-end: url(#arrow); }
+      .bluearrow { fill: none; stroke: #3978a8; stroke-width: 2.2; marker-end: url(#arrowBlue); }
+    </style>
+  </defs>
+  <rect width="1600" height="658" fill="#ffffff"/>
+  <text x="800" y="38" text-anchor="middle" class="title">Matched training intervention and frozen evaluation</text>
+
+  <!-- Shared initialization -->
+  <rect x="38" y="82" width="292" height="151" class="box" fill="#eef3f8" stroke="#8da3b8"/>
+  <text x="184" y="110" text-anchor="middle" class="heading">Shared initialization</text>
+  <text x="184" y="139" text-anchor="middle" class="body">12-block slice of pretrained</text>
+  <text x="184" y="161" text-anchor="middle" class="body">24-block BEST-RQ–Conformer</text>
+  <text x="184" y="190" text-anchor="middle" class="body">24-kHz audio → 128-bin mel</text>
+  <text x="184" y="212" text-anchor="middle" class="body">→ 25-Hz sequence · 1024-d Conformer</text>
+
+  <!-- Domain lanes -->
+  <rect x="38" y="261" width="292" height="273" class="box" fill="#f7f9fb" stroke="#b7c5d1"/>
+  <text x="184" y="290" text-anchor="middle" class="heading">Three training domains</text>
+  <rect x="57" y="309" width="254" height="58" rx="9" fill="#e8f2fa" stroke="#9abbd4"/>
+  <text x="184" y="335" text-anchor="middle" class="smallhead">Speech</text>
+  <text x="184" y="357" text-anchor="middle" class="body">transcripts · no descriptions</text>
+  <rect x="57" y="379" width="254" height="58" rx="9" fill="#edf5e9" stroke="#a7c29c"/>
+  <text x="184" y="405" text-anchor="middle" class="smallhead">Music</text>
+  <text x="184" y="427" text-anchor="middle" class="body">lyrics + descriptions</text>
+  <rect x="57" y="449" width="254" height="58" rx="9" fill="#fbf1e7" stroke="#d5b28e"/>
+  <text x="184" y="475" text-anchor="middle" class="smallhead">Sound</text>
+  <text x="184" y="497" text-anchor="middle" class="body">descriptions · no CTC</text>
+
+  <!-- Shared objective stack -->
+  <rect x="371" y="82" width="318" height="452" class="box" fill="#f6f8fa" stroke="#9aaaba"/>
+  <text x="530" y="112" text-anchor="middle" class="heading">Shared acoustic + CTC control</text>
+  <text x="530" y="143" text-anchor="middle" class="body">Continued BEST-RQ prediction</text>
+  <text x="530" y="177" text-anchor="middle" class="body">Mel + chroma reconstruction</text>
+  <text x="530" y="211" text-anchor="middle" class="body">CTC-based ASR on available</text>
+  <text x="530" y="233" text-anchor="middle" class="body">transcripts or lyrics</text>
+  <line x1="398" y1="255" x2="662" y2="255" stroke="#ccd5dd" stroke-width="1.5"/>
+  <text x="530" y="286" text-anchor="middle" class="smallhead">Clip description alignment</text>
+  <text x="530" y="316" text-anchor="middle" class="body">masked temporal mean → projection</text>
+  <text x="530" y="338" text-anchor="middle" class="body">→ normalized audio embedding</text>
+  <text x="530" y="370" text-anchor="middle" class="body">Multilingual-BERT token embeddings</text>
+  <text x="530" y="392" text-anchor="middle" class="body">→ 2-layer Transformer → text embedding</text>
+  <text x="530" y="424" text-anchor="middle" class="body">Symmetric multi-positive InfoNCE</text>
+  <text x="530" y="454" text-anchor="middle" class="body">Music + Sound descriptions; Speech</text>
+  <text x="530" y="476" text-anchor="middle" class="body">continues with shared control objectives</text>
+  <text x="530" y="508" text-anchor="middle" class="body muted">Missing targets masked; losses normalized by domain</text>
+
+  <path d="M330 155 L360 155" class="arrow"/>
+  <path d="M330 395 L352 395 L352 205 L360 205" class="arrow"/>
+
+  <!-- Three trajectories -->
+  <text x="960" y="91" text-anchor="middle" class="heading">Three paired trajectories</text>
+  <text x="960" y="116" text-anchor="middle" class="body muted">same initialization · audio exposure/order · control objectives · optimizer schedule</text>
+  <path d="M689 175 L716 175" class="arrow"/>
+  <path d="M689 305 L716 305" class="arrow"/>
+  <path d="M689 435 L716 435" class="arrow"/>
+
+  <rect x="720" y="138" width="476" height="78" class="box" fill="#edf1f5" stroke="#9aaaba"/>
+  <text x="742" y="167" class="smallhead">Control</text>
+  <text x="742" y="193" class="body">Acoustic + CTC; no description alignment</text>
+  <rect x="720" y="268" width="476" height="78" class="box" fill="#fff5e8" stroke="#d2ad77"/>
+  <text x="742" y="297" class="smallhead">Shuffled-description</text>
+  <text x="742" y="323" class="body">Caption bundles permuted within domain and length strata;</text>
+  <text x="742" y="343" class="body">self-assignment forbidden</text>
+  <rect x="720" y="398" width="476" height="78" class="box" fill="#e9f4ed" stroke="#8fb59b"/>
+  <text x="742" y="427" class="smallhead">Correctly aligned</text>
+  <text x="742" y="453" class="body">Correct audio–description correspondence</text>
+  <text x="960" y="508" text-anchor="middle" class="body muted">Shuffled and correct: same text-side initialization, caption counts and contrastive weight</text>
+
+  <!-- Frozen endpoints -->
+  <path d="M1196 177 L1230 177" class="arrow"/>
+  <path d="M1196 307 L1230 307" class="arrow"/>
+  <path d="M1196 437 L1230 437" class="arrow"/>
+  <rect x="1234" y="123" width="147" height="351" class="box" fill="#f2f5f8" stroke="#8da3b8"/>
+  <text x="1307" y="157" text-anchor="middle" class="heading">Frozen</text>
+  <text x="1307" y="181" text-anchor="middle" class="heading">endpoints</text>
+  <line x1="1254" y1="199" x2="1361" y2="199" stroke="#c2ced8" stroke-width="1.5"/>
+  <text x="1307" y="235" text-anchor="middle" class="body">Control</text>
+  <text x="1307" y="309" text-anchor="middle" class="body">Shuffled</text>
+  <text x="1307" y="383" text-anchor="middle" class="body">Correct</text>
+  <text x="1307" y="444" text-anchor="middle" class="body muted">all frozen</text>
+
+  <!-- Evaluation -->
+  <path d="M1381 245 L1411 245" class="bluearrow"/>
+  <path d="M1381 355 L1411 355" class="bluearrow"/>
+  <rect x="1415" y="82" width="153" height="452" class="box" fill="#eef5fb" stroke="#83a7c4"/>
+  <text x="1491" y="112" text-anchor="middle" class="heading">Identical</text>
+  <text x="1491" y="136" text-anchor="middle" class="heading">evaluation</text>
+  <rect x="1430" y="158" width="123" height="157" rx="9" fill="#ffffff" stroke="#a9bfd1"/>
+  <text x="1491" y="187" text-anchor="middle" class="smallhead">Linear probe</text>
+  <text x="1491" y="216" text-anchor="middle" class="body">mean-pool valid</text>
+  <text x="1491" y="238" text-anchor="middle" class="body">states</text>
+  <text x="1491" y="270" text-anchor="middle" class="body">one classifier</text>
+  <text x="1491" y="292" text-anchor="middle" class="body">per dataset</text>
+  <rect x="1430" y="330" width="123" height="181" rx="9" fill="#ffffff" stroke="#a9bfd1"/>
+  <text x="1491" y="359" text-anchor="middle" class="smallhead">Sequence-aware</text>
+  <text x="1491" y="381" text-anchor="middle" class="smallhead">LLM</text>
+  <text x="1491" y="410" text-anchor="middle" class="body">retains frozen</text>
+  <text x="1491" y="432" text-anchor="middle" class="body">sequence; learned</text>
+  <text x="1491" y="454" text-anchor="middle" class="body">projector → rank-8</text>
+  <text x="1491" y="476" text-anchor="middle" class="body">LoRA Qwen3-0.6B</text>
+
+  <text x="800" y="589" text-anchor="middle" class="body muted">Matched frozen evaluation: shared splits, labels, exposure sequences, and representation seeds within each readout protocol</text>
+  <text x="800" y="620" text-anchor="middle" class="body">Speech tests transfer without description supervision · Music and Sound test direct description-supervision effects</text>
+</svg>

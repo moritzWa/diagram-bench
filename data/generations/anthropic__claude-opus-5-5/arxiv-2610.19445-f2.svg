@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="584" viewBox="0 0 1600 584">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b03030"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:18px;font-weight:bold}.s{font-size:11px}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.d{stroke:#b03030;stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#b)}</style>
+<text x="800" y="28" text-anchor="middle" class="t">Point-and-Play architecture</text>
+<rect x="20" y="45" width="1000" height="400" rx="10" fill="#f4f7fc" stroke="#7a8fb5" stroke-dasharray="5 4"/>
+<text x="34" y="68" class="t" fill="#34507a">Timbre extractor E<tspan dy="4" class="s">θ</tspan></text>
+<rect x="30" y="100" width="150" height="56" rx="6" fill="#fff" stroke="#333"/><text x="105" y="124" text-anchor="middle">Mixture</text><text x="105" y="145" text-anchor="middle">x<tspan dy="4" class="s">mix</tspan></text>
+<rect x="30" y="290" width="150" height="70" rx="6" fill="#fff" stroke="#333"/><text x="105" y="314" text-anchor="middle">Source cue</text><text x="105" y="334" text-anchor="middle">audio reference</text><text x="105" y="352" text-anchor="middle">or text ("guitar")</text>
+<rect x="215" y="88" width="190" height="80" rx="6" fill="#ffe9c7" stroke="#c07a00"/><text x="310" y="112" text-anchor="middle">CLAP audio encoder</text><text x="310" y="133" text-anchor="middle">+ LoRA (trainable)</text><text x="310" y="155" text-anchor="middle">rank 8, α=16</text>
+<rect x="215" y="285" width="190" height="80" rx="6" fill="#dde6f2" stroke="#4a6a9a"/><text x="310" y="312" text-anchor="middle">CLAP audio/text</text><text x="310" y="333" text-anchor="middle">encoder</text><text x="310" y="354" text-anchor="middle">❄ frozen</text>
+<path class="l" d="M180,128H213"/><path class="l" d="M180,325H213"/>
+<text x="420" y="100">global code g</text><text x="420" y="160">tokens H=[h<tspan dy="4" class="s">1</tspan><tspan dy="-4">,…,h</tspan><tspan dy="4" class="s">T</tspan><tspan dy="-4">]</tspan></text>
+<text x="420" y="315">cue embedding q</text>
+<path class="l" d="M405,140H600V175"/><path class="l" d="M405,330H560"/>
+<rect x="560" y="180" width="440" height="250" rx="8" fill="#e8f4e8" stroke="#3a7a3a"/>
+<text x="780" y="202" text-anchor="middle" class="t" fill="#245a24">Cue-Gated Statistics Pooling</text>
+<text x="575" y="232">1. Gating: a<tspan dy="4" class="s">i</tspan><tspan dy="-4">=sigmoid(W</tspan><tspan dy="4" class="s">h</tspan><tspan dy="-4">h</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">· W</tspan><tspan dy="4" class="s">q</tspan><tspan dy="-4">q) ∈ [0,1]</tspan></text>
+<text x="595" y="254">independent per token (not softmax)</text>
+<text x="575" y="288">2. a<tspan dy="4" class="s">i</tspan><tspan dy="-4">-weighted mean μ and std σ</tspan><tspan dy="4" class="s">h</tspan><tspan dy="-4"> of H</tspan></text>
+<text x="575" y="322">3. Residual fusion:</text>
+<text x="595" y="348">z = ℓ₂norm( ℓ₂norm(q) + R<tspan dy="4" class="s">θ</tspan><tspan dy="-4">([μ; σ</tspan><tspan dy="4" class="s">h</tspan><tspan dy="-4">]) )</tspan></text>
+<text x="575" y="382">R<tspan dy="4" class="s">θ</tspan><tspan dy="-4">: MLP, final layer zero-initialized</tspan></text>
+<text x="575" y="408">→ z starts as cue prior</text>
+<rect x="215" y="385" width="190" height="50" rx="6" fill="#dde6f2" stroke="#4a6a9a"/><text x="310" y="406" text-anchor="middle">Frozen CLAP C<tspan dy="4" class="s">a</tspan></text><text x="310" y="427" text-anchor="middle">teacher t=C<tspan dy="4" class="s">a</tspan><tspan dy="-4">(s)</tspan></text>
+<rect x="30" y="385" width="150" height="50" rx="6" fill="#fff" stroke="#b03030" stroke-dasharray="5 3"/><text x="105" y="406" text-anchor="middle">Isolated source s</text><text x="105" y="427" text-anchor="middle">(training only)</text>
+<path class="d" d="M180,410H213"/>
+<rect x="30" y="460" width="990" height="112" rx="8" fill="#fdf0f0" stroke="#b03030" stroke-dasharray="5 4"/>
+<text x="44" y="484" class="t" fill="#8a2020">Training supervision (not needed at inference)</text>
+<text x="44" y="510">L = λ<tspan dy="4" class="s">inv</tspan><tspan dy="-4">L</tspan><tspan dy="4" class="s">inv</tspan><tspan dy="-4"> + λ</tspan><tspan dy="4" class="s">a</tspan><tspan dy="-4">L</tspan><tspan dy="4" class="s">algn</tspan><tspan dy="-12" class="s">a</tspan><tspan dy="8"> + λ</tspan><tspan dy="4" class="s">t</tspan><tspan dy="-4">L</tspan><tspan dy="4" class="s">algn</tspan><tspan dy="-12" class="s">t</tspan><tspan dy="8"> + λ</tspan><tspan dy="4" class="s">s</tspan><tspan dy="-4">L</tspan><tspan dy="4" class="s">sel</tspan><tspan dy="-12" class="s">a</tspan><tspan dy="8">   (λ</tspan><tspan dy="4" class="s">inv</tspan><tspan dy="-4">=λ</tspan><tspan dy="4" class="s">a</tspan><tspan dy="-4">=λ</tspan><tspan dy="4" class="s">t</tspan><tspan dy="-4">=1, λ</tspan><tspan dy="4" class="s">s</tspan><tspan dy="-4">=0.25)</tspan></text>
+<text x="44" y="536">L<tspan dy="4" class="s">inv</tspan><tspan dy="-4">: InfoNCE(g</tspan><tspan dy="-8" class="s">A</tspan><tspan dy="8">, g</tspan><tspan dy="-8" class="s">B</tspan><tspan dy="8">), same instruments, different content;  L</tspan><tspan dy="4" class="s">algn</tspan><tspan dy="-4">: InfoNCE(z</tspan><tspan dy="-8" class="s">a</tspan><tspan dy="8">, t), InfoNCE(z</tspan><tspan dy="-8" class="s">t</tspan><tspan dy="8">, t), τ=0.1</tspan></text>
+<text x="44" y="560">L<tspan dy="4" class="s">sel</tspan><tspan dy="-12" class="s">a</tspan><tspan dy="8">: hinge [S(z̄</tspan><tspan dy="-8" class="s">a</tspan><tspan dy="8">, t)]</tspan><tspan dy="4" class="s">+</tspan><tspan dy="-4"> pushes code from mismatched-category audio cue away from t</tspan></text>
+<path class="d" d="M405,410H520V455"/>
+<rect x="1060" y="45" width="525" height="527" rx="10" fill="#f7f2fb" stroke="#7a4a9a" stroke-dasharray="5 4"/>
+<text x="1074" y="68" class="t" fill="#5a2a7a">Note synthesizer (E<tspan dy="4" class="s">θ</tspan><tspan dy="-4"> frozen)</tspan></text>
+<path class="l" d="M1000,250H1040V120H1090"/><text x="1010" y="240">z</text>
+<text x="1090" y="100">timbre code z (512-d)</text>
+<rect x="1090" y="108" width="100" height="40" rx="5" fill="#fff" stroke="#333"/><text x="1140" y="133" text-anchor="middle">W<tspan dy="4" class="s">z</tspan><tspan dy="-4">z</tspan></text>
+<rect x="1220" y="108" width="140" height="40" rx="5" fill="#fff" stroke="#333"/><text x="1290" y="133" text-anchor="middle">E<tspan dy="4" class="s">p</tspan><tspan dy="-4">(p) pitch</tspan></text>
+<rect x="1390" y="108" width="170" height="40" rx="5" fill="#fff" stroke="#333"/><text x="1475" y="133" text-anchor="middle">E<tspan dy="4" class="s">v</tspan><tspan dy="-4">(v) velocity</tspan></text>
+<path class="l" d="M1140,148L1300,185"/><path class="l" d="M1290,148V185"/><path class="l" d="M1475,148L1320,185"/>
+<text x="1310" y="208" text-anchor="middle">c = W<tspan dy="4" class="s">z</tspan><tspan dy="-4">z + E</tspan><tspan dy="4" class="s">p</tspan><tspan dy="-4">(p) + E</tspan><tspan dy="4" class="s">v</tspan><tspan dy="-4">(v)  (1024-d)</tspan></text>
+<path class="l" d="M1310,216V240"/>
+<rect x="1150" y="242" width="320" height="86" rx="6" fill="#e6dcf0" stroke="#5a2a7a"/>
+<text x="1310" y="266" text-anchor="middle">Transformer F<tspan dy="4" class="s">φ</tspan><tspan dy="-4">: 24-layer DiT</tspan></text>
+<text x="1310" y="290" text-anchor="middle">width 1024, 16 heads, AdaLN by c</text>
+<text x="1310" y="314" text-anchor="middle">input y<tspan dy="4" class="s">u</tspan><tspan dy="-4">=(1−u)ε+uy, flow time u</tspan></text>
+<text x="1078" y="355">CFM loss: ‖F<tspan dy="4" class="s">φ</tspan><tspan dy="-4">(y</tspan><tspan dy="4" class="s">u</tspan><tspan dy="-4">,u,c) − (y−ε)‖²</tspan></text>
+<text x="1078" y="378">Inference: 50 Euler steps from Gaussian noise</text>
+<path class="l" d="M1310,385V405"/>
+<rect x="1150" y="407" width="320" height="40" rx="6" fill="#dde6f2" stroke="#4a6a9a"/><text x="1310" y="432" text-anchor="middle">Frozen DiffRhythm VAE decoder</text>
+<path class="l" d="M1310,447V465"/>
+<rect x="1110" y="467" width="400" height="62" rx="6" fill="#fff" stroke="#333"/><text x="1310" y="490" text-anchor="middle">N=8 candidates → keep max cosine</text><text x="1310" y="512" text-anchor="middle">sim(frozen CLAP emb., z)</text>
+<path class="l" d="M1310,529V545"/><text x="1310" y="563" text-anchor="middle" class="t">Output: new note waveform</text>
+</svg>

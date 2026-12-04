@@ -1,0 +1,58 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "yes",
+      "evidence": "Each selected depth has the same visual pattern: a blue-outlined block group with an orange LoRA tag, followed below by a green projection, head and candidate trajectory. The purple scorer and gold controller distinguish scoring a candidate from deciding whether to stop.",
+      "gap": "",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Black downward arrows identify which hidden state feeds each trajectory head. The dashed arrow to future-scene prediction is keyed as training only, and the red return path explicitly means continue to the next exit.",
+      "gap": "There is no distinct path for the backbone’s N-step sampling loop. The backbone is labeled “one conditional forward,” and the red loop advances to a deeper block, not to another sampling step.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Exit numbers sit beside their feature arrows, and each column directly names its projection, head and trajectory. The decision diamond’s outgoing path states both the action and which trajectory is returned.",
+      "gap": "Inside the scorer, the six components are identified only as “NC · DAC · DDC” and “TTC · EP · Comf,” and “PDMS composition” does not expand the scoring method’s name.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The title foregrounds quality-guided early exit. The central stack then shows what is decoded, how it is scored and where the stop decision occurs; the training-only future-scene objective is subordinate in a dashed side box.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "yes",
+      "evidence": "Backbone depth increases left to right across the top. Reading down any one column traces a comparable route from a specific depth to its candidate; the columns then converge above the shared scorer and controller.",
+      "gap": "",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Pale group backgrounds leave the individual processing stages distinct. A single collecting line below the six candidates avoids repeating the scoring path six times, and the legend sits outside that path on the right.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The threshold diamond makes early termination conditional. The red continuation caption explains the intended saving in computation—only unevaluated blocks run—without claiming a measured speedup.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": true
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The block sequence, feature taps and exit controller depict computational dependencies. The camera image and output poses are identified as data rather than presented as a physical scene.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "The noise input says “17 (of 40 steps),” the backbone says “one conditional forward,” and each trajectory head says “5 DDIM steps.” It is unclear how the backbone sampling schedule relates to the per-head steps.",
+    "The scorer shows that six component predictions enter the final score, but their abbreviated names do not tell the reader which qualities of a trajectory are being judged."
+  ]
+}

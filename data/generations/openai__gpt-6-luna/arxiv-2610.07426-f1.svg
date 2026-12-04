@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="903" viewBox="0 0 1600 903">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#40566c"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2773a8"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172b3b}
+    .title{font-size:28px;font-weight:700}
+    .section{font-size:22px;font-weight:700}
+    .label{font-size:18px;font-weight:600}
+    .body{font-size:16px}
+    .math{font-size:17px}
+    .muted{fill:#526879}
+    .box{stroke:#536a7c;stroke-width:2;rx:12}
+    .arrow{stroke:#40566c;stroke-width:2.5;fill:none;marker-end:url(#arrow)}
+    .blue{stroke:#2773a8;stroke-width:2.5;fill:none;marker-end:url(#blueArrow)}
+    .dash{stroke-dasharray:7 6}
+  </style>
+</defs>
+<rect width="1600" height="903" fill="#ffffff"/>
+<text x="800" y="43" text-anchor="middle" class="title">AccentCL model architecture</text>
+
+<!-- shared feature extractor and embedding pipeline -->
+<rect x="30" y="75" width="1540" height="320" rx="18" fill="#f4f8fb" stroke="#b7c8d5" stroke-width="2"/>
+<text x="55" y="108" class="section">Shared frozen feature extractor and accent embedding</text>
+
+<rect x="55" y="173" width="135" height="74" class="box" fill="#fff"/>
+<text x="122" y="204" text-anchor="middle" class="label">Speech</text>
+<text x="122" y="228" text-anchor="middle" class="body">utterance xᵢ</text>
+<path d="M190 210 H225" class="arrow"/>
+
+<rect x="230" y="133" width="245" height="155" class="box" fill="#e8eef3"/>
+<text x="352" y="164" text-anchor="middle" class="label">Whisper-Large-v3</text>
+<text x="352" y="191" text-anchor="middle" class="body">encoder</text>
+<rect x="282" y="211" width="140" height="47" rx="8" fill="#d3dde5" stroke="#536a7c" stroke-width="1.5"/>
+<text x="352" y="241" text-anchor="middle" class="body">FROZEN</text>
+<path d="M245 115 H460" stroke="#75899a" stroke-width="2"/>
+<path d="M245 115 v12 M460 115 v12" stroke="#75899a" stroke-width="2"/>
+<text x="352" y="105" text-anchor="middle" class="body muted">frozen throughout both phases</text>
+
+<!-- multi-layer taps -->
+<path d="M475 154 H520 M475 191 H520 M475 228 H520 M475 265 H520" stroke="#2773a8" stroke-width="2.3"/>
+<circle cx="475" cy="154" r="4" fill="#2773a8"/><circle cx="475" cy="191" r="4" fill="#2773a8"/><circle cx="475" cy="228" r="4" fill="#2773a8"/><circle cx="475" cy="265" r="4" fill="#2773a8"/>
+<text x="535" y="128" text-anchor="middle" class="label">Intermediate-layer features</text>
+<rect x="510" y="140" width="140" height="29" rx="6" fill="#e7f2f8" stroke="#6f9ab4"/>
+<rect x="510" y="177" width="140" height="29" rx="6" fill="#e7f2f8" stroke="#6f9ab4"/>
+<rect x="510" y="214" width="140" height="29" rx="6" fill="#e7f2f8" stroke="#6f9ab4"/>
+<rect x="510" y="251" width="140" height="29" rx="6" fill="#e7f2f8" stroke="#6f9ab4"/>
+<text x="580" y="160" text-anchor="middle" class="body">layer ℓ₁</text>
+<text x="580" y="197" text-anchor="middle" class="body">layer ℓ₂</text>
+<text x="580" y="234" text-anchor="middle" class="body">⋮</text>
+<text x="580" y="271" text-anchor="middle" class="body">layer ℓₖ</text>
+<path d="M650 154 H685 M650 191 H685 M650 228 H685 M650 265 H685" stroke="#40566c" stroke-width="2"/>
+<rect x="690" y="158" width="155" height="102" rx="10" fill="#edf4f8" stroke="#536a7c" stroke-width="2"/>
+<text x="767" y="190" text-anchor="middle" class="label">Layer-wise</text>
+<text x="767" y="215" text-anchor="middle" class="body">projection</text>
+<text x="767" y="240" text-anchor="middle" class="body">and concatenation</text>
+<path d="M845 209 H880" class="arrow"/>
+<rect x="885" y="158" width="166" height="102" rx="10" fill="#edf4f8" stroke="#536a7c" stroke-width="2"/>
+<text x="968" y="190" text-anchor="middle" class="label">Attentive</text>
+<text x="968" y="215" text-anchor="middle" class="body">statistics</text>
+<text x="968" y="240" text-anchor="middle" class="body">pooling</text>
+<path d="M1051 209 H1084" class="arrow"/>
+<rect x="1089" y="158" width="130" height="102" rx="10" fill="#edf4f8" stroke="#536a7c" stroke-width="2"/>
+<text x="1154" y="199" text-anchor="middle" class="label">MLP</text>
+<text x="1154" y="228" text-anchor="middle" class="body">projection</text>
+<path d="M1219 209 H1252" class="arrow"/>
+<rect x="1257" y="145" width="260" height="128" rx="14" fill="#dceff7" stroke="#2773a8" stroke-width="2.5"/>
+<text x="1387" y="181" text-anchor="middle" class="label">Accent embedding</text>
+<text x="1387" y="211" text-anchor="middle" class="math">zᵢ</text>
+<text x="1387" y="244" text-anchor="middle" class="body">shared representation</text>
+
+<text x="55" y="339" class="body muted">The same embedding zᵢ is used by the classifier in both phases.</text>
+<path d="M1387 273 V321 H785 V428" class="blue"/>
+<path d="M1387 321 H1340 V428" class="blue"/>
+<text x="1090" y="315" text-anchor="middle" class="body" fill="#2773a8">domain mean alignment acts in embedding space</text>
+
+<!-- phase panels -->
+<rect x="30" y="422" width="750" height="445" rx="18" fill="#f4f8fb" stroke="#9eb5c6" stroke-width="2"/>
+<rect x="820" y="422" width="750" height="445" rx="18" fill="#f7f5fb" stroke="#b4a8cc" stroke-width="2"/>
+<text x="55" y="459" class="section">Phase 1 · Base regional classifier</text>
+<text x="845" y="459" class="section">Phase 2 · Continual expansion</text>
+
+<!-- phase 1 -->
+<rect x="65" y="495" width="210" height="70" rx="10" fill="#dceff7" stroke="#2773a8" stroke-width="2"/>
+<text x="170" y="525" text-anchor="middle" class="label">Accent embedding zᵢ</text>
+<text x="170" y="549" text-anchor="middle" class="body">from shared pipeline</text>
+<path d="M275 530 H320" class="blue"/>
+<rect x="325" y="495" width="210" height="70" rx="10" fill="#e8eef3" stroke="#536a7c" stroke-width="2"/>
+<text x="430" y="525" text-anchor="middle" class="label">Regional classifier</text>
+<text x="430" y="549" text-anchor="middle" class="body">base label space 𝒴base</text>
+<path d="M535 530 H575" class="arrow"/>
+<rect x="580" y="495" width="165" height="70" rx="10" fill="#fff" stroke="#536a7c" stroke-width="2"/>
+<text x="662" y="525" text-anchor="middle" class="label">Logits aᵢ</text>
+<text x="662" y="549" text-anchor="middle" class="body">class prediction</text>
+
+<rect x="65" y="594" width="680" height="105" rx="12" fill="#fff" stroke="#91a9b9" stroke-width="1.5"/>
+<text x="85" y="623" class="label">Base-training objective</text>
+<text x="85" y="653" class="math">Lbase = Lcls + βalign Lalign</text>
+<text x="85" y="681" class="body">Lcls: logit-adjusted cross-entropy; τ controls adjustment (τ = 0: standard CE).</text>
+<rect x="65" y="718" width="680" height="117" rx="12" fill="#eaf3f8" stroke="#6f9ab4" stroke-width="1.5"/>
+<text x="85" y="748" class="label">Domain mean alignment (DMA) · on zᵢ</text>
+<text x="85" y="778" class="math">Lalign = (1 / |G|) ∑(y,d)∈G ‖μy,d − μy‖²</text>
+<text x="85" y="808" class="body">G: active class–domain groups, ≥ m samples; class occurs in ≥ 2 domains; m = 2.</text>
+<text x="85" y="829" class="body muted">Aligns same-accent embeddings across data sources.</text>
+
+<!-- phase 2 -->
+<rect x="850" y="495" width="200" height="70" rx="10" fill="#dceff7" stroke="#2773a8" stroke-width="2"/>
+<text x="950" y="525" text-anchor="middle" class="label">Accent embedding zᵢ</text>
+<text x="950" y="549" text-anchor="middle" class="body">from shared pipeline</text>
+<path d="M1050 530 H1080" class="blue"/>
+<rect x="1085" y="489" width="220" height="82" rx="10" fill="#ece7f5" stroke="#78699a" stroke-width="2"/>
+<text x="1195" y="518" text-anchor="middle" class="label">Expanded classifier fθ</text>
+<text x="1195" y="544" text-anchor="middle" class="body">|Yold| + 1 outputs</text>
+<text x="1195" y="563" text-anchor="middle" class="body">old weights copied; new initialized</text>
+<path d="M1305 530 H1330" class="arrow"/>
+<rect x="1335" y="495" width="205" height="70" rx="10" fill="#fff" stroke="#78699a" stroke-width="2"/>
+<text x="1437" y="525" text-anchor="middle" class="label">Expanded logits aᵢ</text>
+<text x="1437" y="549" text-anchor="middle" class="body">old + new class</text>
+
+<rect x="850" y="589" width="690" height="56" rx="10" fill="#fff" stroke="#b4a8cc" stroke-width="1.5"/>
+<text x="870" y="614" class="label">Training data</text>
+<text x="1015" y="614" class="body">Dtrain = Dnew ∪ Dmem (new-class data + replay memory)</text>
+<text x="870" y="637" class="body">Supervised cross-entropy LCE over the expanded label space</text>
+
+<rect x="850" y="658" width="330" height="119" rx="10" fill="#eef1f6" stroke="#7b8da3" stroke-width="1.5"/>
+<text x="870" y="686" class="label">Retention · replay samples</text>
+<text x="870" y="713" class="body">Frozen teacher fbase on Bmem</text>
+<text x="870" y="739" class="math">Lret = T² KL(softmax(aold/T) ‖</text>
+<text x="870" y="762" class="math">softmax(abase/T)); aold = a[Yold]</text>
+
+<rect x="1195" y="658" width="345" height="119" rx="10" fill="#fff1e8" stroke="#c6865f" stroke-width="1.5"/>
+<text x="1215" y="686" class="label">Old-to-new margin · replay</text>
+<text x="1215" y="715" class="body">Suppress new-class overprediction</text>
+<text x="1215" y="743" class="math">Lold,new = max(0, m + anew − atrue-old)</text>
+<text x="1215" y="767" class="body">true old-class logit exceeds new logit by m</text>
+
+<rect x="850" y="790" width="690" height="60" rx="10" fill="#e9e4f2" stroke="#78699a" stroke-width="1.5"/>
+<text x="870" y="816" class="label">Continual objective</text>
+<text x="870" y="841" class="math">LCL = LCE + βalign Lalign + βret Lret + βold,new Lold,new</text>
+</svg>

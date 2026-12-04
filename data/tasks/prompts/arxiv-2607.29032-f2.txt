@@ -1,0 +1,81 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language model (LLM) agents increasingly operate over long interaction histories, where effective reasoning requires identifying and exploiting task-relevant evidence distributed across past observations and actions. However, useful information encoded in previously computed representations is often underutilized during subsequent generation. We propose TransMem , a lightweight inference-time parametric memory module that transforms sparse historical hidden states from a frozen LLM backbone into reusable memory representations. TransMem uses a lightweight gating network to dynamically apply the latent intervention to the current hidden states, without repeatedly encoding the preceding context. To learn transferable memory utilization rather than task-specific knowledge, we introduce evidence-conditioned self-distillation. A memory-augmented student processes the full context and matches the predictive distribution of an evidence-only teacher that shares the same frozen backbone. Experiments on LoCoMo, HotpotQA, and MemoryAgentBench demonstrate consistent improvements across different model architectures and scales. TransMem yields gains of 11.58–29.25 F_{1} on LoCoMo and 10.20–13.03 F_{1} on HotpotQA, while improving the average MemoryAgentBench accuracy from 29.54% to 40.00%. These results establish sparse historical hidden states as an effective and efficient memory substrate for long-context LLM agents. Our code is available at https://github.com/Haodong-Lei-Ray/TransMem .
+
+## Caption of the target figure
+
+Figure 2: The overall architecture of the TransMem framework. (a) Inference with TransMem. TransMem is applied after the frozen LLM backbone produces the hidden states at the K K -th layer. The selected historical hidden states are transformed into memory representations by the TransMem module. (b) Evidence-conditioned self-distillation. The student model consists of the frozen LLM backbone augmented with TransMem and receives the full long context C C . The teacher model shares the same frozen backbone parameters but receives only the evidence E E and question Q Q , providing an evidence-conditioned supervision signal. The student is trained to recover the teacher prediction distribution from the full long context.
+
+## S5: Method
+
+In this section, we present the TransMem framework, including its inference and training procedures. Figure 2 provides an overview of the framework. During inference, the frozen backbone performs its standard forward computation, while TransMem abstracts a small set of historical hidden states into a memory shift. This shift influences current output hidden states to better preserve key information from long contexts. We train TransMem through self-distillation to recover the predictive distribution of a teacher model conditioned on gold evidence, enabling the memory module to preserve crucial information while suppressing contextual noise.
+
+## S7: Evidence-Conditioned Self-distillation Training
+
+We train TransMem with self-distillation. Our goal is to improve the ability of LLMs to identify and exploit query-relevant evidence from long contexts. Therefore, instead of training the model to memorize the entire context, we aim to encourage the model to suppress irrelevant information and focus on evidence that supports the answer. To achieve this goal, we construct the teacher by providing only the evidence E and query Q . Since the teacher has access to the evidence without irrelevant context noise, its output distribution represents a great behavior on evidence. In contrast, the student is equipped with learnable TransMem. It receives the full context C and learns to recover the teacher’s evidence-conditioned predictions through distillation.
+
+The teacher runs the frozen backbone on (E,Q) , while the student runs the TransMem-augmented backbone on C . The teacher generates the answer trajectory A , and the student follows its answer prefix during teacher forcing. Both paths share the same frozen LLM backbone, so no separate teacher model is introduced. Let p_{T}(\cdot\mid A_{<i},E,Q) denote the teacher distribution along its answer trajectory. A student model augments the frozen backbone with TransMem and produces p_{S}(\cdot\mid A_{<i},C) . As shown in Figure 2 (b), the training objective is the forward KL divergence at the language model output. We optimize the TransMem module by minimizing the forward KL divergence between the teacher and student distributions:
+
+Since the teacher provides soft supervision, we use the teacher distribution as the target distribution. The student distribution is read through the frozen language model head. Gradients from Eq. ( 3 ) pass through the frozen upper layers into every lower TransMem module. The backbone receives no parameter updates, while each correction is optimized for its final token-level effect.
+
+A correction at layer K changes the input distribution of every higher layer. Training modules against independently cached layer targets therefore creates a mismatch once lower-layer corrections become active. In-loop training keeps the frozen backbone in the computation graph and optimizes all memory modules jointly. The resulting upper-layer states include the corrections from every active lower module ( Zhang et al. 2026 ) .
+
+## S8: Inference with TransMem
+
+The TransMem module at the K -th layer consists of a Transformer block f_{m}^{K} , a learnable projection W^{K}_{\Delta} , and a learnable gating network f_{g}^{K} .
+
+TransMem applies its correction only while generating A_{\leq t} . Once h^{K}_{t} is obtained, we divide H_{C} into segments of size n and use the final hidden state of each segment as a memory feature. This gives H_{M}={h^{K}_{n},h^{K}_{2n},...,h^{K}_{L}} . The size of H_{M} remains small, with the optimal value being only 5, which ensures the sparsity of the memory representation.
+
+As illustrated in Figure 2 (a), we feed H_{M} and H_{A} into TransMem. They first undergo standard autoregressive attention to produce the memory feature h_{m} from the different segments. A learnable projection W^{K}_{\Delta}\in\mathbb{R}^{d\times d} then transforms h_{m} into the final memory shift \Delta h_{m} . The complete process is
+
+Not every memory shift \Delta h is useful, and noisy shifts may adversely affect the output. Therefore, we use the learnable gating network f^{K}_{g} to scale the memory shift. Specifically,
+
+where \sigma(x)=\frac{1}{1+e^{-x}} , \alpha=2 , \tau is gate temperature, and W_{g}\in\mathbb{R}^{d\times d} is learnable gate weight. The core correction formula is
+
+where t\geq L+1 , indicating that the memory correction is applied only during answer generation. Inference with the TransMem memory correction then becomes:
+
+Therefore, our method enhances long-context reasoning through a lightweight network without extensively recomputing long text segments. Our method does not store additional information from the preceding context. Instead, its contextual awareness relies on the already computed vectors in H_{M} . The features in H_{M} can serve as memory because of the computational properties of a transformer. In particular, h^{K}_{L} encodes transformed information from x_{1:L} and therefore acts as a feature representation of that prefix. A similar operation can also be found in EAGLE ( Li et al. 2024 ) and DeepSeek MTP ( DeepSeek-AI et al. 2025 ) .
+
+In this sense, the method parameterizes part of the transformer’s memory capability in an independent network. It therefore takes a further step toward separating the reasoning and memory capabilities of an LLM.
+
+TransMem is not applied to all layers. Empirically, we find that inserting memory modules into only the last four layers of the LLM is sufficient to achieve strong performance. It further makes our method more lightweight. Furthermore, unlike existing latent memory methods, TransMem is invoked only when the model begins generating the answer sequence A . This sparse inference strategy further reduces the additional computation.
+
+To construct sparse memory representations, we adopt a dynamic segmentation strategy. Specifically, we partition the long context into B segments and set the segment length to n=\frac{L}{B} . We note that this choice is not necessarily optimal, and the segment length can be adapted to different tasks or application scenarios.
+
+When the long context C exceeds the maximum context window of the frozen backbone model, we adopt a chunk-wise memory extraction strategy. Specifically, C is divided into S chunks according to the backbone context window, denoted as \{C_{1},\ldots,C_{S}\} . Each chunk independently produces a sparse memory representation H_{M}^{i} . During answer generation, the final memory is formed by aggregating all chunk-level memories:
+
+This strategy enables TransMem to exploit information beyond the backbone context window while introducing only a small amount of additional computation.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The memory module reads states already computed by the backbone's normal pass over the context, taking one state at regular intervals plus the current answer-token states, so nothing is recomputed.
+- The gated memory shift is added to the current token's state at that layer, and the corrected state then continues through the remaining frozen layers to produce the output.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="995" viewBox="0 0 1600 995">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 995 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

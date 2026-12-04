@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1487" viewBox="0 0 1600 1487">
+<defs>
+<marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 z" fill="#333"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 z" fill="#1f5fa8"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 4 L0 8 z" fill="#b85400"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.c{text-anchor:middle}
+.bd{font-weight:bold}
+.it{font-style:italic}
+.pt{font-size:19px;font-weight:bold}
+.frame{fill:#fafafa;stroke:#888;stroke-width:1.5}
+.grpC{fill:#eaf2fb;stroke:#1f5fa8;stroke-width:1.5;stroke-dasharray:6 4}
+.grpD{fill:#fdf1e3;stroke:#b85400;stroke-width:1.5;stroke-dasharray:6 4}
+.grpI{fill:#f0ecf8;stroke:#5b3f9a;stroke-width:1.5;stroke-dasharray:6 4}
+.bx{fill:#fff;stroke:#333;stroke-width:1.5}
+.bc{fill:#fff;stroke:#1f5fa8;stroke-width:2}
+.bo{fill:#fff;stroke:#b85400;stroke-width:2}
+.lg{fill:none;stroke:#333;stroke-width:2}
+.lb{fill:none;stroke:#1f5fa8;stroke-width:2.2}
+.lo{fill:none;stroke:#b85400;stroke-width:2.2}
+</style>
+</defs>
+
+<text x="800" y="38" class="c bd" style="font-size:22px">VCAT: vulnerability-guided cascaded attention transformer for drug response prediction</text>
+
+<!-- ================= PANEL A ================= -->
+<rect x="15" y="55" width="1570" height="793" class="frame"/>
+<text x="30" y="82" class="pt">A  Overview of VCAT</text>
+
+<!-- inputs -->
+<rect x="35" y="240" width="220" height="100" rx="8" class="bc" style="fill:#d9e8f8"/>
+<text x="145" y="270" class="c bd">Cell line</text>
+<text x="145" y="292" class="c">baseline expression</text>
+<text x="145" y="314" class="c">(standardized CCLE profile)</text>
+
+<rect x="35" y="560" width="220" height="100" rx="8" class="bo" style="fill:#fbe3c8"/>
+<text x="145" y="584" class="c bd">Drug</text>
+<text x="145" y="605" class="c">CTS vector (CMap/LINCS</text>
+<text x="145" y="626" class="c">consensus transcriptional</text>
+<text x="145" y="647" class="c">signature)</text>
+
+<!-- cell encoder group -->
+<rect x="290" y="115" width="670" height="345" rx="10" class="grpC"/>
+<text x="305" y="139" class="bd" style="fill:#1f5fa8">Biologically informed cell encoder (CRISPR-pretrained)</text>
+
+<rect x="310" y="150" width="270" height="75" rx="6" class="bx"/>
+<text x="445" y="172" class="c bd">Learnable linear layer:</text>
+<text x="445" y="193" class="c">each gene's scalar value</text>
+<text x="445" y="214" class="c">→ d-dimensional token</text>
+<text x="310" y="246" class="it">expression representation h<tspan dy="4" font-size="12">expr</tspan></text>
+
+<rect x="310" y="275" width="270" height="80" rx="6" class="bx"/>
+<text x="445" y="299" class="c bd">Vulnerability prediction</text>
+<text x="445" y="320" class="c bd">module (VPM)</text>
+<text x="445" y="341" class="c">CRISPR-pretrained (see C)</text>
+<text x="310" y="377" class="it">vulnerability representation h<tspan dy="4" font-size="12">vul</tspan><tspan dy="-4"> (hidden gene-level states)</tspan></text>
+
+<rect x="640" y="190" width="170" height="122" rx="6" class="bx"/>
+<text x="725" y="220" class="c">Projection to</text>
+<text x="725" y="241" class="c">common latent</text>
+<text x="725" y="262" class="c">space +</text>
+<text x="725" y="286" class="c bd">learnable gate</text>
+
+<rect x="840" y="211" width="105" height="80" rx="6" class="bx"/>
+<text x="892" y="236" class="c bd">Self-</text>
+<text x="892" y="257" class="c bd">attention</text>
+<text x="892" y="278" class="c bd">block</text>
+<text x="950" y="170" text-anchor="end" class="it">final cellular</text>
+<text x="950" y="190" text-anchor="end" class="it">representation</text>
+
+<text x="305" y="416"><tspan class="bd">Gate:</tspan>  g = σ(W [h<tspan dy="4" font-size="12">expr</tspan><tspan dy="-4"> ‖ h</tspan><tspan dy="4" font-size="12">vul</tspan><tspan dy="-4">]);   h</tspan><tspan dy="4" font-size="12">fused</tspan><tspan dy="-4"> = g ⊙ h</tspan><tspan dy="4" font-size="12">expr</tspan><tspan dy="-4"> + (1 − g) ⊙ h</tspan><tspan dy="4" font-size="12">vul</tspan></text>
+<text x="305" y="444">σ: sigmoid   ‖: concatenation   ⊙: element-wise multiplication</text>
+
+<!-- cell encoder wiring -->
+<path d="M255 290 H280 V187 H310" class="lb" marker-end="url(#ab)"/>
+<path d="M280 290 V315 H310" class="lb" marker-end="url(#ab)"/>
+<circle cx="280" cy="290" r="4" fill="#1f5fa8"/>
+<path d="M580 187 H610 V225 H640" class="lb" marker-end="url(#ab)"/>
+<path d="M580 315 H610 V280 H640" class="lb" marker-end="url(#ab)"/>
+<path d="M810 251 H840" class="lb" marker-end="url(#ab)"/>
+
+<!-- drug encoder group -->
+<rect x="290" y="490" width="670" height="290" rx="10" class="grpD"/>
+<text x="305" y="515" class="bd" style="fill:#b85400">Adaptive context gated drug encoder</text>
+
+<rect x="310" y="530" width="290" height="64" rx="6" class="bx"/>
+<text x="455" y="556" class="c"><tspan class="bd">Local branch:</tspan> gated MLP on</text>
+<text x="455" y="578" class="c">individual perturbation scores</text>
+
+<rect x="310" y="610" width="290" height="64" rx="6" class="bx"/>
+<text x="455" y="636" class="c"><tspan class="bd">Global branch:</tspan> full CTS profile</text>
+<text x="455" y="658" class="c">modulates gene-level features</text>
+
+<rect x="310" y="690" width="290" height="72" rx="6" class="bx"/>
+<text x="455" y="718" class="c"><tspan class="bd">Feature analyzer</tspan> (full CTS</text>
+<text x="455" y="742" class="c">vector) → softmax → w<tspan dy="4" font-size="12">L</tspan><tspan dy="-4">, w</tspan><tspan dy="4" font-size="12">G</tspan></text>
+
+<rect x="650" y="580" width="290" height="130" rx="6" class="bx"/>
+<text x="795" y="610" class="c bd">Adaptive fusion</text>
+<text x="795" y="645" class="c">h<tspan dy="4" font-size="12">drug</tspan><tspan dy="-4"> = w</tspan><tspan dy="4" font-size="12">L</tspan><tspan dy="-4">·h</tspan><tspan dy="4" font-size="12">local</tspan><tspan dy="-4"> + w</tspan><tspan dy="4" font-size="12">G</tspan><tspan dy="-4">·h</tspan><tspan dy="4" font-size="12">global</tspan></text>
+<text x="795" y="682" class="c">w<tspan dy="4" font-size="12">L</tspan><tspan dy="-4"> + w</tspan><tspan dy="4" font-size="12">G</tspan><tspan dy="-4"> = 1 (softmax weights)</tspan></text>
+<text x="650" y="740" class="it">learned drug representation h<tspan dy="4" font-size="12">drug</tspan></text>
+
+<!-- drug encoder wiring -->
+<path d="M255 610 H280 V562 H310" class="lo" marker-end="url(#ao)"/>
+<path d="M280 610 V642 H310" class="lo" marker-end="url(#ao)"/>
+<path d="M280 642 V726 H310" class="lo" marker-end="url(#ao)"/>
+<circle cx="280" cy="610" r="4" fill="#b85400"/>
+<circle cx="280" cy="642" r="4" fill="#b85400"/>
+<path d="M600 562 H625 V615 H650" class="lo" marker-end="url(#ao)"/>
+<path d="M600 642 H650" class="lo" marker-end="url(#ao)"/>
+<path d="M600 726 H625 V680 H650" class="lo" marker-end="url(#ao)"/>
+
+<!-- interaction module -->
+<rect x="1000" y="215" width="250" height="420" rx="10" class="grpI"/>
+<text x="1125" y="240" class="c bd" style="fill:#5b3f9a">Dual stream cascaded</text>
+<text x="1125" y="261" class="c bd" style="fill:#5b3f9a">interaction module (see B)</text>
+
+<rect x="1015" y="285" width="220" height="110" rx="6" class="bc"/>
+<text x="1125" y="310" class="c">Cross-attention →</text>
+<text x="1125" y="331" class="c">self-attention</text>
+<text x="1125" y="359" class="c bd">Drug-conditioned</text>
+<text x="1125" y="380" class="c bd">cell embeddings</text>
+
+<rect x="1015" y="505" width="220" height="110" rx="6" class="bo"/>
+<text x="1125" y="530" class="c">Cross-attention →</text>
+<text x="1125" y="551" class="c">self-attention</text>
+<text x="1125" y="579" class="c bd">Cell-conditioned</text>
+<text x="1125" y="600" class="c bd">drug embeddings</text>
+
+<!-- encoder outputs into module -->
+<path d="M945 251 H975 V320 H1015" class="lb" marker-end="url(#ab)"/>
+<path d="M975 320 V540 H1015" class="lb" marker-end="url(#ab)"/>
+<circle cx="975" cy="320" r="4" fill="#1f5fa8"/>
+<path d="M940 645 H988 V580 H1015" class="lo" marker-end="url(#ao)"/>
+<path d="M988 580 V360 H1015" class="lo" marker-end="url(#ao)"/>
+<circle cx="988" cy="580" r="4" fill="#b85400"/>
+
+<!-- bypass paths -->
+<path d="M145 240 V100 H1030" class="lb" marker-end="url(#ab)"/>
+<text x="600" y="93" class="c it" style="fill:#1f5fa8">baseline expression bypasses the interaction module</text>
+<rect x="1030" y="70" width="200" height="60" rx="6" class="bc"/>
+<text x="1130" y="95" class="c bd">Small network</text>
+<text x="1130" y="116" class="c">(expression bypass)</text>
+
+<path d="M145 660 V805 H1030" class="lo" marker-end="url(#ao)"/>
+<text x="600" y="827" class="c it" style="fill:#b85400">CTS vector bypasses the interaction module</text>
+<rect x="1030" y="775" width="200" height="60" rx="6" class="bo"/>
+<text x="1130" y="800" class="c bd">Small network</text>
+<text x="1130" y="821" class="c">(CTS bypass)</text>
+
+<!-- concatenate -->
+<rect x="1300" y="70" width="60" height="765" rx="8" class="bx" style="fill:#eee"/>
+<text x="1330" y="458" class="c bd" transform="rotate(-90 1330 452)">Concatenate the four streams</text>
+<path d="M1230 100 H1300" class="lb" marker-end="url(#ab)"/>
+<path d="M1235 340 H1300" class="lb" marker-end="url(#ab)"/>
+<path d="M1235 560 H1300" class="lo" marker-end="url(#ao)"/>
+<path d="M1230 805 H1300" class="lo" marker-end="url(#ao)"/>
+
+<!-- classifier -->
+<rect x="1400" y="400" width="160" height="105" rx="8" class="bx" style="fill:#e4f3e4"/>
+<text x="1480" y="458" class="c bd" style="font-size:18px">Classifier</text>
+<path d="M1360 452 H1400" class="lg" marker-end="url(#ag)"/>
+<path d="M1480 505 V560" class="lg" marker-end="url(#ag)"/>
+<rect x="1400" y="560" width="160" height="130" rx="8" class="bx"/>
+<text x="1480" y="584" class="c bd">Drug response</text>
+<rect x="1420" y="596" width="120" height="34" rx="17" fill="#f6d5d5" stroke="#a33"/>
+<text x="1480" y="619" class="c">Resistant</text>
+<rect x="1420" y="640" width="120" height="34" rx="17" fill="#d5ecd5" stroke="#2a7a2a"/>
+<text x="1480" y="663" class="c">Sensitive</text>
+
+<!-- legend -->
+<path d="M1395 760 H1435" class="lb"/><text x="1445" y="765">cell stream</text>
+<path d="M1395 790 H1435" class="lo"/><text x="1445" y="795">drug stream</text>
+
+<!-- ================= PANEL B ================= -->
+<rect x="15" y="865" width="770" height="607" class="frame"/>
+<text x="30" y="895" class="pt">B  Drug–cell cross-attention module</text>
+
+<rect x="30" y="940" width="170" height="90" rx="8" class="bc" style="fill:#d9e8f8"/>
+<text x="115" y="968" class="c bd">Integrated cell</text>
+<text x="115" y="990" class="c bd">features</text>
+<text x="115" y="1012" class="c">(cell encoder)</text>
+
+<rect x="30" y="1310" width="170" height="90" rx="8" class="bo" style="fill:#fbe3c8"/>
+<text x="115" y="1338" class="c bd">Drug features</text>
+<text x="115" y="1360" class="c">h<tspan dy="4" font-size="12">drug</tspan></text>
+<text x="115" y="1384" class="c">(drug encoder)</text>
+
+<rect x="255" y="950" width="170" height="110" rx="6" class="bx"/>
+<text x="340" y="990" class="c bd">Cross-attention</text>
+<text x="340" y="1014" class="c">cell attends</text>
+<text x="340" y="1036" class="c">to drug</text>
+
+<rect x="255" y="1280" width="170" height="110" rx="6" class="bx"/>
+<text x="340" y="1320" class="c bd">Cross-attention</text>
+<text x="340" y="1344" class="c">drug attends</text>
+<text x="340" y="1366" class="c">to cell</text>
+
+<path d="M200 985 H255" class="lb" marker-end="url(#ab)"/>
+<path d="M215 985 V1310 H255" class="lb" marker-end="url(#ab)"/>
+<circle cx="215" cy="985" r="4" fill="#1f5fa8"/>
+<path d="M200 1355 H255" class="lo" marker-end="url(#ao)"/>
+<path d="M232 1355 V1030 H255" class="lo" marker-end="url(#ao)"/>
+<circle cx="232" cy="1355" r="4" fill="#b85400"/>
+
+<rect x="455" y="965" width="120" height="80" rx="6" class="bx"/>
+<text x="515" y="1010" class="c bd">Self-attention</text>
+<rect x="455" y="1295" width="120" height="80" rx="6" class="bx"/>
+<text x="515" y="1340" class="c bd">Self-attention</text>
+
+<path d="M425 1005 H455" class="lb" marker-end="url(#ab)"/>
+<path d="M575 1005 H605" class="lb" marker-end="url(#ab)"/>
+<path d="M425 1335 H455" class="lo" marker-end="url(#ao)"/>
+<path d="M575 1335 H605" class="lo" marker-end="url(#ao)"/>
+
+<rect x="605" y="955" width="165" height="100" rx="8" class="bc" style="fill:#d9e8f8"/>
+<text x="687" y="1000" class="c bd">Drug-conditioned</text>
+<text x="687" y="1022" class="c bd">cell embeddings</text>
+
+<rect x="605" y="1285" width="165" height="100" rx="8" class="bo" style="fill:#fbe3c8"/>
+<text x="687" y="1330" class="c bd">Cell-conditioned</text>
+<text x="687" y="1352" class="c bd">drug embeddings</text>
+
+<text x="262" y="1165" class="it">Two parallel cross-attention directions;</text>
+<text x="262" y="1189" class="it">each output passes through its own self-attention.</text>
+
+<!-- ================= PANEL C ================= -->
+<rect x="800" y="865" width="785" height="607" class="frame"/>
+<text x="815" y="895" class="pt">C  Transformer encoder in the vulnerability prediction module</text>
+
+<rect x="820" y="925" width="155" height="90" rx="8" class="bc" style="fill:#d9e8f8"/>
+<text x="897" y="950" class="c">Standardized</text>
+<text x="897" y="972" class="c">expression</text>
+<text x="897" y="994" class="c">profile</text>
+
+<rect x="1010" y="925" width="155" height="90" rx="6" class="bx"/>
+<text x="1087" y="964" class="c">Projection into</text>
+<text x="1087" y="986" class="c">gene tokens</text>
+
+<circle cx="1210" cy="970" r="15" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M1201 970 H1219 M1210 961 V979" class="lg"/>
+
+<rect x="1255" y="925" width="160" height="90" rx="6" class="bx" style="fill:#f0ecf8"/>
+<text x="1335" y="964" class="c bd">Transformer</text>
+<text x="1335" y="986" class="c bd">encoder</text>
+
+<rect x="1450" y="925" width="120" height="90" rx="6" class="bx"/>
+<text x="1510" y="950" class="c">Hidden</text>
+<text x="1510" y="972" class="c">gene-level</text>
+<text x="1510" y="994" class="c">states</text>
+
+<path d="M975 970 H1010" class="lg" marker-end="url(#ag)"/>
+<path d="M1165 970 H1195" class="lg" marker-end="url(#ag)"/>
+<path d="M1225 970 H1255" class="lg" marker-end="url(#ag)"/>
+<path d="M1415 970 H1450" class="lg" marker-end="url(#ag)"/>
+
+<rect x="1135" y="1050" width="150" height="60" rx="6" class="bx"/>
+<text x="1210" y="1075" class="c">Gene-position</text>
+<text x="1210" y="1097" class="c">embeddings</text>
+<path d="M1210 1050 V985" class="lg" marker-end="url(#ag)"/>
+
+<path d="M1510 1015 V1160" class="lg" marker-end="url(#ag)"/>
+<rect x="1300" y="1050" width="180" height="60" rx="6" class="bc" style="stroke-dasharray:5 3"/>
+<text x="1390" y="1075" class="c bd">Retained as h<tspan dy="4" font-size="12">vul</tspan></text>
+<text x="1390" y="1097" class="c">(to gate in A)</text>
+<path d="M1510 1080 H1480" class="lb" stroke-dasharray="5 3" marker-end="url(#ab)"/>
+<circle cx="1510" cy="1080" r="4" fill="#1f5fa8"/>
+
+<rect x="1445" y="1160" width="130" height="70" rx="6" class="bx"/>
+<text x="1510" y="1190" class="c bd">Shared</text>
+<text x="1510" y="1212" class="c bd">head</text>
+
+<rect x="1190" y="1160" width="210" height="70" rx="6" class="bx"/>
+<text x="1295" y="1190" class="c">Predicted CRISPR-Cas9</text>
+<text x="1295" y="1212" class="c">gene effect scores</text>
+
+<rect x="830" y="1160" width="310" height="70" rx="6" class="bx" style="fill:#fff6d6"/>
+<text x="985" y="1190" class="c bd">Pretraining loss:</text>
+<text x="985" y="1212" class="c">MSE + Pearson correlation loss</text>
+
+<rect x="830" y="1290" width="310" height="70" rx="6" class="bx" style="fill:#eee"/>
+<text x="985" y="1320" class="c">DepMap CRISPR-Cas9 gene</text>
+<text x="985" y="1342" class="c">effect scores (targets)</text>
+
+<path d="M1445 1195 H1400" class="lg" marker-end="url(#ag)"/>
+<path d="M1190 1195 H1140" class="lg" marker-end="url(#ag)"/>
+<path d="M985 1290 V1230" class="lg" marker-end="url(#ag)"/>
+
+<text x="830" y="1410" class="it">CRISPR dependency scores are pretraining targets only — they are not</text>
+<text x="830" y="1434" class="it">model inputs during downstream training or inference.</text>
+</svg>

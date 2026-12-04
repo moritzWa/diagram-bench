@@ -1,0 +1,114 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Blockchain-Cyber-Physical Systems (BCPSs) use sensor-generated IoT events to update ledger representations of physical assets. Authenticating individual reports does not by itself establish an admissible trajectory from the canonical predecessor or authenticate a selected historical interval. We formulate Verifiable State-Evolution Integrity (VSEI): accepted states must be reachable through ordered, device-bound, policy-compliant trajectories. HeRZ realizes this requirement through a BCPS-specific relation combining event authentication, physical guards, deterministic updates, and temporal linkage. Recursive folding preserves the relation in a fixed-width incremental proof state, while a KZG/Groth16 Decider exposes the interval boundaries. A stateful EVM wrapper atomically consumes the canonical predecessor for forward settlement and verifies retained intervals between anchored checkpoints without publishing intermediate event records. The implementation supports both paths, producing 384-byte compressed proofs and 1156-byte settlement calldata. Mean complete online peak memory remains 27.92–28.68 GiB over 100–2000 events. At 2000 events, HeRZ reduces peak memory by 34.1% relative to the equivalent stateful FlatZK baseline, at 3.63 times its online time. Layered tests and anchored audits validate the implemented state semantics. One parameter set and deployed verifier accept different interval lengths, supporting incremental construction and selective historical auditing within a fixed protocol version. HeRZ thus provides an executable path from authenticated sensor events to canonically settled and retrospectively auditable asset histories.
+
+## Caption of the target figure
+
+The system architecture of HeRZ. Decider proof generation runs at the secure edge; only verification and state settlement execute on-chain.
+
+## S12: 3.4. Architecture Overview
+
+The HeRZ architecture addresses the batch-wide memory growth associated with monolithic proofs by using folding schemes over Relaxed Rank-1 Constraint Systems (Relaxed R1CSs). Rather than generating and verifying a complete proof at each step, the prover incrementally aggregates state-transition instances into a fixed-width accumulator. This design bounds incremental prover memory, although total folding time still grows with the number of events.
+
+As illustrated in Figure 2 , the data processing pipeline operates across three hierarchical layers: Level 0: Event Authentication (Sensor/SE): Raw signals are digitized into E t and authenticated over the complete event context by the secure element. Level 1: Step Evaluation and Cycle Folding (Secure Edge Prover): The per-asset gateway evaluates the witness-dependent step relation and folds the resulting transition into the running accumulator. CycleFold [ 31 ] delegates non-native scalar multiplications to the secondary curve. Only folded/public state is released outside the protected proving boundary. Level 2: Decider Proof, Finality, and Audit (Edge/Chain): The accumulated instance is compressed into a succinct boundary-to-boundary proof and forwarded, potentially through untrusted relays, to the verifier. A state-advancing invocation atomically replaces the asset’s canonical five-field state; a read-only invocation can instead validate an interval whose boundaries are anchored historical checkpoints.
+
+Level 0: Event Authentication (Sensor/SE): Raw signals are digitized into E t and authenticated over the complete event context by the secure element.
+
+Level 1: Step Evaluation and Cycle Folding (Secure Edge Prover): The per-asset gateway evaluates the witness-dependent step relation and folds the resulting transition into the running accumulator. CycleFold [ 31 ] delegates non-native scalar multiplications to the secondary curve. Only folded/public state is released outside the protected proving boundary.
+
+Level 2: Decider Proof, Finality, and Audit (Edge/Chain): The accumulated instance is compressed into a succinct boundary-to-boundary proof and forwarded, potentially through untrusted relays, to the verifier. A state-advancing invocation atomically replaces the asset’s canonical five-field state; a read-only invocation can instead validate an interval whose boundaries are anchored historical checkpoints.
+
+## S19: 4.1.3. Identity-Binding Constraints
+
+The first constraint class establishes cryptographic binding between the physical data and the originating device. HeRZ employs a symmetric Poseidon-based authentication tag as defined in Equation ( 7 ). The circuit first reconstructs the registered device identity anchor from the private device secret (8) p k ^ dev = H P ( s k dev ) = ! p k dev
+
+It then computes (9) σ ^ t = H P ( d auth , s k dev , p k dev , q t + 1 , Δ t , V t , η t , τ t , r t ) and enforces the equality constraint (10) σ ^ t = ! σ t where σ t is the claimed authentication tag provided as a witness input, and = ! denotes an R1CS enforcement (i.e., the constraint system becomes unsatisfiable if violated). The public IVC state carries the same p k dev value across all steps, and the wrapper contract checks that this anchor has been registered on-chain before accepting the proof.
+
+Thus, a satisfying step opens the registered anchor and reproduces the acquisition tag using the same secret and event fields. Those fields are also consumed by the physical guards, deterministic update, and history commitment. This shared-variable binding carries the authenticated acquisition record through the entire transition, under the trust model in Section 3.1 .
+
+Algorithm 1 provides an integrated view of the complete step relation; its physical-guard and deterministic-update components are detailed next.
+
+## S30: 4.2.3. CycleFold: Efficient Non-Native Arithmetic
+
+A critical implementation challenge arises from the fact that the commitment scheme operates over elliptic curve groups, where scalar multiplications involve non-native field arithmetic when verified inside the circuit. CycleFold [ 31 ] addresses this by delegating the scalar multiplication verification to a secondary elliptic curve.
+
+HeRZ instantiates the cycle of curves as follows: Primary curve: BN254 ( G 1 ), whose scalar field F p hosts the step circuit C step . Secondary curve: Grumpkin, whose base field equals the BN254 scalar field, enabling efficient cross-curve verification.
+
+Primary curve: BN254 ( G 1 ), whose scalar field F p hosts the step circuit C step .
+
+Secondary curve: Grumpkin, whose base field equals the BN254 scalar field, enabling efficient cross-curve verification.
+
+## S32: 4.2.4. Incremental Folding Loop
+
+The HeRZ folding loop iterates over N time steps. Let the batch’s initial state be (25) ( U 0 , W 0 , z 0 ) = ( U init , W init , ( acc 0 , H 0 , p k dev , q 0 , τ ¯ 0 ) ) where U init and W init denote the initial accumulated Relaxed R1CS instance and its corresponding witness state. For each step t = 1 , … , N , the edge event induces a fresh constrained instance I t for the relation in ( 1 ). Folding then applies a challenge-dependent aggregation map: (26) I t = ( u t , w t ) ← R 1 CS C step , z t − 1 , E t , ω t , z t , ( U t , W t ) ← Fold ρ t ( U t − 1 , W t − 1 ) , I t , where ρ t is transcript-derived and I t is satisfiable only when the step relation accepts. Here, w t is the R1CS witness paired with instance u t , whereas ω t is the BCPS auxiliary witness used to synthesize that pair. The concrete Nova/Sonobe interface retains the running pair ( U N , W N ) and the incoming pair ( u N , w N ) ; the Decider checks their final challenge-dependent fold. Thus, public instances ( U N , u N ) , final state z N , and the committed private witnesses encode the N validated transitions.
+
+At each iteration, the prover: Synthesizes the step circuit C step with ( E t , ω t ) , producing an incoming R1CS pair I t = ( u t , w t ) . Folds ( U t − 1 , W t − 1 ) with ( u t , w t ) using the protocol of Section 4.2.2 , yielding ( U t , W t ) .
+
+Synthesizes the step circuit C step with ( E t , ω t ) , producing an incoming R1CS pair I t = ( u t , w t ) .
+
+Folds ( U t − 1 , W t − 1 ) with ( u t , w t ) using the protocol of Section 4.2.2 , yielding ( U t , W t ) .
+
+This recurrence gives HeRZ its academic object of proof: the accumulator is a compressed certificate of reachability in the physical-state machine, not only a compressed record of many circuit executions.
+
+(Constant Memory) . The memory footprint of the Nova accumulator ( U t , W t ) is O ( | C step | ) regardless of the number of folded steps N. This is in contrast to monolithic batch approaches where the circuit size grows as O ( N · | C step | ) .
+
+After processing all N events, the Decider input comprises the step count N , boundary states ( z 0 , z N ) , running relaxed pair ( U N , W N ) , and incoming pair ( u N , w N ) . Here, z N = ( acc N , H N , p k dev , q 0 + N , τ ¯ N ) . Only U N and u N are public instance data; W N and w N remain private and are linked through polynomial commitments and openings.
+
+## S37: 4.3.4. HeRZ Proof Compression via Groth16
+
+After N folding steps, the HeRZ accumulator contains the full Relaxed R1CS state, which cannot be directly submitted on-chain because the witness is private and raw verification costs O ( | C step | ) . HeRZ addresses this through a proof compression step: it applies a Groth16 [ 40 ] proving system to generate a constant-size SNARK that attests to the correctness of the entire folding history.
+
+HeRZ constructs an augmented Decider circuit C dec that verifies the Nova folding relation, the consistency of the accumulated Relaxed R1CS instance, and the CycleFold cross-curve checks. The circuit size is independent of the number of folded steps N , although it is larger than the step circuit. Thus, constant-size verification should not be read as constant-cost proving; folding and final Decider proving still occur off-chain. The Groth16 prover compresses this fixed Decider circuit into π HeRZ = ( π A , π B , π C ) ∈ G 1 × G 2 × G 1 , whose size is independent of N . The serialized HeRZ Decider object additionally carries two KZG opening records (including their evaluations), the final cross-term commitment T ¯ , the folding challenge ρ , and the two opening challenges χ W , χ E . Accordingly, (30) Π HeRZ = ( π HeRZ , π W KZG , v W , π E KZG , v E , T ¯ , ρ , χ W , χ E ) , where the concrete encoding follows the Sonobe Decider proof structure. The constraint counts and serialized object size are reported in Section 6 .
+
+The public inputs to the HeRZ Decider circuit encode the complete RWA attestation. In the notation below, ( z 0 , z N ) are the local boundaries of the selected interval: (31) pub HeRZ = ( H ( vp ) , N , z 0 , z N ︸ HeRZ state attestation , limbs ( W ¯ ) , limbs ( E ¯ ) ︸ accumulator commitments , χ W , χ E , v W , v E ︸ KZG challenges/evals , limbs ( T ¯ ) ︸ cross-term ) .
+
+Here, the state attestation fields represent physical quantities: N : number of verified measurement periods. z 0 = ( acc 0 , H 0 , p k dev , q 0 , τ ¯ 0 ) : canonical asset state at the start of this settlement batch. z N = ( acc N , H N , p k dev , q 0 + N , τ ¯ N ) : final state, encoding cumulative output, tamper-evident history, unchanged identity, and advanced sequence/time. H ( vp ) : commitment to additional verification parameters (e.g., circuit-specific public parameters).
+
+N : number of verified measurement periods.
+
+z 0 = ( acc 0 , H 0 , p k dev , q 0 , τ ¯ 0 ) : canonical asset state at the start of this settlement batch.
+
+z N = ( acc N , H N , p k dev , q 0 + N , τ ¯ N ) : final state, encoding cumulative output, tamper-evident history, unchanged identity, and advanced sequence/time.
+
+H ( vp ) : commitment to additional verification parameters (e.g., circuit-specific public parameters).
+
+The remaining fields are cryptographic inputs used to verify the Nova accumulator.
+
+The limbs ( · ) function decomposes elliptic curve point coordinates into 5 limbs of 55 bits each, ensuring compatibility with the BN254 scalar field: (32) limbs ( x ) = ( x 0 , x 1 , x 2 , x 3 , x 4 ) , x = ∑ i = 0 4 x i · 2 55 i .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Several edge devices (sensors, chips, data sources) each produce atomic instances, and edge aggregators gather many of them into a single folding stage.
+- Each digitized, tagged, encrypted event passes through a looping circuit doing Poseidon hashing then tag validation; only constraint witnesses and step instances reach folding.
+- Continuous instance folding feeds the primary curve (native field) and hands non-native scalar multiplications to the secondary curve, whose result loops back into the folding.
+- The folded result goes to a decider that makes KZG commitments and openings, then Groth16 SNARK compression; this stage runs off-chain at the edge.
+- Only the final proof reaches the blockchain, where a smart contract performs proof verification alongside the chain of blocks.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="997" viewBox="0 0 1600 997">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 997 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

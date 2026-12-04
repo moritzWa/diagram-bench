@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Traditional recommendation systems rely on latent (dense) representations, making them difficult to interpret and control. We propose the Controllable and Content-Based Recommendations (CCBR) framework, which builds its recommendations from textual user profile representations. CCBR plugs into collaborative filtering models and introduces controllability via text bottlenecks. We show that CCBR enables text-based and multimodal interventions, allowing users to steer the model towards the directions they prefer. Different from existing controllable recommendation systems, CCBR infers the text summaries directly from item contents (images, audio or video). Across image, audio, and video datasets, we demonstrate that the proposed framework obtains competitive model performance with standard (latent-representation) models while providing controllable model summaries via text. The model also outperforms TEARS, a recent baseline for controllable recommendation systems. Through systematic interventions, we demonstrate the efficacy of the steering mechanism.
+
+## Caption of the target figure
+
+Figure 1: Overview of the CCBR pipeline. 1) Item-level content (images, audio, or video) is first verbalized into natural-language descriptions by a multimodal language model, and a language model then aggregates each user’s interacted items into a textual preference profile. 2) The profile is mapped to a dense representation through a trainable text encoder and a linear projection head. 3) This text-side representation is aligned with the user representation produced by a frozen collaborative filtering backbone, whose decoder is reused to score candidate items.
+
+## S6: 3 Methodology
+
+We introduce CCBR, a recommendation framework that enables controllability of a collaborative filtering model. In this framework, user preferences are represented as natural-language profiles derived from the content of items that the user interacted with. Unlike prior LLM-based recommendation systems Bao et al. (2023) ; Liao et al. (2024) , that incorporate items via item identifiers, CCBR enables the creation of user summaries through multimodal content ingestion. Specifically, CCBR generates user profiles from item content (images, audio, or video) and uses the LLM as a summarization engine over the item summaries. The resulting text profile serves as a human-readable, editable representation of user taste, while final scoring is performed by a collaborative filtering (CF) backbone that is aligned with the text representation during training. The overall pipeline is given in Figure 1 .
+
+## S8: (2) Text encoding with tag-supervised pretraining.
+
+We encode the natural-language user profile with BGE-M3 Chen et al. (2024) , producing a text representation \mathbf{z}_{\text{text}}\in\mathbb{R}^{1024} . While general-purpose text encoders capture broad semantic similarity, they are not optimized for the recommendation domain: two summaries that read alike at the surface level may correspond to very different taste profiles, and conversely, summaries phrased differently may describe the same underlying preferences. Dataset-specific tags, movie genres, product categories and colors, music tags, provide a compact and human-interpretable view of user taste that is directly tied to the catalog the CF backbone scores over. Supervising the text encoder with tag distributions therefore serves two purposes: (i) it grounds the textual representation in the same content vocabulary used to evaluate controllability in Section 4.3 , ensuring that lexical edits to the profile translate into meaningful shifts along interpretable axes, and (ii) it injects a recommendation-aware inductive bias into the encoder prior to CF alignment, allowing the subsequent alignment stage to start from representations whose geometry already reflects item-content structure rather than generic textual similarity. We train the text encoder in two stages.
+
+In the first stage , we leverage dataset-specific tag annotations available for each item. For each user, we construct a target tag distribution \mathbf{p}_{\text{tag}}\in\Delta^{n_{\text{tags}}} by aggregating the tags of items in their interaction history and normalizing to a valid probability distribution. A linear head projects the text embedding to a predicted tag distribution,
+
+and the encoder is trained to match the target distribution under the squared Hellinger distance Hellinger (1909) ,
+
+To further bridge the gap between the textual representation and the collaborative signal, we introduce a stochastic embedding-substitution mechanism at this stage. At each training step, with equal probability, we either feed the [CLS] token embedding of the textual profile into the linear tag head, or replace it with the user’s item embedding average obtained from a pretrained and frozen matrix factorization (MF) model similar to Tennenholtz et al. (2024) . This stochastic mixing trains a single tag head to be compatible with both representations, which yields two complementary inference modes. When recommendations are made for a user with a known interaction history, the MF-derived embedding can be used at inference to exploit collaborative signals and achieve higher recommendation accuracy. When no interaction history is available, a cold-start user, an edited summary, or a purely text-driven query, the same head decodes directly from the [CLS] embedding of the textual profile, allowing the system to operate in a fully content-grounded regime without relying on any prior interaction. We would like to mention that we have also experimented with using a text LLM to obtain a text-encoding of the user profile. We present the recommendation results from this system in Appendix D .
+
+## S9: (3) Collaborative Filtering alignment and scoring.
+
+CCBR is agnostic to the choice of collaborative filtering backbone; we instantiate it with EASE, EDLAE-Full Rank (FR), EDLAE-Low Rank (LR), Linear-DAE, Multi-DAE, Multi-VAE, and MacridVAE, spanning linear item-item, denoising, and variational families. Item-item models are factorized by Singular Value Decomposition (SVD) to create an encoder-decoder architecture. The Collaborative filtering model that we use as a backbone is trained on user-item interactions in the standard way, and we align the text representation from Stage 2) with the collaborative filtering user latent via an InfoNCE van den Oord et al. (2018) objective: for each user, \mathbf{z^{\prime}}_{\text{text}} and \mathbf{z}_{\text{collab}} form the positive pair, and all other users’ collaborative latents in the batch serve as negatives. The CF decoder is copied and finetuned for the text branch in this stage. Stage-wise optimization settings are summarized in Appendix A.1 , and detailed definitions of \mathcal{L}_{\text{align}} , \mathcal{L}_{\text{rec}} are provided in Appendix A.2 .
+
+## S29: A.2 Training Objectives
+
+We now formalize the losses used in each training stage. Let \mathbf{x}\in\{0,1\}^{|\mathcal{I}|} denote a user’s binary interaction vector over the item set \mathcal{I} , and let \hat{\mathbf{x}} denote the reconstruction logits produced by the CF decoder of the text branch. Let \mathbf{z^{\prime}}_{\text{text}} denote the projected text latent and \mathbf{z}_{\text{collab}} the user latent of the frozen CF backbone, both in \mathbb{R}^{d} , where d is the latent dimensionality of the backbone (Appendix A.3 ).
+
+Tag loss. \mathcal{L}_{\text{tag}} is the squared Hellinger distance between the predicted and target tag distributions \hat{\mathbf{p}}_{\text{tag}} and \mathbf{p}_{\text{tag}} , as defined in Section 3 .
+
+Alignment loss. For a batch of B users, the InfoNCE objective with temperature \tau is
+
+For non-VAE backbones (EASE, EDLAE-LR, EDLAE-FR, Linear-DAE, Multi-DAE), both latents are \ell_{2} -normalized, \tilde{\mathbf{z}}=\mathbf{z}/\|\mathbf{z}\|_{2} , and \mathcal{L}_{\text{align}}=\mathcal{L}_{\text{InfoNCE}} . For VAE-based backbones (Multi-VAE, MacridVAE), we omit the normalization, \tilde{\mathbf{z}}=\mathbf{z} , and additionally match the latent norms with a Smooth-L1 term:
+
+Reconstruction loss. For EASE, EDLAE-LR, and EDLAE-FR, we use a normalized MSE loss between the decoder logits and the interaction vector:
+
+For the remaining backbones (Linear-DAE, Multi-DAE, Multi-VAE, and MacridVAE), we use the multinomial log-likelihood:
+
+Stage 1. The text encoder and linear heads are trained with the tag loss alone, \mathcal{L}_{\text{stage 1}}=\mathcal{L}_{\text{tag}} .
+
+Stage 2. The tag loss is down-weighted by a factor of 10 , and the alignment and reconstruction losses are added with weights \alpha_{2} and \alpha_{3} :
+
+where \mathcal{L}_{\text{rec}} is \mathcal{L}_{\text{nMSE}} for EASE, EDLAE-LR, and EDLAE-FR and \mathcal{L}_{\text{mult}} otherwise.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same user-item interaction data feeds the frozen collaborative-filtering encoder and is the target the text branch's decoder must reconstruct; final recommendations come from that decoder.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="576" viewBox="0 0 1600 576">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 576 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

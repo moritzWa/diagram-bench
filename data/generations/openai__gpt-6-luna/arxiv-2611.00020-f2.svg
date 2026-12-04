@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="726" viewBox="0 0 1600 726">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#344454"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2878a5"/>
+    </marker>
+    <marker id="orangeArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#bd6a27"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #202c38; }
+      .small { font-size: 16px; }
+      .body { font-size: 18px; }
+      .head { font-size: 20px; font-weight: 700; }
+      .section { font-size: 23px; font-weight: 700; }
+      .box { stroke-width: 2; }
+      .edge { fill: none; stroke: #344454; stroke-width: 2.2; marker-end: url(#arrow); }
+      .feedback { fill: none; stroke: #2878a5; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .belief { fill: none; stroke: #bd6a27; stroke-width: 2.5; marker-end: url(#orangeArrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="726" fill="#ffffff"/>
+
+  <text x="42" y="42" class="section">TRACE-CBM · concept-space activity forecasting</text>
+
+  <!-- Observed concepts and normalization -->
+  <rect x="34" y="76" width="210" height="145" rx="14" fill="#f4f7fa" stroke="#9aaaba" class="box"/>
+  <text x="139" y="105" text-anchor="middle" class="head">Observed windows</text>
+  <text x="139" y="135" text-anchor="middle" class="body">x₁ … x<tspan baseline-shift="sub" font-size="13">T</tspan></text>
+  <text x="139" y="165" text-anchor="middle" class="small">video windows → embeddings</text>
+  <text x="139" y="192" text-anchor="middle" class="small">named concept scores cₜ ∈ ℝᶜ</text>
+
+  <path d="M244 148 H278" class="edge"/>
+  <rect x="280" y="76" width="230" height="145" rx="14" fill="#eaf4fb" stroke="#5e9fc2" class="box"/>
+  <text x="395" y="105" text-anchor="middle" class="head">Normalize concepts</text>
+  <text x="395" y="137" text-anchor="middle" class="body">rₜ = σ(s ⊙ (cₜ − τ))</text>
+  <text x="395" y="169" text-anchor="middle" class="small">per-concept threshold τ</text>
+  <text x="395" y="194" text-anchor="middle" class="small">positive scale s · states in (0,1)</text>
+
+  <!-- Shared refinement -->
+  <path d="M510 148 H543" class="edge"/>
+  <rect x="545" y="76" width="240" height="145" rx="14" fill="#eaf4fb" stroke="#5e9fc2" class="box"/>
+  <text x="665" y="105" text-anchor="middle" class="head">Shared refinement</text>
+  <text x="665" y="135" text-anchor="middle" class="body">Gshared</text>
+  <text x="665" y="164" text-anchor="middle" class="small">sparse spatio-temporal</text>
+  <text x="665" y="190" text-anchor="middle" class="small">concept graph → rˢʰᵃʳᵉᵈ₁:ₜ</text>
+
+  <!-- Graph detail -->
+  <rect x="34" y="257" width="751" height="397" rx="16" fill="#fbfcfd" stroke="#c6d0d9" stroke-width="2"/>
+  <text x="60" y="293" class="head">Graph module · one message-passing layer (l = 1)</text>
+  <text x="60" y="322" class="small">Node (t,j) = named concept j at window t; same local relation patterns at every window</text>
+
+  <!-- graph nodes -->
+  <g stroke="#5789a8" stroke-width="2" fill="#eaf4fb">
+    <circle cx="182" cy="392" r="31"/><circle cx="310" cy="392" r="31"/><circle cx="438" cy="392" r="31"/>
+    <circle cx="182" cy="500" r="31"/><circle cx="310" cy="500" r="31"/><circle cx="438" cy="500" r="31"/>
+  </g>
+  <g font-size="16" text-anchor="middle">
+    <text x="182" y="398">j₁</text><text x="310" y="398">j₂</text><text x="438" y="398">j₃</text>
+    <text x="182" y="506">j₁</text><text x="310" y="506">j₂</text><text x="438" y="506">j₃</text>
+  </g>
+  <text x="66" y="399" class="small">t−1</text><text x="66" y="507" class="small">t</text>
+  <g fill="none" stroke="#738392" stroke-width="2">
+    <path d="M213 392 H279"/><path d="M341 392 H407"/>
+    <path d="M213 500 H279"/><path d="M341 500 H407"/>
+    <path d="M182 423 V469"/><path d="M310 423 V469"/><path d="M438 423 V469"/>
+    <path d="M204 414 L288 478"/><path d="M332 414 L416 478"/>
+    <path d="M416 414 L332 478"/>
+  </g>
+  <text x="470" y="385" class="small">same-time: Aₛₐₘₑ</text>
+  <text x="470" y="416" class="small">self-temporal: aₛₑₗf</text>
+  <text x="470" y="447" class="small">cross-temporal: A꜀ᵣₒₛₛ</text>
+  <text x="470" y="478" class="small">temporal links only t−1 → t</text>
+  <text x="470" y="509" class="small">top-q pruning on messages;</text>
+  <text x="470" y="534" class="small">identity path unpruned</text>
+
+  <rect x="62" y="558" width="694" height="70" rx="10" fill="#f1f5f8" stroke="#d1dae1"/>
+  <text x="79" y="586" class="small">rₜ = σ(logit(uₜ) + λ ⊙ [same-time + self-temporal + cross-temporal messages])</text>
+  <text x="79" y="612" class="small">Identity path preserved · additive relational messages are sparsified</text>
+
+  <!-- Activity pathway -->
+  <path d="M785 143 H824" class="edge"/>
+  <rect x="826" y="76" width="226" height="145" rx="14" fill="#f1effa" stroke="#9384bd" class="box"/>
+  <text x="939" y="105" text-anchor="middle" class="head">Recognition graph</text>
+  <text x="939" y="135" text-anchor="middle" class="body">Gact at h = 0</text>
+  <text x="939" y="164" text-anchor="middle" class="small">refines current-activity</text>
+  <text x="939" y="190" text-anchor="middle" class="small">concept state</text>
+
+  <path d="M1052 148 H1087" class="edge"/>
+  <rect x="1089" y="76" width="202" height="145" rx="14" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1190" y="105" text-anchor="middle" class="head">Shared activity head</text>
+  <text x="1190" y="137" text-anchor="middle" class="body">softmax(Wr + b)</text>
+  <text x="1190" y="169" text-anchor="middle" class="small">same linear predictor</text>
+  <text x="1190" y="194" text-anchor="middle" class="small">observed and forecast</text>
+
+  <path d="M1291 148 H1322" class="edge"/>
+  <rect x="1324" y="76" width="242" height="145" rx="14" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1445" y="105" text-anchor="middle" class="head">Current activity</text>
+  <text x="1445" y="139" text-anchor="middle" class="body">ŷ<tspan baseline-shift="sub" font-size="13">T</tspan> ∈ Δᴷ</text>
+  <text x="1445" y="173" text-anchor="middle" class="small">activity belief d<tspan baseline-shift="sub" font-size="12">T</tspan><tspan baseline-shift="super" font-size="12">hist</tspan></text>
+
+  <!-- Refined observed state to forecast -->
+  <path d="M665 221 V239 H900 V258" class="edge"/>
+  <text x="785" y="249" class="small">r₁:ₜ shared initializes forecast</text>
+
+  <!-- Forecast rollout -->
+  <rect x="826" y="258" width="740" height="396" rx="16" fill="#f8fbfd" stroke="#82acc2" stroke-width="2"/>
+  <text x="852" y="294" class="head">Activity-conditioned autoregressive forecast</text>
+  <text x="852" y="323" class="small">One Gfut module, with tied weights, is reused at every future step</text>
+
+  <rect x="852" y="352" width="184" height="115" rx="12" fill="#eaf4fb" stroke="#5e9fc2" class="box"/>
+  <text x="944" y="381" text-anchor="middle" class="head">Forecast step 1</text>
+  <text x="944" y="411" text-anchor="middle" class="body">Gfut (shared weights)</text>
+  <text x="944" y="441" text-anchor="middle" class="small">concept state r̃fut<tspan baseline-shift="sub" font-size="12">T+1</tspan></text>
+
+  <path d="M1036 410 H1084" class="edge"/>
+  <rect x="1086" y="352" width="187" height="115" rx="12" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1179" y="381" text-anchor="middle" class="head">Shared head</text>
+  <text x="1179" y="412" text-anchor="middle" class="body">softmax(Wr̃ + b)</text>
+  <text x="1179" y="441" text-anchor="middle" class="small">activity belief d<tspan baseline-shift="sub" font-size="12">T+1</tspan></text>
+
+  <path d="M1273 410 H1321" class="edge"/>
+  <rect x="1323" y="352" width="213" height="115" rx="12" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1429" y="381" text-anchor="middle" class="head">Forecast activity</text>
+  <text x="1429" y="415" text-anchor="middle" class="body">ŷ<tspan baseline-shift="sub" font-size="13">T+1</tspan></text>
+  <text x="1429" y="442" text-anchor="middle" class="small">first future prediction</text>
+
+  <rect x="852" y="511" width="184" height="112" rx="12" fill="#eaf4fb" stroke="#5e9fc2" class="box"/>
+  <text x="944" y="540" text-anchor="middle" class="head">Forecast step h</text>
+  <text x="944" y="570" text-anchor="middle" class="body">same Gfut weights</text>
+  <text x="944" y="598" text-anchor="middle" class="small">updated concept state</text>
+
+  <path d="M1036 567 H1084" class="edge"/>
+  <rect x="1086" y="511" width="187" height="112" rx="12" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1179" y="540" text-anchor="middle" class="head">Shared head</text>
+  <text x="1179" y="571" text-anchor="middle" class="body">softmax(Wr̃ + b)</text>
+  <text x="1179" y="599" text-anchor="middle" class="small">belief d<tspan baseline-shift="sub" font-size="12">T+h</tspan></text>
+
+  <path d="M1273 567 H1321" class="edge"/>
+  <rect x="1323" y="511" width="213" height="112" rx="12" fill="#fff5e9" stroke="#d5a165" class="box"/>
+  <text x="1429" y="540" text-anchor="middle" class="head">Future activity</text>
+  <text x="1429" y="574" text-anchor="middle" class="body">ŷ<tspan baseline-shift="sub" font-size="13">T+h</tspan></text>
+  <text x="1429" y="602" text-anchor="middle" class="small">h = 1 … H</text>
+
+  <!-- feedback paths -->
+  <path d="M1179 467 V487 H944 V507" class="feedback"/>
+  <text x="1030" y="486" class="small" fill="#2878a5">belief conditions next concept step</text>
+  <path d="M1429 467 V490 H1548 V630 H944 V626" class="feedback"/>
+  <text x="1100" y="648" class="small" fill="#2878a5">each predicted activity belief feeds back into concepts for the next step</text>
+
+  <!-- activity-to-concept feedback -->
+  <path d="M1445 221 V238 H790 V180 H785" class="feedback"/>
+  <text x="1060" y="239" class="small" fill="#2878a5">activity-to-concept feedback · sparse bipartite Aact (K activities → C concepts)</text>
+  <text x="1060" y="261" class="small" fill="#2878a5">history-weighted feedback refines observed/forecast states; no feedback for t &lt; T</text>
+
+  <!-- intervention note -->
+  <rect x="34" y="664" width="1532" height="44" rx="10" fill="#eef4f7" stroke="#b7c8d1"/>
+  <text x="800" y="693" text-anchor="middle" class="body">Explicit inference-time interventions: edit concept values, graph edges, or activity beliefs; propagate through the same refinement and forecast operations without parameter updates.</text>
+</svg>

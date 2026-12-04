@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="584" viewBox="0 0 1600 584">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.box{stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="584" fill="#fff"/>
+<text x="30" y="36" class="b" style="font-size:24px">Point-and-Play: cue-conditioned timbre extraction and note synthesis</text>
+
+<!-- inputs -->
+<rect x="30" y="100" width="170" height="70" rx="8" fill="#eef" class="box"/>
+<text x="115" y="130" text-anchor="middle">Polyphonic mixture</text>
+<text x="115" y="154" text-anchor="middle">x<tspan dy="5" font-size="12">mix</tspan></text>
+<rect x="30" y="300" width="170" height="70" rx="8" fill="#efe" class="box"/>
+<text x="115" y="330" text-anchor="middle">Source cue</text>
+<text x="115" y="354" text-anchor="middle">(audio or text)</text>
+
+<!-- encoders -->
+<rect x="250" y="95" width="210" height="80" rx="8" fill="#fde9c8" class="box"/>
+<text x="355" y="125" text-anchor="middle">CLAP encoder</text>
+<text x="355" y="150" text-anchor="middle">fine-tuned (LoRA)</text>
+<rect x="250" y="295" width="210" height="80" rx="8" fill="#dde" class="box"/>
+<text x="355" y="325" text-anchor="middle">CLAP encoder</text>
+<text x="355" y="350" text-anchor="middle">frozen</text>
+<path class="l" d="M200,135H250"/><path class="l" d="M200,335H250"/>
+
+<!-- CGSP -->
+<rect x="540" y="70" width="400" height="360" rx="10" fill="#f6f6f6" class="box"/>
+<text x="740" y="98" text-anchor="middle" class="b">Cue-Gated Statistics Pooling (CGSP)</text>
+<rect x="560" y="115" width="360" height="75" rx="6" fill="#fff" class="box"/>
+<text x="740" y="142" text-anchor="middle">1. Cue–token gating</text>
+<text x="740" y="170" text-anchor="middle">a<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ∈ [0,1], sigmoid(W</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">h</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> , W</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">q)</tspan></text>
+<rect x="560" y="212" width="360" height="75" rx="6" fill="#fff" class="box"/>
+<text x="740" y="240" text-anchor="middle">2. Weighted statistics</text>
+<text x="740" y="268" text-anchor="middle">mean μ, std σ<tspan dy="5" font-size="12">h</tspan><tspan dy="-5"> (a</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">-weighted)</tspan></text>
+<rect x="560" y="309" width="360" height="100" rx="6" fill="#fff" class="box"/>
+<text x="740" y="337" text-anchor="middle">3. Residual fusion</text>
+<text x="740" y="363" text-anchor="middle">MLP R<tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">([μ; σ</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">]) + q/‖q‖</tspan></text>
+<text x="740" y="391" text-anchor="middle">then ℓ₂-normalize</text>
+<path class="l" d="M740,190V212"/><path class="l" d="M740,287V309"/>
+<path class="l" d="M460,135H500V152H560"/>
+<text x="470" y="118">g, H</text>
+<path class="l" d="M460,335H500V175H560" style="display:none"/>
+<path class="l" d="M460,335H520V385H560"/>
+<text x="470" y="318">q</text>
+
+<!-- timbre code -->
+<rect x="990" y="215" width="150" height="70" rx="8" fill="#dfe" class="box"/>
+<text x="1065" y="245" text-anchor="middle">Timbre code</text>
+<text x="1065" y="270" text-anchor="middle">z (512-d)</text>
+<path class="l" d="M920,360 H955 V250 H990"/>
+
+<!-- synthesizer -->
+<rect x="1190" y="150" width="380" height="200" rx="10" fill="#fde" class="box"/>
+<text x="1380" y="180" text-anchor="middle" class="b">Note synthesizer</text>
+<text x="1380" y="210" text-anchor="middle">DiT blocks with AdaLN</text>
+<text x="1380" y="238" text-anchor="middle">c = W<tspan dy="5" font-size="12">z</tspan><tspan dy="-5">z + E</tspan><tspan dy="5" font-size="12">p</tspan><tspan dy="-5">(p) + E</tspan><tspan dy="5" font-size="12">v</tspan><tspan dy="-5">(v)</tspan></text>
+<text x="1380" y="280" text-anchor="middle">→ frozen VAE decoder</text>
+<text x="1380" y="320" text-anchor="middle">→ synthesized note</text>
+<path class="l" d="M1140,250H1190"/>
+<rect x="1190" y="410" width="180" height="50" rx="8" fill="#fff" class="box"/>
+<text x="1280" y="441" text-anchor="middle">Pitch p, velocity v</text>
+<path class="l" d="M1280,410V350"/>
+
+<!-- training -->
+<rect x="250" y="490" width="690" height="60" rx="8" fill="#fff" stroke="#c33" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="595" y="516" text-anchor="middle">Training only: isolated source → frozen CLAP → t</text>
+<text x="595" y="540" text-anchor="middle">supervises z (not needed at inference)</text>
+<path d="M940,520H1065V285" stroke="#c33" stroke-width="2.5" stroke-dasharray="8 5" fill="none" marker-end="url(#a)"/>
+</svg>

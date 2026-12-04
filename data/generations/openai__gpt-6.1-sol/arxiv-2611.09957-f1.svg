@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1389" viewBox="0 0 1600 1389">
+<defs>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526477"/></marker>
+ <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#16816d"/></marker>
+ <filter id="blur"><feGaussianBlur stdDeviation="5"/></filter>
+ <g id="scene">
+  <rect width="240" height="145" rx="10" fill="#e8e3dc"/>
+  <rect x="18" y="49" width="204" height="75" rx="15" fill="#9cabb5"/>
+  <rect x="29" y="35" width="182" height="54" rx="14" fill="#b5c0c8"/>
+  <rect x="12" y="74" width="28" height="53" rx="9" fill="#8b9da9"/>
+  <rect x="200" y="74" width="28" height="53" rx="9" fill="#8b9da9"/>
+  <path d="M37 124V138M203 124V138" stroke="#5e6870" stroke-width="7"/>
+  <ellipse cx="124" cy="87" rx="52" ry="23" fill="#252b30"/>
+  <path d="M165 88Q205 96 187 70" fill="none" stroke="#252b30" stroke-width="10" stroke-linecap="round"/>
+  <path d="M86 93L62 104L115 107M132 99L166 107" fill="none" stroke="#252b30" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="74" cy="67" rx="23" ry="26" fill="#252b30"/>
+  <path d="M58 49Q39 43 51 81L64 69M86 48Q103 45 94 78L82 66" fill="#13191e"/>
+  <ellipse cx="61" cy="77" rx="18" ry="10" fill="#252b30"/>
+  <circle cx="68" cy="61" r="3" fill="#e9e0ce"/>
+  <circle cx="46" cy="75" r="4" fill="#11171c"/>
+ </g>
+ <style>
+ text{font-family:sans-serif;fill:#213246;font-size:20px}
+ .title{font-size:34px;font-weight:700}
+ .head{font-size:24px;font-weight:700}
+ .small{font-size:17px}
+ .label{font-size:18px;font-weight:700}
+ .muted{fill:#526477}
+ .bad{fill:#ba4245;font-weight:700}
+ .good{fill:#137964;font-weight:700}
+ .line{fill:none;stroke:#526477;stroke-width:2;marker-end:url(#arrow)}
+ .panel{fill:#fff;stroke:#ced7df;stroke-width:1.5}
+ </style>
+</defs>
+<rect width="1600" height="1389" fill="white"/>
+<text x="46" y="56" class="title">HALMES: early warning, targeted hallucination correction</text>
+<text x="46" y="88" class="muted">A lightweight attention-based gate turns full-stage contrastive decoding into on-demand intervention.</text>
+
+<!-- example -->
+<rect x="40" y="112" width="1520" height="300" rx="16" fill="#f6f8fb" stroke="#dce3ea"/>
+<text x="62" y="148" class="head">1  Same image, different decoding policies</text>
+<use href="#scene" x="65" y="169"/>
+<text x="65" y="339" class="label">Image I: black dog on a sofa</text>
+<text x="65" y="369" class="small muted">Query x: Describe the image.</text>
+
+<rect x="365" y="168" width="1167" height="64" rx="10" class="panel"/>
+<text x="384" y="194" class="label">Plain decoding</text>
+<text x="665" y="207" font-size="25">A black <tspan class="bad">cat</tspan> lying on a sofa.</text>
+<text x="1332" y="205" class="small bad">Wrong noun</text>
+
+<rect x="365" y="244" width="1167" height="64" rx="10" fill="#fff4f2" stroke="#e5b9b3"/>
+<text x="384" y="270" class="label">Full-stage contrastive</text>
+<text x="384" y="293" class="small muted">Intervene at every step</text>
+<text x="665" y="282" font-size="25">A <tspan class="bad">grey</tspan> dog lying on a <tspan class="bad">bench</tspan>.</text>
+<text x="1332" y="271" class="small bad">New errors in</text>
+<text x="1332" y="294" class="small bad">correct content</text>
+
+<rect x="365" y="320" width="1167" height="64" rx="10" fill="#edf8f4" stroke="#9bcdbd"/>
+<text x="384" y="347" class="label good">HALMES + contrastive</text>
+<text x="384" y="371" class="small muted">Intervene only when at risk</text>
+<text x="665" y="359" font-size="25">A black <tspan class="good">dog</tspan> lying on a sofa.</text>
+<text x="1332" y="357" class="small good">Fully correct</text>
+<path d="M311 229H341V200H363M341 229V276H363M341 276V352H363" fill="none" stroke="#8796a5" stroke-width="2"/>
+
+<!-- system -->
+<text x="46" y="458" class="head">2  Plug-and-play inference module</text>
+<rect x="42" y="480" width="1516" height="516" rx="16" fill="#fbfcfd" stroke="#dce3ea"/>
+
+<!-- score branches -->
+<rect x="62" y="501" width="269" height="222" rx="10" class="panel"/>
+<text x="79" y="529" class="label">Original branch</text>
+<text x="79" y="562">Image I + query x</text>
+<text x="79" y="591">+ generated prefix y&lt;t</text>
+<path d="M194 604V628" class="line"/>
+<rect x="92" y="633" width="207" height="43" rx="7" fill="#e7edf5"/>
+<text x="110" y="661">LVLM M<tspan dy="5" font-size="13">θ</tspan></text>
+<text x="79" y="706" class="small">Original next-token logits</text>
+
+<rect x="355" y="501" width="289" height="222" rx="10" class="panel"/>
+<text x="372" y="529" class="label">Contrastive branch</text>
+<text x="372" y="559">Distorted copy of I</text>
+<g transform="translate(375 570) scale(.47)">
+ <g filter="url(#blur)"><use href="#scene"/></g>
+ <rect width="240" height="145" fill="#d0c8d6" opacity=".33"/>
+</g>
+<text x="499" y="598" class="small">Same query</text>
+<text x="499" y="621" class="small">and prefix</text>
+<text x="372" y="670">LVLM → biased logits</text>
+<text x="372" y="704" class="small muted">Amplifies hallucination bias</text>
+<path d="M331 552H352" class="line"/>
+
+<rect x="684" y="513" width="392" height="124" rx="10" fill="#edf3fa" stroke="#b5c7db"/>
+<text x="704" y="542" class="label">Contrastive correction</text>
+<text x="704" y="574">Original logits − α × biased logits</text>
+<text x="704" y="608" class="small">Softmax → contrastive distribution</text>
+<path d="M644 678H663V579H682" class="line"/>
+<path d="M197 723V743H670V531H682" class="line"/>
+
+<rect x="1122" y="513" width="410" height="210" rx="10" fill="#edf8f4" stroke="#99c8b8"/>
+<text x="1142" y="543" class="label good">Gate-controlled next-token decoding</text>
+<text x="1142" y="582">ON: use contrastive distribution</text>
+<text x="1142" y="616">OFF: keep original distribution</text>
+<text x="1142" y="651" class="small muted">Sample next token y<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">; append to prefix</tspan></text>
+<text x="1142" y="687" class="small good">Normal outputs remain untouched</text>
+<path d="M1076 574H1120" class="line"/>
+<path d="M331 700H343V754H1101V615H1120" class="line"/>
+
+<!-- attention flow -->
+<path d="M150 723V778" class="line"/>
+<rect x="62" y="781" width="282" height="189" rx="10" fill="#eef2fa" stroke="#b9c9dc"/>
+<text x="79" y="810" class="label">Internal attention → z<tspan dy="4" font-size="12">t</tspan></text>
+<text x="79" y="842" class="small">• Visual attention ratio (VAR)</text>
+<text x="79" y="868" class="small">• Prompt attention</text>
+<text x="79" y="894" class="small">• Generated-text attention</text>
+<text x="79" y="920" class="small">• Text–visual ratio</text>
+<text x="79" y="946" class="small">• Outgoing attention entropy</text>
+
+<path d="M344 866H372" class="line"/>
+<rect x="375" y="781" width="345" height="189" rx="10" fill="#eef2fa" stroke="#b9c9dc"/>
+<text x="392" y="810" class="label">Feature buffer &amp; normalization</text>
+<text x="392" y="843" class="small">Append z<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">; retain latest K vectors</tspan></text>
+<text x="392" y="872" class="small">Training mean / variance priors</text>
+<text x="392" y="899" class="small">One Welford update with first vector</text>
+<text x="392" y="926" class="small">Freeze statistics for this response</text>
+<text x="392" y="953" class="small muted">Normalize window with μ and σ</text>
+
+<path d="M720 866H749" class="line"/>
+<rect x="752" y="781" width="348" height="189" rx="10" fill="#e8f5f0" stroke="#99c8b8"/>
+<text x="769" y="810" class="label good">HALMES segment detector</text>
+<text x="769" y="844">Normalized window → Agg</text>
+<text x="769" y="876">→ g<tspan dy="4" font-size="12">φ</tspan><tspan dy="-4"> (2-layer MLP) → p</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ∈ [0, 1]</tspan></text>
+<text x="769" y="912" class="small">Risk from local token segments,</text>
+<text x="769" y="938" class="small">not isolated token features</text>
+
+<path d="M1100 866H1128" class="line"/>
+<rect x="1131" y="781" width="401" height="189" rx="10" fill="#fff6e7" stroke="#ddc59a"/>
+<text x="1148" y="810" class="label">Trend-aware hysteresis</text>
+<text x="1148" y="845">θ<tspan dy="4" font-size="12">low</tspan><tspan dy="-4"> &lt; θ</tspan><tspan dy="4" font-size="12">high</tspan></text>
+<text x="1148" y="878" class="small">Double thresholds stabilize ON / OFF</text>
+<text x="1148" y="907" class="small">Suppress noise-driven state switching</text>
+<text x="1148" y="939" class="small">High-risk segment → intervention ON</text>
+<path d="M1330 781V726" fill="none" stroke="#16816d" stroke-width="2.5" marker-end="url(#greenArrow)"/>
+
+<!-- bottom -->
+<text x="46" y="1035" class="head">3  Warn before the wrong noun; intervene locally</text>
+<rect x="42" y="1056" width="943" height="292" rx="12" class="panel"/>
+<rect x="352" y="1080" width="232" height="195" fill="#e7f4ed"/>
+<text x="67" y="1085" class="small">Anomaly score p<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M100 1100V1245H948" fill="none" stroke="#7c8a98" stroke-width="1.5"/>
+<path d="M100 1140H947M100 1190H947" stroke="#bdab88" stroke-dasharray="6 5" fill="none"/>
+<text x="869" y="1131" class="small">θ<tspan dy="4" font-size="12">high</tspan></text>
+<text x="869" y="1182" class="small">θ<tspan dy="4" font-size="12">low</tspan></text>
+<path d="M106 1223L186 1219L266 1208L333 1180L385 1136L438 1111L491 1117L540 1164L589 1204L679 1220L788 1216L934 1224" fill="none" stroke="#16816d" stroke-width="4"/>
+<text x="361" y="1103" class="small good">Precursor segment</text>
+<path d="M585 1099V1275" stroke="#ba4245" stroke-dasharray="4 4"/>
+<text x="120" y="1271">A</text><text x="284" y="1271">black</text>
+<text x="564" y="1271" class="bad">cat</text><text x="650" y="1271">lying</text>
+<text x="751" y="1271">on a</text><text x="874" y="1271">sofa</text>
+<text x="67" y="1306" class="small">Gate</text>
+<path d="M128 1320H352V1294H584V1320H941" fill="none" stroke="#16816d" stroke-width="3"/>
+<text x="201" y="1307" class="small muted">OFF</text><text x="425" y="1318" class="small good">ON</text><text x="736" y="1307" class="small muted">OFF</text>
+
+<rect x="1008" y="1056" width="550" height="292" rx="12" fill="#f6f8fb" stroke="#d6dfe7"/>
+<text x="1028" y="1087" class="label">Segment-level training &amp; calibration</text>
+<text x="1028" y="1120" class="small">Prefix features before a noun → retain tail W ∈ (0, 1]</text>
+<text x="1028" y="1150" class="small">Local segment Z<tspan dy="4" font-size="12">n</tspan><tspan dy="-4"> → Agg → s</tspan><tspan dy="4" font-size="12">n</tspan><tspan dy="-4"> → g</tspan><tspan dy="4" font-size="12">φ</tspan><tspan dy="-4"> → risk score</tspan></text>
+<text x="1028" y="1180" class="small">Learn attention-pattern evolution before hallucinations.</text>
+<path d="M1028 1198H1538" stroke="#d6dfe7"/>
+<text x="1028" y="1227" class="small">K: slightly below mean effective training-segment length</text>
+<text x="1028" y="1257" class="small">Validate thresholds: prioritize recall while controlling FPR</text>
+<text x="1028" y="1291" class="small muted">Early warning avoids missed hallucinations;</text>
+<text x="1028" y="1318" class="small muted">selective correction avoids unnecessary intervention.</text>
+<text x="45" y="1376" class="small muted">Red: incorrect content   •   Green: targeted correction / active warning   •   Arrows: data or control flow</text>
+</svg>

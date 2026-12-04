@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193347;font-size:17px}.title{font-size:32px;font-weight:bold}.head{font-size:21px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.math{font-family:serif;font-size:21px}.sub{font-size:13px}.flow{fill:none;stroke:#345367;stroke-width:2.2;marker-end:url(#a)}.skip{fill:none;stroke:#36778b;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#b)}.rule{stroke:#c3d1d7;stroke-width:1}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#345367"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#36778b"/></marker>
+<g id="ct"><rect width="56" height="53" rx="5" fill="#23303b" stroke="white"/><ellipse cx="28" cy="27" rx="24" ry="18" fill="#bac1c6"/><ellipse cx="18" cy="26" rx="8" ry="12" transform="rotate(13 18 26)" fill="#40505a"/><ellipse cx="38" cy="26" rx="8" ry="12" transform="rotate(-13 38 26)" fill="#40505a"/><ellipse cx="28" cy="39" rx="4" ry="3" fill="#edf0ee"/></g>
+</defs>
+<rect width="1600" height="817" fill="white"/>
+<text x="32" y="47" class="title">DAMM-Net++</text><text x="270" y="45" font-size="22">2.5D sequence-to-sequence thoracic auto-contouring</text>
+<path d="M32 65H1568" class="rule"/>
+<!-- input and encoder -->
+<rect x="32" y="91" width="374" height="402" rx="12" fill="#f0f6fa" stroke="#8eaebf"/>
+<text x="51" y="122" class="tag">INPUT  /  AXIAL CT SEQUENCE</text>
+<use href="#ct" x="52" y="140"/><use href="#ct" x="123" y="140"/><use href="#ct" x="194" y="140"/><use href="#ct" x="265" y="140"/><use href="#ct" x="336" y="140"/>
+<text x="51" y="218">T = 5 consecutive slices</text>
+<text x="51" y="242">Input tensor: B × T × 3 × 512 × 512</text>
+<path d="M51 255H387" class="rule"/>
+<text x="51" y="282" class="head">Weight-shared ConvNeXt encoder</text>
+<text x="51" y="308">4 × 4 stem; independent per slice</text>
+<text x="51" y="338" font-weight="bold">Stage</text><text x="135" y="338">1</text><text x="205" y="338">2</text><text x="275" y="338">3</text><text x="351" y="338">4</text>
+<text x="51" y="364">Scale</text><text x="125" y="364">H/4</text><text x="195" y="364">H/8</text><text x="259" y="364">H/16</text><text x="335" y="364">H/32</text>
+<text x="51" y="389">Channels</text><text x="132" y="389">48</text><text x="201" y="389">96</text><text x="268" y="389">192</text><text x="344" y="389">384</text>
+<text x="51" y="414">Blocks</text><text x="135" y="414">2</text><text x="205" y="414">2</text><text x="275" y="414">6</text><text x="351" y="414">2</text>
+<text x="51" y="448">7 × 7 depthwise conv → layer norm →</text><text x="51" y="472">inverted bottleneck, GELU, stochastic depth</text>
+<!-- transition -->
+<rect x="450" y="151" width="386" height="342" rx="12" fill="#fff7e9" stroke="#d6ae6a"/>
+<text x="470" y="182" class="tag">ANATOMICAL CHANGE</text><text x="470" y="213" class="head">Multi-scale inter-slice transition</text>
+<text x="470" y="250">Adjacent bottleneck features</text>
+<text x="470" y="282" class="math">ΔF<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> − F</tspan><tspan dy="5" class="sub">t−1</tspan><tspan dy="-5">,   ΔF</tspan><tspan dy="5" class="sub">0</tspan><tspan dy="-5"> = 0</tspan></text>
+<path d="M470 300H816" class="rule"/>
+<text x="470" y="328">Process at three resolutions in parallel</text>
+<g fill="#f7e7c8"><rect x="470" y="342" width="105" height="35" rx="5"/><rect x="586" y="342" width="105" height="35" rx="5"/><rect x="702" y="342" width="114" height="35" rx="5"/></g>
+<text x="497" y="366">Native</text><text x="622" y="366">Half</text><text x="730" y="366">Quarter</text>
+<text x="470" y="405">Fuse → channel and spatial attention</text>
+<text x="470" y="438" class="math">Residual: ΔF<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> + γ</tspan><tspan dy="5" class="sub">m</tspan><tspan dy="-5"> · ΔE</tspan><tspan dy="5" class="sub">t</tspan></text>
+<text x="470" y="470">Learnable residual scale initialized to 0</text>
+<!-- memory -->
+<rect x="879" y="91" width="689" height="402" rx="12" fill="#edf7f3" stroke="#80b7a4"/>
+<text x="901" y="122" class="tag">THROUGH-PLANE CONTEXT</text>
+<text x="901" y="154" class="head">Bidirectional selective state-space memory</text>
+<text x="901" y="189" class="math">X<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-12" class="sub">(4)</tspan><tspan dy="7"> + ΔE</tspan><tspan dy="5" class="sub">t</tspan></text>
+<text x="1084" y="189">Anatomy-informed input controls Δ, B and C</text>
+<rect x="901" y="209" width="314" height="56" rx="7" fill="#d7ece3"/><rect x="1230" y="209" width="315" height="56" rx="7" fill="#d7ece3"/>
+<text x="921" y="243" font-weight="bold">Forward SSM</text><text x="1060" y="243">1 → 2 → … → T</text>
+<text x="1248" y="243" font-weight="bold">Backward SSM</text><text x="1390" y="243">T → … → 2 → 1</text>
+<text x="901" y="297" class="math">s<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> = Ā</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> s</tspan><tspan dy="5" class="sub">t−1</tspan><tspan dy="-5"> + B̄</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> X</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5">,     Y</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> = C</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> s</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> + D X</tspan><tspan dy="5" class="sub">t</tspan></text>
+<text x="901" y="329">Spatial gate fuses the two directional memories at each slice:</text>
+<text x="901" y="359" class="math">M<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> = Gate(M</tspan><tspan dy="-7" class="sub">fwd</tspan><tspan dy="12" class="sub">t</tspan><tspan dy="-5">, M</tspan><tspan dy="-7" class="sub">bwd</tspan><tspan dy="12" class="sub">t</tspan><tspan dy="-5">)</tspan></text>
+<path d="M901 375H1545" class="rule"/>
+<text x="901" y="404" font-weight="bold">Multi-head cross-attention</text><text x="901" y="432">Query: bottleneck F</text><text x="1070" y="432">•</text><text x="1090" y="432">Keys and values: fused memory M</text>
+<text x="901" y="466" class="math">F̃ = F + γ<tspan dy="5" class="sub">a</tspan><tspan dy="-5"> Ψ(F, M)</tspan></text><text x="1130" y="466">Learnable scale initialized to 0</text>
+<path d="M406 265H450" class="flow"/><path d="M428 265V108H879" class="flow"/><text x="507" y="99">Stage 4 bottleneck per slice</text><path d="M836 265H879" class="flow"/>
+<!-- decoder and skips -->
+<path d="M204 493V525H958V558" class="skip"/><text x="342" y="519">Encoder skips: stages 3, 2 and 1 at matching resolutions</text>
+<path d="M1352 493V558" class="flow"/><text x="1370" y="526">F̃ and fused M</text>
+<rect x="801" y="559" width="767" height="229" rx="12" fill="#f3f1fa" stroke="#a89ac2"/>
+<text x="824" y="592" class="head">Memory-guided boundary-aware decoder</text>
+<rect x="824" y="606" width="720" height="38" rx="5" fill="#e5def2"/>
+<text x="844" y="631" font-weight="bold">H/32   →   H/16   →   H/8   →   H/4</text><text x="1170" y="631">→   4× upsample   →   full resolution</text>
+<text x="824" y="673">At each level: upsample and combine with the memory-gated encoder skip.</text>
+<text x="824" y="701">Skip attention uses M to generate channel and spatial gates.</text>
+<text x="824" y="729">Learned edge gradients amplify near-boundary features (gate initialized to 0).</text>
+<text x="824" y="759">Three intermediate boundary maps receive deep supervision.</text>
+<!-- outputs -->
+<rect x="32" y="559" width="725" height="229" rx="12" fill="#f8fafb" stroke="#a1b4bd"/>
+<text x="53" y="590" class="tag">PER-SLICE PREDICTIONS</text>
+<path d="M801 672H757" class="flow"/>
+<text x="53" y="621" font-weight="bold">Segmentation</text><text x="245" y="621">48-channel decoded features → 3 × 3 conv → group norm</text>
+<text x="53" y="645" font-weight="bold">Signed distance map</text><text x="245" y="645">→ GELU → 1 × 1 conv (same design for both heads)</text>
+<path d="M53 656H735" class="rule"/>
+<text x="53" y="681" font-weight="bold">Boundary</text><text x="245" y="681">Fuse the three boundary maps at full resolution</text>
+<text x="53" y="711" font-weight="bold">Presence</text><text x="245" y="711">Enhanced bottleneck F̃ → global average pooling → MLP</text>
+<text x="53" y="741" font-weight="bold">Uncertainty</text><text x="245" y="741">Per-pixel log-variance (final bias −2.0)</text>
+<text x="245" y="769" class="math">Confidence: ĉ = sigmoid(−log σ̂<tspan dy="-7" class="sub">2</tspan><tspan dy="7">) = 1/(1 + σ̂</tspan><tspan dy="-7" class="sub">2</tspan><tspan dy="7">)</tspan></text>
+</svg>

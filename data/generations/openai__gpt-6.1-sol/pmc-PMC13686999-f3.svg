@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="865" viewBox="0 0 1600 865">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#34465a"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203247;font-size:18px}
+.title{font-size:28px;font-weight:bold}
+.head{font-size:21px;font-weight:bold}
+.small{font-size:16px}
+.dim{font-family:monospace;font-size:17px;fill:#455972}
+.box{fill:white;stroke:#91a7bc;stroke-width:1.5}
+.flow{fill:none;stroke:#34465a;stroke-width:2;marker-end:url(#a)}
+.meta{fill:none;stroke:#158477;stroke-width:2;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="865" fill="white"/>
+<text x="30" y="40" class="title">GLHF-Net · engineering details and tensor dimension evolution</text>
+<text x="30" y="70" fill="#5b6b7b">Progressive multimodal processing: denoising and purification first → dynamic fusion later</text>
+
+<rect x="25" y="100" width="595" height="235" rx="12" fill="#eef4fb" stroke="#bccddd"/>
+<text x="43" y="130" class="head">1  Visual feature extraction · lightweight Swin-T</text>
+<rect x="43" y="150" width="165" height="75" rx="6" class="box"/>
+<text x="55" y="177">Dermoscopic image</text>
+<text x="55" y="205" class="dim">224 × 224 × 3</text>
+<path d="M208 188H237" class="flow"/>
+<circle cx="257" cy="188" r="19" fill="white" stroke="#91a7bc"/>
+<text x="248" y="195" font-size="25">⊙</text>
+<text x="47" y="269">ROI lesion mask</text>
+<path d="M198 263H257V210" class="flow"/>
+<text x="43" y="309" class="small">Hadamard product removes background artifacts</text>
+<path d="M276 188H301" class="flow"/>
+<rect x="303" y="153" width="133" height="70" rx="6" class="box"/>
+<text x="322" y="180">Patch</text><text x="322" y="204">Embedding</text>
+<path d="M436 188H462" class="flow"/>
+<rect x="464" y="153" width="133" height="70" rx="6" class="box"/>
+<text x="482" y="180">Swin Block</text><text x="482" y="204">backbone</text>
+<path d="M531 223V258" class="flow"/>
+<text x="397" y="282">Global visual feature</text>
+<text x="432" y="310" class="dim">F<tspan dy="4" font-size="12">img</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">768</tspan></text>
+
+<rect x="25" y="370" width="595" height="264" rx="12" fill="#edf8f5" stroke="#a7cec6"/>
+<text x="43" y="402" class="head">2  Clinical metadata encoding</text>
+<text x="43" y="435">Age · sex · lesion anatomical location</text>
+<rect x="43" y="456" width="218" height="64" rx="6" class="box"/>
+<text x="57" y="482">One-hot encoding</text><text x="57" y="506">+ normalization</text>
+<path d="M261 488H301" class="meta"/>
+<rect x="303" y="456" width="292" height="64" rx="6" class="box"/>
+<text x="319" y="482" font-weight="bold">Meta Encoder</text>
+<text x="319" y="506">Linear K → 64 → GELU → LN</text>
+<text x="43" y="552">x<tspan dy="4" font-size="12">meta</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">K</tspan><tspan dy="7">     h = LayerNorm(GELU(W₁x</tspan><tspan dy="4" font-size="12">meta</tspan><tspan dy="-4"> + b₁))</tspan></text>
+<text x="43" y="587" class="dim">W₁: K × 64     b₁: 64     h: 64</text>
+<text x="43" y="616" class="small">Dense clinical latent vector shared by both fusion stages</text>
+
+<rect x="650" y="100" width="320" height="364" rx="12" fill="#fff6e8" stroke="#dbc59c"/>
+<text x="668" y="132" class="head">3  Meta-Gate</text>
+<text x="668" y="160">Channel-wise purification</text>
+<rect x="670" y="201" width="280" height="95" rx="6" class="box"/>
+<text x="686" y="227">Linear 64 → 768 + sigmoid</text>
+<text x="686" y="254">α = σ(W₂h + b₂)</text>
+<text x="686" y="280" class="dim">α ∈ (0, 1)⁷⁶⁸</text>
+<text x="670" y="325" class="dim">W₂: 64 × 768; b₂: 768</text>
+<path d="M810 296V355" class="flow"/>
+<rect x="670" y="357" width="280" height="80" rx="6" class="box"/>
+<text x="683" y="385">F<tspan dy="4" font-size="12">gated</tspan><tspan dy="-4"> = F</tspan><tspan dy="4" font-size="12">img</tspan><tspan dy="-4"> ⊕ (F</tspan><tspan dy="4" font-size="12">img</tspan><tspan dy="-4"> ⊙ α)</tspan></text>
+<text x="687" y="416" class="dim">768 → 768 channels</text>
+<path d="M597 275H635V397H670" class="flow"/>
+<path d="M595 488H635V248H670" class="meta"/>
+<text x="650" y="508" class="small" fill="#158477">h: 64</text>
+
+<rect x="1000" y="100" width="575" height="511" rx="12" fill="#f2effa" stroke="#c4b6dc"/>
+<text x="1018" y="132" class="head">4  LR-HDF · low-rank hyper-dynamic fusion</text>
+<text x="1018" y="158" class="small">Explicit low-rank regularization · deep feature reconstruction</text>
+<path d="M950 397H982V184H1060V439" class="flow"/>
+<text x="1073" y="196" class="small">F<tspan dy="4" font-size="11">gated</tspan><tspan dy="-4">: 768 · unchanged static path</tspan></text>
+<path d="M982 221H1152V260" class="flow"/>
+<text x="1170" y="239" class="small">Purified image + clinical latent</text>
+<path d="M620 571H1120V260" class="meta"/>
+<path d="M449 520V571H620" fill="none" stroke="#158477" stroke-width="2"/>
+<text x="719" y="560" class="small" fill="#158477">h: 64 → hypernetwork</text>
+<rect x="1090" y="262" width="458" height="125" rx="8" fill="#e7e0f2" stroke="#b4a2cf"/>
+<text x="1105" y="286" font-weight="bold">Sequential hypernetwork generators</text>
+<rect x="1105" y="303" width="112" height="57" rx="5" class="box"/>
+<text x="1118" y="337">U generator</text>
+<path d="M1217 331H1250" class="flow"/>
+<rect x="1252" y="303" width="112" height="57" rx="5" class="box"/>
+<text x="1265" y="337">V generator</text>
+<path d="M1364 331H1397" class="flow"/>
+<rect x="1399" y="303" width="132" height="57" rx="5" class="box"/>
+<text x="1410" y="337">Bias generator</text>
+<path d="M1161 360V402H1278V439" class="flow"/>
+<path d="M1308 360V439" class="flow"/>
+<path d="M1465 360V439" class="flow"/>
+<path d="M1465 414H1340V439" class="flow"/>
+<rect x="1018" y="441" width="154" height="65" rx="6" class="box"/>
+<text x="1068" y="468" font-weight="bold">Static</text><text x="1034" y="492" class="small">Unchanged F<tspan dy="4" font-size="11">gated</tspan></text>
+<rect x="1202" y="441" width="170" height="65" rx="6" class="box"/>
+<text x="1247" y="468" font-weight="bold">Dynamic</text><text x="1218" y="492" class="small">Low-rank U, V + bias</text>
+<rect x="1400" y="441" width="153" height="65" rx="6" class="box"/>
+<text x="1459" y="468" font-weight="bold">Bias</text><text x="1418" y="492" class="small">Generated offset</text>
+<path d="M1095 506V533H1287" fill="none" stroke="#34465a" stroke-width="2"/>
+<path d="M1476 506V533H1287" fill="none" stroke="#34465a" stroke-width="2"/>
+<path d="M1287 506V551" class="flow"/>
+<rect x="1167" y="553" width="240" height="42" rx="6" class="box"/>
+<text x="1184" y="580">Fusion → F<tspan dy="4" font-size="12">fused</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">256</tspan></text>
+
+<rect x="650" y="647" width="925" height="97" rx="12" fill="#edf3f8" stroke="#b5c8d8"/>
+<text x="669" y="676" class="head">5  Classifier head</text>
+<text x="669" y="710" class="small">256-dimensional input</text>
+<path d="M1287 595V630H912V680" class="flow"/>
+<rect x="865" y="682" width="447" height="43" rx="5" class="box"/>
+<text x="878" y="709">Two linear layers · Dropout p = 0.6</text>
+<path d="M1312 703H1341" class="flow"/>
+<rect x="1343" y="682" width="102" height="43" rx="5" class="box"/>
+<text x="1358" y="709">Sigmoid</text>
+<path d="M1445 703H1470" class="flow"/>
+<text x="1477" y="708">P<tspan dy="4" font-size="12">malignant</tspan></text>
+
+<rect x="25" y="662" width="595" height="82" rx="8" fill="#fafbfd" stroke="#cbd5df"/>
+<text x="43" y="690" font-weight="bold">Tensor key</text>
+<text x="43" y="719" class="small">Image: 768 → gated: 768 → fused: 256 → probability</text>
+
+<path d="M1518 725V774" class="flow"/>
+<rect x="25" y="777" width="1550" height="68" rx="8" fill="#fff5f2" stroke="#d9bdb1"/>
+<text x="43" y="803" font-weight="bold">Training · Focal loss</text>
+<text x="278" y="803">L<tspan dy="4" font-size="12">focal</tspan><tspan dy="-4"> = −Σ</tspan><tspan dy="4" font-size="12">i=1…N</tspan><tspan dy="-4"> [yᵢ α</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (1 − pᵢ)</tspan><tspan dy="-7" font-size="12">γ</tspan><tspan dy="7"> log(pᵢ) + (1 − yᵢ)(1 − α</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">) pᵢ</tspan><tspan dy="-7" font-size="12">γ</tspan><tspan dy="7"> log(1 − pᵢ)]</tspan></text>
+<text x="43" y="830" class="small">γ = 2.0 · α<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> = 0.25</tspan></text>
+<text x="478" y="830" class="small">pᵢ: predicted malignant probability · yᵢ: ground-truth label · N: samples</text>
+</svg>

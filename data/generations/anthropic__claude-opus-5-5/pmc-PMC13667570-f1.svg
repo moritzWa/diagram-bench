@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-weight:bold}.s{font-size:16px}</style>
+<rect width="1600" height="559" fill="#fff"/>
+<text x="800" y="28" text-anchor="middle" class="t" font-size="20">SwinIR architecture with fine-tuned (trainable) layers for Landsat → Sentinel-2 downscaling (×3)</text>
+<!-- input -->
+<rect x="20" y="95" width="110" height="90" fill="#c9b98f" stroke="#333"/>
+<text x="75" y="135" text-anchor="middle">Landsat</text><text x="75" y="155" text-anchor="middle">LR input</text>
+<text x="75" y="208" text-anchor="middle">I<tspan dy="5" font-size="12">LR</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">H×W×C</tspan></text>
+<!-- shallow -->
+<rect x="160" y="100" width="130" height="80" rx="6" fill="#e3ecf7" stroke="#333"/>
+<text x="225" y="128" text-anchor="middle">Shallow Feature</text><text x="225" y="148" text-anchor="middle">Extraction</text><text x="225" y="170" text-anchor="middle">(Conv) → F<tspan dy="5" font-size="12">0</tspan></text>
+<line x1="130" y1="140" x2="158" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<!-- deep group -->
+<rect x="315" y="60" width="830" height="160" rx="8" fill="none" stroke="#555" stroke-dasharray="6,4"/>
+<text x="730" y="80" text-anchor="middle" class="t">Deep Feature Extraction → F<tspan dy="5" font-size="12">DF</tspan></text>
+<line x1="290" y1="140" x2="328" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<g>
+<rect x="330" y="100" width="105" height="80" rx="6" fill="#f2f2f2" stroke="#333"/><text x="382" y="135" text-anchor="middle">RSTB 1</text><text x="382" y="158" text-anchor="middle" class="s">frozen</text>
+<rect x="460" y="100" width="105" height="80" rx="6" fill="#f2f2f2" stroke="#333"/><text x="512" y="135" text-anchor="middle">RSTB 2</text><text x="512" y="158" text-anchor="middle">frozen</text>
+<rect x="590" y="100" width="105" height="80" rx="6" fill="#f2f2f2" stroke="#333"/><text x="642" y="135" text-anchor="middle">RSTB 3</text><text x="642" y="158" text-anchor="middle">frozen</text>
+<rect x="720" y="100" width="105" height="80" rx="6" fill="#f2f2f2" stroke="#333"/><text x="772" y="135" text-anchor="middle">RSTB 4</text><text x="772" y="158" text-anchor="middle">frozen</text>
+<rect x="850" y="100" width="105" height="80" rx="6" fill="#f2f2f2" stroke="#333"/><text x="902" y="135" text-anchor="middle">RSTB 5</text><text x="902" y="158" text-anchor="middle">frozen</text>
+<rect x="980" y="100" width="105" height="80" rx="6" fill="#bfe3c0" stroke="#1d7a2a" stroke-width="3"/><text x="1032" y="135" text-anchor="middle">RSTB 6</text><text x="1032" y="158" text-anchor="middle">Train 2</text>
+</g>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)">
+<line x1="435" y1="140" x2="458" y2="140"/><line x1="565" y1="140" x2="588" y2="140"/><line x1="695" y1="140" x2="718" y2="140"/><line x1="825" y1="140" x2="848" y2="140"/><line x1="955" y1="140" x2="978" y2="140"/><line x1="1085" y1="140" x2="1098" y2="140"/></g>
+<rect x="1100" y="100" width="38" height="80" rx="4" fill="#f7c9a8" stroke="#c0501a" stroke-width="3"/>
+<text x="1119" y="145" text-anchor="middle" class="s" transform="rotate(-90 1119 140)">Conv</text>
+<!-- add -->
+<line x1="1138" y1="140" x2="1168" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="1182" cy="140" r="13" fill="#fff" stroke="#333" stroke-width="2"/><text x="1182" y="146" text-anchor="middle" font-size="20">+</text>
+<path d="M225,100 V45 H1182 V125" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="700" y="40" text-anchor="middle">shallow features F<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> bypass deep stage (long skip)</tspan></text>
+<!-- recon -->
+<line x1="1195" y1="140" x2="1218" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1220" y="95" width="200" height="90" rx="6" fill="#f7c9a8" stroke="#c0501a" stroke-width="3"/>
+<text x="1320" y="122" text-anchor="middle">HQ Image Reconstruction</text><text x="1320" y="144" text-anchor="middle">(sub-pixel conv upsampling)</text>
+<text x="1320" y="170" text-anchor="middle">H<tspan dy="5" font-size="12">REC</tspan><tspan dy="-5">(F</tspan><tspan dy="5" font-size="12">DF</tspan><tspan dy="-5"> + F</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">)</tspan></text>
+<line x1="1420" y1="140" x2="1448" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1450" y="80" width="130" height="120" fill="#9cc49a" stroke="#333"/>
+<text x="1515" y="130" text-anchor="middle">Sentinel-2-like</text><text x="1515" y="150" text-anchor="middle">HR output</text>
+<text x="1515" y="222" text-anchor="middle">I<tspan dy="5" font-size="12">HR</tspan></text>
+<!-- legend -->
+<rect x="1220" y="250" width="26" height="20" fill="#f7c9a8" stroke="#c0501a" stroke-width="3"/><text x="1256" y="266">Trainable in Train 1 and Train 2</text>
+<rect x="1220" y="282" width="26" height="20" fill="#bfe3c0" stroke="#1d7a2a" stroke-width="3"/><text x="1256" y="298">Trainable in Train 2 only</text>
+<rect x="1220" y="314" width="26" height="20" fill="#f2f2f2" stroke="#333"/><text x="1256" y="330">Frozen (pretrained ×3)</text>
+<!-- RSTB detail -->
+<path d="M1032,180 L700,250" stroke="#777" stroke-dasharray="4,3" fill="none"/>
+<rect x="20" y="250" width="680" height="140" rx="8" fill="#fafafa" stroke="#555"/>
+<text x="30" y="272" class="t">Residual Swin Transformer Block (RSTB)</text>
+<g fill="#e8e0f5" stroke="#333">
+<rect x="70" y="295" width="75" height="55" rx="5"/><rect x="170" y="295" width="75" height="55" rx="5"/><rect x="270" y="295" width="75" height="55" rx="5"/><rect x="370" y="295" width="75" height="55" rx="5"/><rect x="470" y="295" width="75" height="55" rx="5"/><rect x="570" y="295" width="75" height="55" rx="5"/></g>
+<g text-anchor="middle"><text x="107" y="328">STL 1</text><text x="207" y="328">STL 2</text><text x="307" y="328">STL 3</text><text x="407" y="328">STL 4</text><text x="507" y="328">STL 5</text><text x="607" y="328">STL 6</text></g>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="40" y1="322" x2="68" y2="322"/><line x1="145" y1="322" x2="168" y2="322"/><line x1="245" y1="322" x2="268" y2="322"/><line x1="345" y1="322" x2="368" y2="322"/><line x1="445" y1="322" x2="468" y2="322"/><line x1="545" y1="322" x2="568" y2="322"/><line x1="645" y1="322" x2="652" y2="322"/></g>
+<rect x="654" y="298" width="20" height="48" fill="#fff" stroke="#333"/><text x="664" y="370" text-anchor="middle" class="s">Conv</text>
+<circle cx="688" cy="322" r="9" fill="#fff" stroke="#333" stroke-width="2"/><text x="688" y="327" text-anchor="middle">+</text>
+<line x1="674" y1="322" x2="678" y2="322" stroke="#333" stroke-width="2"/>
+<path d="M50,322 V380 H688 V333" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="370" y="375" text-anchor="middle" class="s">skip: block input added to output</text>
+<!-- STL detail -->
+<path d="M607,350 L640,420" stroke="#777" stroke-dasharray="4,3" fill="none"/>
+<rect x="20" y="420" width="1180" height="125" rx="8" fill="#fafafa" stroke="#555"/>
+<text x="30" y="442" class="t">Swin Transformer Layer (STL)</text>
+<g fill="#fff3d6" stroke="#333"><rect x="140" y="465" width="130" height="45" rx="5"/><rect x="300" y="465" width="200" height="45" rx="5"/><rect x="640" y="465" width="130" height="45" rx="5"/><rect x="800" y="465" width="130" height="45" rx="5"/></g>
+<g text-anchor="middle"><text x="205" y="493">LayerNorm</text><text x="400" y="493">Multi-head Self-Attn</text><text x="705" y="493">LayerNorm</text><text x="865" y="493">MLP</text></g>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="40" y1="488" x2="138" y2="488"/><line x1="270" y1="488" x2="298" y2="488"/><line x1="500" y1="488" x2="548" y2="488"/><line x1="572" y1="488" x2="638" y2="488"/><line x1="770" y1="488" x2="798" y2="488"/><line x1="930" y1="488" x2="978" y2="488"/><line x1="1002" y1="488" x2="1060" y2="488"/></g>
+<circle cx="560" cy="488" r="11" fill="#fff" stroke="#333" stroke-width="2"/><text x="560" y="494" text-anchor="middle">+</text>
+<circle cx="990" cy="488" r="11" fill="#fff" stroke="#333" stroke-width="2"/><text x="990" y="494" text-anchor="middle">+</text>
+<path d="M100,488 V530 H560 V501" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600,488 V530 H990 V501" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1070" y="494">output</text>
+</svg>

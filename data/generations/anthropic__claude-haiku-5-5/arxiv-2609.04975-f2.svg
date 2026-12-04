@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="873" fill="#ffffff"/>
+<g font-family="sans-serif" font-size="16" fill="#111">
+<text x="800" y="40" text-anchor="middle" font-size="26" font-weight="bold">SwanWeave: one-stage instruction-guided FOA spatial audio editing</text>
+
+<!-- panels -->
+<rect x="20" y="60" width="780" height="780" rx="8" fill="none" stroke="#999" stroke-width="1.5"/>
+<rect x="820" y="60" width="760" height="780" rx="8" fill="none" stroke="#999" stroke-width="1.5"/>
+<text x="36" y="90" font-size="20" font-weight="bold">A  Training and inference pipeline</text>
+<text x="836" y="90" font-size="20" font-weight="bold">B  SE-MoE module (in each transformer layer)</text>
+
+<!-- LEFT: inputs -->
+<rect x="40" y="140" width="160" height="56" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="120" y="174" text-anchor="middle">Source FOA a<tspan dy="5" font-size="12">src</tspan></text>
+<rect x="40" y="250" width="160" height="56" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="120" y="284" text-anchor="middle">Target FOA a<tspan dy="5" font-size="12">tgt</tspan></text>
+<rect x="40" y="600" width="160" height="56" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="120" y="634" text-anchor="middle">Instruction c</text>
+
+<!-- FOA encoder -->
+<rect x="240" y="140" width="130" height="200" fill="#d9d9d9" stroke="#555" stroke-width="1.5"/>
+<text x="305" y="170" text-anchor="middle">FOA</text>
+<text x="305" y="190" text-anchor="middle">encoder</text>
+<text x="305" y="222" text-anchor="middle" font-style="italic">frozen</text>
+<line x1="200" y1="168" x2="240" y2="168" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="200" y1="278" x2="240" y2="278" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- latents -->
+<rect x="400" y="150" width="120" height="50" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="181" text-anchor="middle">z<tspan dy="5" font-size="12">src</tspan></text>
+<rect x="400" y="250" width="120" height="50" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="281" text-anchor="middle">z<tspan dy="5" font-size="12">tgt</tspan></text>
+<rect x="400" y="350" width="120" height="50" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="381" text-anchor="middle">z<tspan dy="5" font-size="12">0</tspan> ~ N(0,I)</text>
+<rect x="400" y="450" width="120" height="56" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="475" text-anchor="middle">noisy latent</text>
+<text x="460" y="497" text-anchor="middle">z<tspan dy="5" font-size="12">t</tspan></text>
+<line x1="370" y1="175" x2="400" y2="175" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="370" y1="275" x2="400" y2="275" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="460" y1="400" x2="460" y2="450" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- z_t and z_src into input projection -->
+<polyline points="520,478 540,478 540,250 575,250" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="520" y1="175" x2="575" y2="225" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- instruction -->
+<rect x="240" y="580" width="130" height="96" fill="#d9d9d9" stroke="#555" stroke-width="1.5"/>
+<text x="305" y="618" text-anchor="middle">Instruction</text>
+<text x="305" y="640" text-anchor="middle">encoder</text>
+<text x="305" y="664" text-anchor="middle" font-style="italic">frozen</text>
+<line x1="200" y1="628" x2="240" y2="628" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="370,628 385,628 385,372 575,372" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- timestep -->
+<rect x="560" y="96" width="230" height="34" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="675" y="119" text-anchor="middle">timestep t</text>
+<line x1="675" y1="130" x2="675" y2="140" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- transformer -->
+<rect x="560" y="140" width="230" height="355" rx="8" fill="#f3f8fc" stroke="#2b6cb0" stroke-width="2"/>
+<text x="675" y="164" text-anchor="middle" font-weight="bold">Diffusion Transformer</text>
+<text x="675" y="184" text-anchor="middle">×N (trained)</text>
+<rect x="575" y="210" width="200" height="50" fill="#cfe2f3" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="675" y="231" text-anchor="middle">Input projection</text>
+<text x="675" y="251" text-anchor="middle">(concat z<tspan dy="5" font-size="12">src</tspan><tspan dy="-5">, z</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">)</tspan></text>
+<rect x="575" y="280" width="200" height="44" fill="#cfe2f3" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="675" y="307" text-anchor="middle">Self-attention</text>
+<rect x="575" y="344" width="200" height="56" fill="#cfe2f3" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="675" y="368" text-anchor="middle">Cross-attention</text>
+<text x="675" y="390" text-anchor="middle">(instruction c)</text>
+<rect x="575" y="420" width="200" height="56" fill="#fde2b8" stroke="#d97706" stroke-width="2"/>
+<text x="675" y="444" text-anchor="middle" font-weight="bold">SE-MoE</text>
+<text x="675" y="466" text-anchor="middle">(3rd sub-block)</text>
+<line x1="675" y1="260" x2="675" y2="280" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="675" y1="324" x2="675" y2="344" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="675" y1="400" x2="675" y2="420" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- velocity and loss -->
+<line x1="675" y1="495" x2="675" y2="530" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="560" y="530" width="230" height="50" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="675" y="560" text-anchor="middle">Predicted velocity v<tspan dy="4" font-size="12">θ</tspan></text>
+<line x1="675" y1="580" x2="675" y2="600" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="560" y="600" width="230" height="64" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="675" y="624" text-anchor="middle" font-weight="bold">Flow-matching loss</text>
+<text x="675" y="647" text-anchor="middle">target: z<tspan dy="5" font-size="12">tgt</tspan><tspan dy="-5">, z</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">, t</tspan></text>
+
+<!-- inference path -->
+<polyline points="560,555 465,555 465,620" fill="none" stroke="#333" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#ah)"/>
+<text x="470" y="543" font-size="16" font-style="italic">inference</text>
+<rect x="400" y="620" width="130" height="60" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="465" y="645" text-anchor="middle">Output latent</text>
+<text x="465" y="666" text-anchor="middle">ẑ<tspan dy="5" font-size="12">tgt</tspan></text>
+<line x1="465" y1="680" x2="465" y2="720" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="400" y="720" width="130" height="60" fill="#d9d9d9" stroke="#555" stroke-width="1.5"/>
+<text x="465" y="745" text-anchor="middle">Decoder</text>
+<text x="465" y="766" text-anchor="middle" font-style="italic">(frozen)</text>
+<line x1="400" y1="750" x2="370" y2="750" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="240" y="720" width="130" height="60" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="305" y="745" text-anchor="middle">Edited FOA</text>
+<text x="305" y="766" text-anchor="middle">â<tspan dy="5" font-size="12">tgt</tspan></text>
+
+<!-- staircase CFG note -->
+<rect x="40" y="360" width="330" height="200" rx="6" fill="#fafafa" stroke="#999" stroke-width="1.2"/>
+<text x="56" y="388" font-weight="bold">Inference: staircase CFG</text>
+<text x="56" y="416">v∅: unconditional prediction</text>
+<text x="56" y="440">v<tspan dy="5" font-size="12">src</tspan><tspan dy="-5">: input audio only</tspan></text>
+<text x="56" y="464">v<tspan dy="5" font-size="12">all</tspan><tspan dy="-5">: input audio + instruction</tspan></text>
+<text x="56" y="492">Path: ∅ → z<tspan dy="5" font-size="12">src</tspan><tspan dy="-5"> → (z</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">, c)</tspan></text>
+<text x="56" y="518">s<tspan dy="5" font-size="12">src</tspan><tspan dy="-5">: source; s</tspan><tspan dy="5" font-size="12">inst</tspan><tspan dy="-5">: edit strength</tspan></text>
+<text x="56" y="542" font-size="16">Guided velocity from v∅, v</text>
+
+<!-- left legend -->
+<rect x="40" y="808" width="28" height="18" fill="#d9d9d9" stroke="#555"/>
+<text x="76" y="823">Frozen</text>
+<rect x="170" y="808" width="28" height="18" fill="#cfe2f3" stroke="#2b6cb0"/>
+<text x="206" y="823">Trained</text>
+<rect x="300" y="808" width="28" height="18" fill="#fde2b8" stroke="#d97706"/>
+<text x="336" y="823">SE-MoE</text>
+
+<!-- RIGHT: task routing -->
+<text x="840" y="124" font-weight="bold">Instruction-level task routing</text>
+<rect x="850" y="135" width="200" height="60" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="950" y="160" text-anchor="middle">Instruction states</text>
+<text x="950" y="180" text-anchor="middle">(from instruction c)</text>
+<line x1="1050" y1="165" x2="1080" y2="165" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="1080" y="135" width="220" height="60" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="1190" y="160" text-anchor="middle">Pool with learned</text>
+<text x="1190" y="180" text-anchor="middle">task queries</text>
+<line x1="1300" y1="165" x2="1330" y2="165" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="1330" y="135" width="200" height="60" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="1430" y="160" text-anchor="middle">Task router</text>
+<text x="1430" y="180" text-anchor="middle">q(c)</text>
+<line x1="1430" y1="195" x2="1430" y2="440" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1440" y="300">top-p → T(c)</text>
+<text x="1440" y="322">normalized β</text><text x="1532" y="322" font-size="12" dy="5">e</text>
+
+<!-- RIGHT: token-level routing -->
+<text x="840" y="252" font-weight="bold">Token-level routing (frame token i)</text>
+<rect x="850" y="270" width="170" height="56" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="935" y="296" text-anchor="middle">Hidden state</text>
+<text x="935" y="316" text-anchor="middle">x<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> (token i)</tspan></text>
+<rect x="850" y="350" width="170" height="50" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="935" y="380" text-anchor="middle">Timestep e<tspan dy="5" font-size="12">t</tspan></text>
+<line x1="1020" y1="298" x2="1040" y2="298" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="1020" y1="372" x2="1040" y2="362" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="1040" y="270" width="300" height="120" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="1190" y="296" text-anchor="middle" font-weight="bold">Frame router</text>
+<text x="1190" y="320" text-anchor="middle">p<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = softmax(W</tspan><tspan dy="5" font-size="12">g</tspan><tspan dy="-5">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + W</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> e</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">))</tspan></text>
+<text x="1190" y="344" text-anchor="middle">top-p: smallest set with</text>
+<text x="1190" y="368" text-anchor="middle">cumulative probability &gt; ρ</text>
+<line x1="1170" y1="390" x2="1170" y2="440" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="1180" y="424" font-size="16">top-p: S</text><text x="1234" y="424" font-size="12" dy="5">i</text><text x="1242" y="424">, α</text>
+
+<!-- experts -->
+<rect x="850" y="440" width="170" height="80" fill="#fff" stroke="#666" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="935" y="470" text-anchor="middle">Null experts</text>
+<text x="935" y="494" text-anchor="middle">output 0</text>
+<rect x="1040" y="440" width="260" height="80" fill="#c8ecd9" stroke="#2f855a" stroke-width="1.5"/>
+<text x="1170" y="470" text-anchor="middle">Routed experts</text>
+<text x="1170" y="494" text-anchor="middle">f<tspan dy="-5" font-size="12">r</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-5"> (per token)</tspan></text>
+<rect x="1330" y="440" width="230" height="80" fill="#fde2b8" stroke="#d97706" stroke-width="1.5"/>
+<text x="1445" y="470" text-anchor="middle">Task experts</text>
+<text x="1445" y="494" text-anchor="middle">f<tspan dy="-5" font-size="12">t</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-5"> (fixed per sample)</tspan></text>
+
+<text x="850" y="612">Replaces the feed-forward block</text>
+<text x="850" y="636">in every Transformer layer.</text>
+<text x="850" y="660">Null experts add nothing.</text>
+
+<!-- output -->
+<line x1="1170" y1="520" x2="1170" y2="580" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="1445" y1="520" x2="1445" y2="580" stroke="#333" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="1040" y="580" width="520" height="90" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="1300" y="610" text-anchor="middle">y<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = Σ</tspan><tspan dy="5" font-size="12">e∈E</tspan><tspan font-size="12">r</tspan><tspan dy="-5"> α</tspan><tspan dy="5" font-size="12">i,e</tspan><tspan dy="-5"> f</tspan><tspan dy="-5" font-size="12">r</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-5">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="1300" y="636" text-anchor="middle">+ Σ<tspan dy="5" font-size="12">e∈T(c)</tspan><tspan dy="-5"> β</tspan><tspan dy="5" font-size="12">e</tspan><tspan dy="-5"> f</tspan><tspan dy="-5" font-size="12">t</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-5">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="1300" y="659" text-anchor="middle">SE-MoE output for token i</text>
+
+<!-- right legend -->
+<rect x="850" y="716" width="28" height="18" fill="#fde2b8" stroke="#d97706"/>
+<text x="890" y="731">Task expert (instruction-level)</text>
+<rect x="850" y="748" width="28" height="18" fill="#c8ecd9" stroke="#2f855a"/>
+<text x="890" y="763">Routed expert (token-level)</text>
+<rect x="850" y="780" width="28" height="18" fill="#fff" stroke="#666" stroke-dasharray="4,3"/>
+<text x="890" y="795">Null expert (zero output)</text>
+</g>
+</svg>

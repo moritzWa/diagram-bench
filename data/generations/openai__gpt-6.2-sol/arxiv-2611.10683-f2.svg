@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="791" viewBox="0 0 1600 791">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#52677b"/></marker>
+  <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7543a5"/></marker>
+  <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#08775e"/></marker>
+  <style>
+  text{font:16px sans-serif;fill:#203247}
+  .title{font-size:31px;font-weight:bold}.stage{font-size:20px;font-weight:bold;fill:white}.head{font-size:18px;font-weight:bold}.bold{font-weight:bold}.muted{fill:#43586d}.purple{fill:#68368d}.green{fill:#08634f}.red{fill:#a23c45}
+  .card{fill:white;stroke:#bacbd8;stroke-width:1.2}.wire{fill:none;stroke:#52677b;stroke-width:1.7;marker-end:url(#a)}.fact{stroke:#557088;stroke-width:2.3;fill:none}.tr{fill:none;stroke:#7543a5;stroke-width:2.5;marker-end:url(#p)}.ok{fill:none;stroke:#08775e;stroke-width:2.2;marker-end:url(#g)}.no{fill:none;stroke:#a23c45;stroke-width:2;stroke-dasharray:5 4}.node{fill:white;stroke:#557088;stroke-width:1.8}.anchor{fill:#bdeee1;stroke:#08775e;stroke-width:2}.small{font-size:11px}
+  </style>
+</defs>
+<rect width="1600" height="791" fill="white"/>
+<text x="25" y="42" class="title">TransMem</text>
+<text x="197" y="41" class="muted">Transition-aware memory retrieval for evolving user preferences</text>
+
+<rect x="24" y="62" width="486" height="705" rx="14" fill="#f2f7fb" stroke="#c3d4e3"/>
+<rect x="550" y="62" width="456" height="705" rx="14" fill="#f8f6fc" stroke="#d7c9e6"/>
+<rect x="1046" y="62" width="530" height="705" rx="14" fill="#f1f8f6" stroke="#bddad2"/>
+<rect x="24" y="62" width="486" height="42" rx="12" fill="#264d70"/>
+<rect x="550" y="62" width="456" height="42" rx="12" fill="#5c397e"/>
+<rect x="1046" y="62" width="530" height="42" rx="12" fill="#196351"/>
+<text x="41" y="89" class="stage">Stage 1 · Memory construction</text>
+<text x="568" y="89" class="stage">Structured personal memory</text>
+<text x="1064" y="89" class="stage">Stage 2 · Inference</text>
+
+<!-- Construction -->
+<rect x="38" y="116" width="458" height="30" rx="7" class="card"/>
+<text x="53" y="137">Interaction history → incoming message m<tspan dy="4" class="small">t</tspan></text>
+<path class="wire" d="M267 146V156"/>
+<rect x="38" y="156" width="458" height="235" rx="9" class="card"/>
+<text x="53" y="181" class="head">❶ Topic Resonance Router</text>
+<text x="53" y="205" class="bold">Macro gate · semantic alignment to topic summaries</text>
+<text x="53" y="228">Score = cos(E(message), E(topic summary))</text>
+<text x="53" y="251">Low → create topic; high → test best topic T<tspan dy="4" class="small">i*</tspan></text>
+<text x="53" y="277" class="bold">Micro gate · entity consistency</text>
+<text x="53" y="300">μ<tspan dy="4" class="small">t</tspan><tspan dy="-4"> = |K(m</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">) ∩ K(T</tspan><tspan dy="4" class="small">i*</tspan><tspan dy="-4">)| / max(1, |K(m</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">)|)</tspan></text>
+<text x="53" y="324">High → continue topic; low → Evolve (candidate update)</text>
+<text x="53" y="348" class="muted">E embeds text; K returns entities.</text>
+<text x="53" y="376" class="bold">All messages are ingested into personal memory.</text>
+<path class="wire" d="M496 370H550"/>
+<path class="wire" d="M267 391V406"/>
+<rect x="38" y="406" width="458" height="179" rx="9" class="card"/>
+<text x="53" y="431" class="head">❷ Shift detection</text>
+<text x="53" y="455">Buffer Evolve messages in ℬ; trigger when |ℬ| ≥ κ.</text>
+<text x="53" y="479">Retrieve relevant historical normal facts using s<tspan dy="4" class="small">hist</tspan><tspan dy="-4">.</tspan></text>
+<text x="53" y="503">LLM compares buffered messages with historical facts.</text>
+<text x="53" y="527">Shift event z = (s<tspan dy="-5" class="small">−</tspan><tspan dy="5">, s</tspan><tspan dy="-5" class="small">+</tspan><tspan dy="5">, r, g, t</tspan><tspan dy="4" class="small">valid</tspan><tspan dy="-4">)</tspan></text>
+<text x="53" y="550" class="muted">Old state, new state, event type, rationale,</text>
+<text x="53" y="572" class="muted">and time the new state becomes valid</text>
+<path class="wire" d="M550 473H496"/>
+<path class="wire" d="M267 585V599"/>
+<rect x="38" y="599" width="458" height="154" rx="9" class="card"/>
+<text x="53" y="624" class="head">❸ Ground and store transitions</text>
+<text x="53" y="648">For each state, choose the best existing entity node:</text>
+<text x="53" y="671">v<tspan dy="-5" class="small">±</tspan><tspan dy="5"> = arg max</tspan><tspan dy="4" class="small">v ∈ Vᵤ</tspan><tspan dy="-4"> cos(E(s</tspan><tspan dy="-5" class="small">±</tspan><tspan dy="5">), E(v))</tspan></text>
+<text x="53" y="695">Keep only if both endpoint similarities are ≥ τ<tspan dy="4" class="small">g</tspan><tspan dy="-4">.</tspan></text>
+<text x="53" y="719">Store v<tspan dy="-5" class="small">−</tspan><tspan dy="5"> → v</tspan><tspan dy="-5" class="small">+</tspan><tspan dy="5"> with all shift-event fields as its record;</tspan></text>
+<text x="53" y="741">embed the record text for retrieval.</text>
+<path class="wire" d="M496 674H550"/>
+
+<!-- Personal memory graph -->
+<text x="568" y="132" class="head">User graph G<tspan dy="5" class="small">u</tspan><tspan dy="-5"> · topic subgraphs</tspan></text>
+<text x="568" y="155" class="muted">Entity nodes joined by atomic normal-fact edges</text>
+<rect x="572" y="176" width="412" height="136" rx="14" fill="#edf3fc" stroke="#a8bbd5"/>
+<rect x="572" y="360" width="200" height="147" rx="14" fill="#f4ebfa" stroke="#c5acd8"/>
+<rect x="784" y="360" width="200" height="147" rx="14" fill="#edf7f3" stroke="#a8c9bd"/>
+<text x="588" y="201" class="bold">Fitness routine</text>
+<text x="585" y="386" class="bold">Volunteering challenges</text>
+<text x="798" y="386" class="bold">Weekend activities</text>
+<path d="M623 257H714" stroke="#08775e" stroke-width="4"/>
+<path class="fact" d="M714 257L764 283M860 257L937 224M860 257L934 281M626 430L673 473L736 430M818 430L877 473L943 430"/>
+<path class="tr" d="M725 257H849"/>
+<text x="756" y="243" class="purple">Intra-topic</text>
+<path class="tr" d="M621 267L626 420"/>
+<path class="tr" d="M861 267L818 420"/>
+<text x="876" y="341" class="purple">Inter-topic</text>
+<g class="node">
+<circle cx="764" cy="283" r="8"/><circle cx="860" cy="257" r="10"/><circle cx="937" cy="224" r="8"/><circle cx="934" cy="281" r="8"/>
+<circle cx="626" cy="430" r="10"/><circle cx="673" cy="473" r="8"/><circle cx="736" cy="430" r="8"/>
+<circle cx="818" cy="430" r="10"/><circle cx="877" cy="473" r="8"/><circle cx="943" cy="430" r="8"/>
+</g>
+<circle class="anchor" cx="621" cy="257" r="10"/><circle class="anchor" cx="714" cy="257" r="10"/>
+<path class="fact" d="M578 539H622"/><text x="634" y="545">Normal fact</text>
+<path d="M788 539H829" stroke="#08775e" stroke-width="3"/><circle class="anchor" cx="788" cy="539" r="5"/><circle class="anchor" cx="829" cy="539" r="5"/>
+<text x="842" y="545">Factual anchor</text>
+<path class="tr" d="M578 568H622"/><text x="634" y="574">Directed transition · linked to its record</text>
+<rect x="567" y="601" width="422" height="152" rx="9" class="card"/>
+<text x="583" y="626" class="head">Transition record</text>
+<text x="583" y="650">Preserves full old and new preference states,</text>
+<text x="583" y="674">event type, rationale and valid time.</text>
+<text x="583" y="706">Same detector for all shifts; endpoint membership</text>
+<text x="583" y="730">determines intra-topic vs. inter-topic edges.</text>
+
+<!-- Inference -->
+<rect x="1060" y="116" width="502" height="30" rx="7" class="card"/>
+<text x="1075" y="137">User query q</text>
+<path class="wire" d="M1311 146V156"/>
+<rect x="1060" y="156" width="502" height="94" rx="9" class="card"/>
+<text x="1075" y="180" class="head">Retrieve factual anchors</text>
+<text x="1075" y="204">Rank normal facts by relevance s(q, f); keep the top facts.</text>
+<text x="1075" y="228">Include anchors in context; use both endpoints as entries.</text>
+<path class="wire" d="M1006 202H1060"/>
+<path class="wire" d="M1311 250V263"/>
+<rect x="1060" y="263" width="502" height="407" rx="9" class="card"/>
+<text x="1075" y="288" class="head">Adaptive transition expansion</text>
+<path class="wire" d="M1006 303H1060"/>
+<text x="1075" y="313">Start at entry nodes with C<tspan dy="4" class="small">∅</tspan><tspan dy="-4"> = E(q).</tspan></text>
+<text x="1075" y="337">Consider adjacent transition edges; score record text:</text>
+<text x="1075" y="361">σ(e | p) = cos(C<tspan dy="4" class="small">p</tspan><tspan dy="-4">, E(e))</tspan></text>
+<text x="1075" y="385">Accept if σ(e | p) ≥ τ<tspan dy="4" class="small">c</tspan><tspan dy="-4"> and σ</tspan><tspan dy="4" class="small">last</tspan><tspan dy="-4">(p) − σ(e | p) ≤ δ</tspan><tspan dy="4" class="small">c</tspan><tspan dy="-4">.</tspan></text>
+<text x="1075" y="409" class="muted">Apply the score-drop check once a hop has been accepted.</text>
+<text x="1075" y="433">On acceptance, move to the target and update C<tspan dy="4" class="small">p⊕e</tspan><tspan dy="-4">:</tspan></text>
+<text x="1075" y="457">Interpolate toward the record while staying anchored to q.</text>
+<path d="M1076 471H1545" stroke="#d7e5df"/>
+<text x="1075" y="495" class="bold">Parallel branches from anchor endpoints</text>
+<text x="1082" y="526" class="muted">Entry</text>
+<path d="M1150 523V598" stroke="#08775e" stroke-width="3"/>
+<circle class="anchor" cx="1150" cy="523" r="7"/><circle class="anchor" cx="1150" cy="598" r="7"/>
+<path class="ok" d="M1158 521L1247 513"/><path class="ok" d="M1157 527L1248 556"/>
+<path class="ok" d="M1158 598H1247"/>
+<circle class="anchor" cx="1256" cy="512" r="7"/><circle class="anchor" cx="1256" cy="558" r="7"/><circle class="anchor" cx="1256" cy="598" r="7"/>
+<path class="ok" d="M1264 512H1355"/><circle class="anchor" cx="1364" cy="512" r="7"/>
+<path class="no" d="M1264 558H1358M1372 512H1441"/>
+<path d="M1358 553L1368 563M1358 563L1368 553M1441 507L1451 517M1441 517L1451 507" stroke="#a23c45" stroke-width="2"/>
+<text x="1377" y="563" class="red">Reject → stop</text>
+<text x="1460" y="518" class="red">Reject</text>
+<path d="M1264 598H1359" stroke="#52677b" stroke-width="1.6" stroke-dasharray="3 4"/><path d="M1363 592V604" stroke="#52677b" stroke-width="2"/>
+<text x="1377" y="604">Stop · no next hop</text>
+<path class="ok" d="M1080 627H1124"/><text x="1136" y="633" class="green">Accepted transition</text>
+<text x="1075" y="656" class="muted">Continue each path only while the next hop stays coherent.</text>
+<path class="wire" d="M1311 670V687"/>
+<path class="wire" d="M1562 205H1570V717H1562"/>
+<rect x="1060" y="687" width="502" height="66" rx="9" fill="#e4f4ee" stroke="#9acbbc"/>
+<text x="1075" y="713" class="head">Final context for the QA model</text>
+<text x="1075" y="738">Factual anchors + accepted transition records</text>
+</svg>

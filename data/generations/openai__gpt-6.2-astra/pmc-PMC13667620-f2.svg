@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1106" viewBox="0 0 1600 1106">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193246}.title{font-size:37px;font-weight:bold}.section{font-size:26px;font-weight:bold}.head{font-size:21px;font-weight:bold}.body{font-size:18px}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.line{fill:none;stroke:#38556a;stroke-width:2.5;marker-end:url(#a)}.control{fill:none;stroke:#147a71;stroke-width:2.5;marker-end:url(#b)}.box{fill:white;stroke:#aec1cd;stroke-width:1.5}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#38556a"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#147a71"/></marker>
+</defs>
+<rect width="1600" height="1106" fill="white"/>
+<text x="44" y="56" class="title">FEDCODE <tspan fill="#627787" font-weight="normal">/ Architecture and experimental workflow</tspan></text>
+
+<rect x="44" y="82" width="1512" height="205" rx="13" fill="#eef3fa" stroke="#93a9c2"/>
+<text x="66" y="118" class="section">01  Experiment Manager</text>
+<g class="box">
+<rect x="66" y="137" width="443" height="130" rx="8"/>
+<rect x="525" y="137" width="484" height="130" rx="8"/>
+<rect x="1025" y="137" width="509" height="130" rx="8"/>
+</g>
+<g class="head"><text x="84" y="167">Run configuration and execution</text><text x="543" y="167">Dataset–Model Registry</text><text x="1043" y="167">Compression Registry</text></g>
+<g class="body">
+<text x="84" y="196">Client sampling seed, local training, aggregation</text><text x="84" y="221">Update representation and codec settings</text><text x="84" y="246">Run logging and resumable checkpoints</text>
+<text x="543" y="196">Validated dataset–model pairs and client partitions</text><text x="543" y="221">MNIST, CIFAR-10: seeded IID partitions</text><text x="543" y="246">FEMNIST, Sent140: native LEAF user partitions</text>
+<text x="1043" y="196">Full or delta objects; raw or quantization-only modes</text><text x="1043" y="221">Integer and entropy coders; fixed or adaptive</text><text x="1043" y="246">quantization scales and coder parameters</text>
+</g>
+<path d="M800 287v54" class="line"/><text x="818" y="322" class="body">Instantiate with configured task, training policy and codec</text>
+
+<rect x="44" y="344" width="1512" height="534" rx="13" fill="#f1f7f6" stroke="#8db7b0"/>
+<text x="66" y="382" class="section">02  FL Training Simulation</text>
+<text x="1533" y="380" text-anchor="end" class="tag" fill="#38685f">FEDERATED LEARNING SIMULATION CORE</text>
+<g class="box"><rect x="66" y="409" width="377" height="182" rx="9"/><rect x="1156" y="409" width="378" height="182" rx="9"/></g>
+<g class="head"><text x="85" y="442">Aggregation server</text><text x="1176" y="442">Selected edge clients</text></g>
+<g class="body">
+<text x="85" y="473">Sample clients deterministically.</text>
+<text x="85" y="500">Compress the current global model.</text>
+<text x="85" y="536">Decode uplinks; reconstruct local models.</text>
+<text x="85" y="563">FedAvg yields the next global model.</text>
+<text x="1176" y="473">Decode the global model.</text>
+<text x="1176" y="500">Train locally on private client data.</text>
+<text x="1176" y="536">Construct and encode a full model</text>
+<text x="1176" y="563">or its delta from the global model.</text>
+</g>
+<g text-anchor="middle"><text x="800" y="440" class="tag">DOWNLINK · COMPRESSED GLOBAL MODEL</text><text x="800" y="506" class="body">Repeat for each communication round</text><text x="800" y="576" class="tag">UPLINK · ENCODED CLIENT PAYLOADS</text></g>
+<path d="M443 458H1154" class="line"/><path d="M1156 545H445" class="line"/>
+
+<rect x="66" y="611" width="1468" height="246" rx="9" fill="#fff" stroke="#9fbcb8"/>
+<text x="86" y="645" class="head">Uplink detail <tspan font-weight="normal" fill="#516a72">/ Configured integer-stream pipeline</tspan></text>
+<g fill="#eef5f5" stroke="#9ebbb8">
+<rect x="86" y="665" width="238" height="66" rx="6"/><rect x="374" y="665" width="220" height="66" rx="6"/><rect x="644" y="665" width="214" height="66" rx="6"/><rect x="908" y="665" width="272" height="66" rx="6"/><rect x="1230" y="665" width="282" height="66" rx="6"/>
+</g>
+<g class="body" text-anchor="middle"><text x="205" y="693">Full parameters or</text><text x="205" y="716">client delta update</text><text x="484" y="693">Quantize using</text><text x="484" y="716">selected scale</text><text x="751" y="693">ZigZag mapping</text><text x="751" y="716">signed → unsigned</text><text x="1044" y="693">Lossless integer or</text><text x="1044" y="716">entropy coding</text><text x="1371" y="693">Byte stream with</text><text x="1371" y="716">reconstruction metadata</text></g>
+<g class="line"><path d="M324 698h47"/><path d="M594 698h47"/><path d="M858 698h47"/><path d="M1180 698h47"/></g>
+<g fill="#e2f2eb" stroke="#88b5a9"><rect x="105" y="767" width="700" height="72" rx="7"/><rect x="836" y="767" width="648" height="72" rx="7"/></g>
+<path d="M484 767v-33" class="control"/><path d="M1044 767v-33" class="control"/>
+<text x="123" y="795" class="head">CAADS · adaptive delta-scale selection</text>
+<text x="123" y="821" class="body">Zero fraction and RMS magnitude drift; refine with coder length estimates.</text>
+<text x="854" y="795" class="head">Adaptive coder-parameter selection</text><text x="854" y="821" class="body">Select parameters using code lengths for the current integer stream.</text>
+<path d="M800 878v49" class="line"/><text x="818" y="910" class="body">Round-level measurements and logs</text>
+<rect x="44" y="930" width="1512" height="150" rx="13" fill="#faf5ed" stroke="#c4af8d"/>
+<text x="66" y="966" class="section">03  Results and Analysis</text>
+<path d="M780 986v71M1170 986v71" stroke="#ccbea9"/>
+<g class="head"><text x="66" y="1009">Communication</text><text x="808" y="1009">Runtime</text><text x="1198" y="1009">Model quality</text></g>
+<g class="body"><text x="66" y="1036">Mean per-client uplink bytes and server-object downlink bytes;</text><text x="66" y="1060">compression rates, symbol counts, zero fraction and codeword lengths.</text><text x="808" y="1036">Encoding and decoding times</text><text x="1198" y="1036">Classification accuracy and loss</text></g>
+</svg>

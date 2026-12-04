@@ -1,0 +1,80 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract The hidden subgroup problem (HSP) unifies many of the best-known quantum speed-ups. For abelian groups it is solved efficiently by weak Fourier sampling, but for non-abelian groups, which include the cases relevant to graph isomorphism and lattice-based cryptography, the right measurement basis is crucial and often unknown. We experimentally study the HSP over the q -hedral groups \mathbb{Z}_{q}\ltimes\mathbb{Z}_{p} , which interpolate between the dihedral and affine groups and mark a boundary between instances that are efficiently solvable and those that are only information-theoretically solvable. On the IonQ Forte trapped-ion quantum computer, with p\leq 7 , we implement weak Fourier sampling, strong Fourier sampling in an adapted basis, strong Fourier sampling of adjacent pairs, and forgetful abelian sampling. We demonstrate that the theoretical predictions of Moore, Rockmore, Russell and Schulman [ 26 ] survive on a noisy device: weak sampling reveals nothing about the hidden subgroup, the adapted basis succeeds for large q , adjacent pairs succeed for small q , and forgetful sampling saturates below unit success. For p=7 , q=6 , the hardware exceeds the success probability of an exhaustively optimised classical algorithm for up to three oracle queries.
+
+## Caption of the target figure
+
+Figure 7: Adapted-basis circuit for p = 7 p=7 in the field encoding. Controlled phases θ m = 2 ​ π ​ 2 m / p \theta_{m}=2\pi 2^{m}/p from x x and b ​ θ m b\theta_{m} from a a act on the computation register y y . Q ​ F ​ T p QFT_{p} on x x gives k k and Q ​ F ​ T p QFT_{p} on a a gives l l ; shots with k = 0 k=0 are discarded. We omit the y y register’s final Q ​ F ​ T p † QFT_{p}^{\dagger} and π \pi as y y is discarded.
+
+## S6: III Results
+
+We demonstrate the theoretical predictions of Section II by running the quantum circuits described in Appendix A (Figs. 7 and 8 ) on the IonQ Forte quantum device [ 3 ] . We restrict to primes p=3,5,7 as larger primes required larger circuits and subsequently too much hardware noise to observe a clear signal.
+
+## S13: A.1 Initial State
+
+In order to prepare the uniform superposition over p computation basis states required by ( 1 ) we use the Shukla-Vedula algorithm [ 39 ] which uses O(\log_{2}(p)) qubits and O(\log_{2}(p)) gates and we denote with U_{p} .
+
+To prepare the state \frac{1}{\sqrt{q}}\sum_{t=0}^{q-1}\ket{\alpha^{t}} we employ the Gleinig-Hoefler algorithm [ 10 ] via the open source PyEncode library [ 42 ] . However, for large q the state stops being sparse and this algorithm produces more 2 qubit gates than Qiskit’s in-built dense state preparation technique [ 17 ] , so we synthesise both and use whichever is cheaper. We denote this preparation technique with V_{q} .
+
+## S14: A.2 Oracle
+
+To implement the action of the oracle we use fourier conjugation. First, we prepare the computation register y into a uniform superposition over p basis states using the Shukla-Vedula algorithm ( U_{p} ):
+
+Then we act with \lceil\log p\rceil^{2} controlled-phase gates with phase \frac{2^{i+j}}{p} from the i -th qubit of the first register on the j -th qubit of the computation register:
+
+where
+
+where x=\sum_{i}2^{i}x_{i} , y=\sum_{i}2^{i}y_{i} . Similarly, we act with \lceil\log p\rceil^{2} controlled-phase gates with phase \frac{2^{i+j}}{p}b from the i -th qubit of the second register on the j -th qubit of the computation register to give overall transformation:
+
+Next, we act with QFT^{\dagger}_{p} upon the computation register which gives:
+
+Finally, we apply a random secret permutation \pi to the computational basis elements of the computation register. Thus we have completed our application of the oracle:
+
+As we never use the outcome of the measurement on the computation register in our algorithm we are free to instead discard the register. This would produce the coset state:
+
+Under this assumption we are free to apply any unitary we wish to the discarded register before we discard it, and hence we do not actually need to implement the QFT_{p} or permtuation \pi as physical circuits provided we discard the measurement outcome obtained from the computation register.
+
+## S15: A.3 Non-Abelian QFT
+
+Once we have applied the oracle we must perform QFT over the non-abelian q-hedral group. By inspecting ( 12 ) it is clear how to perform the non-abelian QFT as a quantum circuit. First, one must apply the abelian QFT_{p} on the first register ( QFT_{p}\otimes\mathbb{I}_{q} ) giving state:
+
+This can be rewritten as:
+
+Therefore, if we uncompute \frac{1}{\sqrt{q}}\sum_{t=0}^{q-1}\ket{\alpha^{t}} controlled upon the first register being in state \ket{0} then we apply the full non-abelian QFT giving state:
+
+This uncomputation is simply the inverse of the state preparation circuit ( V_{q}^{\dagger} ) we used to prepare \frac{1}{\sqrt{q}}\sum_{t=0}^{q-1}\ket{\alpha^{t}} . As we discard the results of the second register if the first register is measured to be k=0 , we do not actually need to perform this uncomputation step, and hence we do not actually demonstrate non-abelian QFT, but rather abelian QFT with post-selection.
+
+The full adapted-basis circuit, combining the state preparation, oracle and QFT described above, is shown in Fig. 7 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The Fourier transform on the second register is applied only when the first register's measured outcome k is nonzero; the computation register is never measured.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="597" viewBox="0 0 1600 597">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 597 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1035" viewBox="0 0 1600 1035">
+<defs>
+<marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#475569"/></marker>
+<marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#2563aa"/></marker>
+<style>
+text{font-family:sans-serif;fill:#172b40;font-size:18px}
+.h{font-size:23px;font-weight:bold}.s{font-size:16px}.b{font-weight:bold}
+.box{fill:white;stroke:#9aaabd;stroke-width:1.5}
+.enc{fill:#e3effb;stroke:#3777b5;stroke-width:2}
+.flow{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#arr)}
+.reuse{fill:none;stroke:#2563aa;stroke-width:2.5;stroke-dasharray:8 5;marker-end:url(#blue)}
+</style>
+</defs>
+<rect width="1600" height="1035" fill="white"/>
+<text x="30" y="34" class="h">Three-stage training for unified dynamic coronary roadmapping</text>
+
+<rect x="25" y="53" width="605" height="286" rx="12" fill="#f3f7fc" stroke="#ced9e6"/>
+<text x="44" y="83" class="h">(a) Large-scale self-supervised pretraining</text>
+<rect x="45" y="101" width="267" height="116" rx="7" class="box"/>
+<text x="59" y="127" class="b">Unlabeled coronary X-rays</text>
+<text x="59" y="152">Angiography + fluoroscopy</text>
+<text x="59" y="177" class="s">241,362 sequences · 21,589 patients</text>
+<text x="59" y="201" class="s">16,342,992 frames</text>
+<path d="M312 157H344" class="flow"/>
+<rect x="347" y="107" width="259" height="104" rx="8" class="enc"/>
+<text x="366" y="135" class="b">Spatio-temporal transformer</text>
+<text x="366" y="161">Pretrained encoder E<tspan dy="5" font-size="12">θ</tspan></text>
+<text x="366" y="190" class="s">10-frame pretraining</text>
+<rect x="45" y="233" width="561" height="87" rx="6" fill="#fff" stroke="#cbd5e1"/>
+<text x="58" y="256" class="s">Supplementary vesselness cues: ResUNet trained on 3,300</text>
+<text x="58" y="280" class="s">angiography sequences (91 test); five highly contrasted frames</text>
+<text x="58" y="304" class="s">with centerline points + approximate radii → vesselness maps</text>
+
+<rect x="650" y="53" width="925" height="286" rx="12" fill="#f5faf6" stroke="#cddfd3"/>
+<text x="670" y="83" class="h">(b) Catheter tip training and pseudo-label generation</text>
+<rect x="670" y="109" width="248" height="77" rx="7" class="box"/>
+<text x="684" y="136" class="b">Separate tip dataset</text>
+<text x="684" y="163" class="s">3–5 annotated frames / sequence</text>
+<path d="M918 146H951" class="flow"/>
+<rect x="955" y="106" width="265" height="83" rx="7" class="enc"/>
+<text x="970" y="132" class="b">Train catheter tip tracker</text>
+<text x="970" y="157">HiFT</text>
+<text x="970" y="179" class="s">Historical Feature Guided Tracker</text>
+<path d="M606 112H637V95H1086V106" class="reuse"/>
+<text x="1229" y="131" class="s">Reuse pretrained</text>
+<text x="1229" y="153" class="s">encoder weights</text>
+<rect x="670" y="229" width="248" height="77" rx="7" class="box"/>
+<text x="684" y="257" class="b">ECG-labeled X-ray dataset</text>
+<text x="684" y="283" class="s">Sequences + R-peak labels</text>
+<path d="M918 267H953" class="flow"/>
+<rect x="956" y="232" width="264" height="71" rx="7" fill="#e5f3e9" stroke="#5b9270"/>
+<text x="973" y="260">Apply trained tracker</text>
+<text x="973" y="284" class="s">Generate labels for all frames</text>
+<path d="M1087 189V231" class="flow"/>
+<path d="M1220 267H1250" class="flow"/>
+<rect x="1254" y="226" width="299" height="81" rx="7" fill="#fff5de" stroke="#c99b3c"/>
+<text x="1268" y="253" class="b">Same ECG dataset, two targets</text>
+<text x="1268" y="277" class="s">R-peaks + pseudo tip heatmaps H</text>
+<text x="1268" y="298" class="s">Used together in joint training ↓</text>
+
+<rect x="25" y="368" width="1550" height="642" rx="12" fill="#fafbfe" stroke="#ced9e6"/>
+<text x="44" y="400" class="h">(c) Joint training: phase matching with two auxiliary tasks</text>
+<path d="M477 211V353H430V483" class="reuse"/>
+<text x="487" y="359" class="s" fill="#2563aa">Reuse pretrained weights as joint backbone</text>
+
+<rect x="46" y="467" width="256" height="107" rx="7" class="box"/>
+<text x="61" y="495" class="b">Angiography sequence S<tspan dy="5" font-size="12">A</tspan></text>
+<text x="61" y="525">[I<tspan dy="-6" font-size="12">A</tspan><tspan dy="10" font-size="12">1</tspan><tspan dy="-4">, …, I</tspan><tspan dy="-6" font-size="12">A</tspan><tspan dy="10" font-size="12">n</tspan><tspan dy="-4">]</tspan></text>
+<text x="61" y="552" class="s">Reference cardiac phases</text>
+<rect x="46" y="601" width="256" height="111" rx="7" class="box"/>
+<text x="61" y="628" class="b">Fluoroscopy sequence S<tspan dy="5" font-size="12">F</tspan></text>
+<text x="61" y="658">[I<tspan dy="-6" font-size="12">F</tspan><tspan dy="10" font-size="12">1</tspan><tspan dy="-4">, …, I</tspan><tspan dy="-6" font-size="12">F</tspan><tspan dy="10" font-size="12">n</tspan><tspan dy="-4">]</tspan></text>
+<text x="61" y="689" class="s">Past context → match last frame</text>
+<text x="60" y="741" class="s">n ≤ 10 frames per modality</text>
+<path d="M302 519H346M302 652H346" class="flow"/>
+<rect x="350" y="483" width="186" height="218" rx="8" class="enc"/>
+<text x="365" y="518" class="b">Shared encoder E<tspan dy="5" font-size="12">θ</tspan></text>
+<text x="365" y="552">S<tspan dy="5" font-size="12">A</tspan><tspan dy="-5"> → f</tspan><tspan dy="-6" font-size="12">A</tspan></text>
+<text x="365" y="587">S<tspan dy="5" font-size="12">F</tspan><tspan dy="-5"> → f</tspan><tspan dy="-6" font-size="12">F</tspan></text>
+<text x="365" y="628" class="s">Alternate stop-gradient</text>
+<text x="365" y="651" class="s">between modalities</text>
+<text x="365" y="681" class="s">Spatio-temporal features</text>
+<path d="M536 536H572" class="flow"/>
+
+<rect x="576" y="476" width="242" height="117" rx="7" class="box"/>
+<text x="590" y="503" class="b">Frame embedding CNN C<tspan dy="5" font-size="12">φ</tspan></text>
+<text x="590" y="532" class="s">4 conv layers + max pooling</text>
+<text x="590" y="557" class="s">Global average pooling</text>
+<text x="590" y="581" class="s">768-dimensional e<tspan dy="-5" font-size="11">A</tspan><tspan dy="5">, e</tspan><tspan dy="-5" font-size="11">F</tspan></text>
+<path d="M818 536H850" class="flow"/>
+<rect x="854" y="463" width="292" height="141" rx="7" class="box"/>
+<text x="869" y="490" class="b">Temporal concatenation + P</text>
+<text x="869" y="518" class="s">Learned joint positional encodings</text>
+<text x="869" y="542" class="s">Separate angiography / fluoroscopy</text>
+<text x="869" y="566" class="s">10 slots each; select n per modality</text>
+<text x="869" y="590" class="s">Distinct from encoder positions</text>
+<path d="M1000 604V631" class="flow"/>
+<rect x="854" y="635" width="292" height="83" rx="7" fill="#ece8f8" stroke="#8c7ab4"/>
+<text x="869" y="663" class="b">Multi-head self-attention</text>
+<text x="869" y="691">e = MHA(ê)</text>
+<text x="869" y="711" class="s">Joint motion + cardiac phase features</text>
+
+<rect x="1210" y="458" width="340" height="117" rx="7" fill="#e9f2fc" stroke="#6995c2"/>
+<text x="1225" y="486" class="b">Cardiac phase matching</text>
+<text x="1225" y="513" class="s">Triplet loss L<tspan dy="4" font-size="11">Pm</tspan><tspan dy="-4"> · margin α = 0.8</tspan></text>
+<text x="1225" y="540" class="s">Anchor: fluoroscopy; positive: same phase</text>
+<text x="1225" y="563" class="s">Negative: different phase; cosine similarity</text>
+<path d="M1146 661H1180V517H1210" class="flow"/>
+<rect x="1210" y="608" width="340" height="110" rx="7" fill="#f0ebf9" stroke="#9b86b9"/>
+<text x="1225" y="635" class="b">Auxiliary: ECG R-peak prediction</text>
+<text x="1225" y="662" class="s">Linear projection + sigmoid → ŷ ∈ [0,1]</text>
+<text x="1225" y="686" class="s">Adaptive weighted binary cross-entropy</text>
+<text x="1225" y="709" class="s">L<tspan dy="4" font-size="11">Rp</tspan><tspan dy="-4">: balance sparse positives / negatives</tspan></text>
+<path d="M1146 680H1210" class="flow"/>
+
+<path d="M536 670H554V798H576" class="flow"/>
+<rect x="576" y="755" width="310" height="87" rx="7" class="box"/>
+<text x="591" y="782" class="b">CNN upsampling head C<tspan dy="5" font-size="12">Φ</tspan></text>
+<text x="591" y="809" class="s">Process f<tspan dy="-5" font-size="11">A</tspan><tspan dy="5"> and f</tspan><tspan dy="-5" font-size="11">F</tspan><tspan dy="5">; concatenate outputs</tspan></text>
+<text x="591" y="833" class="s">Projection → predicted tip heatmap Ĥ</text>
+<path d="M886 799H1210" class="flow"/>
+<rect x="1210" y="755" width="340" height="87" rx="7" fill="#fff5de" stroke="#c99b3c"/>
+<text x="1225" y="783" class="b">Auxiliary: catheter tip detection</text>
+<text x="1225" y="811" class="s">Dice loss L<tspan dy="4" font-size="11">Ct</tspan><tspan dy="-4"> on Ĥ vs. pseudo heatmaps H</tspan></text>
+<text x="1225" y="834" class="s">Motion cues support phase matching</text>
+
+<path d="M1519 307H1564V744H1533V755" fill="none" stroke="#ad8534" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<path d="M1564 596H1533V608" fill="none" stroke="#ad8534" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+<text x="48" y="795" class="s">Solid arrows: data / features</text>
+<text x="48" y="822" class="s">Blue dashed: weight reuse</text>
+
+<rect x="47" y="865" width="1502" height="122" rx="8" fill="white" stroke="#cbd5e1"/>
+<text x="67" y="893" class="b">Joint objective</text>
+<text x="67" y="927" font-size="23">L = 0.5 L<tspan dy="6" font-size="13">Rp</tspan><tspan dy="-6"> + 1.0 L</tspan><tspan dy="6" font-size="13">Pm</tspan><tspan dy="-6"> + 0.5 L</tspan><tspan dy="6" font-size="13">Ct</tspan></text>
+<text x="67" y="963" class="s">One backbone, three jointly trained outputs</text>
+<text x="619" y="894" class="b">Phase alignment in the shared embedding space</text>
+<circle cx="674" cy="935" r="12" fill="#3777b5"/>
+<circle cx="920" cy="935" r="12" fill="#4d9670"/>
+<path d="M899 935H695" class="flow"/>
+<text x="714" y="924" class="s">pull together</text>
+<text x="633" y="970" class="s">Fluoroscopy anchor</text>
+<text x="860" y="970" class="s">Same-phase angiography</text>
+<text x="1141" y="925" class="s">Different-phase angiography:</text>
+<text x="1141" y="951" class="s">negative for triplet training</text>
+</svg>

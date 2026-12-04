@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#46586b"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203247;font-size:18px}
+.heading{font-size:23px;font-weight:bold}
+.title{font-size:30px;font-weight:bold}
+.small{font-size:16px}
+.box{fill:#fff;stroke:#b6c5d2;stroke-width:1.5}
+.flow{fill:none;stroke:#46586b;stroke-width:2;marker-end:url(#arrow)}
+.math{font-family:serif;font-size:21px}
+</style>
+</defs>
+<rect width="1600" height="763" fill="white"/>
+<text x="35" y="43" class="title">Subspace-Guided Evolutionary Search (SGES)</text>
+<text x="35" y="73" fill="#53687c">Learn an assay-specific fitness coordinate, then search with uncertainty in that subspace.</text>
+
+<rect x="25" y="94" width="1550" height="239" rx="13" fill="#eef7f6"/>
+<text x="43" y="125" class="heading">1  Subspace discovery</text>
+<text x="1070" y="124" class="small">Main settings: N<tspan dy="4" font-size="11">init</tspan><tspan dy="-4"> = 32; B</tspan><tspan dy="4" font-size="11">max</tspan><tspan dy="-4"> = 500 oracle evaluations</tspan></text>
+
+<rect x="43" y="145" width="365" height="165" rx="9" class="box"/>
+<text x="60" y="172" class="heading">Wild type + initial oracle calls</text>
+<text x="60" y="200">Wild-type fitness + randomly</text>
+<text x="60" y="224">sampled single mutants</text>
+<text x="60" y="252" class="math">y<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> = O(s</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="60" y="284">Labeled set D<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> → starting population</tspan></text>
+
+<path d="M408 224H445" class="flow"/>
+<rect x="449" y="145" width="558" height="165" rx="9" class="box"/>
+<text x="468" y="172" class="heading">Frozen ESM-2 650M • mutation-aware features</text>
+<text x="468" y="201">Pooled embedding • wild-type site embedding</text>
+<text x="468" y="226">Zero-shot score • site delta (mutant − wild type)</text>
+<text x="468" y="256" class="math">δ<tspan dy="5" font-size="13">j</tspan><tspan dy="-5">(s) = h</tspan><tspan dy="5" font-size="13">j</tspan><tspan dy="-5">(s) − h</tspan><tspan dy="5" font-size="13">j</tspan><tspan dy="-5">(s</tspan><tspan dy="5" font-size="13">wt</tspan><tspan dy="-5">),  j ∈ ℳ(s)</tspan></text>
+<text x="468" y="285" class="small">Mutation-induced residue-level representation changes</text>
+
+<path d="M1007 224H1044" class="flow"/>
+<rect x="1048" y="145" width="508" height="165" rx="9" class="box"/>
+<text x="1066" y="172" class="heading">Fitness-aligned linear subspace (LFS)</text>
+<text x="1066" y="200">Fit PLS to site deltas X and oracle fitness y</text>
+<text x="1066" y="228" class="math">X = [δ(s₁), …, δ(s<tspan dy="5" font-size="13">Ninit</tspan><tspan dy="-5">)]ᵀ;  y = [y₁, …, y</tspan><tspan dy="5" font-size="13">Ninit</tspan><tspan dy="-5">]ᵀ</tspan></text>
+<text x="1066" y="256">Learn W: directions covarying with fitness</text>
+<text x="1066" y="285">k = 8 • not high-variance-only directions</text>
+
+<rect x="25" y="353" width="1550" height="368" rx="13" fill="#f1f4fa"/>
+<text x="43" y="384" class="heading">2  Iterative subspace-guided search</text>
+<text x="812" y="384" class="small">Surrogate modeling and acquisition use the learned fitness coordinate</text>
+
+<rect x="43" y="412" width="265" height="227" rx="9" class="box"/>
+<text x="60" y="442" class="heading">Mutation candidates</text>
+<text x="60" y="474">Current population</text>
+<text x="60" y="502">↓ Mutation prior</text>
+<text x="60" y="533">Mix single-mutation</text>
+<text x="60" y="558">and multi-mutation</text>
+<text x="60" y="583">proposals</text>
+<text x="60" y="618" class="small">Generate a candidate batch</text>
+
+<path d="M308 519H336" class="flow"/>
+<rect x="340" y="412" width="310" height="227" rx="9" class="box"/>
+<text x="357" y="442" class="heading">Extract &amp; project</text>
+<text x="357" y="473">Frozen ESM-2: four inputs</text>
+<text x="357" y="499" class="small">Pooled embedding; zero-shot score;</text>
+<text x="357" y="522" class="small">WT site embedding; site delta</text>
+<text x="357" y="554">Project site deltas with W</text>
+<text x="357" y="585" class="math">z(s) = ∑<tspan dy="5" font-size="12">j ∈ ℳ(s)</tspan><tspan dy="-5"> Wᵀδ</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">(s)</tspan></text>
+<text x="357" y="617" class="small">Additive backbone, k-dimensional</text>
+
+<path d="M650 519H678" class="flow"/>
+<rect x="682" y="412" width="320" height="227" rx="9" class="box"/>
+<text x="699" y="442" class="heading">Deep ensemble surrogate</text>
+<text x="699" y="473">Five members • predict in LFS</text>
+<text x="699" y="502" class="math">μ(s) = (1/5) ∑<tspan dy="5" font-size="12">m=1…5</tspan><tspan dy="-5"> μ</tspan><tspan dy="5" font-size="12">m</tspan><tspan dy="-5">(s)</tspan></text>
+<text x="699" y="534">Total predictive uncertainty:</text>
+<text x="699" y="562" class="small">epistemic: variance of member means</text>
+<text x="699" y="586" class="small">+ aleatoric: heteroscedastic regression</text>
+<text x="699" y="610" class="small">   (mean predicted log-variance)</text>
+
+<path d="M1002 519H1030" class="flow"/>
+<rect x="1034" y="412" width="255" height="227" rx="9" class="box"/>
+<text x="1051" y="442" class="heading">Acquire variants</text>
+<text x="1051" y="476" class="math">UCB(s) = μ(s) + βσ(s)</text>
+<text x="1051" y="505" class="small">β controls exploration</text>
+<text x="1051" y="543">Multi-mutation batches:</text>
+<text x="1051" y="569">Hamming-distance</text>
+<text x="1051" y="595">diversity filtering</text>
+<text x="1051" y="619" class="small">Single mutants: no such filter</text>
+
+<path d="M1289 519H1317" class="flow"/>
+<rect x="1321" y="412" width="235" height="227" rx="9" class="box"/>
+<text x="1338" y="442" class="heading">Oracle &amp; update</text>
+<text x="1338" y="476" class="math">y = O(s)</text>
+<text x="1338" y="505">Consume experimental</text>
+<text x="1338" y="530">budget; add labels</text>
+<text x="1338" y="555">to active dataset</text>
+<text x="1338" y="590">Population retains</text>
+<text x="1338" y="615">highest-fitness variants</text>
+
+<path d="M175 310V407" class="flow"/>
+<path d="M1300 310V345H495V407" class="flow"/>
+<rect x="633" y="334" width="197" height="23" fill="white"/>
+<text x="642" y="351" class="small">Learned projection W</text>
+<path d="M1438 639V690H175V644" class="flow"/>
+<rect x="302" y="673" width="1020" height="30" fill="#f1f4fa"/>
+<text x="320" y="694">Next round from updated population • refit surrogate • re-estimate W every 50 oracle evaluations</text>
+<text x="35" y="749" class="small">Local, supervision-recoverable fitness structure; additive multi-site representation does not assume complete modeling of higher-order epistasis.</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:1.5}.s{fill:#fdf0e0;stroke:#a60;stroke-width:1.5}.g{fill:#e8f5e9;stroke:#383;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-size:20px;font-weight:bold}</style>
+<text x="20" y="32" class="t">Spike-HTR architecture overview</text>
+
+<rect class="b" x="20" y="70" width="120" height="70" rx="6"/><text x="35" y="100">Input line</text><text x="35" y="122">image X</text>
+<rect class="b" x="180" y="70" width="150" height="70" rx="6"/><text x="195" y="100">Lightweight stem</text><text x="195" y="122">(non-spiking) → S</text>
+<rect class="g" x="180" y="190" width="150" height="90" rx="6"/><text x="195" y="215" font-weight="bold">InkCoder</text><text x="195" y="238">static image → gates</text><text x="195" y="260">g₁ … g_T</text>
+<text x="20" y="215">Early: broad strokes</text><text x="20" y="240">Late: sharp details</text>
+<path class="l" d="M140,105H180"/><path class="l" d="M60,140V235H20" style="display:none"/>
+<path class="l" d="M80,140V300H255V280" style="display:none"/>
+<path class="l" d="M255,140V190"/>
+<text x="345" y="170">X_t = [β + (1−β)·g_t] ⊙ S</text>
+<rect class="s" x="400" y="70" width="330" height="120" rx="6"/><text x="415" y="95" font-weight="bold">Spiking 2D encoder (t = 1…T)</text><text x="415" y="120">Stage 1 → Stage 2 (1/2) → Stage 3 (1/4)</text><text x="415" y="143">Spiking conv block ×n: DWConv, 2×PWConv,</text><text x="415" y="165">each GroupNorm + spiking neuron; channels ×2</text>
+<path class="l" d="M330,105H400"/><path class="l" d="M330,235H365V150H400"/>
+<rect class="s" x="780" y="70" width="190" height="120" rx="6"/><text x="795" y="100" font-weight="bold">Height pooling</text><text x="795" y="125">attention over H′ →</text><text x="795" y="148">1D sequence, L₀≈W/4</text>
+<path class="l" d="M730,130H780"/>
+<rect class="s" x="1020" y="70" width="150" height="120" rx="6"/><text x="1035" y="100" font-weight="bold">Positional</text><text x="1035" y="123" font-weight="bold">encoding</text>
+<path class="l" d="M970,130H1020"/>
+<path class="l" d="M1170,130H1230V240"/>
+
+<rect class="b" x="40" y="330" width="1520" height="400" rx="8" style="fill:#fafafa;stroke:#345"/>
+<text x="60" y="360" class="t">1D mixer (per timestep stream)</text>
+<rect class="s" x="60" y="380" width="230" height="110" rx="6"/><text x="75" y="408" font-weight="bold">1. Linear attention</text>
+<rect class="s" x="340" y="380" width="360" height="110" rx="6"/><text x="355" y="408" font-weight="bold">2. QK attention + channel gate ×2</text><text x="355" y="432">spiking Q, K: Q⊙K, sum, scale,</text><text x="355" y="454">softmax over width → weight V;</text><text x="355" y="476">collapse to vector, project</text>
+<rect class="s" x="750" y="380" width="360" height="110" rx="6"/><text x="765" y="408" font-weight="bold">3. Spiking large-kernel ×2</text><text x="765" y="432">sigmoid(input) gates conv branch:</text><text x="765" y="454">DWConv + SiLU, final conv,</text><text x="765" y="476">spiking neuron</text>
+<rect class="s" x="1160" y="380" width="230" height="110" rx="6"/><text x="1175" y="408" font-weight="bold">4. Linear attention</text>
+<path class="l" d="M290,435H340"/><path class="l" d="M700,435H750"/><path class="l" d="M1110,435H1160"/>
+<path class="l" d="M1230,190V300H175V380" style="display:none"/>
+<rect class="g" x="60" y="560" width="260" height="70" rx="6"/><text x="75" y="590">Temporal fusion</text><text x="75" y="612">learned convex over T steps</text>
+<rect class="g" x="400" y="560" width="200" height="70" rx="6"/><text x="415" y="590">LayerNorm +</text><text x="415" y="612">linear classifier</text>
+<rect class="g" x="680" y="560" width="200" height="70" rx="6"/><text x="695" y="590">CTC decoding</text><text x="695" y="612">→ transcription</text>
+<path class="l" d="M1275,490V530H190V560" style="display:none"/>
+<path class="l" d="M1275,490V525H190V560"/>
+<path class="l" d="M320,595H400"/><path class="l" d="M600,595H680"/>
+<text x="60" y="690">Feeds the mixer: pooled sequence + positional encoding (no length reducer).</text>
+<path class="l" d="M1230,190V330" />
+<text x="1240" y="270">to mixer</text>
+<text x="60" y="800">Gates g_t modulate the injected drive at each step t; β∈(0,1) is a learnable baseline. Spiking steps T share the same stem feature S.</text>
+</svg>

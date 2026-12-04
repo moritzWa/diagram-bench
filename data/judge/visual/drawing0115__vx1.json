@@ -1,0 +1,61 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "In (a), the blue pairwise group contains separate expression and subgraph modules, while the gray global group sits outside it. In (b), the blue gene pair stands apart from its neighbors.",
+      "gap": "The two blue genes do not distinguish transcription factor from target. The orange outlines on v₂ and v₃ distinguish them from the other neighbors without indicating whether they are candidates being scored or neighbors already selected.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Two arrows enter Pairwise representation, and its output and the global-context path both enter Multi-Scale Fusion Layer. These joins make the two fusion steps traceable.",
+      "gap": "At the scoring head, Average pool points to both the final score and MLP block 1, while the path from MLP block 2 returns toward the input of block 1. There is no clear join of the pooled and processed outputs before prediction. In (b), no return arrow shows an updated subgraph supplying the next candidates.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Names such as “Global GNN,” “Average pool,” and “Hybrid importance score” appear directly on their elements. The score formula is followed by a plain-language description of its two terms.",
+      "gap": "The candidate genes are identified only as gᵢ and gⱼ, not by their transcription-factor and target roles. The inputs z_tr and z_sub to the pairwise representation also rely on notation rather than direct feature names.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The larger model overview in (a) gives the pairwise and global inputs distinct headings and brings them to a named fusion layer and final score. The separately titled panel (b) reads as a detail of the subgraph module rather than a third prediction branch.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "Stacking the Transformer and Subgraph modules inside the pairwise branch, with the global branch below, makes it clear which inputs are combined first.",
+      "gap": "After fusion, the MLP sequence proceeds downward while the final score sits above Average pool, obscuring the order of the bypass, combination, and prediction. The extraction detail similarly ends at an output subgraph without organizing collection, scoring, and updating as a cycle.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "The light outer frames separate overview from detail without competing with the branch headings. The local graph in (b) illustrates the neighborhood once, so its nodes and edges need not be repeated throughout the architecture.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The branch modules in (a) and the priority calculation in (b) are both presented as model operations, with no invented distinction in certainty.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The architecture is depicted as an abstract computation, and the node-link sketch in (b) represents graph adjacency rather than physical gene locations.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Which member of the blue candidate pair is the transcription factor?",
+    "Do the orange neighbors illustrate the set to rank or the result of top-k selection?",
+    "Where does the Transformer output become the pooled expression feature used in Pairwise representation?",
+    "What feeds the next round of candidate collection after the compact local subgraph is updated?",
+    "Where does the output of MLP block 2 meet the pooled bypass on the way to the final score?"
+  ]
+}

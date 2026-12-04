@@ -1,0 +1,67 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Currently, there are two state-of-the-art, complementary privacy guarantees: contextual integrity (CI) for what may flow, and differential privacy (DP) for what may be inferred. Yet neither maps cleanly onto natural language, leaving existing approaches unable to provide these guarantees for analytics over unstructured text. We address this gap with Pim \epsilon nto , a framework that takes three forms of natural language: text corpus, queries, and privacy policies; and grounds them into a relational database, creating a common substrate on which both guarantees can be enforced formally. With this design, we not only provide end to end privacy guarantees, but also improvement to utility through three key contributions: DP aware Text-to-SQL , which searches for correct queries requiring the least DP noise; CI aware Text-to-SQL , which compiles natural language policies into executable CI rules over the database; and a new privacy definition we call contextual differential privacy , which redefines the traditional DP neighborhood under CI, and yields a tighter smooth sensitivity bound. Across new benchmarks, Pim \epsilon nto selects the best query in 75.3% of cases (upto +45 points over baselines) and achieves zero leakage under correct policy grounding. To our knowledge, Pim \epsilon nto is the first framework to provide formal privacy guarantees for natural language analytics under CI, DP, and their composition.
+
+## Caption of the target figure
+
+Figure 2 : Pim ϵ \epsilon nto overview . Pim ϵ \epsilon nto takes three natural-language inputs: a text corpus, privacy policy, and query. During policy compilation, it (i) converts the text into a relational database and (ii) compiles the policy into SQL views representing contextual integrity norms using our CI-aware Text-to-SQL method. At runtime, given the query and context (sender, recipient, and purpose), Pim ϵ \epsilon nto supports three privacy-preserving release modes: (i) CI , which releases authorized data exactly; (ii) CI+DP , which either releases authorized data exactly and unauthorized data as a DP noisy count ( split release ), or returns a noisy count over the full database using contextual DP , treating CI-authorized data as public; and (iii) DP , which returns a noisy count with standard DP. CI modes use CI-aware Text-to-SQL , and DP modes use DP-aware Text-to-SQL . Our main contributions are the CI-aware and DP-aware Text-to-SQL mechanisms and the definition of contextual DP ; Text-to-DB and standard Text-to-SQL are orthogonal components from prior work.
+
+## S7: 4 Pim \epsilon nto : System Description
+
+Pim \epsilon nto is a privacy framework for natural-language analytics over unstructured text. To the best of our knowledge, Pim \epsilon nto is the first framework to provide formal privacy guarantees for natural-language text under either CI or DP, and to support their combination within a unified framework.
+
+As motivated in Sec. 3 , we envision Pim \epsilon nto being deployed by the data custodian, e.g., the hospital. It takes three natural-language inputs: (i) the text corpus, (ii) a user query, and (iii) a privacy policy, and enforces the requested privacy semantics before releasing an answer. It is flexible : applications may request DP alone, CI alone, or their composition, and Pim \epsilon nto formally operationalizes each choice.
+
+Pim \epsilon nto realizes these guarantees by grounding all three inputs in a common relational database representation. The text corpus is converted into a relational database using existing Text-to-Database techniques, while the user’s question is translated into SQL using Text-to-SQL. Our DP modes support single and multiway join counting queries with selections and projections, while CI alone supports arbitrary SQL queries. Database construction is orthogonal to Pim \epsilon nto : it is a well-studied problem, and Pim \epsilon nto can build on any existing Text-to-Database system [ 66 , 3 , 36 , 48 , 49 ] . Recent work already achieves over 95% performance on this task [ 66 ] , so we focus on the privacy layer over the resulting representation. We develop DP-aware Text-to-SQL to optimize query generation for private release, CI-aware Text-to-SQL to compile natural-language CI policies into enforceable database views, and mechanisms for integrating the resulting authorization boundary with DP. We describe each component next, followed by guidelines for choosing among these guarantees. Fig. 2 provides an overview.
+
+## S14: 4.2.1 Policy-to-View Translation.
+
+The core of Text-to-CQL is translating each natural-language policy clause into executable database views. Pim \epsilon nto first extracts a structured CI norm N_{i} from each policy clause, following prior work [ 70 , 23 , 45 ] , and then grounds each component in \mathcal{S} using an LLM. We provide the norm, source clause, schema, and examples for three types of views. Role views ( V^{\mathrm{snd}},V^{\mathrm{rec}},V^{\mathrm{sub}} ) identify valid sender, recipient, and subject bindings; in our example, they map the attending and resident roles to Employee . Condition views ( V^{\theta} ) encode the relationships required by the policy. These may require a lookup, such as the attending relationship in TreatingRelationship ; a join, such as care-team membership through CareTeamMember and TeamAssignment ; or recursion, such as indirect supervision through Supervises . Finally, data views ( V^{\mathrm{data}} ) identify all locations containing the governed information. For example, \mathsf{Diagnosis} may appear in both DxCategory and Discharge ; Pim \epsilon nto unions these locations and tags each value with its provenance o=(R,\mathit{tid},A) , identifying the source relation, tuple, and attribute. This provenance is later used for the neighborhood relation in Sec. 4.3 . Therefore, for each N_{i} , translation produces \mathcal{V}_{i}=\{V_{i}^{\mathrm{snd}},V_{i}^{\mathrm{rec}},V_{i}^{\mathrm{sub}},V_{i}^{\theta},V_{i}^{\mathrm{data}}\} , which jointly captures the CI constraints.
+
+## S16: 4.2.3 Runtime Policy Enforcement
+
+The compiled views still contain unknown parameters (e.g., who exactly is the querier?), and must be contextualized for each query. We therefore require each query to be also be supplied with the runtime context: the sender s_{\rho} , querier r_{\rho} , declared purpose \pi_{\rho} , and SQL query q_{\rho} , representing a query as \rho=(s_{\rho},r_{\rho},\pi_{\rho},q_{\rho}) . Enforcement proceeds in three steps.
+
+(1) Identify relevant norms. Pim \epsilon nto first identifies the attributes returned by q_{\rho} . For example, if the query queries patient IDs and diagnoses from Visit , the returned attributes are \mathsf{Visit.pat\_id} and \mathsf{Visit.Diagnosis} . It then selects norms whose data views V_{i}^{\mathrm{data}} govern any of these attributes, restricting enforcement to relevant norms.
+
+(2) Instantiate and evaluate norms. For each relevant norm, Pim \epsilon nto substitutes the query context (s_{\rho},r_{\rho},\pi_{\rho}) into its views and evaluates them over the current database. Suppose attending physician 10 queries diagnosis information for resident 20 for treatment . Pim \epsilon nto binds physician 10 as the sender and resident 20 as the recipient, then evaluates the role and condition views to identify patients for whom the policy conditions hold. The data view then identifies the diagnosis values governed by the norm. Repeating this for all relevant positive and negative norms produces the permitted information \mathsf{Pos}_{\rho} and prohibited information \mathsf{Viol}_{\rho} , giving the final authorized set V_{\rho}^{\mathrm{exact}}=\mathsf{Pos}_{\rho}\setminus\mathsf{Viol}_{\rho} .
+
+(3) Construct the authorization boundary. V_{\rho}^{\mathrm{exact}} gives exactly the data authorized for release and can directly answer the query under CI. For integration with DP in the next section, we also identify the corresponding database cells. Since each data view retains the origin o=(R,\mathit{tid},A) of every value, Pim \epsilon nto maps V_{\rho}^{\mathrm{exact}} back to its source cells to form \mathcal{A}_{c}(D) .
+
+Assuming the CI norms are faithfully compiled by the LLM, the resulting SQL views are equivalent to contextual integrity: for any database and query, they authorize exactly the information flows permitted by CI (proof is in App. A.2 ).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The DP-only release mode does not need the policy compilation stage; only the modes that apply contextual integrity depend on the compiled views.
+- The privacy policy and the corpus-derived database are both inputs to compilation, which yields one set of sender, receiver, condition and data views for each policy clause.
+- In the DP-aware step, the system picks, among candidate SQL translations of the query, the one that needs the least DP noise.
+- Worked example: a doctor's policy bars sharing HIV information with a researcher unless the patient is enrolled in the study, so only enrolled patients' records may be returned exactly.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="497" viewBox="0 0 1600 497">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 497 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

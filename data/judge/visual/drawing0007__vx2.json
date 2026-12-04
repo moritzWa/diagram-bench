@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "The three panel tints distinguish training stages, and the blue encoder box recurs in (a) and (c) to mark backbone reuse. In (c), separate angio and fluoro input boxes both point into that blue box.",
+      "gap": "After the inputs, the drawing uses one encoder, one embedding CNN and one upsampling head, without a repeated shape or lane to distinguish two applications of a module from one operation on fused inputs. Past and current fluoro frames are not visually distinguished either.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The curve labeled “reuse #1 of pretrained weights” connects the encoder in (a) to the tracker in (b). The joint-targets box has a separate path to the losses in (c), distinct from the forward path through self-attention.",
+      "gap": "The “reuse #2: backbone” path branches from the trained tracker's output, leaving the source of the transferred weights ambiguous. The two arrows entering the single encoder also do not distinguish parallel processing with shared weights from input fusion.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "The datasets, tracker and output tasks are named in their boxes. The two input boxes pair the symbols S_A and S_F with “Angiography” and “Fluoroscopy.”",
+      "gap": "The phase-matching dots are identified only by indexed embedding symbols; “pull” and “push” help explain the objective but do not directly name the query, positive and negative frames. “Learnable P” is not explicitly named as positional encoding.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The title and bold (a)–(c) headings establish the training sequence. The joint model occupies the large lower panel, with phase matching emphasized above the two outputs marked “Aux” and the loss details set below the model path.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "Pretraining and tracker training occupy the top row; their products feed the joint-training panel below. Within (c), inputs are on the left, processing is in the middle and predictions are on the right.",
+      "gap": "The layout stops comparing the two modalities immediately after the input boxes. It does not show corresponding encoder-to-decoder and encoder-to-embedding paths for each stream or make clear where their embeddings first meet.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Pale panel backgrounds organize the three stages without dominating the module labels. The supplementary cues sit below the pretraining path, and the loss equations are collected in a single neutral box rather than interleaved with the forward arrows.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "Panel (b) distinguishes the dataset's R-peak labels from the “pseudo tip heatmaps” in the joint targets without implying that one training stage is hypothetical.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "Panel (c) depicts a computational workflow from frame sequences to predictions and losses. Even the three-dot inset depicts relationships among embeddings, not physical positions of catheter tips.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Does “reuse #2” transfer the original pretrained encoder or a backbone updated during tracker training?",
+    "Are the two sequences processed separately through the Light CNN with the same parameters, or combined before that CNN?",
+    "The fluoro input says “last frame = query,” but the role of the preceding frames as motion context is left implicit.",
+    "Which dot in the phase-matching inset is the current fluoro query, and which angio frame is its positive match?"
+  ]
+}

@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="ah" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 Z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.m{text-anchor:middle}
+.b{font-weight:bold}
+.t{font-weight:bold;font-size:18px}
+.ln{stroke:#333;stroke-width:1.8;fill:none}
+.ar{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.bx{fill:#ffffff;stroke:#4a6fa5;stroke-width:1.5}
+.tr{fill:#fde6cf;stroke:#d9792b;stroke-width:1.8}
+.trb{fill:#fff7ee;stroke:#d9792b;stroke-width:1.5}
+</style>
+</defs>
+
+<text x="800" y="30" class="m" style="font-size:22px;font-weight:bold">SonicWorld architecture: persistent source-state inference feeding an Omni LLM</text>
+
+<!-- source-state model frame -->
+<rect x="155" y="45" width="1060" height="555" rx="10" fill="#f1f6fb" stroke="#4a6fa5" stroke-width="2.2"/>
+<text x="685" y="67" class="m t">Source-state model (frozen in Stage I and Stage II)</text>
+
+<!-- inputs -->
+<rect x="12" y="200" width="116" height="100" rx="8" fill="#eeeeee" stroke="#555" stroke-width="1.5"/>
+<text x="70" y="226" class="m b">FOA audio</text>
+<text x="70" y="252" class="m">X ∈ ℝ<tspan dy="-6" font-size="12">4×N</tspan></text>
+<text x="70" y="278" class="m">[W, Y, Z, X]</text>
+
+<rect x="12" y="484" width="116" height="60" rx="8" fill="#eeeeee" stroke="#555" stroke-width="1.5"/>
+<text x="70" y="509" class="m b">W channel</text>
+<text x="70" y="531" class="m">(omni)</text>
+
+<rect x="12" y="700" width="116" height="60" rx="8" fill="#eeeeee" stroke="#555" stroke-width="1.5"/>
+<text x="70" y="725" class="m b">Question q</text>
+<text x="70" y="747" class="m">target, time</text>
+
+<path class="ar" d="M70,300 V484"/>
+<path class="ln" d="M128,250 H143"/>
+<path class="ar" d="M143,250 V170 H168"/>
+<path class="ar" d="M143,250 V342 H168"/>
+<path class="ar" d="M128,514 H168"/>
+<path class="ar" d="M70,544 V650 H160"/>
+<text x="80" y="674">W reused</text>
+
+<!-- physical branch -->
+<rect x="168" y="78" width="540" height="160" rx="8" fill="#e4eefa" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="438" y="100" class="m b">Physical branch</text>
+<rect class="bx" x="178" y="114" width="160" height="112" rx="6"/>
+<text x="258" y="136" class="m">STFT of X →</text>
+<text x="258" y="156" class="m">log-magnitudes,</text>
+<text x="258" y="176" class="m">active + reactive</text>
+<text x="258" y="196" class="m">intensity,</text>
+<text x="258" y="216" class="m">coherence</text>
+<rect class="bx" x="358" y="114" width="160" height="112" rx="6"/>
+<text x="438" y="142" class="m">Fixed Mel filter-</text>
+<text x="438" y="164" class="m">bank (M = 64) +</text>
+<text x="438" y="186" class="m">resampling →</text>
+<text x="438" y="210" class="m">Φ ∈ ℝ<tspan dy="-6" font-size="12">T×M×13</tspan></text>
+<rect class="bx" x="538" y="114" width="160" height="112" rx="6"/>
+<text x="618" y="142" class="m">2D CNN f<tspan dy="4" font-size="12">phys</tspan><tspan dy="-4"> →</tspan></text>
+<text x="618" y="164" class="m">M = 64 physical</text>
+<text x="618" y="186" class="m">tokens per step</text>
+<text x="618" y="208" class="m">(width d<tspan dy="4" font-size="12">e</tspan><tspan dy="-4"> = 192)</tspan></text>
+<path class="ar" d="M338,170 H358"/>
+<path class="ar" d="M518,170 H538"/>
+
+<!-- neural branch -->
+<rect x="168" y="250" width="540" height="160" rx="8" fill="#e6f4e6" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="438" y="272" class="m b">Neural branch (Neural IV channel interactions)</text>
+<rect class="bx" x="178" y="286" width="160" height="112" rx="6"/>
+<text x="258" y="324" class="m">Shared 1D CNN</text>
+<text x="258" y="346" class="m">encodes each</text>
+<text x="258" y="368" class="m">channel c → H<tspan dy="4" font-size="12">c</tspan></text>
+<rect class="bx" x="358" y="286" width="160" height="112" rx="6"/>
+<text x="438" y="314" class="m">Concatenate</text>
+<text x="438" y="336" class="m">H<tspan dy="4" font-size="12">W</tspan><tspan dy="-4">⊙H</tspan><tspan dy="4" font-size="12">X</tspan><tspan dy="-4">, H</tspan><tspan dy="4" font-size="12">W</tspan><tspan dy="-4">⊙H</tspan><tspan dy="4" font-size="12">Y</tspan><tspan dy="-4">,</tspan></text>
+<text x="438" y="358" class="m">H<tspan dy="4" font-size="12">W</tspan><tspan dy="-4">⊙H</tspan><tspan dy="4" font-size="12">Z</tspan></text>
+<text x="438" y="380" class="m">(576 features)</text>
+<rect class="bx" x="538" y="286" width="160" height="112" rx="6"/>
+<text x="618" y="314" class="m">g<tspan dy="4" font-size="12">neural</tspan><tspan dy="-4">: 2-layer</tspan></text>
+<text x="618" y="336" class="m">MLP + interpolate</text>
+<text x="618" y="358" class="m">to T steps → 1</text>
+<text x="618" y="380" class="m">neural token/step</text>
+<path class="ar" d="M338,342 H358"/>
+<path class="ar" d="M518,342 H538"/>
+
+<!-- semantic branch -->
+<rect x="168" y="422" width="540" height="160" rx="8" fill="#f1e9fa" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="438" y="444" class="m b">Semantic branch (clip-level context from W)</text>
+<rect class="bx" x="178" y="458" width="160" height="112" rx="6"/>
+<text x="258" y="486" class="m">Frozen BEATs</text>
+<text x="258" y="508" class="m">on W channel →</text>
+<text x="258" y="530" class="m">J patches F,</text>
+<text x="258" y="552" class="m">width d<tspan dy="4" font-size="12">B</tspan></text>
+<rect class="bx" x="358" y="458" width="160" height="112" rx="6"/>
+<text x="438" y="496" class="m">LayerNorm +</text>
+<text x="438" y="518" class="m">linear projection</text>
+<text x="438" y="540" class="m">768 → 192</text>
+<rect class="bx" x="538" y="458" width="160" height="112" rx="6"/>
+<text x="618" y="486" class="m">Learned query q<tspan dy="4" font-size="12">c</tspan><tspan dy="-4">,</tspan></text>
+<text x="618" y="508" class="m">attention pooling</text>
+<text x="618" y="530" class="m">→ 1 clip-level</text>
+<text x="618" y="552" class="m">semantic token C</text>
+<path class="ar" d="M338,514 H358"/>
+<path class="ar" d="M518,514 H538"/>
+
+<!-- concat bar -->
+<rect x="730" y="78" width="36" height="504" rx="6" fill="#dfe6ee" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="754" y="330" class="m b" transform="rotate(-90 754 330)" dy="0">Concatenate per step t</text>
+<path class="ar" d="M708,170 H730"/>
+<path class="ar" d="M708,342 H730"/>
+<path class="ar" d="M708,514 H730"/>
+<path class="ar" d="M766,195 H880"/>
+<text x="822" y="184" class="m">E<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">66×192</tspan></text>
+<text x="822" y="220" class="m">64 + 1 + 1</text>
+<text x="822" y="240" class="m">tokens</text>
+
+<!-- recurrent binding -->
+<rect x="865" y="78" width="340" height="260" rx="8" fill="#fbf6df" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="1035" y="100" class="m b">Recurrent source binding</text>
+<text x="1035" y="121" class="m">2 source + 1 background slots, 256-d</text>
+<rect class="bx" x="880" y="132" width="255" height="34" rx="5"/>
+<text x="1007" y="154" class="m">Transition MLP → prior z̄<tspan dy="4" font-size="12">t</tspan></text>
+<rect class="bx" x="880" y="178" width="255" height="34" rx="5"/>
+<text x="1007" y="200" class="m">Slot attention → observation o<tspan dy="4" font-size="12">t</tspan></text>
+<rect class="bx" x="880" y="224" width="255" height="34" rx="5"/>
+<text x="1007" y="246" class="m">GRU cell (o<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, z̄</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">) → state z</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<path class="ar" d="M1007,166 V178"/>
+<path class="ar" d="M1007,212 V224"/>
+<path class="ar" d="M1135,241 H1160 V149 H1135"/>
+<text x="1166" y="200">t+1</text>
+<rect x="875" y="270" width="320" height="60" rx="5" fill="#ffffff" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1035" y="293" class="m">Training: random feature spans masked;</text>
+<text x="1035" y="315" class="m">source geometry recovered from context</text>
+
+<path class="ar" d="M1035,338 V367"/>
+<text x="1045" y="358">z<tspan dy="4" font-size="12">1:T</tspan><tspan dy="-4"> (2 source slots)</tspan></text>
+
+<!-- refinement -->
+<rect x="865" y="367" width="340" height="100" rx="8" fill="#fbf6df" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="1035" y="389" class="m b">State refinement (smoothing)</text>
+<text x="1035" y="411" class="m">BiGRU + f<tspan dy="4" font-size="12">ctx</tspan><tspan dy="-4"> → context c</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="1035" y="433" class="m">g<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = σ(f</tspan><tspan dy="4" font-size="12">gate</tspan><tspan dy="-4">([z</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ; c</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">]))</tspan></text>
+<text x="1035" y="455" class="m">h<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = LayerNorm(z</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + g</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ⊙ c</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)</tspan></text>
+<path class="ar" d="M1035,467 V487"/>
+
+<!-- heads -->
+<rect x="865" y="487" width="340" height="103" rx="8" fill="#fbf6df" stroke="#4a6fa5" stroke-width="1.5"/>
+<text x="1035" y="509" class="m b">Geometry heads on h<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1035" y="531" class="m">unit direction û<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, log-distance d̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">,</tspan></text>
+<text x="1035" y="553" class="m">source presence, positional uncertainty</text>
+<text x="1035" y="575" class="m">p̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = r̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> û</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ,  r̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = exp(d̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- bus to projector -->
+<path class="ln" d="M1205,300 H1228"/>
+<path class="ln" d="M1205,417 H1228"/>
+<path class="ar" d="M1205,537 H1228 V150 H1255"/>
+
+<!-- projector -->
+<rect class="tr" x="1240" y="78" width="345" height="474" rx="10"/>
+<text x="1412" y="99" class="m t">Spatial projector</text>
+<rect class="trb" x="1255" y="108" width="315" height="92" rx="6"/>
+<text x="1412" y="128" class="m">Per source and step, concatenate</text>
+<text x="1412" y="148" class="m">z̄<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, o</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, z</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, h</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, o</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> − z̄</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">,</tspan></text>
+<text x="1412" y="169" class="m">decoded geometry, direction anchor</text>
+<text x="1412" y="190" class="m">(1,295-d input)</text>
+<path class="ar" d="M1412,200 V212"/>
+<rect class="trb" x="1255" y="212" width="315" height="110" rx="6"/>
+<text x="1412" y="232" class="m">Frame MLP 1,295 → 512</text>
+<text x="1412" y="252" class="m">+ source-slot embedding</text>
+<text x="1412" y="272" class="m">+ sinusoidal time encoding</text>
+<text x="1412" y="292" class="m" style="font-style:italic">alignment heads here: direction,</text>
+<text x="1412" y="312" class="m" style="font-style:italic">log-distance, presence</text>
+<path class="ar" d="M1330,322 V340"/>
+<path class="ar" d="M1495,322 V340"/>
+<rect class="trb" x="1255" y="340" width="150" height="112" rx="6"/>
+<text x="1330" y="366" class="m b">Local branch</text>
+<text x="1330" y="388" class="m">groups of 4 frames</text>
+<text x="1330" y="410" class="m">→ 31 local tokens</text>
+<text x="1330" y="432" class="m">per source</text>
+<rect class="trb" x="1420" y="340" width="150" height="112" rx="6"/>
+<text x="1495" y="360" class="m b">Summary branch</text>
+<text x="1495" y="380" class="m">2 learned queries</text>
+<text x="1495" y="400" class="m">over 121 frames →</text>
+<text x="1495" y="420" class="m">2 summary tokens</text>
+<text x="1495" y="440" class="m">per source</text>
+<path class="ar" d="M1330,452 V470"/>
+<path class="ar" d="M1495,452 V470"/>
+<rect class="trb" x="1255" y="470" width="315" height="72" rx="6"/>
+<text x="1412" y="490" class="m">Concatenate across 2 sources:</text>
+<text x="1412" y="510" class="m">66 spatial tokens (512-d)</text>
+<text x="1412" y="531" class="m">Output MLP → d<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> = 3584</tspan></text>
+
+<path class="ar" d="M1412,542 V620"/>
+<text x="1424" y="592">66 spatial tokens</text>
+
+<!-- native audio encoder -->
+<rect x="160" y="628" width="270" height="44" rx="8" fill="#ffffff" stroke="#4a6fa5" stroke-width="2.2"/>
+<text x="295" y="656" class="m b">Native audio encoder (frozen)</text>
+<path class="ar" d="M430,650 H1240"/>
+<text x="820" y="641" class="m">native W-channel audio tokens</text>
+<path class="ar" d="M128,730 H1240"/>
+<text x="820" y="721" class="m">question tokens</text>
+
+<!-- LLM -->
+<rect x="1240" y="620" width="345" height="150" rx="10" fill="#ffffff" stroke="#4a6fa5" stroke-width="2.2"/>
+<text x="1412" y="645" class="m t">Omni LLM</text>
+<text x="1412" y="670" class="m">original weights frozen</text>
+<rect x="1290" y="684" width="245" height="36" rx="6" fill="#d5efd3" stroke="#3b8a3b" stroke-width="1.8"/>
+<text x="1412" y="708" class="m">LoRA in attention layers</text>
+<text x="1412" y="750" class="m">(LoRA trained in Stage II)</text>
+<path class="ar" d="M1412,770 V812"/>
+<rect x="1240" y="812" width="345" height="50" rx="8" fill="#eeeeee" stroke="#555" stroke-width="1.5"/>
+<text x="1412" y="843" class="m b">Answer: spatial state of queried source</text>
+
+<!-- legend / training -->
+<rect x="12" y="778" width="1203" height="100" rx="8" fill="#fafafa" stroke="#999" stroke-width="1.2"/>
+<text x="26" y="800"><tspan class="b">Stage I:</tspan> train projector + alignment heads, LLM fixed.   <tspan class="b">Stage II:</tspan> train projector + LoRA in the LLM attention layers.</text>
+<text x="26" y="822">Both stages optimize L<tspan dy="4" font-size="12">QA</tspan><tspan dy="-4"> + λ</tspan><tspan dy="4" font-size="12">P</tspan><tspan dy="-4"> L</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4">   (L</tspan><tspan dy="4" font-size="12">QA</tspan><tspan dy="-4">: cross-entropy over answer tokens; L</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4">: geometric alignment).</tspan></text>
+<rect x="26" y="840" width="26" height="18" rx="3" fill="#ffffff" stroke="#4a6fa5" stroke-width="2.2"/>
+<text x="60" y="855">Frozen (blue outline)</text>
+<rect x="250" y="840" width="26" height="18" rx="3" class="tr"/>
+<text x="284" y="855">Trained in Stage I + II</text>
+<rect x="480" y="840" width="26" height="18" rx="3" fill="#d5efd3" stroke="#3b8a3b" stroke-width="1.8"/>
+<text x="514" y="855">Trained in Stage II only</text>
+<rect x="720" y="840" width="26" height="18" rx="3" fill="#ffffff" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="754" y="855">Masked-span objective (source-state training)</text>
+</svg>

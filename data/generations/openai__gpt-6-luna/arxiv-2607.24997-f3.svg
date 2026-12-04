@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1214" viewBox="0 0 1600 1214">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#40566b"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#246b9e"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203040}
+    .title{font-size:27px;font-weight:700}
+    .h{font-size:20px;font-weight:700}
+    .b{font-size:17px}
+    .small{font-size:16px}
+    .math{font-family:serif;font-size:19px}
+    .box{fill:#fff;stroke:#8194a6;stroke-width:1.7}
+    .blue{fill:#eaf4fb;stroke:#4b86ad;stroke-width:1.7}
+    .gold{fill:#fff6e3;stroke:#c69a43;stroke-width:1.7}
+    .green{fill:#eaf5ee;stroke:#5b9971;stroke-width:1.7}
+    .purple{fill:#f2eef9;stroke:#8974ae;stroke-width:1.7}
+    .line{stroke:#40566b;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    .thin{stroke:#6d8091;stroke-width:1.7;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#6d8091;stroke-width:1.6;stroke-dasharray:6 5;fill:none;marker-end:url(#arrow)}
+  </style>
+</defs>
+<rect width="1600" height="1214" fill="#ffffff"/>
+<text x="800" y="42" text-anchor="middle" class="title">E(3)-equivariant model architecture and operator-specific output heads</text>
+
+<!-- Geometry and initial representations -->
+<rect x="32" y="68" width="1536" height="228" rx="14" class="box"/>
+<text x="52" y="99" class="h">Periodic geometry → irrep-valued latent states</text>
+<rect x="56" y="119" width="270" height="144" rx="10" class="gold"/>
+<text x="191" y="147" text-anchor="middle" class="h">Periodic directed graph</text>
+<text x="75" y="179" class="b">Nodes: atoms i (species zᵢ)</text>
+<text x="75" y="207" class="b">Edges i → j: self + neighbors</text>
+<text x="75" y="235" class="math">rᵢⱼ = rⱼ − rᵢ + L·a</text>
+<text x="75" y="256" class="small">L: integer periodic shift</text>
+
+<path d="M326 190 H368" class="line"/>
+<rect x="372" y="118" width="266" height="146" rx="10" class="blue"/>
+<text x="505" y="147" text-anchor="middle" class="h">Geometric features</text>
+<text x="505" y="180" text-anchor="middle" class="math">φ(rᵢⱼ) ⊕ Y(r̂ᵢⱼ)</text>
+<text x="505" y="211" text-anchor="middle" class="b">radial embedding</text>
+<text x="505" y="238" text-anchor="middle" class="b">spherical harmonics</text>
+
+<path d="M638 190 H673" class="line"/>
+<rect x="678" y="108" width="428" height="166" rx="10" class="purple"/>
+<text x="892" y="137" text-anchor="middle" class="h">Edge encoder — two alternatives</text>
+<rect x="697" y="151" width="187" height="102" rx="8" class="box"/>
+<text x="790" y="176" text-anchor="middle" class="b">Edge-type embedding</text>
+<text x="790" y="204" text-anchor="middle" class="math">uᵢⱼ = Emb(tᵢⱼ)</text>
+<text x="790" y="233" text-anchor="middle" class="small">⊗ geometric features</text>
+<rect x="900" y="151" width="188" height="102" rx="8" class="box"/>
+<text x="994" y="176" text-anchor="middle" class="b">Plain linear map</text>
+<text x="994" y="206" text-anchor="middle" class="math">Linear(φ(rᵢⱼ))</text>
+<text x="994" y="235" text-anchor="middle" class="small">radial features alone</text>
+
+<path d="M1106 190 H1141" class="line"/>
+<rect x="1146" y="119" width="186" height="144" rx="10" class="blue"/>
+<text x="1239" y="151" text-anchor="middle" class="h">Node encoder</text>
+<text x="1239" y="187" text-anchor="middle" class="math">hᵢ⁽⁰⁾ = Enc(zᵢ)</text>
+<text x="1239" y="218" text-anchor="middle" class="small">scalar chemical</text>
+<text x="1239" y="241" text-anchor="middle" class="small">features</text>
+<path d="M1332 190 H1370" class="line"/>
+<rect x="1375" y="137" width="165" height="108" rx="10" class="green"/>
+<text x="1457" y="170" text-anchor="middle" class="h">Initial states</text>
+<text x="1457" y="201" text-anchor="middle" class="b">hᵢ⁽⁰⁾, eᵢⱼ⁽⁰⁾</text>
+<text x="1457" y="228" text-anchor="middle" class="small">irrep-valued</text>
+
+<!-- Message passing -->
+<rect x="32" y="319" width="1536" height="438" rx="14" class="box"/>
+<text x="52" y="351" class="h">Repeated equivariant message-passing layers (t = 0 … T−1)</text>
+<text x="56" y="390" class="math">Local input: zᵢⱼ⁽ᵗ⁾ = hᵢ⁽ᵗ⁾ ⊕ eᵢⱼ⁽ᵗ⁾ ⊕ Y(r̂ᵢⱼ)</text>
+
+<rect x="55" y="416" width="241" height="133" rx="10" class="blue"/>
+<text x="175" y="446" text-anchor="middle" class="h">Tensor-product stage</text>
+<text x="175" y="480" text-anchor="middle" class="math">zᵢⱼ⁽ᵗ⁾ ⊗ Y(r̂ᵢⱼ)</text>
+<text x="175" y="514" text-anchor="middle" class="small">equivariant convolution</text>
+<path d="M296 482 H329" class="line"/>
+<rect x="334" y="416" width="224" height="133" rx="10" class="blue"/>
+<text x="446" y="446" text-anchor="middle" class="h">Optional nonlinearity</text>
+<text x="446" y="480" text-anchor="middle" class="b">equivariant, parity-aware</text>
+<text x="446" y="514" text-anchor="middle" class="small">may be omitted</text>
+<path d="M558 482 H590" class="line"/>
+<rect x="595" y="416" width="252" height="133" rx="10" class="blue"/>
+<text x="721" y="446" text-anchor="middle" class="h">Radial weighting</text>
+<text x="721" y="480" text-anchor="middle" class="b">radial MLP → scalar</text>
+<text x="721" y="507" text-anchor="middle" class="b">per output irrep block</text>
+<text x="721" y="534" text-anchor="middle" class="math">mᵢⱼ⁽ᵗ⁾ = Σₐ wₐ(r) z̃ᵢⱼ⁽ᵗ,ₐ⁾</text>
+<path d="M847 482 H879" class="line"/>
+<rect x="884" y="416" width="223" height="133" rx="10" class="gold"/>
+<text x="995" y="446" text-anchor="middle" class="h">Aggregate neighbors</text>
+<text x="995" y="480" text-anchor="middle" class="math">Mᵢ⁽ᵗ⁾ = Aggⱼ∈N(i) mᵢⱼ⁽ᵗ⁾</text>
+<text x="995" y="514" text-anchor="middle" class="small">sum or attention</text>
+<path d="M1107 482 H1139" class="line"/>
+<rect x="1144" y="416" width="374" height="133" rx="10" class="green"/>
+<text x="1331" y="446" text-anchor="middle" class="h">Sequential updates</text>
+<text x="1331" y="480" text-anchor="middle" class="math">hᵢ⁽ᵗ⁺¹⁾ = Φnode(hᵢ⁽ᵗ⁾, Mᵢ⁽ᵗ⁾)</text>
+<text x="1331" y="514" text-anchor="middle" class="math">eᵢⱼ⁽ᵗ⁺¹⁾ = Φedge(hᵢ⁽ᵗ⁺¹⁾, eᵢⱼ⁽ᵗ⁾, mᵢⱼ⁽ᵗ⁾)</text>
+
+<path d="M1331 549 V588 H176 V552" class="dash"/>
+<rect x="55" y="587" width="1463" height="137" rx="10" fill="#f7f9fb" stroke="#a8b5c1" stroke-width="1.5"/>
+<text x="79" y="618" class="h">Configurable equivariant maps and paths</text>
+<text x="80" y="651" class="b">Φedge and Φnode: tensor products • equivariant linear layers • radial MLPs • parity-aware nonlinearities</text>
+<text x="80" y="681" class="b">Optional self-connections and residual paths for node and edge updates</text>
+<text x="80" y="710" class="small">Node features update first; edge features then use the updated node state. Layer repeated to final hᵢ⁽ᵀ⁾, eᵢⱼ⁽ᵀ⁾.</text>
+
+<!-- Readout -->
+<rect x="32" y="780" width="1536" height="400" rx="14" class="box"/>
+<text x="52" y="812" class="h">Shared latent representation → configurable operator-specific readout</text>
+<rect x="55" y="844" width="240" height="86" rx="10" class="green"/>
+<text x="175" y="878" text-anchor="middle" class="h">Final latent features</text>
+<text x="175" y="909" text-anchor="middle" class="b">hᵢ⁽ᵀ⁾, eᵢⱼ⁽ᵀ⁾</text>
+<path d="M295 887 H327" class="line"/>
+<rect x="332" y="835" width="357" height="110" rx="10" class="purple"/>
+<text x="510" y="865" text-anchor="middle" class="h">Shared processing / head options</text>
+<text x="510" y="895" text-anchor="middle" class="b">optional tensor-square edge map</text>
+<text x="510" y="922" text-anchor="middle" class="small">shared or per atom-pair heads</text>
+<path d="M689 887 H717" class="line"/>
+<rect x="722" y="835" width="354" height="110" rx="10" class="gold"/>
+<text x="899" y="865" text-anchor="middle" class="h">Branching choices</text>
+<text x="899" y="895" text-anchor="middle" class="b">per-edge-class maps</text>
+<text x="899" y="922" text-anchor="middle" class="small">e.g. separate on-site / off-site blocks</text>
+<path d="M1076 887 H1104" class="line"/>
+<rect x="1109" y="835" width="422" height="110" rx="10" class="blue"/>
+<text x="1320" y="865" text-anchor="middle" class="h">Operator-specific irrep coefficients</text>
+<text x="1320" y="899" text-anchor="middle" class="math">cᵢⱼˣ = Headˣ(hᵢ⁽ᵀ⁾, eᵢⱼ⁽ᵀ⁾)</text>
+<text x="1320" y="928" text-anchor="middle" class="small">final-block irreps selected per species pair</text>
+
+<path d="M1320 945 V970 H263 V994" class="thin"/>
+<path d="M1320 970 H800 V994" class="thin"/>
+<path d="M1320 970 H1336 V994" class="thin"/>
+<rect x="55" y="993" width="416" height="141" rx="10" class="blue"/>
+<text x="263" y="1023" text-anchor="middle" class="h">Hamiltonian head (H)</text>
+<text x="263" y="1057" text-anchor="middle" class="math">cᴴᵢⱼ → BlockIrrepMapper⁻¹</text>
+<text x="263" y="1085" text-anchor="middle" class="b">sparse orbital blocks Hᵢⱼᴸ</text>
+<text x="263" y="1116" text-anchor="middle" class="small">optional radial envelope at readout</text>
+<rect x="592" y="993" width="416" height="141" rx="10" class="green"/>
+<text x="800" y="1023" text-anchor="middle" class="h">Overlap head (S)</text>
+<text x="800" y="1057" text-anchor="middle" class="math">cˢᵢⱼ → BlockIrrepMapper⁻¹</text>
+<text x="800" y="1085" text-anchor="middle" class="b">sparse orbital blocks Sᵢⱼᴸ</text>
+<text x="800" y="1116" text-anchor="middle" class="small">optional radial envelope at readout</text>
+<rect x="1128" y="993" width="416" height="141" rx="10" class="purple"/>
+<text x="1336" y="1023" text-anchor="middle" class="h">Density head (D)</text>
+<text x="1336" y="1057" text-anchor="middle" class="math">cᴰᵢⱼ → BlockIrrepMapper⁻¹</text>
+<text x="1336" y="1085" text-anchor="middle" class="b">sparse orbital blocks Dᵢⱼᴸ</text>
+<text x="1336" y="1116" text-anchor="middle" class="small">optional radial envelope at readout</text>
+<text x="800" y="1165" text-anchor="middle" class="small">BlockIrrepMapper⁻¹: inverse species-pair block-to-irrep map; orthonormal convention uses the transpose. Shared equivariant latents support joint H, S, D prediction.</text>
+</svg>

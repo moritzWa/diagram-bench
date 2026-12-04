@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="672" viewBox="0 0 1600 672">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#222}.t{font-size:20px;font-weight:bold}.s{font-size:16px}.m{font-family:serif;font-size:18px}</style>
+<rect x="10" y="10" width="770" height="652" rx="12" fill="#f3f7fc" stroke="#4a78b5" stroke-width="2"/>
+<rect x="800" y="10" width="790" height="652" rx="12" fill="#f6fbf3" stroke="#5a9a4a" stroke-width="2"/>
+<text x="395" y="40" class="t" text-anchor="middle">(a) Block-aware Rank Promotion (sample generation)</text>
+<text x="1195" y="40" class="t" text-anchor="middle">(b) Block-wise Training with Sample Selection</text>
+
+<rect x="30" y="80" width="120" height="100" fill="#ccc" stroke="#333"/>
+<text x="90" y="125" text-anchor="middle">Gaussian</text><text x="90" y="147" text-anchor="middle">noise image X</text>
+<text x="90" y="205" text-anchor="middle" fill="#c0392b">(trainable)</text>
+<line x1="150" y1="130" x2="200" y2="130" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="200" y="70" width="420" height="120" rx="8" fill="#e3e9f2" stroke="#333"/>
+<text x="410" y="92" text-anchor="middle">Pretrained full-precision ViT (frozen ❄)</text>
+<g fill="#fff" stroke="#333">
+<rect x="215" y="105" width="90" height="70"/><rect x="320" y="105" width="90" height="70"/><rect x="510" y="105" width="95" height="70"/></g>
+<text x="260" y="145" text-anchor="middle">Block 1</text><text x="365" y="145" text-anchor="middle">Block 2</text><text x="460" y="145" text-anchor="middle">…</text><text x="557" y="145" text-anchor="middle">Block L</text>
+<line x1="620" y1="130" x2="660" y2="130" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="660" y="95" width="105" height="70" rx="6" fill="#fff" stroke="#333"/>
+<text x="712" y="125" text-anchor="middle">prediction</text><text x="712" y="147" text-anchor="middle" class="m">ℒ<tspan dy="4" font-size="12">CE</tspan><tspan dy="-4">(p, y)</tspan></text>
+
+<line x1="410" y1="190" x2="410" y2="230" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="420" y="215" class="s">features of block l</text>
+<rect x="40" y="232" width="720" height="210" rx="8" fill="#fff" stroke="#4a78b5" stroke-dasharray="6 4"/>
+<text x="400" y="256" text-anchor="middle">Self-contrastive rank promotion in block l</text>
+<g stroke="#333"><rect x="70" y="280" width="40" height="30" fill="#7fa7d9"/><rect x="70" y="320" width="40" height="30" fill="#b9cfe8"/><rect x="70" y="360" width="40" height="30" fill="#b9cfe8"/>
+<rect x="250" y="280" width="40" height="30" fill="#f0b36b"/><rect x="250" y="320" width="40" height="30" fill="#f7d7ae"/><rect x="250" y="360" width="40" height="30" fill="#f7d7ae"/></g>
+<text x="90" y="412" text-anchor="middle">patch features</text><text x="270" y="412" text-anchor="middle">augmented</text>
+<line x1="110" y1="295" x2="248" y2="295" stroke="#2a8a2a" stroke-width="3" marker-end="url(#a)"/>
+<text x="180" y="288" text-anchor="middle" fill="#2a8a2a">positive</text>
+<line x1="110" y1="300" x2="248" y2="335" stroke="#c0392b" stroke-dasharray="5 3" stroke-width="2"/>
+<line x1="110" y1="302" x2="248" y2="375" stroke="#c0392b" stroke-dasharray="5 3" stroke-width="2"/>
+<text x="180" y="375" text-anchor="middle" fill="#c0392b">negatives</text>
+<text x="320" y="295">Positive: patch with its own augmented version</text>
+<text x="320" y="320">Negatives: other patches' augmented features</text>
+<text x="320" y="350">→ high-rank patch similarity matrix S<tspan dy="4" font-size="12">l</tspan></text>
+<text x="320" y="385" class="m">ℒ<tspan dy="4" font-size="12">rp</tspan><tspan dy="-4"> = Σ</tspan><tspan dy="4" font-size="12">l</tspan><tspan dy="-4"> (1/w(l)) · ℒ</tspan><tspan dy="4" font-size="12">rp</tspan><tspan dy="-4" font-size="12">l</tspan></text>
+<text x="320" y="415">block-dependent weight 1/w(l)</text>
+
+<rect x="150" y="470" width="500" height="60" rx="8" fill="#fff3d6" stroke="#333"/>
+<text x="400" y="507" text-anchor="middle" class="m">ℒ = ℒ<tspan dy="4" font-size="12">CE</tspan><tspan dy="-4"> + ℒ</tspan><tspan dy="4" font-size="12">rp</tspan></text>
+<line x1="712" y1="165" x2="712" y2="500" stroke="#333" stroke-width="2"/><line x1="712" y1="500" x2="652" y2="500" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="400" y1="442" x2="400" y2="468" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M150,500 H90 V222" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#r)"/>
+<text x="100" y="560" fill="#c0392b">gradient ∇ℒ back-propagated only to the noise image</text>
+<text x="100" y="585" fill="#c0392b">(ViT weights frozen)</text>
+<text x="100" y="630">Output: generated samples → (b)</text>
+<line x1="390" y1="625" x2="795" y2="625" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="820" y="70" width="750" height="230" rx="8" fill="#fff" stroke="#5a9a4a"/>
+<text x="1195" y="94" text-anchor="middle" font-weight="bold">Sample selection</text>
+<text x="835" y="125" class="m">Rank: r<tspan dy="4" font-size="12">X</tspan><tspan dy="-4"> = (1/L) Σ</tspan><tspan dy="4" font-size="12">l</tspan><tspan dy="-4"> rank(S</tspan><tspan dy="4" font-size="12">l</tspan><tspan dy="-4">)   (Eq. 14)</tspan></text>
+<text x="835" y="158" class="m">JSD: d<tspan dy="4" font-size="12">X</tspan><tspan dy="-4"> = π·KL(y‖m) + (1−π)·KL(p‖m), π = 0.5   (Eq. 15)</tspan></text>
+<text x="835" y="186">y: one-hot label, p: predicted probability</text>
+<rect x="840" y="205" width="300" height="80" rx="6" fill="#e8f5e3" stroke="#2a8a2a"/>
+<text x="990" y="238" text-anchor="middle">✔ high rank AND low JSD</text><text x="990" y="262" text-anchor="middle">(high 1/JSD) → kept</text>
+<rect x="1160" y="205" width="390" height="80" rx="6" fill="#fbe5e2" stroke="#c0392b"/>
+<text x="1355" y="238" text-anchor="middle">✘ low rank or high JSD → dropped</text>
+<text x="1355" y="262" text-anchor="middle">(not used for training)</text>
+<line x1="990" y1="285" x2="990" y2="325" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="900" y="327" width="180" height="40" rx="6" fill="#fff3d6" stroke="#333"/>
+<text x="990" y="353" text-anchor="middle">Training set 𝒟 (N<tspan dy="4" font-size="12">sel</tspan><tspan dy="-4">)</tspan></text>
+
+<rect x="820" y="385" width="750" height="265" rx="8" fill="#fff" stroke="#5a9a4a"/>
+<text x="1195" y="410" text-anchor="middle" font-weight="bold">Block-wise reconstruction</text>
+<line x1="990" y1="367" x2="990" y2="440" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="930" y="442" width="120" height="40" fill="#eee" stroke="#333"/><text x="990" y="468" text-anchor="middle" class="m">X<tspan dy="-7" font-size="12">l</tspan></text>
+<path d="M990,482 V500 H880 V515" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M990,482 V500 H1100 V515" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="830" y="517" width="140" height="55" fill="#fde2c4" stroke="#333"/><text x="900" y="540" text-anchor="middle">Quantized ℳ<tspan dy="-7" font-size="12">l</tspan><tspan dy="11" font-size="12">q</tspan></text><text x="900" y="562" text-anchor="middle" fill="#c0392b">(trainable)</text>
+<rect x="1040" y="517" width="140" height="55" fill="#e3e9f2" stroke="#333"/><text x="1110" y="540" text-anchor="middle">FP ℳ<tspan dy="-7" font-size="12">l</tspan><tspan dy="11" font-size="12">FP</tspan></text><text x="1110" y="562" text-anchor="middle">(frozen ❄)</text>
+<line x1="970" y1="545" x2="1210" y2="610" stroke="#333" stroke-width="0"/>
+<path d="M900,572 V610 H1205" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1110,572 V598 H1205" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1207" y="575" width="350" height="60" rx="6" fill="#fff3d6" stroke="#333"/>
+<text x="1382" y="600" text-anchor="middle" class="m">ℒ = (1/|𝒟|) Σ‖ℳ<tspan dy="-7" font-size="12">l</tspan><tspan dy="11" font-size="12">q</tspan><tspan dy="-4">(X</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7">) − ℳ</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="11" font-size="12">FP</tspan><tspan dy="-4">(X</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7">)‖²</tspan><tspan dy="4" font-size="12">F</tspan></text>
+<text x="1382" y="625" text-anchor="middle">MSE between block outputs</text>
+<path d="M1300,575 V470 H935 V515" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#r)"/>
+<text x="1310" y="462" fill="#c0392b">gradient → quantized block only</text>
+</svg>

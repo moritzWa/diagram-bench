@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="528" viewBox="0 0 1600 528">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#43566a"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#2878a5"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#348363"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#243547}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .panel{fill:#f8fafc;stroke:#cad5df;stroke-width:1.5}
+    .box{fill:#fff;stroke:#8092a3;stroke-width:1.5}
+    .legacy{fill:#edf4f8;stroke:#5684a1;stroke-width:1.5}
+    .new{fill:#edf6f1;stroke:#4e9276;stroke-width:1.5}
+    .flow{fill:none;stroke:#43566a;stroke-width:2;marker-end:url(#arrow)}
+    .blue{fill:none;stroke:#2878a5;stroke-width:2.3;marker-end:url(#blueArrow)}
+    .green{fill:none;stroke:#348363;stroke-width:2.3;marker-end:url(#greenArrow)}
+    .dash{stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="528" fill="#ffffff"/>
+<text x="30" y="33" class="head">Runtime shield: perception and control at distinct cadences</text>
+
+<!-- Inputs -->
+<rect x="28" y="66" width="178" height="380" rx="12" class="panel"/>
+<text x="48" y="97" class="head">Observations</text>
+<rect x="48" y="120" width="138" height="76" rx="8" class="box"/>
+<text x="117" y="150" text-anchor="middle" class="label">External depth</text>
+<text x="117" y="174" text-anchor="middle" class="label">camera</text>
+<rect x="48" y="218" width="138" height="65" rx="8" class="box"/>
+<text x="117" y="245" text-anchor="middle" class="label">Wrist camera</text>
+<text x="117" y="268" text-anchor="middle" class="small">RGB</text>
+<rect x="48" y="305" width="138" height="65" rx="8" class="box"/>
+<text x="117" y="344" text-anchor="middle" class="label">Language</text>
+<text x="117" y="394" text-anchor="middle" class="small">RGB-D</text>
+
+<!-- Perception lane -->
+<rect x="230" y="66" width="420" height="380" rx="12" class="panel"/>
+<text x="250" y="97" class="head">Hazard perception &amp; tracking</text>
+<rect x="250" y="119" width="178" height="108" rx="8" class="legacy"/>
+<text x="339" y="146" text-anchor="middle" class="label">At reset (a)</text>
+<text x="339" y="171" text-anchor="middle" class="small">Name hazard → detect</text>
+<text x="339" y="194" text-anchor="middle" class="small">→ depth crop → MVEE</text>
+<text x="339" y="216" text-anchor="middle" class="small">fit ellipsoid</text>
+<rect x="449" y="119" width="181" height="108" rx="8" class="new"/>
+<text x="539" y="146" text-anchor="middle" class="label">Sparse LK tracking (b)</text>
+<text x="539" y="171" text-anchor="middle" class="small">Seed points on hazard</text>
+<text x="539" y="194" text-anchor="middle" class="small">every 5 control steps</text>
+<text x="539" y="216" text-anchor="middle" class="small">transport center</text>
+<path d="M428 172 H449" class="green"/>
+<text x="440" y="251" text-anchor="middle" class="small">Reset shape held: Rₒ(t)=Rₒ⁰, Qₒ(t)=Qₒ⁰</text>
+<rect x="264" y="278" width="350" height="79" rx="8" class="box"/>
+<text x="439" y="306" text-anchor="middle" class="label">pₒ(t) = pₒ⁰ + (c(t) − c⁰)</text>
+<text x="439" y="334" text-anchor="middle" class="small">Fixed external camera · hold center between updates</text>
+<text x="439" y="382" text-anchor="middle" class="small">Displacement / appearance gates; reject → hold last</text>
+<text x="439" y="408" text-anchor="middle" class="small">accepted center and bounded template search</text>
+<path d="M186 153 H250" class="blue"/>
+<path d="M428 204 V238 H449 V227" class="green"/>
+<path d="M186 158 H220 V239 H449 V227" fill="none" stroke="#2878a5" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="236" y="257" class="small" fill="#2878a5">depth image</text>
+
+<!-- Policy -->
+<rect x="680" y="66" width="340" height="380" rx="12" class="panel"/>
+<text x="700" y="97" class="head">Frozen VLA policy</text>
+<rect x="700" y="125" width="300" height="102" rx="8" class="box"/>
+<text x="850" y="153" text-anchor="middle" class="label">Vision + language prefix</text>
+<text x="850" y="180" text-anchor="middle" class="small">Depth-camera view · wrist view</text>
+<text x="850" y="205" text-anchor="middle" class="small">instruction</text>
+<rect x="700" y="249" width="300" height="82" rx="8" class="new"/>
+<text x="850" y="278" text-anchor="middle" class="label">Policy trimming</text>
+<text x="850" y="303" text-anchor="middle" class="small">2 views; 64 text tokens; 5 flow steps</text>
+<rect x="700" y="353" width="300" height="67" rx="8" class="box"/>
+<text x="850" y="381" text-anchor="middle" class="label">10-action chunk (c)</text>
+<text x="850" y="405" text-anchor="middle" class="small">optimized configuration shown</text>
+<path d="M186 151 H212 V112 H670 V169 H700" class="flow"/>
+<path d="M186 250 H650 V188 H700" class="flow"/>
+<path d="M186 338 H632 V210 H700" class="flow"/>
+<path d="M850 227 V249" class="flow"/>
+<path d="M850 331 V353" class="flow"/>
+
+<!-- Filter / arm -->
+<rect x="1050" y="66" width="522" height="380" rx="12" class="panel"/>
+<text x="1070" y="97" class="head">Constraint-based command filter (d)</text>
+<text x="1070" y="126" class="small">One barrier program · nominal 20 Hz · each command filtered</text>
+<rect x="1070" y="144" width="218" height="93" rx="8" class="legacy"/>
+<text x="1179" y="172" text-anchor="middle" class="label">CBF-QP</text>
+<text x="1179" y="198" text-anchor="middle" class="small">minimize deviation from</text>
+<text x="1179" y="220" text-anchor="middle" class="small">policy nominal motion</text>
+<rect x="1310" y="144" width="238" height="93" rx="8" class="box"/>
+<text x="1429" y="172" text-anchor="middle" class="label">Shared hazard ellipsoid</text>
+<text x="1429" y="199" text-anchor="middle" class="small">center pₒ · rotation Rₒ</text>
+<text x="1429" y="221" text-anchor="middle" class="small">semi-axes Qₒ</text>
+<path d="M1000 384 H1031 V184 H1070" class="flow"/>
+<text x="1018" y="367" class="small">nominal commands</text>
+<path d="M650 175 H665 V252 H1428 V237" class="blue"/>
+<text x="1029" y="270" class="small" fill="#2878a5">reset ellipsoid</text>
+<path d="M630 177 H660 V288 H1428 V237" class="green"/>
+<text x="1028" y="310" class="small" fill="#348363">tracked ellipsoid updates</text>
+<path d="M1288 190 H1310" class="flow"/>
+<path d="M1179 237 V264" class="flow"/>
+<rect x="1070" y="264" width="478" height="153" rx="8" class="new"/>
+<text x="1309" y="292" text-anchor="middle" class="label">Five guarded ellipsoids constrain the arm</text>
+<!-- stylized arm links -->
+<path d="M1122 372 L1193 350 L1261 367 L1343 332 L1418 349 L1497 311" fill="none" stroke="#52677a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="1136" cy="368" rx="28" ry="15" transform="rotate(-18 1136 368)" fill="#a8d3bf" stroke="#348363" stroke-width="2"/>
+<ellipse cx="1201" cy="351" rx="27" ry="14" transform="rotate(14 1201 351)" fill="#a8d3bf" stroke="#348363" stroke-width="2"/>
+<ellipse cx="1265" cy="366" rx="26" ry="13" transform="rotate(-24 1265 366)" fill="#a8d3bf" stroke="#348363" stroke-width="2"/>
+<ellipse cx="1340" cy="333" rx="27" ry="13" transform="rotate(12 1340 333)" fill="#a8d3bf" stroke="#348363" stroke-width="2"/>
+<ellipse cx="1419" cy="348" rx="29" ry="14" transform="rotate(-24 1419 348)" fill="#a8d3bf" stroke="#348363" stroke-width="2"/>
+<text x="1136" y="405" text-anchor="middle" class="small">gripper</text>
+<text x="1201" y="405" text-anchor="middle" class="small">wrist</text>
+<text x="1340" y="405" text-anchor="middle" class="small">forearm</text>
+<text x="1477" y="405" text-anchor="middle" class="small">3 overlapping</text>
+<text x="1309" y="439" text-anchor="middle" class="small">Elbow and upper arm unguarded</text>
+
+<text x="30" y="490" class="small">Perception and control exchange only the hazard ellipsoid.</text>
+<text x="30" y="516" class="small">Legacy AEGIS: hazard naming, localization, ellipsoid fitting, constraint filtering.</text>
+<text x="900" y="490" class="small" fill="#348363">Added: LK tracking · multi-link guard · policy trimming</text>
+</svg>

@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="746" viewBox="0 0 1600 746">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.h{font-weight:bold;font-size:18px}
+.m{text-anchor:middle}
+.box{stroke:#333;stroke-width:1.5}
+.ar{stroke:#222;stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.sub{font-size:12px}
+</style>
+</defs>
+<text x="800" y="28" class="m b" style="font-size:20px">TAC2 / TAC2-S: two-stage framework</text>
+
+<!-- Stage 1 panel -->
+<rect x="12" y="44" width="608" height="692" rx="10" fill="#eef4fb" stroke="#4a78b0" stroke-width="2"/>
+<text x="30" y="68" class="h" fill="#1d4f8a">Stage 1 · Perceptual Foundation (TAC2)</text>
+
+<rect class="box" x="176" y="84" width="280" height="40" rx="6" fill="#fff"/>
+<text x="316" y="110" class="m b">In-the-wild audio Z<tspan class="sub" dy="4">a</tspan></text>
+
+<path class="ar" d="M256,124 L120,150"/>
+<path class="ar" d="M316,124 L316,150"/>
+<path class="ar" d="M376,124 L512,150"/>
+
+<rect class="box" x="30" y="150" width="180" height="64" rx="6" fill="#d6e6f7"/>
+<text x="120" y="176" class="m b">SED</text>
+<text x="120" y="200" class="m">weak teacher</text>
+<rect class="box" x="226" y="150" width="180" height="64" rx="6" fill="#d6e6f7"/>
+<text x="316" y="176" class="m b">Diarization</text>
+<text x="316" y="200" class="m">weak teacher</text>
+<rect class="box" x="422" y="150" width="180" height="64" rx="6" fill="#d6e6f7"/>
+<text x="512" y="176" class="m b">Captioner</text>
+<text x="512" y="200" class="m">weak teacher</text>
+
+<path class="ar" d="M120,214 L120,244"/>
+<path class="ar" d="M316,214 L316,244"/>
+<path class="ar" d="M512,214 L512,244"/>
+
+<rect class="box" x="60" y="244" width="512" height="50" rx="6" fill="#fff3c4"/>
+<text x="316" y="275" class="m b">Time-registered IoU matching (fuse predictions)</text>
+
+<path class="ar" d="M316,294 L316,324"/>
+
+<rect class="box" x="60" y="324" width="512" height="70" rx="6" fill="#fff"/>
+<text x="316" y="350" class="m b">Intermediate structured captions</text>
+<text x="316" y="376" class="m">one fused set: timestamped events · speaker turns</text>
+
+<path class="ar" d="M316,394 L316,424"/>
+
+<rect class="box" x="30" y="424" width="572" height="142" rx="6" fill="#dcebd9"/>
+<text x="316" y="446" class="m b">IIO completion format: tasks fanned out over the same audio</text>
+<rect class="box" x="40" y="456" width="180" height="100" rx="5" fill="#fff"/>
+<text x="130" y="480" class="m b">INSTRUCTION X<tspan class="sub" dy="4">inst</tspan></text>
+<text x="130" y="510" class="m">specifies the task</text>
+<rect class="box" x="226" y="456" width="180" height="100" rx="5" fill="#fff"/>
+<text x="316" y="480" class="m b">INPUT X<tspan class="sub" dy="4">input</tspan></text>
+<text x="316" y="510" class="m">empty, or teacher-</text>
+<text x="316" y="532" class="m">forced context</text>
+<rect class="box" x="412" y="456" width="180" height="100" rx="5" fill="#fff"/>
+<text x="502" y="480" class="m b">OUTPUT Y<tspan class="sub" dy="4">base</tspan></text>
+<text x="502" y="510" class="m">remaining schema</text>
+<text x="502" y="532" class="m">to generate</text>
+
+<path class="ar" d="M120,566 L120,616"/>
+<text x="134" y="596">trains (completion loss) · task f<tspan class="sub" dy="4">τ</tspan><tspan dy="-4">(Z</tspan><tspan class="sub" dy="4">a</tspan><tspan dy="-4">, X</tspan><tspan class="sub" dy="4">input</tspan><tspan dy="-4">)</tspan></text>
+
+<rect class="box" x="30" y="616" width="570" height="106" rx="6" fill="#bcd6f2" stroke-width="2.5"/>
+<text x="315" y="640" class="m b">TAC2 — base adapter</text>
+<text x="315" y="663" class="m">LoRA ΔW<tspan class="sub" dy="4">base</tspan><tspan dy="-4"> (rank-512, attention-only)</tspan></text>
+<text x="315" y="686" class="m">on frozen Qwen3-Omni-30B backbone W<tspan class="sub" dy="4">0</tspan></text>
+<text x="315" y="709" class="m">θ<tspan class="sub" dy="4">base</tspan><tspan dy="-4"> = W</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4"> + ΔW</tspan><tspan class="sub" dy="4">base</tspan></text>
+
+<!-- Stage 2 panel -->
+<rect x="640" y="44" width="948" height="692" rx="10" fill="#fdf3ea" stroke="#c07a2c" stroke-width="2"/>
+<text x="660" y="68" class="h" fill="#8a4a0c">Stage 2 · Speech Elicitation (TAC2-S)</text>
+
+<rect class="box" x="683" y="80" width="884" height="36" rx="6" fill="#fff"/>
+<text x="1125" y="104" class="m b">Small gold speech corpora (fewer than 10,000 labeled examples per specialist)</text>
+
+<rect x="674" y="134" width="902" height="212" rx="8" fill="#ececec" stroke="#555" stroke-width="1.5" stroke-dasharray="7 4"/>
+
+<path class="ar" d="M789,116 L789,150"/>
+<path class="ar" d="M1013,116 L1013,150"/>
+<path class="ar" d="M1237,116 L1237,150"/>
+<path class="ar" d="M1461,116 L1461,150"/>
+
+<rect class="box" x="683" y="150" width="212" height="132" rx="6" fill="#f9d9b8"/>
+<text x="789" y="173" class="m b">Stress specialist</text>
+<text x="789" y="197" class="m">stress &amp; intonation</text>
+<text x="789" y="217" class="m">markers</text>
+<text x="789" y="247" class="m">conditioned on:</text>
+<text x="789" y="268" class="m">transcript</text>
+
+<rect class="box" x="907" y="150" width="212" height="132" rx="6" fill="#f9d9b8"/>
+<text x="1013" y="173" class="m b">Emotion specialist</text>
+<text x="1013" y="197" class="m">one emotion tag</text>
+<text x="1013" y="217" class="m">(utterance-level)</text>
+<text x="1013" y="247" class="m">conditioned on:</text>
+<text x="1013" y="268" class="m">audio only</text>
+
+<rect class="box" x="1131" y="150" width="212" height="132" rx="6" fill="#f9d9b8"/>
+<text x="1237" y="173" class="m b">Voice Profile specialist</text>
+<text x="1237" y="197" class="m">voice profile:</text>
+<text x="1237" y="217" class="m">age, accent, gender</text>
+<text x="1237" y="247" class="m">conditioned on:</text>
+<text x="1237" y="268" class="m">caption</text>
+
+<rect class="box" x="1355" y="150" width="212" height="132" rx="6" fill="#f9d9b8"/>
+<text x="1461" y="173" class="m b">Acoustics specialist</text>
+<text x="1461" y="197" class="m">pitch &amp; loudness</text>
+<text x="1461" y="217" class="m">levels</text>
+<text x="1461" y="247" class="m">conditioned on:</text>
+<text x="1461" y="268" class="m">event list</text>
+
+<text x="1125" y="308" class="m b">Shared frozen Qwen3-Omni-30B backbone W<tspan class="sub" dy="4">0</tspan></text>
+<text x="1125" y="332" class="m">each specialist = independent rank-512, attention-only LoRA started from W<tspan class="sub" dy="4">0</tspan><tspan dy="-4"> (not from TAC2)</tspan></text>
+
+<path class="ar" d="M1160,346 L1160,384"/>
+<text x="1174" y="371">four specialists hot-loaded</text>
+
+<rect class="box" x="760" y="384" width="800" height="60" rx="6" fill="#fff3c4"/>
+<text x="1160" y="408" class="m b">TAC2-E cascade</text>
+<text x="1160" y="432" class="m">TAC2 + the four specialists, hot-loaded over the shared frozen backbone</text>
+
+<path class="ar" d="M1000,444 L1000,500"/>
+<text x="1014" y="464">re-annotates the complete Stage 1 corpus</text>
+<text x="1014" y="485">+ two-pass LLM rewrite of overview (Qwen3-Next-80B)</text>
+
+<rect class="box" x="850" y="500" width="710" height="56" rx="6" fill="#fff"/>
+<text x="1205" y="523" class="m b">Re-annotated (enriched) corpus</text>
+<text x="1205" y="545" class="m">Stage 1 corpus + elicited speech attributes</text>
+
+<path class="ar" d="M1000,556 L1000,612"/>
+<text x="1014" y="576">distill: training data for the unified model</text>
+<text x="1014" y="597">original IIO tasks + speech attributes as extra IIO tasks</text>
+
+<rect class="box" x="850" y="612" width="710" height="110" rx="6" fill="#f2b97a" stroke-width="2.5"/>
+<text x="1205" y="637" class="m b">TAC2-S — unified student model</text>
+<text x="1205" y="661" class="m">additional rank-512, attention-only LoRA trained on the re-annotated corpus</text>
+<text x="1205" y="684" class="m">initialized from Stage 1 TAC2 weights (not from Qwen3-Omni)</text>
+<text x="1205" y="707" class="m">same IIO fan-out as TAC2</text>
+
+<!-- cross-stage arrows -->
+<path class="ar" d="M600,650 L712,650 L712,414 L760,414"/>
+<text x="724" y="520">TAC2 joins</text>
+<text x="724" y="541">the cascade</text>
+<path class="ar" d="M600,695 L850,695"/>
+<text x="724" y="686">init from TAC2</text>
+</svg>

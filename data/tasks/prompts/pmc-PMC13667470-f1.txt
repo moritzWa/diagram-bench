@@ -1,0 +1,75 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Satellite housekeeping systems combine heterogeneous sensor channels that require continuous fault monitoring. Existing methods rely mainly on hand-crafted statistics or generic raw-signal models, which can obscure localized morphology and do not explicitly adapt shared features to sensor type. They also rarely assess accuracy together with resource cost and temporal evidence, limiting deployment relevance. To address these limitations, we present OpsSatNet, a lightweight sensor-aware attention network for segment-level anomaly detection from raw, resampled telemetry. Specifically, a dilated residual convolutional backbone captures multi-scale patterns, the feature-wise linear modulation adapts shared features by sensor type, and additive attention pooling aggregates temporal features with learned weights. On OPSSAT-AD, the base model achieves an F1-score of 0.960 ± 0.009 over five runs, compared with 0.946 for the strongest published baseline and 0.949 ± 0.004 for the strongest retrained raw-signal baseline. It contains 258K parameters, while a 16K parameter variant retains an F1-score of 0.952 ± 0.010 at 8 MFLOPs and 1.157 ms single-thread CPU latency per segment. Ablations show positive mean F1 differences for sensor conditioning and attention pooling, although neither individual effect is statistically significant. These results support lightweight, sensor-aware monitoring, while cross-mission and flight-hardware validation remain necessary.
+
+## Caption of the target figure
+
+Overview of OpsSatNet. Variable-length telemetry is interpolated over sample index and normalized, with sensor type supplied as metadata. Dilated residual blocks extract temporal features, FiLM conditions these features, and attention pooling forms a weighted feature vector. The MLP produces an anomaly score.
+
+## S6: 3. Methods
+
+OpsSatNet is the sensor-aware attention network proposed in this work: sensor-aware denotes type-conditioned feature modulation in the shared encoder, whereas attention denotes the learned temporal weighting used for feature aggregation. Figure 1 summarizes its three principal processing stages: input adaptation, sensor-aware temporal feature extraction, and attention-based anomaly classification.
+
+## S7: 3.1. Problem Formulation
+
+Let a telemetry segment be a univariate, irregularly sampled time series (1) S = { ( t i , v i ) } i = 1 n , t 1 < t 2 < ⋯ < t n , where v i ∈ R is the telemetry value at timestamp t i and the length n varies from segment to segment. Each segment originates from one telemetry channel c ∈ C , and each channel has a physical sensor type g ( c ) ∈ { 0 , 1 } (in OPSSAT-AD: magnetometer or photodiode). Each segment carries a binary label y ∈ { 0 , 1 } , where y = 1 denotes an anomalous segment as annotated by spacecraft operation engineers. The task is to learn a classifier (2) f θ : ( S , g ( c ) ) ↦ p ^ ∈ [ 0 , 1 ] that estimates the probability that segment S is anomalous, using only segments from the training split for parameter estimation.
+
+## S8: 3.2. Preprocessing
+
+OPSSAT-AD segments have variable lengths and sampling patterns, whereas the convolutional backbone expects a fixed number of input positions. We resample each segment to T positions by linear interpolation over normalized sample index, as implemented in the experiment code. Specifically, x old , i = ( i − 1 ) / ( n − 1 ) and x new , j = ( j − 1 ) / ( T − 1 ) . Original timestamp spacings are not used in this interpolation: (3) v ˜ = Interp x new ; x old , v ∈ R T .
+
+This aligns sequence lengths but does not preserve physical duration or irregular time gaps; interpolation can also smooth short events. Each resampled segment is standardized instance-wise, (4) x = v ˜ − μ ( v ˜ ) σ ( v ˜ ) + ϵ , removing per-segment offset and scale so that the network focuses on signal morphology. We use T = 256 throughout.
+
+## S9: 3.3. Dilated Residual Convolutional Backbone
+
+The backbone is a stack of D residual blocks operating on the normalized input x ∈ R 1 × T . Block ℓ ∈ { 1 , … , D } applies two same-padded one-dimensional convolutions with kernel size k = 7 and dilation d ℓ = 2 ℓ − 1 , each followed by batch normalization [ 41 ]; a 1 × 1 convolutional shortcut aligns channel widths when they differ: (5) u = BN Conv k , d ℓ ( h ( ℓ − 1 ) ) , (6) h ′ = BN Conv k , d ℓ ( ReLU ( u ) ) , (7) h ( ℓ ) = ReLU FiLM ℓ ( h ′ ) + Conv 1 × 1 ( h ( ℓ − 1 ) ) , where h ( 0 ) = x and channel widths double per block ( 16 , 32 , 64 , 128 in the base variant, D = 4 ; 8 , 16 , 32 in the tiny variant, D = 3 ). Doubling the dilation at each block expands the receptive field exponentially with depth [ 14 , 34 ]: with k = 7 and D = 4 , the theoretical receptive field spans up to 181 input positions—most of the 256-point segment—with a shallow, compact backbone. Residual connections [ 15 ] stabilize optimization at this depth.
+
+## S10: 3.4. Sensor Type Conditioning with FiLM
+
+The nine OPSSAT-AD telemetry channels belong to two sensor types. Their different observed profiles motivate type-conditioned feature extraction. We provide a mechanism for such conditioning through FiLM [ 16 ], while retaining a shared encoder. Sensor type is known metadata rather than an inferred fault label; no individual channel identifier enters the model. A learned embedding E ℓ : { 0 , 1 } → R 2 C ℓ maps the type indicator g ( c ) to scale and shift vectors: (8) ( γ ℓ , β ℓ ) = E ℓ g ( c ) , FiLM ℓ ( h ′ ) = ( 1 + γ ℓ ) ⊙ h ′ + β ℓ , where ⊙ denotes channel-wise multiplication broadcast over time. The embedding is zero-initialized, so conditioning starts as the identity and the network learns type-specific modulation only insofar as it reduces the loss. For two types, its parameter cost is 4 ∑ ℓ C ℓ : 960 parameters (0.37% of the base model) or 224 parameters (1.37% of the tiny model). Section 4.6 evaluates the contribution of conditioning, and Section 4.9 examines transfer to an unseen type.
+
+## S11: 3.5. Attention Pooling and Temporal Weight Profiles
+
+The backbone output H = [ h 1 , … , h T ] ∈ R C D × T must be reduced to a fixed-size vector. Global average pooling weights all timesteps equally, although anomalies are typically localized events occupying a small fraction of the segment. We instead use additive attention pooling [ 17 ]: a two-layer 1 × 1 convolutional scorer assigns each timestep a scalar energy, normalized by a softmax, (9) e t = w ⊤ tanh ( W h t ) , α t = exp ( e t ) ∑ s = 1 T exp ( e s ) , z = ∑ t = 1 T α t h t , Here, W ∈ R ( C D / 2 ) × C D and w ∈ R C D / 2 ; biases are omitted from the notation. The pooled vector z feeds the classifier. The normalized weights α indicate how encoded features are aggregated, not how much an original sample causally contributes to the output. Each h t encodes information from up to 181 input positions in the base model; thus, a weight at position t is not a pointwise attribution to x t . The weights are available from the same forward pass and are visualized in Section 4.10 .
+
+## S12: 3.6. Classification Head and Training Objective
+
+A two-layer MLP with dropout maps z to a single logit, and p ^ = σ ( logit ) . Because roughly 20% of training segments are anomalous, we optimize class-weighted binary cross-entropy, (10) L ( θ ) = − 1 N ∑ j = 1 N w + y j log p ^ j + ( 1 − y j ) log ( 1 − p ^ j ) , w + = N neg N pos , where w + ≈ 4 counteracts the class imbalance.
+
+## S15: 4.2. Experimental Setup
+
+Models are implemented in PyTorch 2.5.1 with CUDA 12.1 and trained on one (NVIDIA Corporation, Santa Clara, CA, USA) GeForce RTX 4090 (24 GB). The experiment host has an Intel Core i9-10900X CPU (Intel Corporation, Santa Clara, CA, USA) (10 physical cores, 20 logical processors, nominal 3.70 GHz), 62.5 GiB OS-visible RAM, and Ubuntu 20.04.6 LTS (Canonical Group Limited, London, UK). Unless noted otherwise, every configuration uses the hyperparameters of Table 2 and is trained five times with seeds { 42 , 1 , 7 , 123 , 2024 } ; we report mean ± standard deviation across runs. The primary protocol uses all 1594 official training segments for a predeclared budget of 60 epochs and evaluates the 529-segment test partition once at the final epoch with a fixed threshold of 0.5. Thus, neither checkpoint nor threshold selection uses test performance. Recurrent models receive additional training-only tuning: deterministic channel–label stratification (split seed 2025) produces 1275 fitting and 319 validation segments, the learning rate is chosen from { 10 − 3 , 3 × 10 − 4 } by mean validation F1, and the validation-best checkpoint is tested without refitting. These different training protocols should be considered when comparing architectures.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The sensor type (magnetometer or photodiode) is turned into a type code that conditions every encoder block separately, while the signal path itself stays shared.
+- The attention weights over time are a second output besides the anomaly decision; they give a temporal weight profile that can be examined across segments.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 728 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

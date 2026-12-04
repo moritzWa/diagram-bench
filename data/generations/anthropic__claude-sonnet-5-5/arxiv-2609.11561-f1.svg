@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:22px;font-weight:bold}.b{fill:#fff;stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+</defs>
+<rect width="1600" height="856" fill="#fff"/>
+<text x="20" y="34" class="t">MaP-WAM: memory-grounded planning → plan-conditioned execution (WAP)</text>
+
+<rect x="20" y="55" width="760" height="780" rx="12" fill="#eef4fb" stroke="#4a78b0" stroke-width="2"/>
+<text x="40" y="85" class="t">Memory-grounded planning</text>
+
+<rect x="40" y="105" width="720" height="150" rx="8" fill="#fff" stroke="#4a78b0"/>
+<text x="55" y="130">Episodic context (completed segment records)</text>
+<rect x="55" y="145" width="215" height="95" class="b"/><text x="65" y="172">Record 1</text><text x="65" y="197">l₁ + sparse visual</text><text x="65" y="220">context G₁</text>
+<rect x="290" y="145" width="215" height="95" class="b"/><text x="300" y="172">Record 2</text><text x="300" y="197">l₂ + sparse visual</text><text x="300" y="220">context G₂</text>
+<text x="520" y="200" font-size="24">…</text>
+<rect x="565" y="145" width="180" height="95" class="b"/><text x="575" y="172">Record k−1</text><text x="575" y="197">{l, G} appended</text><text x="575" y="220">after each segment</text>
+
+<rect x="40" y="300" width="330" height="90" rx="8" fill="#ffe9c9" stroke="#b27a22" stroke-width="2"/>
+<text x="55" y="332">Vision-language model</text><text x="55" y="358">key frames + overall instruction</text>
+<rect x="430" y="300" width="330" height="90" rx="8" fill="#ffe9c9" stroke="#b27a22" stroke-width="2"/>
+<text x="445" y="332">Causal world model (CWM)</text><text x="445" y="358">long-term visual context</text>
+<path d="M200,255V298" class="l"/><path d="M600,255V298" class="l"/>
+
+<rect x="40" y="450" width="330" height="80" class="b"/>
+<text x="55" y="482">Language plan  l̂<tspan dy="5" font-size="12">k</tspan><tspan dy="-5"> (next segment)</tspan></text>
+<rect x="430" y="450" width="330" height="80" class="b"/>
+<text x="445" y="482">Visual plan  Ĝ<tspan dy="5" font-size="12">k</tspan><tspan dy="-5"> (plan frames,</tspan></text><text x="445" y="510">indexed by progress 0→1)</text>
+<path d="M205,390V448" class="l"/><path d="M595,390V448" class="l"/>
+<path d="M370,490H428" class="l"/>
+<text x="40" y="580">Language plan from VLM also serves as the</text><text x="40" y="604">executor's instruction.</text>
+
+<rect x="40" y="640" width="720" height="170" rx="8" fill="#fff" stroke="#4a78b0"/>
+<text x="55" y="668" font-weight="bold">Segment transition (progress ≥ τ)</text>
+<text x="55" y="696">Real execution observations are uniformly</text>
+<text x="55" y="720">resampled into sparse visual context G<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">,</tspan></text>
+<text x="55" y="744">replacing the generated visual plan; record</text>
+<text x="55" y="768">{l<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">, G</tspan><tspan dy="5" font-size="12">k</tspan><tspan dy="-5">} is appended to the episodic context.</tspan></text>
+<path d="M40,725H8V180H38" class="l"/>
+
+<rect x="820" y="55" width="760" height="780" rx="12" fill="#eefaf0" stroke="#3f8f52" stroke-width="2"/>
+<text x="840" y="85" class="t">Plan-conditioned execution (WAP)</text>
+<rect x="840" y="105" width="360" height="80" class="b"/><text x="855" y="135">Cached plan prefix (static, clean):</text><text x="855" y="160">Ĝ<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">, reused across action chunks</tspan></text>
+<rect x="1220" y="105" width="340" height="80" class="b"/><text x="1235" y="135">Inputs per chunk: frame f<tspan dy="5" font-size="12">t</tspan></text><text x="1235" y="160"><tspan>proprioception s</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">, progress p̂</tspan><tspan dy="5" font-size="12">t</tspan></text>
+
+<rect x="840" y="230" width="720" height="150" rx="8" fill="#d9f0de" stroke="#3f8f52" stroke-width="2"/>
+<text x="855" y="260" font-weight="bold">World-Action-Progress model (MoT: video DiT + action + progress experts)</text>
+<text x="855" y="290">Jointly predicts future visual dynamics, action chunk,</text>
+<text x="855" y="316">and progress sequence (visual prediction auxiliary,</text>
+<text x="855" y="342">omittable at inference). Language plan l̂<tspan dy="5" font-size="12">k</tspan><tspan dy="-5"> via cross-attention.</tspan></text>
+<path d="M1020,185V228" class="l"/><path d="M1390,185V228" class="l"/>
+<path d="M760,490H800V300H838" class="l"/>
+<text x="780" y="620" font-size="16" transform="rotate(-90 790 620)"> </text>
+
+<rect x="840" y="430" width="340" height="80" class="b"/><text x="855" y="460">Action chunk a</text><text x="855" y="486">executed → new frame f</text>
+<rect x="1220" y="430" width="340" height="80" class="b"/><text x="1235" y="460">Predicted progress</text><text x="1235" y="486">sequence for next chunk</text>
+<path d="M1000,380V428" class="l"/><path d="M1390,380V428" class="l"/>
+
+<rect x="1100" y="580" width="460" height="130" rx="8" fill="#fff4c9" stroke="#b09a22" stroke-width="2"/>
+<text x="1115" y="610" font-weight="bold">Plan-observation alignment</text>
+<text x="1115" y="636">Retrieve plan frames near predicted progress,</text>
+<text x="1115" y="660">match to current observation, use best match</text>
+<text x="1115" y="684">to shift progress p̂ toward nearer plan frame</text>
+<path d="M1390,510V578" class="l"/>
+<path d="M1100,645H880V512" class="l"/>
+<text x="850" y="545">calibrated p̂ and new frame</text><text x="850" y="568">feed next chunk</text>
+<path d="M840,520H815V150H838" class="l"/>
+
+<rect x="840" y="750" width="720" height="60" class="b"/>
+<text x="855" y="775">Progress averaged over latest actions ≥ τ (100%):</text><text x="855" y="798">stop execution, return to planning</text>
+<path d="M1300,710V748" class="l"/>
+<path d="M840,780H800V700" stroke="#333" stroke-width="2.5" fill="none"/>
+</svg>

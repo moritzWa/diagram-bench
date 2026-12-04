@@ -1,0 +1,97 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Accurate kidney and renal-tumor segmentation is challenging because lesion size, location, morphology, and boundary contrast vary substantially across abdominal CT scans. Most existing methods rely on a single form of local evidence and struggle to recover the boundaries of small lesions while maintaining global anatomical consistency. This paper proposes Prior-Enhanced Axial TransUNet (PEAT), which combines the broad medical representations of foundation models with task-specific discriminative learning. PEAT introduces three core components: Bottleneck Semantic Alignment (BSA) uses the frozen MedSAM image encoder as a training-stage feature reference and guides the semantic organization of the task network's bottleneck representation through an L1 alignment constraint; Dual-path Attention-enhanced Fusion (DAF) adaptively fuses CNN local features with MaxViT global contextual features by cascading coordinate attention and SENetV2; and Bi-granular Region-Aware Attention (BRA) achieves efficient non-local context modeling through Top- k window routing and patch-level sparse interaction. The MedSAM branch participates only during training, and only the task-specific network runs at inference. Under a setting in which all compared methods adopt the same preprocessing and evaluation protocol, PEAT achieves kidney and tumor Dice scores of 97.69% and 91.83% on KiTS21 and 96.80% and 92.58% on KiTS23, respectively. Across all four tasks, PEAT attains the highest Dice among the compared methods; ablation studies further show that the progressive integration of BSA, DAF, and BRA yields consistent gains, with the complete model outperforming all single and pairwise configurations. These results indicate that combining training-stage broad feature guidance with task-specific representation learning effectively improves kidney and renal-tumor segmentation and provides a viable route for the coordinated design of foundation-model priors and lightweight task networks.
+
+## Caption of the target figure
+
+Overall architecture of Prior-Enhanced Axial TransUNet (PEAT). A ResNet-50 CNN branch extracts local features and a MaxViT branch extracts contextual features. DAF merges the two streams at multiple encoder levels, BRA performs routed interaction at the bottleneck, and the decoder produces the kidney–tumor segmentation map. The frozen MedSAM branch supplies the BSA training reference and is not used during inference.
+
+## S7: Overall architecture overview
+
+As shown in Figure 1 , PEAT is a hybrid encoder-decoder architecture that combines an external training-stage semantic reference, dual-path feature extraction, and sparse region-aware attention.
+
+The architecture separates representation guidance from task prediction. The ResNet-50 and MaxViT branches extract trainable task features from the same axial CT slice. Their multi-scale outputs are fused by DAF, and the deepest fused feature is processed by BRA before decoding. In parallel, the frozen MedSAM image encoder generates the feature target used by BSA. Gradients from the alignment term update the PEAT projection and segmentation network but not MedSAM. The decoder receives only PEAT features; therefore, the segmentation output is produced by the task network rather than by the MedSAM prompt encoder or mask decoder.
+
+Specifically, given an input medical image X ∈ℝ H × W × C , where C denotes the number of input channels, PEAT processes it in parallel through three branches: Backbone CNN feature extraction branch : An ImageNet-pretrained ResNet-50 network (with parameters denoted as θ cnn ) is employed to perform four-level downsampling on X , producing a local feature pyramid: { F l } l = 1 4 = CNN ( X ) , F l ∈ ℝ H 2 l × W 2 l × C l , where C l denotes the channel dimension at encoder level l . Parallel MaxViT feature extraction branch : The same input X is simultaneously fed into a MaxViT encoder (with parameters θ mv ) to capture long-range and multi-scale contextual dependencies, yielding global features { f l } l = 1 4 . MedSAM feature-reference branch : X is also passed through the frozen MedSAM image encoder to generate a broad medical embedding E MedSAM . This embedding is used only as an auxiliary training reference; the KiTS-specific segmentation prediction remains the responsibility of the task network.
+
+Backbone CNN feature extraction branch : An ImageNet-pretrained ResNet-50 network (with parameters denoted as θ cnn ) is employed to perform four-level downsampling on X , producing a local feature pyramid: { F l } l = 1 4 = CNN ( X ) , F l ∈ ℝ H 2 l × W 2 l × C l , where C l denotes the channel dimension at encoder level l .
+
+Parallel MaxViT feature extraction branch : The same input X is simultaneously fed into a MaxViT encoder (with parameters θ mv ) to capture long-range and multi-scale contextual dependencies, yielding global features { f l } l = 1 4 .
+
+MedSAM feature-reference branch : X is also passed through the frozen MedSAM image encoder to generate a broad medical embedding E MedSAM . This embedding is used only as an auxiliary training reference; the KiTS-specific segmentation prediction remains the responsibility of the task network.
+
+During the encoding stage, PEAT incorporates a Dual-path Encoding with Attention-enhanced Fusion (DAF) module. At each scale level l , DAF feeds the local features F l from the CNN pathway and the contextual features f l from the MaxViT pathway into a Merge Block. This block sequentially integrates Coordinate Attention (CoordAtt), convolutional transformation, and SENetV2 channel recalibration to achieve adaptive weighting across spatial and channel dimensions, ultimately producing enhanced features: F enh l = Merge ( F l , f l ) . The deepest enhanced feature F enh 4 serves as the input to the bottleneck layer and is directly fed into a Transformer module based on Bi-granular Region-Aware Attention (BRA). This module takes a 2D feature map as both input and output, and its computation can be formalized as: F bottleneck = BRA ( F enh 4 ) , where BRA employs a Top- k routing strategy to perform coarse-grained region selection at the window level, followed by fine-grained patch-level interactions within the selected regions. The routing design reduces dense token interactions relative to standard global attention. The resulting feature map, denoted as F bottleneck , is then used as the initial input to the decoder.
+
+In the decoding stage, PEAT adopts a U-Net-style skip-connection architecture, but replaces the original CNN features with the enhanced features { F enh 3 , F enh 2 , a n d F enh 1 } produced by DAF. This allows stronger semantic information to be injected during spatial detail recovery. The decoder consists of multiple upsampling blocks, each comprising a DoubleConv operation, feature concatenation (Concat), and upsampling (UpSample), progressively reconstructing a high-resolution segmentation map. Ultimately, the decoder outputs the predicted segmentation Y ^ .
+
+This information flow assigns different responsibilities to the three components. DAF determines how local and contextual encoder features are combined at each scale; BRA controls cross-region interaction in the deepest representation; and BSA shapes that representation through an auxiliary objective during training. The components are therefore connected sequentially in the task pathway but intervene at distinct operations. Their individual, pairwise, and complete configurations are evaluated in the ablation study.
+
+The entire network is optimized end-to-end using two loss terms applied at distinct locations. The first loss operates at the output layer to supervise pixel-wise segmentation accuracy and is composed of Dice loss and cross-entropy loss: L dice = 1 - 2 ∑ Y ^ ⊙ Y ∑ Y ^ + ∑ Y , L ce = - ∑ Y log ( Y ^ ) , where Y denotes the ground-truth label and ⊙ represents element-wise multiplication.
+
+The second loss is applied at the bottleneck layer—namely, the Bottleneck Semantic Alignment (BSA) mechanism—to guide representation learning: L align = 1 h w D sam ‖ P ( F bottleneck ) - E MedSAM ‖ 1 , where P ( · ) denotes a linear projection used to align feature dimensions. This loss encourages the PEAT bottleneck features to approach the frozen MedSAM embedding.
+
+Consequently, the total loss function is formulated as a weighted sum of the two components: L total = L dice + L ce + λ L align , where λ is a hyperparameter that balances segmentation accuracy and semantic alignment strength; this work sets λ = 1 (see Section 4.2).
+
+## S10: Bi-granular Region-Aware Attention (BRA)
+
+Standard global self-attention computes pairwise interactions among all tokens and therefore has quadratic complexity O ( N 2 ), where N = HW / P 2 and P denotes the token patch size. BRA uses sparse routing to reduce the number of token interactions considered at the bottleneck.
+
+The purpose of routing is not to discard global context altogether, but to make the candidate set content dependent. Each query window first obtains a compact regional descriptor. Similarity among these descriptors determines which windows may exchange detailed information. Patch-level attention is then evaluated inside the selected candidate regions, permitting non-adjacent but semantically related regions to interact.
+
+Therefore, this model employs Bi-granular Region-Aware Attention (BRA) at the bottleneck layer to reduce the interaction overhead. Figure 3 illustrates its two-stage sparse-routing design.
+
+Let the input to the BRA module be the feature map F in ∈ ℝ h × w × D from the encoder, where h = H /16, w = W /16, and D denotes the channel dimension. The entire BRA module is composed of L identical stacked layers. This paper first describes the computational flow of a single layer.
+
+Given the input feature map F ∈ℝ h × w × D of the current layer, a depthwise-convolutional positional embedding is first added through a residual connection. The result is normalized by LayerNorm and flattened into sequence form: F pos = F + DWConv pos ( F ) , Z = Flatten ( LayerNorm ( F pos ) ) ∈ ℝ N × D , N = h w . Learned projections then produce query, key, and value tokens, Q = ZW Q , K = ZW K , and V = ZW V . Subsequently, the Bi-Level Routing Attention is computed in two stages.
+
+Stage 1 : Top- k Routing (coarse-grained region selection). The feature map is partitioned into n win × n win non-overlapping regions { W 1 , … , W M } , where M = n win 2 . For each region W i , query, and key descriptors are computed by averaging their projected tokens: q i r = 1 | W i | ∑ p ∈ W i q p , k i r = 1 | W i | ∑ p ∈ W i k p . Next, the region-affinity matrix S win ∈ℝ M × M is computed from the projected descriptors: S i j win = ( q i r ) ⊤ k j r d r , where d r is the routing-descriptor dimension.
+
+For each query window W i , the Top- k most relevant windows (including itself) are retained to form the high-relevance window set N i .
+
+Including the query window ensures that local within-window interaction is retained, whereas the remaining routed windows provide non-local candidates. The value of k controls the breadth of the candidate context: a smaller value of k increases sparsity, whereas a larger value tends toward denser interaction. In the reported configuration, the same routing setting is used throughout the stacked BRA layers.
+
+Stage 2 : Patch-level fine-grained interaction. For a query patch z p ∈ W i , the key–value tokens in each routed window are adaptively average-pooled and then gathered, as shown in Figure 3 . Let R i denote the resulting routed token set; it includes tokens from the query window. For one attention head, the attention weights are defined as: α p q = exp ( q p ⊤ k q / d h ) ∑ r ∈ R i exp ( q p ⊤ k r / d h ) , q ∈ R i , where d h is the per-head query/key dimension. The attention output for this patch is: z ^ p = ∑ q ∈ R i α p q v q . The outputs of all patches are then reassembled into the feature map: F ^ = Reshape ( [ z ^ 1 , … , z ^ N ] ⊤ ) ∈ ℝ h × w × D . This design is motivated by the spatial coherence of many anatomical structures and lesions. Window-level descriptors summarize regional content, while Top- k routing directs patch-level attention toward semantically related regions and their context. Swin Transformer propagates information across neighboring windows through shifted-window operations, whereas BRA selects candidate windows according to learned semantic relevance; the distinction therefore lies in the routing criterion rather than an absolute inability of window-based attention to exchange cross-window information. The two-stage design first selects regions and then performs finer interactions within the routed set, focusing computation on relevant regions.
+
+For kidney–tumor segmentation, content-based routing can associate spatially separated areas with similar organ or lesion features while avoiding uniform interaction with every background window. At the same time, regional descriptors are coarser than individual patches and may omit short-range detail. The LEPE branch is therefore added in parallel to preserve local spatial evidence.
+
+To compensate for potential loss of local spatial details caused by sparse attention, BRA incorporates a Local Enhancement (LEPE) module. This module applies a side depthwise convolution to the position-enhanced feature to generate a local term: Δ F = DWConv LEPE ( F pos ) ∈ ℝ h × w × D . The routed attention update, local enhancement, and position-enhanced residual are combined as follows: F attn = F pos + F ^ + Δ F . After the attention computation, the layer is updated through an MLP block containing linear projection, depthwise convolution, GELU activation, and a final linear projection, followed by a residual connection: F out = MLP ( LayerNorm ( F attn ) ) + F attn . Let F ( 0 ) = F in , and recursively apply the above process L times, that is, F ( l ) = BRA-Layer( F ( l −1) ) for l = 1, …, L . The final output of the BRA module—the bottleneck feature fed into the decoder—can then be expressed as: F bottleneck = F ( L ) . Overall, BRA combines Top- k region routing with a local enhancement path, and its contribution is evaluated through the reported single-module, pairwise, and complete-model ablations.
+
+Stacking the BRA layers repeatedly updates both routed contextual features and locally enhanced features. The resulting bottleneck is passed to the decoder and is also projected for BSA. Consequently, BRA participates in the task prediction pathway, while BSA evaluates the semantic organization of its output during training.
+
+## S15: Qualitative comparison and analysis
+
+Figures 4 , 5 show representative qualitative comparisons on KiTS21 and KiTS23. Each row is one selected sample; columns show the reference mask, PEAT, and the listed baselines. Red indicates tumor predictions and green indicates kidney predictions.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Only three scale levels are merged with MaxViT features; the deepest CNN feature goes straight into the bottleneck attention without a merge.
+- The deepest decoder stage takes only the bottleneck output and has no skip input; the three shallower decoder stages each take one merged skip feature.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1451" viewBox="0 0 1600 1451">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1451 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

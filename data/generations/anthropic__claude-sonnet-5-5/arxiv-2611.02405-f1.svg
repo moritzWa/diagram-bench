@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="822" viewBox="0 0 1600 822">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{font-weight:bold}.bx{fill:#eef3fb;stroke:#345;stroke-width:1.5}.g{fill:#eaf6ea;stroke:#363;stroke-width:1.5}.o{fill:#fff3e0;stroke:#a60;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="20" y="28" class="b" style="font-size:20px">(a) Overall framework</text>
+<rect x="10" y="40" width="1030" height="380" fill="none" stroke="#888" stroke-dasharray="6"/>
+<rect x="20" y="60" width="480" height="170" fill="#fafafa" stroke="#345"/>
+<text x="30" y="82" class="b">Transmitter (identical world model, shared history)</text>
+<rect x="30" y="95" width="130" height="50" class="bx"/><text x="40" y="116">LiDAR X</text><text x="40" y="136">→ Encoder E</text>
+<rect x="180" y="95" width="130" height="50" class="bx"/><text x="190" y="116">Observed F</text><text x="190" y="136">H×W×D</text>
+<rect x="330" y="95" width="160" height="50" class="o"/><text x="340" y="116">Score ‖F[p]−F̃[p]‖₂</text><text x="340" y="136">select top S</text>
+<rect x="30" y="165" width="130" height="50" class="g"/><text x="40" y="186">History H (4)</text><text x="40" y="206">reconstructed</text>
+<rect x="180" y="165" width="130" height="50" class="g"/><text x="190" y="186">World model W</text><text x="190" y="206">→ prediction F̃</text>
+<rect x="330" y="165" width="160" height="50" class="o"/><text x="340" y="186">RVQ encode S</text><text x="340" y="206">+ decode, update</text>
+<path d="M160 120H180M310 120H330M160 190H180M310 190L330 160" class="l"/>
+<rect x="20" y="260" width="480" height="150" fill="#fafafa" stroke="#345"/>
+<text x="30" y="282" class="b">Receiver</text>
+<rect x="30" y="295" width="140" height="50" class="g"/><text x="40" y="316">History H (4)</text><text x="40" y="336">reconstructed</text>
+<rect x="190" y="295" width="130" height="50" class="g"/><text x="200" y="316">World model W</text><text x="200" y="336">→ prediction F̃</text>
+<rect x="340" y="295" width="150" height="50" class="o"/><text x="350" y="316">RVQ decode U,</text><text x="350" y="336">update F̂</text>
+<path d="M170 320H190M320 320H340" class="l"/>
+<rect x="30" y="358" width="150" height="40" class="bx"/><text x="40" y="383">Own LiDAR → F_rx</text>
+<path d="M410 215V295" class="l"/><text x="420" y="260">message: positions + indices</text>
+<rect x="540" y="300" width="200" height="50" class="o"/><text x="550" y="322">Fusion of F̂ with</text><text x="550" y="342">own local features</text>
+<path d="M490 320H540" class="l"/><path d="M180 378H640V350" class="l"/>
+<rect x="780" y="300" width="160" height="50" class="bx"/><text x="790" y="330">Task head</text>
+<path d="M740 325H780" class="l"/>
+<text x="540" y="372" >Own observation used only at fusion</text>
+<text x="540" y="80" class="b">Feature update:</text>
+<text x="540" y="104">F̂ = m ⊙ U + (1−m) ⊙ F̃</text>
+<text x="540" y="132">Both ends get identical F̂; appended to</text><text x="540" y="154">history, oldest frame dropped.</text>
+<text x="540" y="182">No update sent: F̂ = F̃.</text>
+<text x="540" y="210">Init: all positions for 4 frames.</text>
+<text x="540" y="238">Σ link budgets ≤ C</text>
+<text x="1060" y="28" class="b" style="font-size:20px">(b) World model W</text>
+<rect x="1060" y="40" width="530" height="380" fill="none" stroke="#888" stroke-dasharray="6"/>
+<rect x="1070" y="60" width="500" height="50" class="bx"/><text x="1080" y="82">Aligned history F̂ (4 frames) + masks</text><text x="1080" y="102">+ elapsed times → embedding</text>
+<rect x="1070" y="130" width="500" height="50" class="g"/><text x="1080" y="152">Stage 1: 2 ST blocks, H×W → Z⁽¹⁾ (local SA)</text><text x="1080" y="172">halve resolution, keep 4 steps</text>
+<rect x="1070" y="200" width="500" height="50" class="g"/><text x="1080" y="222">Stage 2: 2 ST blocks, H/2×W/2 → Z⁽²⁾ (local SA)</text>
+<rect x="1070" y="270" width="500" height="50" class="g"/><text x="1080" y="292">Stage 3: 2 ST blocks, H/4×W/4 → Z⁽³⁾ (global SA)</text>
+<rect x="1070" y="340" width="500" height="64" class="o"/><text x="1080" y="362">Decoder f_d: last step Z₄ of each scale, upsample + skips → ΔF</text><text x="1080" y="388">F̃ = aligned F̂(t−1) + ΔF</text>
+<path d="M1320 110V130M1320 180V200M1320 250V270M1320 320V340" class="l"/>
+<text x="20" y="450" class="b" style="font-size:20px">ST block: Z → PE (depthwise conv) → LN → SA → LN → causal TA (mask B) → LN → FFN → Z_out (residuals)</text>
+<text x="20" y="478">Causal mask B: each step attends only to itself and earlier steps.</text>
+<text x="20" y="520" class="b" style="font-size:20px">(c) Four-stage RVQ message encoding</text>
+<rect x="10" y="535" width="1580" height="270" fill="none" stroke="#888" stroke-dasharray="6"/>
+<rect x="30" y="580" width="150" height="50" class="bx"/><text x="40" y="610">r₀ = F_t[p]</text>
+<g class="o"><rect x="230" y="560" width="200" height="90" class="o"/><rect x="480" y="560" width="200" height="90" class="o"/><rect x="730" y="560" width="200" height="90" class="o"/><rect x="980" y="560" width="200" height="90" class="o"/></g>
+<text x="240" y="585">Stage 1, codebook C₁</text><text x="490" y="585">Stage 2, codebook C₂</text><text x="740" y="585">Stage 3, codebook C₃</text><text x="990" y="585">Stage 4, codebook C₄</text>
+<text x="240" y="612">k₁ → r₁ = r₀ − c₁,k₁</text><text x="490" y="612">k₂ → r₂ = r₁ − c₂,k₂</text><text x="740" y="612">k₃ → r₃ = r₂ − c₃,k₃</text><text x="990" y="612">k₄ → r₄ = r₃ − c₄,k₄</text>
+<path d="M180 605H230M430 605H480M680 605H730M930 605H980" class="l"/>
+<rect x="1230" y="580" width="340" height="50" class="bx"/><text x="1240" y="602">Send indices k₁..k₄ + position</text><text x="1240" y="622">decode: Σ c_ℓ,k_ℓ</text>
+<path d="M1180 605H1230" class="l"/>
+<text x="30" y="700">K codewords per stage: K⁴ combinations, 4K stored. Identical preinstalled codebooks at both ends.</text>
+<text x="30" y="730">Packet: b_h + b_r·|S_t| ≤ C_link. Unselected positions are zero in U_t.</text>
+<text x="30" y="760">Straight-through estimator; codewords detached for residuals.</text>
+</svg>

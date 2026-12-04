@@ -1,0 +1,91 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Generative retrieval has become an increasingly adopted paradigm for industrial search, recommendation, and advertising systems, delivering significant online gains. Most existing work combines user behavior sequences with large language models (LLMs) to model user preferences. In practice, feature engineering remains critical to model effectiveness, yet its complexity slows offline iteration and makes online deployment heavy and hard to reuse, all under tight online latency budgets. The root cause is a tight coupling between feature-processing logic and model architecture, where every feature change touches the training and serving code and resists reuse across scenarios. To break this coupling, as shown in Figure 1 , we present Prompt Generation (PG) , a high-level tokenizer and configuration-driven framework that decouples feature-processing logic from model architecture through two declarative JSON files, which serve as the single source of truth for both offline training and online serving, ensuring feature consistency across the two stages. Organizing features under four types with three composable processing components to assemble and compress heterogeneous features, PG delivers acceleration at three levels: (1) fast training iteration : feature experiments require only configuration changes, with built-in token compression for ultra-long sequences; (2) fast deployment : a new scenario only needs to conform to the PG schema and plug into a universal pipeline, with no scenario-specific engineering; (3) fast online inference : engine applies unified optimizations over the standardized configuration, reducing PG’s overhead to a negligible level. We validate PG on Taobao Search, Taobao Recommendation, and three open-source benchmarks, where configuration adaptation alone improves offline retrieval quality across all five scenarios. In production, PG has been deployed on Taobao Search with statistically significant online A/B uplifts of +0.47\% in transaction count and +0.51\% in GMV, and has been applied across multiple Taobao search and recommendation teams as the iteration framework for generative retrieval.
+
+## Caption of the target figure
+
+Figure 2 : Feature type hierarchy and processing pipeline in Prompt Generation Framework. The framework supports four fundamental feature types: text features ( blue ), embedding features ( green ), combo features ( orange ), and sequence features ( purple ). Each pipeline shows the transformation from raw source features to processed embeddings that fill placeholder slots in the prompt template. For sequence features, all items within a sequence must be of the same type (text, embedding, or combo), ensuring consistent processing across the sequence.
+
+## S4: 2.2 Feature Type Taxonomy
+
+The framework defines four fundamental feature types: text features for raw string inputs, embedding features for pre-computed dense vectors, combo features for composing multiple sub-features, and sequence features for temporal or ordered collections. Figure 2 illustrates the type hierarchy and processing pipelines for each category. This taxonomy provides the foundational abstractions for the configuration schema and processing components described in subsequent sections.
+
+## S5: Text Features.
+
+Text features accept raw string inputs that are directly incorporated into the prompt template. After optional preprocessor transformations, the raw strings are tokenized and embedded by the LLM’s embedding layer, leveraging the model’s learned representations to capture domain-specific semantics through fine-tuning. Typical use cases include:
+
+User queries expressing search intent
+
+Product titles and descriptions
+
+Categorical user attributes ( e.g. , gender codes preprocessed via mapping to human-readable labels)
+
+## S6: Embedding Features.
+
+Embedding features provide pre-computed dense vectors that bypass the LLM’s tokenization and embedding layers. Each embedding specifies its shape as a two-dimensional array [N,D] , where N is the number of vectors and D the dimensionality. Optional projector components (typically MLPs) align embeddings to the LLM’s hidden size or adapt pre-trained representations to the target task. The framework supports both inline embeddings and external table lookups. Common applications include:
+
+User embeddings encoding profiles, preferences, and behavioral patterns
+
+Item embeddings representing product characteristics (visual, textual, or collaborative signals)
+
+## S7: Combo Features.
+
+Combo features compose multiple sub-features of any type (text, embedding, or combo) into a single unified representation. Each sub-feature is processed according to its type, then merged using a configured merger strategy. This compositional design supports both simple concatenation and learned fusion through trainable mergers. Common applications include:
+
+Item combo: merging product ID, title, and category into a unified item representation
+
+User combo: combining user attributes, interest tags, and behavioral signals
+
+Context enrichment: augmenting base features with additional contextual information
+
+## S14: Mergers
+
+Mergers are required for combo features but optional for other feature types, where they can be used to compress multiple tokens into fewer representations.
+
+## S18: 2.4 Configuration Example Walkthrough
+
+This section presents a concrete e-commerce search configuration example corresponding to Figure 2 , which integrates all four feature types. The framework requires two complementary JSON configuration files that work together to define the complete prompt generation pipeline. Listing 8 shows the prompt_template.json file, which defines the prompt structure with placeholder slots using double curly brace syntax ( {{feature_name}} ). Listing 9 shows the corresponding prompt_feature.json file, which provides detailed configurations for each feature.
+
+The feature name correspondence between the two files operates as follows. Each placeholder in the template (such as {{query}} ) must have a matching top-level feature_name field in the feature configuration. The framework uses these feature_name values to identify which feature configurations correspond to which template placeholders, establishing a direct one-to-one mapping. During prompt generation, the framework processes each configured feature according to its type, applies the specified transformations through preprocessors, projectors, and mergers, then inserts the resulting embeddings into the positions marked by the corresponding placeholders in the template. This separation between template structure and feature configuration enables flexible experimentation with different feature combinations and processing strategies without modifying the underlying prompt format.
+
+## S22: 3.2.1 Data Processing Pipeline
+
+Tokenization. Template text slices are tokenized using the base LLM’s tokenizer. At placeholder positions, the system infers each feature’s output embedding count through its processor, then inserts the corresponding number of placeholder tokens ( pg_pad_id ) to reserve exact space in the token sequence. This ensures sequence length consistency between tokenization and subsequent embedding replacement. Feature values are simultaneously processed by their type-specific processors to prepare for embedding generation.
+
+Embedding Assembly. The final stage scans the tokenized sequence, replacing the placeholder tokens with the corresponding processed feature embeddings. This produces a complete embedding sequence where text tokens and feature embeddings are seamlessly interleaved. For training samples, the pipeline concatenates prompt and response embeddings, generates attention masks, and constructs labels with prompt positions masked.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In the worked example, the query placeholder is filled by a text feature, user_emb by an embedding feature, profile by a combo feature, and click_seq by a sequence feature.
+- The profile combo merges two sub-features of different types: a level text input and a user embedding input, each processed by its own pipeline first.
+- A sequence feature runs every item through the same one chosen sub-pipeline (text, embedding or combo) and merges the results, giving L items times M embeddings each.
+- Each feature fills a different number of reserved template slots: two for the query, one each for user embedding and profile, several for the click sequence.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1142" viewBox="0 0 1600 1142">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1142 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

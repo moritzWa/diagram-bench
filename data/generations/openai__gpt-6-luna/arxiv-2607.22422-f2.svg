@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#34495e"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#2878a8"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #233142; }
+    .title { font-size: 20px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .small { font-size: 16px; }
+    .formula { font-size: 17px; font-family: serif; }
+    .box { stroke-width: 1.7; rx: 12; }
+    .link { fill: none; stroke: #34495e; stroke-width: 2; marker-end: url(#arrow); }
+    .physlink { fill: none; stroke: #2878a8; stroke-width: 2; marker-end: url(#arrowBlue); }
+  </style>
+</defs>
+<rect x="0" y="0" width="1600" height="639" fill="#ffffff"/>
+<text x="800" y="34" text-anchor="middle" class="title">PRIMS: Physics-aware multimodal Transformer</text>
+
+<!-- PTV -->
+<rect x="20" y="58" width="350" height="530" rx="16" fill="#f4f8fb" stroke="#87a9bf" stroke-width="2"/>
+<text x="195" y="88" text-anchor="middle" class="title">Physics-based Token Vectorization (PTV)</text>
+<rect x="39" y="111" width="312" height="68" rx="10" fill="#ffffff" stroke="#9bb3c3"/>
+<text x="195" y="137" text-anchor="middle" class="label">Coriolis signals Xᶜ</text>
+<text x="195" y="161" text-anchor="middle" class="formula">C₁(t), C₂(t)</text>
+<rect x="57" y="196" width="276" height="132" rx="10" fill="#eaf3f8" stroke="#79a5bf"/>
+<text x="195" y="222" text-anchor="middle" class="label">Coriolis physics features</text>
+<text x="195" y="250" text-anchor="middle" class="small">STFT spectra F₁ₖ, F₂ₖ</text>
+<text x="195" y="276" text-anchor="middle" class="small">Magnitude A; phase difference Δφ</text>
+<text x="195" y="305" text-anchor="middle" class="formula">Zᶜ = [A; Δφ] ∈ ℝ²ˣᶠ</text>
+<path d="M195 179 V194" class="link"/>
+<rect x="39" y="346" width="312" height="68" rx="10" fill="#ffffff" stroke="#9bb3c3"/>
+<text x="195" y="372" text-anchor="middle" class="label">Pressure signals Xᵖ</text>
+<text x="195" y="396" text-anchor="middle" class="formula">Pᵤ(t), P_d(t)</text>
+<rect x="57" y="431" width="276" height="68" rx="10" fill="#eaf3f8" stroke="#79a5bf"/>
+<text x="195" y="458" text-anchor="middle" class="label">Mean and differential pressure</text>
+<text x="195" y="484" text-anchor="middle" class="formula">Zᵖ = [μP; ΔP],  ΔP = Pᵤ − P_d</text>
+<path d="M195 414 V429" class="link"/>
+<rect x="51" y="520" width="288" height="51" rx="10" fill="#dcecf5" stroke="#5c91b0"/>
+<text x="195" y="543" text-anchor="middle" class="label">Modality-specific MLP + position</text>
+<text x="195" y="564" text-anchor="middle" class="formula">E′ᶜ, E′ᵖ ∈ ℝ²ˣᵈₑₘᵦₑd</text>
+<path d="M195 328 V509 H119 V518" class="link"/>
+<path d="M195 499 V518" class="link"/>
+
+<!-- PCS -->
+<rect x="393" y="58" width="355" height="530" rx="16" fill="#f8f6fb" stroke="#ad9ec3" stroke-width="2"/>
+<text x="570" y="88" text-anchor="middle" class="title">Physical Component Synthesizer</text>
+<text x="570" y="114" text-anchor="middle" class="label">(PCS): viscosity-related features</text>
+<text x="570" y="149" text-anchor="middle" class="formula">Hagen–Poiseuille coupling</text>
+<text x="570" y="174" text-anchor="middle" class="formula">ν ∝ ΔP / ṁ;  η = ρν</text>
+<rect x="414" y="196" width="313" height="142" rx="11" fill="#efeaf6" stroke="#9f8bb8"/>
+<text x="570" y="222" text-anchor="middle" class="label">Kinematic viscosity: bidirectional</text>
+<rect x="430" y="236" width="132" height="73" rx="8" fill="#ffffff" stroke="#b7a7cb"/>
+<text x="496" y="261" text-anchor="middle" class="small">MHA</text>
+<text x="496" y="285" text-anchor="middle" class="small">Q: E′ᶜ · K,V: E′ᵖ</text>
+<rect x="579" y="236" width="132" height="73" rx="8" fill="#ffffff" stroke="#b7a7cb"/>
+<text x="645" y="261" text-anchor="middle" class="small">MHA</text>
+<text x="645" y="285" text-anchor="middle" class="small">Q: E′ᵖ · K,V: E′ᶜ</text>
+<text x="570" y="328" text-anchor="middle" class="small">hᵥ₁ and hᵥ₂: two directions</text>
+<rect x="440" y="359" width="260" height="58" rx="10" fill="#f7f2fb" stroke="#9f8bb8"/>
+<text x="570" y="383" text-anchor="middle" class="label">Concatenate + 1×1 convolution</text>
+<text x="570" y="405" text-anchor="middle" class="formula">hᵥ: two channels</text>
+<path d="M496 309 V348 H515 V357" class="link"/>
+<path d="M645 309 V348 H625 V357" class="link"/>
+<rect x="440" y="447" width="260" height="66" rx="10" fill="#efeaf6" stroke="#9f8bb8"/>
+<text x="570" y="473" text-anchor="middle" class="label">Dynamic viscosity module</text>
+<text x="570" y="497" text-anchor="middle" class="small">Cross-attention: Q = hᵥ; K,V = E′ᶜ</text>
+<path d="M570 417 V445" class="link"/>
+<text x="570" y="543" text-anchor="middle" class="small">Viscosity features: hᵥ₁, hᵥ₂, hη</text>
+
+<!-- PGF -->
+<rect x="770" y="58" width="500" height="530" rx="16" fill="#f5f9f6" stroke="#91b59d" stroke-width="2"/>
+<text x="1020" y="88" text-anchor="middle" class="title">Physics-guided Fusion (PGF)</text>
+<rect x="791" y="113" width="458" height="72" rx="10" fill="#e7f1e9" stroke="#8eae95"/>
+<text x="1020" y="140" text-anchor="middle" class="label">Join signal: Coriolis + pressure embeddings</text>
+<text x="1020" y="166" text-anchor="middle" class="small">and hᵥ₁, hᵥ₂, hη (viscosity features)</text>
+<rect x="805" y="226" width="190" height="67" rx="10" fill="#ffffff" stroke="#8eae95"/>
+<text x="900" y="253" text-anchor="middle" class="label">Multi-head</text>
+<text x="900" y="277" text-anchor="middle" class="label">self-attention</text>
+<rect x="1046" y="226" width="190" height="67" rx="10" fill="#ffffff" stroke="#8eae95"/>
+<text x="1141" y="253" text-anchor="middle" class="label">Adaptive Spatial</text>
+<text x="1141" y="277" text-anchor="middle" class="label">Sync (ASS)</text>
+<path d="M1020 185 V207 H900 V224" class="link"/>
+<path d="M1020 185 V207 H1141 V224" class="link"/>
+<circle cx="1020" cy="341" r="19" fill="#ffffff" stroke="#526b59" stroke-width="2"/>
+<text x="1020" y="347" text-anchor="middle" class="title">+</text>
+<path d="M900 293 V341 H999" class="link"/>
+<path d="M1141 293 V341 H1041" class="link"/>
+<text x="1020" y="381" text-anchor="middle" class="small">Residual addition + layer normalization</text>
+<rect x="835" y="401" width="370" height="59" rx="10" fill="#ffffff" stroke="#8eae95"/>
+<text x="1020" y="438" text-anchor="middle" class="label">Position-wise FFN (GeLU)</text>
+<path d="M1020 360 V399" class="link"/>
+<rect x="1046" y="477" width="190" height="59" rx="10" fill="#ffffff" stroke="#8eae95"/>
+<text x="1141" y="513" text-anchor="middle" class="label">Adaptive Spatial Sync</text>
+<circle cx="1020" cy="558" r="18" fill="#ffffff" stroke="#526b59" stroke-width="2"/>
+<text x="1020" y="564" text-anchor="middle" class="title">+</text>
+<path d="M1020 460 V540" class="link"/>
+<path d="M1141 536 V558 H1041" class="link"/>
+<path d="M1020 185 V558" fill="none" stroke="#a0ada3" stroke-dasharray="5 5" stroke-width="1.5"/>
+<text x="1020" y="583" text-anchor="middle" class="small">Residual + layer normalization → Sₒᵤₜ ∈ ℝ¹⁰ˣᵈₑₘᵦₑd</text>
+
+<!-- classification -->
+<rect x="1293" y="58" width="287" height="530" rx="16" fill="#fbf8f2" stroke="#c4aa77" stroke-width="2"/>
+<text x="1436" y="88" text-anchor="middle" class="title">Classification head</text>
+<rect x="1320" y="160" width="233" height="76" rx="11" fill="#f4ecd9" stroke="#c4aa77"/>
+<text x="1436" y="190" text-anchor="middle" class="label">Global average pooling</text>
+<text x="1436" y="216" text-anchor="middle" class="small">over M tokens</text>
+<rect x="1320" y="276" width="233" height="91" rx="11" fill="#ffffff" stroke="#c4aa77"/>
+<text x="1436" y="308" text-anchor="middle" class="label">Fully connected layers</text>
+<text x="1436" y="336" text-anchor="middle" class="small">with dropout</text>
+<rect x="1320" y="416" width="233" height="88" rx="11" fill="#f4ecd9" stroke="#c4aa77"/>
+<text x="1436" y="450" text-anchor="middle" class="label">Fluid-type prediction</text>
+<text x="1436" y="478" text-anchor="middle" class="small">K categories</text>
+<path d="M1205 558 H1274 V198 H1318" class="link"/>
+<path d="M1436 236 V274" class="link"/>
+<path d="M1436 367 V414" class="link"/>
+
+<!-- connections into PCS -->
+<path d="M339 545 H380 V263 H412" class="physlink"/>
+<path d="M339 545 H380 V295 H428" fill="none" stroke="#2878a8" stroke-width="2"/>
+<path d="M339 545 H386 V270 H577" class="physlink"/>
+<path d="M339 545 H386 V485 H438" class="physlink"/>
+<!-- feature outputs to join -->
+<path d="M700 480 H755 V149 H789" class="physlink"/>
+<path d="M700 543 H755 V166 H789" class="physlink"/>
+<!-- skip modality embeddings to joined signal -->
+<path d="M339 545 H369 V579 H760 V177 H789" fill="none" stroke="#2878a8" stroke-width="2" marker-end="url(#arrowBlue)"/>
+<text x="558" y="574" text-anchor="middle" class="small">Embeddings also bypass PCS</text>
+</svg>

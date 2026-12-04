@@ -1,0 +1,421 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "OrderFusion+ structure",
+        "bbox": [
+          423,
+          19,
+          577,
+          43
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "(a) Buy input",
+        "bbox": [
+          52,
+          108,
+          117,
+          130
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "X⁽ᵇᵘʸ⁾ ∈ ℝ ^(T×P×F_o)\n+ missing mask B⁽ᵇᵘʸ⁾",
+        "bbox": [
+          34,
+          138,
+          135,
+          193
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "(b) Sell input",
+        "bbox": [
+          52,
+          274,
+          117,
+          296
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "X⁽ˢᵉˡˡ⁾ ∈ ℝ ^(T×P×F_o)\n+ missing mask B⁽ˢᵉˡˡ⁾",
+        "bbox": [
+          34,
+          304,
+          135,
+          357
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "2D conv, 1×1 kernel",
+        "bbox": [
+          219,
+          172,
+          319,
+          193
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "ℝ^(T×P×F_o) → ℝ^(T×P×H)\n(T and P unchanged)\none per side",
+        "bbox": [
+          202,
+          201,
+          335,
+          284
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "(c) Calendar embedding",
+        "bbox": [
+          24,
+          530,
+          145,
+          553
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "X^c ∈ ℝ ^(F_c): quarter-hour,\nday, month via ψ; holiday\ndense layer → H",
+        "bbox": [
+          17,
+          560,
+          152,
+          639
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "(d) Buy–Sell Fusion",
+        "bbox": [
+          425,
+          146,
+          525,
+          169
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "cross-attention over\ntimestep, feature, product\nquery: side s; key/value: side s̄\nmask: pass 1 B, pass 2 D\nsame weights in both passes\nmasked keys → −∞ ; queries → 0",
+        "bbox": [
+          395,
+          177,
+          555,
+          350
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "(e) Dynamic Mask Sampling",
+        "bbox": [
+          508,
+          530,
+          649,
+          554
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "dense layers per side → probabilities π⁽ˢ⁾ over mask bank 𝒟\n𝒲={15,30,60,120,180} min, 𝒩={0,1,2,4,8,12}, K=|𝒲||𝒩|\nsample D⁽ˢ⁾ ∈ {0,1}^(T×P) from 𝒟 (training); argmax at prediction",
+        "bbox": [
+          427,
+          563,
+          729,
+          648
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "valid: (a) 15 min, 0 neighbors; (b) 15 min, 12 neighbors;\n(c) 180 min, 1 neighbor; (d) 180 min, 12 neighbors",
+        "bbox": [
+          447,
+          663,
+          709,
+          718
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "invalid: skip latest timestep keeping older one;\nexclude target product keeping a neighbor",
+        "bbox": [
+          469,
+          732,
+          687,
+          786
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "masks broadcast over hidden dim H",
+        "bbox": [
+          493,
+          796,
+          663,
+          817
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "(f) Aggregation",
+        "bbox": [
+          655,
+          146,
+          732,
+          169
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "mask-normalized average\nmax(·,1) avoids division\nby zero\n+ calendar embedding\n→ Z",
+        "bbox": [
+          632,
+          176,
+          755,
+          320
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "(g) Head",
+        "bbox": [
+          881,
+          146,
+          925,
+          169
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "two dense layers on Z\nŶ⁽ˢ⁾ ∈ ℝ ^(L×Q)\nbuy–sell probabilistic\nprice trajectories\n𝒬 = {0.1, 0.5, 0.9}",
+        "bbox": [
+          850,
+          176,
+          956,
+          327
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "sampled D → 2nd pass",
+        "bbox": [
+          224,
+          424,
+          336,
+          447
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "1st pass → Z",
+        "bbox": [
+          637,
+          414,
+          701,
+          438
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "calendar embedding added in aggregation",
+        "bbox": [
+          312,
+          890,
+          512,
+          914
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "Buy input",
+        "target": "2D conv, 1×1 kernel",
+        "bbox": [
+          156,
+          145,
+          201,
+          207
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "Sell input",
+        "target": "2D conv, 1×1 kernel",
+        "bbox": [
+          156,
+          266,
+          201,
+          315
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "2D conv, 1×1 kernel",
+        "target": "Buy–Sell Fusion",
+        "bbox": [
+          337,
+          220,
+          383,
+          253
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "Buy–Sell Fusion",
+        "target": "Aggregation",
+        "bbox": [
+          568,
+          201,
+          614,
+          234
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "Aggregation",
+        "target": "Head",
+        "bbox": [
+          774,
+          220,
+          820,
+          253
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "Aggregation (first-pass Z, inferred from label)",
+        "target": "Dynamic Mask Sampling",
+        "bbox": [
+          570,
+          370,
+          695,
+          514
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "Dynamic Mask Sampling",
+        "target": "Buy–Sell Fusion",
+        "bbox": [
+          361,
+          368,
+          484,
+          667
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "Calendar embedding",
+        "target": "Aggregation",
+        "bbox": [
+          156,
+          368,
+          702,
+          923
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": false,
+  "inventory_note": "Eight source-to-target routes are distinguishable using the labels and arrow directions. C6 and C8 do not have separately traceable strokes immediately below Aggregation.",
+  "defects": [
+    {
+      "id": "D1",
+      "kind": "clearance/padding",
+      "severity": "minor",
+      "affected_ids": [
+        "L7"
+      ],
+      "bbox": [
+        199,
+        199,
+        339,
+        226
+      ],
+      "location": "First equation line in the convolution box",
+      "evidence": "The initial ℝ and the final closing parenthesis sit only a few pixels inside the left and right borders. The line is readable but has almost no side padding.",
+      "uncertain": false
+    },
+    {
+      "id": "D2",
+      "kind": "text/connector intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "L22",
+        "C6",
+        "C8"
+      ],
+      "bbox": [
+        689,
+        412,
+        701,
+        438
+      ],
+      "location": "Z at the right end of “1st pass → Z”",
+      "evidence": "The vertical stroke directly below Aggregation runs into the left part of the Z instead of passing clear of the annotation.",
+      "uncertain": false
+    },
+    {
+      "id": "D3",
+      "kind": "connector junction ambiguity",
+      "severity": "major",
+      "affected_ids": [
+        "C6",
+        "C8"
+      ],
+      "bbox": [
+        685,
+        368,
+        702,
+        451
+      ],
+      "location": "Vertical approach to the underside of Aggregation",
+      "evidence": "Following the dashed calendar route upward, it meets the solid elbow that runs left toward Sampling. From that elbow to Aggregation there is only one visible stem, with a head pointing up. The drawing thus also reads as a fork from the calendar route into Sampling, rather than a separate output from Aggregation.",
+      "uncertain": false
+    },
+    {
+      "id": "D4",
+      "kind": "text/connector intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "C8",
+        "L13"
+      ],
+      "bbox": [
+        688,
+        561,
+        700,
+        649
+      ],
+      "location": "Right-hand portion of the first descriptive block in Dynamic Mask Sampling",
+      "evidence": "The dashed calendar riser passes through “bank,” the product of cardinalities after K=, and “prediction” on successive lines. Its vertical dashes are especially difficult to distinguish from the bars in the K expression.",
+      "uncertain": false
+    },
+    {
+      "id": "D5",
+      "kind": "text/connector intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "C8",
+        "L14"
+      ],
+      "bbox": [
+        688,
+        661,
+        700,
+        717
+      ],
+      "location": "Right ends of the two valid-example lines in Dynamic Mask Sampling",
+      "evidence": "Farther down the same riser, dashes overprint “neighbors” in the (b) example and the end of “neighbors” in the (d) example. Both examples can still be read.",
+      "uncertain": false
+    }
+  ],
+  "clarity_observations": []
+}

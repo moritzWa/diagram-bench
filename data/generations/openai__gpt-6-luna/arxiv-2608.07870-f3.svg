@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .section { font-size: 21px; font-weight: 700; }
+      .label { font-size: 17px; }
+      .small { font-size: 16px; }
+      .box { stroke: #334155; stroke-width: 2; rx: 10; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.2; marker-end: url(#arrow); }
+      .wire { fill: none; stroke: #475569; stroke-width: 2; }
+      .dashed { stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+  <rect width="1600" height="901" fill="#ffffff"/>
+  <text x="800" y="43" text-anchor="middle" class="title">V-Simba architecture</text>
+
+  <!-- Image preprocessing -->
+  <rect x="35" y="72" width="1530" height="128" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="58" y="102" class="section">Image preprocessing</text>
+  <rect x="70" y="120" width="205" height="55" class="box" fill="#e0f2fe"/>
+  <text x="172" y="143" text-anchor="middle" class="label">Input image stack</text>
+  <text x="172" y="165" text-anchor="middle" class="small">o ∈ ℝ⁸⁴ˣ⁸⁴ˣ⁹ · 3 RGB frames</text>
+  <path d="M275 147 H330" class="arrow"/>
+  <rect x="340" y="120" width="140" height="55" class="box" fill="#ede9fe"/>
+  <text x="410" y="153" text-anchor="middle" class="label">LayerNorm</text>
+  <path d="M480 147 H530" class="arrow"/>
+  <rect x="540" y="120" width="215" height="55" class="box" fill="#dbeafe"/>
+  <text x="647" y="143" text-anchor="middle" class="label">3×3 convolution</text>
+  <text x="647" y="165" text-anchor="middle" class="small">stride 2</text>
+  <path d="M755 147 H805" class="arrow"/>
+  <rect x="815" y="120" width="140" height="55" class="box" fill="#ede9fe"/>
+  <text x="885" y="153" text-anchor="middle" class="label">LayerNorm</text>
+  <path d="M955 147 H1005" class="arrow"/>
+  <rect x="1015" y="120" width="215" height="55" class="box" fill="#dbeafe"/>
+  <text x="1122" y="143" text-anchor="middle" class="label">2×2 max-pool</text>
+  <text x="1122" y="165" text-anchor="middle" class="small">stride 2</text>
+  <path d="M1230 147 H1280" class="arrow"/>
+  <rect x="1290" y="120" width="245" height="55" class="box" fill="#dcfce7"/>
+  <text x="1412" y="143" text-anchor="middle" class="label">f₀ ∈ ℝ²¹ˣ²¹ˣ³²</text>
+  <text x="1412" y="165" text-anchor="middle" class="small">downsampled features</text>
+
+  <!-- Encoder -->
+  <rect x="35" y="220" width="1530" height="280" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="58" y="251" class="section">Encoder · two sequential blocks</text>
+  <rect x="65" y="278" width="105" height="56" class="box" fill="#dcfce7"/>
+  <text x="117" y="302" text-anchor="middle" class="label">f₀</text>
+  <text x="117" y="323" text-anchor="middle" class="small">21×21×32</text>
+  <path d="M170 306 H208" class="arrow"/>
+
+  <rect x="218" y="265" width="525" height="186" rx="14" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="480" y="293" text-anchor="middle" class="section">Block₁</text>
+  <text x="480" y="317" text-anchor="middle" class="small">residual branch: 3×3 conv → LayerNorm → 1×1 conv → 1×1 conv</text>
+  <rect x="239" y="340" width="83" height="54" class="box" fill="#dbeafe"/>
+  <text x="280" y="373" text-anchor="middle" class="label">3×3 conv</text>
+  <path d="M322 367 H344" class="arrow"/>
+  <rect x="350" y="340" width="105" height="54" class="box" fill="#ede9fe"/>
+  <text x="402" y="373" text-anchor="middle" class="label">LayerNorm</text>
+  <path d="M455 367 H475" class="arrow"/>
+  <rect x="481" y="340" width="100" height="54" class="box" fill="#dbeafe"/>
+  <text x="531" y="361" text-anchor="middle" class="small">1×1 conv</text>
+  <text x="531" y="382" text-anchor="middle" class="small">×4 expand</text>
+  <path d="M581 367 H597" class="arrow"/>
+  <rect x="603" y="340" width="100" height="54" class="box" fill="#dbeafe"/>
+  <text x="653" y="361" text-anchor="middle" class="small">1×1 conv</text>
+  <text x="653" y="382" text-anchor="middle" class="small">refine</text>
+  <path d="M280 394 V421 H716 V394" class="wire"/>
+  <path d="M703 367 H716 V421" class="wire"/>
+  <circle cx="716" cy="421" r="13" fill="#fff" stroke="#334155" stroke-width="2"/>
+  <text x="716" y="427" text-anchor="middle" class="label">+</text>
+  <text x="310" y="444" class="small">ReLU nonlinearities; residual addition before downsampling</text>
+  <path d="M729 421 H760" class="arrow"/>
+  <rect x="770" y="394" width="130" height="54" class="box" fill="#dbeafe"/>
+  <text x="835" y="417" text-anchor="middle" class="small">2×2 max-pool</text>
+  <text x="835" y="438" text-anchor="middle" class="small">stride 2</text>
+  <path d="M900 421 H919" class="arrow"/>
+  <rect x="927" y="394" width="105" height="54" class="box" fill="#ede9fe"/>
+  <text x="979" y="427" text-anchor="middle" class="label">LayerNorm</text>
+  <path d="M1032 421 H1050 V306 H1071" class="arrow"/>
+
+  <rect x="1078" y="265" width="415" height="186" rx="14" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="1285" y="293" text-anchor="middle" class="section">Block₂</text>
+  <text x="1285" y="317" text-anchor="middle" class="small">same sequence and residual structure</text>
+  <rect x="1098" y="340" width="75" height="54" class="box" fill="#dbeafe"/>
+  <text x="1135" y="373" text-anchor="middle" class="small">3×3 conv</text>
+  <path d="M1173 367 H1185" class="arrow"/>
+  <rect x="1191" y="340" width="92" height="54" class="box" fill="#ede9fe"/>
+  <text x="1237" y="373" text-anchor="middle" class="small">LayerNorm</text>
+  <path d="M1283 367 H1290" class="arrow"/>
+  <rect x="1296" y="340" width="78" height="54" class="box" fill="#dbeafe"/>
+  <text x="1335" y="360" text-anchor="middle" class="small">1×1 conv</text>
+  <text x="1335" y="381" text-anchor="middle" class="small">×4</text>
+  <path d="M1374 367 H1380" class="arrow"/>
+  <rect x="1386" y="340" width="82" height="54" class="box" fill="#dbeafe"/>
+  <text x="1427" y="360" text-anchor="middle" class="small">1×1 conv</text>
+  <text x="1427" y="381" text-anchor="middle" class="small">refine</text>
+  <path d="M1135 394 V421 H1478 V394" class="wire"/>
+  <path d="M1468 367 H1478 V421" class="wire"/>
+  <circle cx="1478" cy="421" r="13" fill="#fff" stroke="#334155" stroke-width="2"/>
+  <text x="1478" y="427" text-anchor="middle" class="label">+</text>
+  <text x="1110" y="444" class="small">ReLU · residual addition → 2×2 max-pool, stride 2 → LayerNorm</text>
+  <path d="M1491 421 H1520 V478 H720" class="wire"/>
+  <rect x="651" y="461" width="138" height="32" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="2"/>
+  <text x="720" y="483" text-anchor="middle" class="small">flatten</text>
+  <path d="M651 477 H610 V478" class="wire"/>
+  <rect x="440" y="458" width="165" height="37" class="box" fill="#dcfce7"/>
+  <text x="522" y="483" text-anchor="middle" class="small">f₂: 5×5×32</text>
+  <path d="M605 477 H650" class="arrow"/>
+  <text x="58" y="484" class="small">Block₁ output: f₁ ∈ ℝ¹⁰ˣ¹⁰ˣ³²</text>
+
+  <!-- latent and predictors -->
+  <rect x="35" y="520" width="1530" height="340" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="58" y="551" class="section">Predictor</text>
+  <rect x="62" y="625" width="200" height="72" class="box" fill="#dcfce7"/>
+  <text x="162" y="653" text-anchor="middle" class="label">Flattened image latent</text>
+  <text x="162" y="679" text-anchor="middle" class="label">z ∈ ℝ⁸⁰⁰</text>
+
+  <!-- Actor branch -->
+  <path d="M262 647 H315 V604 H362" class="arrow"/>
+  <rect x="372" y="577" width="160" height="54" class="box" fill="#ede9fe"/>
+  <text x="452" y="600" text-anchor="middle" class="small">Linear +</text>
+  <text x="452" y="620" text-anchor="middle" class="small">LayerNorm</text>
+  <text x="452" y="565" text-anchor="middle" class="label">Actor embedding zπ ∈ ℝ¹²⁸</text>
+  <path d="M532 604 H565" class="arrow"/>
+  <rect x="575" y="577" width="237" height="114" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="693" y="601" text-anchor="middle" class="label">Actor residual block ×1</text>
+  <text x="693" y="627" text-anchor="middle" class="small">LayerNorm → Linear → ReLU</text>
+  <text x="693" y="650" text-anchor="middle" class="small">→ Linear → add residual</text>
+  <text x="693" y="676" text-anchor="middle" class="small">LayerNorm → Linear</text>
+  <path d="M812 634 H840" class="arrow"/>
+  <rect x="850" y="577" width="135" height="54" class="box" fill="#ede9fe"/>
+  <text x="917" y="600" text-anchor="middle" class="small">LayerNorm</text>
+  <text x="917" y="620" text-anchor="middle" class="small">→ Linear</text>
+  <path d="M985 604 H1012" class="arrow"/>
+  <rect x="1022" y="577" width="110" height="54" class="box" fill="#dcfce7"/>
+  <text x="1077" y="610" text-anchor="middle" class="label">tanh</text>
+  <text x="1150" y="610" class="label">Actor output</text>
+
+  <!-- Critic action and image -->
+  <path d="M262 675 H300 V787 H321" class="arrow"/>
+  <rect x="330" y="755" width="125" height="54" class="box" fill="#e0f2fe"/>
+  <text x="392" y="778" text-anchor="middle" class="small">Action</text>
+  <text x="392" y="799" text-anchor="middle" class="small">L₂ norm</text>
+  <path d="M455 782 H475" class="arrow"/>
+  <rect x="483" y="755" width="125" height="54" class="box" fill="#ede9fe"/>
+  <text x="545" y="778" text-anchor="middle" class="small">Linear</text>
+  <text x="545" y="799" text-anchor="middle" class="small">embedding</text>
+  <path d="M608 782 H623" class="arrow"/>
+  <rect x="631" y="755" width="120" height="54" class="box" fill="#ede9fe"/>
+  <text x="691" y="788" text-anchor="middle" class="small">LayerNorm</text>
+  <path d="M751 782 H789" class="arrow"/>
+  <rect x="797" y="741" width="195" height="82" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="894" y="770" text-anchor="middle" class="label">Concatenate</text>
+  <text x="894" y="797" text-anchor="middle" class="small">image z + action embedding</text>
+  <path d="M262 697 H285 V728 H894 V741" class="arrow"/>
+  <path d="M992 782 H1012" class="arrow"/>
+  <rect x="1022" y="741" width="260" height="82" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="1152" y="765" text-anchor="middle" class="label">Critic embedding</text>
+  <text x="1152" y="788" text-anchor="middle" class="small">Linear + LayerNorm</text>
+  <text x="1152" y="811" text-anchor="middle" class="small">zQ ∈ ℝ⁵¹²</text>
+  <path d="M1282 782 H1301" class="arrow"/>
+  <rect x="1310" y="734" width="210" height="102" rx="12" fill="#fff7ed" stroke="#f59e0b" stroke-width="2"/>
+  <text x="1415" y="757" text-anchor="middle" class="label">Critic residual blocks ×2</text>
+  <text x="1415" y="780" text-anchor="middle" class="small">LayerNorm → Linear → ReLU</text>
+  <text x="1415" y="801" text-anchor="middle" class="small">→ Linear → add residual</text>
+  <text x="1415" y="824" text-anchor="middle" class="small">LayerNorm → Linear</text>
+  <path d="M1415 734 V690 H1525" class="wire"/>
+  <rect x="1320" y="603" width="200" height="54" class="box" fill="#ede9fe"/>
+  <text x="1420" y="626" text-anchor="middle" class="small">LayerNorm</text>
+  <text x="1420" y="647" text-anchor="middle" class="small">→ Linear</text>
+  <path d="M1420 657 V678" class="arrow"/>
+  <text x="1520" y="689" text-anchor="end" class="label">Q-value distribution</text>
+</svg>

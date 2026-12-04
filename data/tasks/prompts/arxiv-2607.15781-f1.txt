@@ -1,0 +1,71 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Geospatial datasets support critical applications ranging from urban planning to climate modeling, yet consistently assessing their FAIR maturity remains difficult. Existing evaluators differ in their rubrics and evidence sources and may fail on JavaScript-rendered pages or repository-specific identifier schemes. In a diagnostic study of 50 datasets from 10 repositories, the mean within-dataset standard deviation of normalized scores across available tools is 15.0 points on the 0–100 scale, with a maximum of 30.3 points. Because these tools operationalize FAIR differently, we use their normalized scores to characterize disagreement and failure modes rather than comparative accuracy. We present AgentFAIR , a multi-agent framework that combines structured metadata extraction with 13 large language model evaluators, one for each FAIR sub-principle. Each evaluator produces a 0–3 maturity score, provenance-linked evidence, and recommendations; a critic checks evidence sufficiency and cross-principle consistency and may trigger targeted re-evaluation. Across the sample, mean Findability, Accessibility, Interoperability, and Reusability scores are 79.7%, 70.4%, 45.3%, and 72.0%, respectively. Across five runs on a stratified 10-dataset subset, mean exact sub-principle agreement was 89% (SD = 3 percentage points), compared with 71% (SD = 5 percentage points) without the critic. In a preliminary study of 15 datasets, AgentFAIR matches the majority expert label on 82% of the 195 sub-principle judgments; expert inter-rater agreement is Fleiss’ \kappa=0.71 . The mean LLM API cost is USD $0.054 per dataset, and the mean processing time is 1,054 seconds. The framework therefore provides evidence-linked, auditable assessments at low model-inference cost; however, the limited benchmark, incomplete component-level ablations, and validation within a single model family limit conclusions about accuracy and generalizability.
+
+## Caption of the target figure
+
+Figure 1. The proposed AgentFAIR framework for multi-agent collaborative FAIRness evaluation. System diagram showing AgentFAIR's pipeline: URL input, orchestration, agent execution with critic loop, persistence of audit trails, and reporting.
+
+## S1: 1. Introduction
+
+To address these challenges, we propose AgentFAIR , a multi-agent collaborative framework that combines: (i) deterministic extraction of machine-readable metadata and identifiers, and (ii) sub-principle-specific LLM agents that perform evidence-grounded semantic evaluation. As shown in Figure 1 , the system orchestrates a pipeline that processes dataset landing pages, extracts metadata, evaluates each FAIR sub-principle with specialized agents, and applies critic-based quality control via running critic agents to ensure evidence-backed scoring and consistency across principles. When evidence is insufficient or internally inconsistent, the critic agent triggers a targeted re-evaluation ( Retry mechanism) with refined instructions, improving robustness while preserving traceability. Overall, AgentFAIR evaluates all 13 FAIR sub-principles (F1–F4, A1.1–A2, I1–I3, R1.1–R1.3) on a 0–3 maturity scale and outputs a Markdown report, JSON assessment, SQLite evidence store, and local execution traces. Remote LangSmith tracing is optional and disabled by default.
+
+## S10: 4. Proposed AgentFAIR Framework
+
+Figure 1 summarizes AgentFAIR as a three-stage, evidence-first pipeline for evaluating all 13 FAIR sub-principles on the 0–3 maturity rubric defined in Section 3. Given a dataset input (e.g., DOI, Handle, direct URL), the system executes: (Stage 1) Data extraction \rightarrow (Stage 2) Parallel FAIR dimension evaluation \rightarrow (Stage 3) Quality assurance and reporting .
+
+Stage 1 (Data extraction). A Playwright-based crawler resolves redirects and renders JavaScript-heavy landing pages, then a hybrid extractor constructs a unified metadata record M that merges structured fields (e.g., JSON-LD/Schema.org, HTML meta tags, DCAT-like fragments) with provenance-linked text snippets. Agents must cite this record when assigning a non-zero score. The critic checks for missing evidence and conflicts with deterministic observations; this is a structural check on the returned record, not a claim that prompting alone guarantees factual correctness.
+
+Stage 2 (Parallel dimension evaluation). AgentFAIR decomposes evaluation into four concurrent LangGraph state machines, one per FAIR dimension (F/A/I/R), each internally evaluating its sub-principles in parallel. For each sub-principle p\in\mathcal{P} , the corresponding agent outputs a tuple (s_{p},e_{p},c_{p}) where s_{p}\in\{0,1,2,3\} is the maturity score, e_{p} is an evidence bundle (fields/snippets + provenance pointers), and c_{p}\in[0,1] is a confidence estimate used for quality control.
+
+Stage 3 (Quality assurance & reporting). A critic-driven feedback loop checks evidence sufficiency and cross-sub-principle consistency before scores are aggregated into dimension and overall percentages (Section 3.2). The report service then materializes auditable artifacts: a human-readable Markdown report, a machine-readable JSON assessment, a SQLite evidence store, and local execution traces for post-hoc inspection. LangSmith export is an explicit opt-in because prompts and evidence may contain sensitive content.
+
+Algorithm 1 summarizes the control flow, including caching of deterministic signals to stabilize retries.
+
+## S12: 4.2. Hybrid metadata extraction
+
+The Extractor stage combines: (1) rule-based parsing of structured metadata (e.g., Schema.org/JSON-LD, DCAT-like fragments, HTML meta tags) and identifier patterns (DOI/Handle/ORCID); and (2) LLM-assisted enrichment for normalization, deduplication, and resolving ambiguous natural-language fields (e.g., license statements and access conditions). The output is a unified internal metadata record M that retains both structured fields and provenance links to their sources (e.g., landing page text, embedded JSON-LD).
+
+## S14: 4.4. Critic agent and consistency checks
+
+The critic agent applies two forms of quality control: evidence sufficiency (is the score supported by extracted evidence?) and cross-sub-principle consistency (do scores contradict each other given the evidence?). For example, high A1.1 (open protocol) paired with low A1.2 (authentication clarity) can indicate ambiguous access conditions; the critic triggers a targeted re-evaluation with refined instructions. For Findability, seven deterministic checks include identifier presence, resolver success for maturity \geq 2 , content negotiation evidence for maturity 3, score-range validity, and evidence presence for non-zero scores. A retry can be triggered by a failed hard check or by confidence below 0.5 (0.4 for I1 in the reported configuration), subject to a retry budget. Evaluator and critic use the same GPT-4o-mini backend with different roles and prompts; therefore the critic does not remove shared-model bias. All retries and revisions are logged as part of the audit trail.
+
+## S31: A.2. Quick start and environment configuration
+
+API key configuration. Keys can be provided either (i) via the frontend Settings modal at runtime (recommended for quick evaluation) or (ii) via a local .env file. The artifact also supports optional keys for Brave Search ( BRAVE_API_KEY ), OpenRouter ( OPENROUTER_API_KEY ), and opt-in LangSmith tracing ( LANGSMITH_API_KEY ). Remote tracing is disabled by default.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- A shared toolset (content negotiation, Brave search, model factory, trace manager) serves the extraction and evaluation agents.
+- Each of the four dimensions has its own critic agent and its own retry loop, and each dimension yields its own score before aggregation.
+- The same unified metadata record feeds all four dimension evaluators; the extractor combines rule-based and LLM-assisted steps.
+- The report service writes results into a database, which the trace manager then reads for tracing; the four output artifacts come from the report service.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="672" viewBox="0 0 1600 672">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 672 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

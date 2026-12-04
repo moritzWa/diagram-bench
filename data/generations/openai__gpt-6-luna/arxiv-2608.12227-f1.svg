@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#34485c"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203244; }
+      .title { font-size: 23px; font-weight: 700; }
+      .section { font-size: 19px; font-weight: 700; }
+      .label { font-size: 16px; }
+      .small { font-size: 16px; }
+      .box { stroke: #476078; stroke-width: 1.6; rx: 10; }
+      .line { stroke: #34485c; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .plain { stroke: #34485c; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="639" fill="#ffffff"/>
+  <text x="800" y="34" text-anchor="middle" class="title">SGNet — hyperspectral fish freshness classification</text>
+
+  <!-- Input and projection -->
+  <rect x="24" y="76" width="176" height="106" class="box" fill="#eef4fb"/>
+  <text x="112" y="104" text-anchor="middle" class="section">HSI cube X</text>
+  <text x="112" y="131" text-anchor="middle" class="label">462 spectral bands</text>
+  <text x="112" y="157" text-anchor="middle" class="label">X ∈ ℝ⁴⁶²ˣᴴˣᵂ</text>
+
+  <path d="M200 129 H220" class="line"/>
+  <rect x="226" y="65" width="194" height="128" class="box" fill="#e7f1fa"/>
+  <text x="323" y="91" text-anchor="middle" class="section">Spectral projection</text>
+  <text x="323" y="118" text-anchor="middle" class="label">1×1 pointwise conv</text>
+  <text x="323" y="143" text-anchor="middle" class="label">C₀ = 64; channel LN</text>
+  <text x="323" y="168" text-anchor="middle" class="label">full spatial resolution</text>
+
+  <path d="M420 129 H440" class="line"/>
+  <rect x="446" y="65" width="190" height="128" class="box" fill="#e7f1fa"/>
+  <text x="541" y="91" text-anchor="middle" class="section">Patch embedding</text>
+  <text x="541" y="118" text-anchor="middle" class="label">strided convolution</text>
+  <text x="541" y="145" text-anchor="middle" class="label">64 × H/4 × W/4</text>
+  <text x="541" y="171" text-anchor="middle" class="label">learnable downsampling</text>
+
+  <path d="M636 129 H658" class="line"/>
+  <text x="670" y="83" class="label">Hierarchical encoder</text>
+
+  <!-- Stage group -->
+  <rect x="666" y="94" width="578" height="250" rx="14" fill="#f6f8fb" stroke="#91a3b4" stroke-width="1.6"/>
+  <text x="955" y="119" text-anchor="middle" class="section">Three stages • repeated SGNet blocks</text>
+  <text x="955" y="145" text-anchor="middle" class="label">Each block: spectral mixing → spatial mixing → dual attention → FFN</text>
+
+  <rect x="685" y="164" width="166" height="132" class="box" fill="#e9f4f2"/>
+  <text x="768" y="188" text-anchor="middle" class="section">Stage 1</text>
+  <text x="768" y="214" text-anchor="middle" class="label">3 blocks</text>
+  <text x="768" y="239" text-anchor="middle" class="label">64 channels</text>
+  <text x="768" y="264" text-anchor="middle" class="label">56 × 56</text>
+
+  <path d="M851 230 H870" class="line"/>
+  <text x="860" y="213" text-anchor="middle" class="small">downsample</text>
+  <rect x="876" y="164" width="166" height="132" class="box" fill="#e9f4f2"/>
+  <text x="959" y="188" text-anchor="middle" class="section">Stage 2</text>
+  <text x="959" y="214" text-anchor="middle" class="label">3 blocks</text>
+  <text x="959" y="239" text-anchor="middle" class="label">128 channels</text>
+  <text x="959" y="264" text-anchor="middle" class="label">28 × 28</text>
+
+  <path d="M1042 230 H1061" class="line"/>
+  <text x="1052" y="213" text-anchor="middle" class="small">downsample</text>
+  <rect x="1067" y="164" width="158" height="132" class="box" fill="#e9f4f2"/>
+  <text x="1146" y="188" text-anchor="middle" class="section">Stage 3</text>
+  <text x="1146" y="214" text-anchor="middle" class="label">4 blocks</text>
+  <text x="1146" y="239" text-anchor="middle" class="label">256 channels</text>
+  <text x="1146" y="264" text-anchor="middle" class="label">14 × 14</text>
+  <text x="955" y="324" text-anchor="middle" class="label">Between stages: layer-normalised strided convolution</text>
+
+  <!-- Block detail -->
+  <rect x="24" y="224" width="612" height="260" rx="14" fill="#fbfcfe" stroke="#91a3b4" stroke-width="1.6"/>
+  <text x="330" y="251" text-anchor="middle" class="section">SGNet block • parallel pathways</text>
+  <text x="48" y="282" class="label">Block input</text>
+  <path d="M121 277 H150 V314 H166" class="plain"/>
+  <path d="M150 277 V385 H166" class="plain"/>
+  <rect x="166" y="292" width="210" height="54" class="box" fill="#e8f1fb"/>
+  <text x="271" y="316" text-anchor="middle" class="section">Spectral mixing</text>
+  <text x="271" y="338" text-anchor="middle" class="label">grouped 1×1 conv, g = 8 → GELU → MLP (×2)</text>
+
+  <rect x="166" y="362" width="210" height="54" class="box" fill="#fff1e3"/>
+  <text x="271" y="386" text-anchor="middle" class="section">Spatial mixing</text>
+  <text x="271" y="408" text-anchor="middle" class="label">depthwise 7×7 → pointwise 1×1</text>
+
+  <path d="M376 319 H397 V350 H412" class="line"/>
+  <path d="M376 389 H397 V350 H412" class="line"/>
+  <rect x="416" y="321" width="196" height="62" class="box" fill="#f0eafa"/>
+  <text x="514" y="346" text-anchor="middle" class="section">Dual attention</text>
+  <text x="514" y="371" text-anchor="middle" class="label">SE channel gate (GAP, r = 4) × spatial gate</text>
+  <path d="M514 383 V405" class="line"/>
+  <rect x="416" y="410" width="196" height="54" class="box" fill="#e9f4f2"/>
+  <text x="514" y="434" text-anchor="middle" class="section">Feed-forward network</text>
+  <text x="514" y="456" text-anchor="middle" class="label">1×1 conv → GELU → 1×1 conv (×4)</text>
+  <text x="48" y="463" class="label">Residual feed-forward transformation</text>
+
+  <!-- Output and evaluation -->
+  <path d="M1244 219 H1262" class="line"/>
+  <rect x="1268" y="162" width="142" height="115" class="box" fill="#eef4fb"/>
+  <text x="1339" y="190" text-anchor="middle" class="section">Global average</text>
+  <text x="1339" y="214" text-anchor="middle" class="section">pooling</text>
+  <text x="1339" y="248" text-anchor="middle" class="label">feature vector</text>
+  <path d="M1410 219 H1425" class="line"/>
+  <rect x="1431" y="162" width="145" height="115" class="box" fill="#eef4fb"/>
+  <text x="1503" y="190" text-anchor="middle" class="section">Fully connected</text>
+  <text x="1503" y="216" text-anchor="middle" class="label">16 classes</text>
+  <text x="1503" y="245" text-anchor="middle" class="label">storage days 1–16</text>
+
+  <path d="M1503 277 V314" class="line"/>
+  <rect x="1320" y="320" width="256" height="148" rx="12" fill="#f6f8fb" stroke="#91a3b4" stroke-width="1.6"/>
+  <text x="1448" y="348" text-anchor="middle" class="section">Evaluation</text>
+  <text x="1448" y="378" text-anchor="middle" class="label">Accuracy • MAE • QWK • RMSE</text>
+  <text x="1448" y="409" text-anchor="middle" class="label">MAE tracked day by day</text>
+  <text x="1448" y="439" text-anchor="middle" class="label">Ablation comparison</text>
+
+  <!-- Dataset and ordinal context -->
+  <rect x="24" y="510" width="1552" height="105" rx="12" fill="#f6f8fb" stroke="#91a3b4" stroke-width="1.5"/>
+  <text x="48" y="541" class="section">Dataset and task</text>
+  <text x="48" y="574" class="label">800 salmon HSI cubes • 16 storage-day classes • refrigerated storage • labelled expiry: day 6</text>
+  <text x="48" y="600" class="label">Ordinal target: neighbouring days should remain close in feature space; prediction classes correspond to days 1–16</text>
+</svg>

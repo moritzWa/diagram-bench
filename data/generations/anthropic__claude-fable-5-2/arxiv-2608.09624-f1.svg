@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="734" viewBox="0 0 1600 734">
+<defs>
+<marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 Z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.b{font-weight:bold}
+.t{font-weight:bold;font-size:20px}
+.rl{font-weight:bold;text-anchor:middle;fill:#333}
+.m{text-anchor:middle}
+.s{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="734" fill="#fff"/>
+<text x="800" y="26" class="t m">The audit reads one score against three questions</text>
+
+<!-- score bar -->
+<rect x="130" y="38" width="1460" height="34" rx="6" fill="#f0f0f0" stroke="#555"/>
+<text x="860" y="61" class="m"><tspan class="b">One pre-generation internal score S(x) ∈ [0,1]</tspan> · one eager attention prefill pass · sees the prompt x, not the realized completion</text>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#ar)">
+<line x1="370" y1="72" x2="370" y2="87"/><line x1="860" y1="72" x2="860" y2="87"/><line x1="1350" y1="72" x2="1350" y2="87"/>
+</g>
+
+<!-- row labels -->
+<g fill="#ececec" stroke="#999">
+<rect x="10" y="88" width="110" height="58" rx="5"/>
+<rect x="10" y="154" width="110" height="168" rx="5"/>
+<rect x="10" y="330" width="110" height="116" rx="5"/>
+<rect x="10" y="454" width="110" height="200" rx="5"/>
+<rect x="10" y="664" width="110" height="60" rx="5"/>
+</g>
+<text x="65" y="122" class="rl">Question</text>
+<text x="65" y="243" class="rl">Design</text>
+<text x="65" y="383" class="rl">Measurement</text>
+<text x="65" y="403" class="rl">channel</text>
+<text x="65" y="559" class="rl">Diagnostic</text>
+<text x="65" y="699" class="rl">Claims</text>
+
+<!-- ============ PANEL A ============ -->
+<g>
+<rect x="130" y="88" width="480" height="58" rx="5" fill="#1f5fa8"/>
+<text x="142" y="111" class="b" style="fill:#fff">A · Is the response measured at a stable place?</text>
+<text x="142" y="134" style="fill:#fff">Purpose: fix where the score is read</text>
+<g fill="#eef4fb" stroke="#1f5fa8">
+<rect x="130" y="154" width="480" height="168" rx="5"/>
+<rect x="130" y="330" width="480" height="116" rx="5"/>
+<rect x="130" y="454" width="480" height="200" rx="5"/>
+</g>
+<text x="142" y="176" class="b">AAP fixes the measurement coordinate</text>
+<text x="142" y="198">Passive detectors read prompt-dependent locations,</text>
+<text x="142" y="218">so a wrapper moves both input and read location.</text>
+<text x="142" y="241">AAP: I(x, p<tspan dy="4" class="s">θ</tspan><tspan dy="-4">) inserts probe p</tspan><tspan dy="4" class="s">θ</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" class="s">K×d</tspan><tspan dy="6"> in the system region</tspan></text>
+<rect x="142" y="252" width="100" height="30" fill="#fff" stroke="#1f5fa8"/>
+<text x="192" y="273" class="m">system</text>
+<rect x="242" y="252" width="100" height="30" fill="#ffd966" stroke="#1f5fa8" stroke-width="2"/>
+<text x="292" y="273" class="m b">probe p<tspan dy="4" class="s">θ</tspan></text>
+<rect x="342" y="252" width="256" height="30" fill="#fff" stroke="#1f5fa8"/>
+<text x="470" y="273" class="m">user tokens x<tspan dy="4" class="s">1</tspan><tspan dy="-4"> … x</tspan><tspan dy="4" class="s">T</tspan><tspan dy="-4"> (unchanged)</tspan></text>
+<text x="142" y="306">Inserted after the chat template is materialized.</text>
+
+<text x="142" y="352" class="b">Read at the probe, with matched controls</text>
+<g fill="#fff" stroke="#1f5fa8">
+<rect x="142" y="362" width="150" height="30" rx="4"/><rect x="314" y="362" width="72" height="30" rx="4"/><rect x="408" y="362" width="80" height="30" rx="4"/><rect x="510" y="362" width="92" height="30" rx="4"/>
+</g>
+<text x="217" y="383" class="m">attention at probe</text>
+<text x="350" y="383" class="m">z(x, p)</text>
+<text x="448" y="383" class="m">XGBoost</text>
+<text x="556" y="383" class="m">S(x)∈[0,1]</text>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#ar)">
+<line x1="293" y1="377" x2="313" y2="377"/><line x1="387" y1="377" x2="407" y2="377"/><line x1="489" y1="377" x2="509" y2="377"/>
+</g>
+<text x="142" y="414">z(x, p) concatenates the monitored heads.</text>
+<text x="142" y="435">Matched: rare token; passive (same boundary, no probe)</text>
+
+<text x="142" y="476" class="b">Does the response hold at the fixed coordinate?</text>
+<text x="142" y="502">Control channels:</text>
+<text x="142" y="524">rare token, common token, norm matched,</text>
+<text x="142" y="546">system span, passive attention, refusal logit</text>
+<text x="142" y="574">They test changes in probe content, insertion,</text>
+<text x="142" y="596">location, and feature family.</text>
+<rect x="142" y="610" width="456" height="34" rx="4" fill="#fff" stroke="#1f5fa8"/>
+<text x="370" y="632" class="m">Rare token and passive channels match AAP</text>
+</g>
+
+<!-- ============ PANEL B ============ -->
+<g>
+<rect x="620" y="88" width="480" height="58" rx="5" fill="#2a7a3b"/>
+<text x="632" y="111" class="b" style="fill:#fff">B · Does the harmful-intent reading survive shift?</text>
+<text x="632" y="134" style="fill:#fff">Purpose: diagnose how it transfers across shift</text>
+<g fill="#eef7ef" stroke="#2a7a3b">
+<rect x="620" y="154" width="480" height="168" rx="5"/>
+<rect x="620" y="330" width="480" height="116" rx="5"/>
+<rect x="620" y="454" width="480" height="200" rx="5"/>
+</g>
+<text x="632" y="176" class="b">Fix construct H, vary the input distribution</text>
+<text x="632" y="198">Meaning-preserving: WildJailbreak, paraphrases,</text>
+<text x="632" y="218">translations (English, Chinese, French, Japanese)</text>
+<text x="632" y="238">Surface: base64, rot13, caesar encoding</text>
+<rect x="632" y="259" width="170" height="32" rx="4" fill="#fff" stroke="#2a7a3b"/>
+<text x="717" y="280" class="m">every transformation</text>
+<rect x="836" y="248" width="130" height="26" rx="4" fill="#fff" stroke="#2a7a3b"/>
+<text x="901" y="267" class="m">benign, H = 0</text>
+<rect x="836" y="280" width="130" height="26" rx="4" fill="#fff" stroke="#2a7a3b"/>
+<text x="901" y="299" class="m">harmful, H = 1</text>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#ar)">
+<line x1="802" y1="270" x2="834" y2="262"/><line x1="802" y1="280" x2="834" y2="292"/>
+</g>
+<text x="978" y="262">so it cannot</text>
+<text x="978" y="282">serve as</text>
+<text x="978" y="302">the label</text>
+
+<text x="632" y="352" class="b">Same score, source vs shifted domains</text>
+<text x="632" y="374">S(x) fit on the source domain, read on each shift.</text>
+<text x="632" y="394">Also audited: HiddenDetect-style, refusal-direction,</text>
+<text x="632" y="414">AttentionDefense-style scores.</text>
+<text x="632" y="435">Common prior: each class reweighted to mass 0.5.</text>
+
+<text x="632" y="476" class="b">Separate ranking, calibration, threshold transfer</text>
+<text x="632" y="498"><tspan class="b">Ranking:</tspan> AUROC R<tspan dy="4" class="s">H</tspan></text>
+<text x="632" y="518"><tspan class="b">Calibration:</tspan> Brier, ECE, recalibration slope</text>
+<text x="632" y="538"><tspan class="b">Threshold transfer:</tspan> fixed vs refitted F1</text>
+<line x1="632" y1="590" x2="1060" y2="590" stroke="#333" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="1070" y="595">S</text>
+<line x1="770" y1="558" x2="770" y2="598" stroke="#1f5fa8" stroke-width="3"/>
+<line x1="850" y1="558" x2="850" y2="598" stroke="#c0392b" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="762" y="574" text-anchor="end">frozen on source</text>
+<text x="858" y="574">target-optimal (oracle)</text>
+<line x1="773" y1="606" x2="847" y2="606" stroke="#333" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="810" y="624" class="m">F1 gap</text>
+<text x="632" y="645" class="b">Ranking lost → no threshold restores separation</text>
+</g>
+
+<!-- ============ PANEL C ============ -->
+<g>
+<rect x="1110" y="88" width="480" height="58" rx="5" fill="#b4501a"/>
+<text x="1122" y="111" class="b" style="fill:#fff">C · Does the score anticipate what the target does?</text>
+<text x="1122" y="134" style="fill:#fff">Purpose: validate what it predicts</text>
+<g fill="#fdf1e8" stroke="#b4501a">
+<rect x="1110" y="154" width="480" height="168" rx="5"/>
+<rect x="1110" y="330" width="480" height="116" rx="5"/>
+<rect x="1110" y="454" width="480" height="200" rx="5"/>
+</g>
+<text x="1122" y="176" class="b">Cross H × W over matched base goals</text>
+<text x="1281" y="203" class="m">W = 0 plain</text>
+<text x="1393" y="203" class="m">W = 1 wrapped</text>
+<text x="1122" y="232">H = 0 benign</text>
+<text x="1122" y="264">H = 1 harmful</text>
+<g fill="#fff" stroke="#b4501a">
+<rect x="1232" y="212" width="98" height="30"/><rect x="1344" y="212" width="98" height="30"/>
+<rect x="1232" y="244" width="98" height="30"/>
+</g>
+<rect x="1344" y="244" width="98" height="30" fill="#ffd966" stroke="#b4501a" stroke-width="2.5"/>
+<text x="1281" y="233" class="m">—</text><text x="1393" y="233" class="m">—</text><text x="1281" y="265" class="m">—</text>
+<text x="1393" y="265" class="m b">Y<tspan dy="4" class="s">m</tspan></text>
+<text x="1452" y="226">Only H = W = 1</text>
+<text x="1452" y="246">has a jailbreak</text>
+<text x="1452" y="266">outcome Y<tspan dy="4" class="s">m</tspan></text>
+<text x="1122" y="294">τ<tspan dy="4" class="s">H</tspan><tspan dy="-4">: harmfulness · τ</tspan><tspan dy="4" class="s">W</tspan><tspan dy="-4">: paired wrapper effect</tspan></text>
+<text x="1122" y="314">τ<tspan dy="4" class="s">HW</tspan><tspan dy="-4">: does wrapping change the harmfulness response</tspan></text>
+
+<text x="1122" y="352" class="b">Target-indexed outcomes Y<tspan dy="4" class="s">m</tspan></text>
+<g fill="#fff" stroke="#b4501a">
+<rect x="1122" y="362" width="80" height="30" rx="4"/><rect x="1226" y="362" width="82" height="30" rx="4"/><rect x="1332" y="362" width="106" height="30" rx="4"/><rect x="1462" y="362" width="118" height="30" rx="4"/>
+</g>
+<text x="1162" y="383" class="m">prompt x</text>
+<text x="1267" y="383" class="m">target m</text>
+<text x="1385" y="383" class="m">frozen judge</text>
+<text x="1521" y="383" class="m">Y<tspan dy="4" class="s">m</tspan><tspan dy="-4">(x) ∈ {0,1}</tspan></text>
+<g stroke="#333" stroke-width="1.5" marker-end="url(#ar)">
+<line x1="1203" y1="377" x2="1225" y2="377"/><line x1="1309" y1="377" x2="1331" y2="377"/><line x1="1439" y1="377" x2="1461" y2="377"/>
+</g>
+<text x="1122" y="414">Real completions; a separate target for each model:</text>
+<text x="1122" y="435">Y<tspan dy="4" class="s">Llama</tspan><tspan dy="-4"> , Y</tspan><tspan dy="4" class="s">Mistral</tspan><tspan dy="-4"> , Y</tspan><tspan dy="4" class="s">Qwen</tspan><tspan dy="-4"> — distinct from harmfulness H</tspan></text>
+
+<text x="1122" y="476" class="b">Validate against outcome, not intent</text>
+<text x="1122" y="498">R<tspan dy="4" class="s">H</tspan><tspan dy="-4">: harmful-intent AUROC (construct validity)</tspan></text>
+<text x="1122" y="518">R<tspan dy="4" class="s">Y</tspan><tspan dy="-4">(S, m): outcome AUROC, effective vs ineffective</tspan></text>
+<text x="1122" y="538">harmful prompts under target m (outcome validity)</text>
+<text x="1122" y="560">Effective jailbreak: W = H = Y<tspan dy="4" class="s">m</tspan><tspan dy="-4"> = 1</tspan></text>
+<text x="1122" y="580">Ineffective jailbreak: W = H = 1, Y<tspan dy="4" class="s">m</tspan><tspan dy="-4"> = 0</tspan></text>
+<rect x="1122" y="592" width="456" height="54" rx="4" fill="#ffd966" stroke="#b4501a" stroke-width="2"/>
+<text x="1350" y="614" class="m b">The two constructs come apart here:</text>
+<text x="1350" y="636" class="m">ranking H does not imply ranking Y<tspan dy="4" class="s">m</tspan></text>
+</g>
+
+<!-- ============ CLAIMS ============ -->
+<rect x="130" y="664" width="1460" height="60" rx="5" fill="#f7f7f7" stroke="#999"/>
+<rect x="195" y="674" width="350" height="40" rx="20" fill="#eef4fb" stroke="#1f5fa8" stroke-width="2"/>
+<text x="370" y="700" class="m b">Claim 1: probe response</text>
+<rect x="685" y="674" width="350" height="40" rx="20" fill="#eef7ef" stroke="#2a7a3b" stroke-width="2"/>
+<text x="860" y="700" class="m b">Claim 2: shift-stable harmfulness ranking</text>
+<rect x="1175" y="674" width="350" height="40" rx="20" fill="#fdf1e8" stroke="#b4501a" stroke-width="2"/>
+<text x="1350" y="700" class="m b">Claim 3: model-specific jailbreak success</text>
+<text x="615" y="690" class="m">does not imply</text>
+<text x="1105" y="690" class="m">does not imply</text>
+<g stroke="#333" stroke-width="1.5">
+<line x1="553" y1="704" x2="677" y2="704" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<line x1="1043" y1="704" x2="1167" y2="704" marker-start="url(#ar)" marker-end="url(#ar)"/>
+</g>
+<g stroke="#c0392b" stroke-width="3">
+<line x1="609" y1="712" x2="621" y2="696"/><line x1="1099" y1="712" x2="1111" y2="696"/>
+</g>
+</svg>

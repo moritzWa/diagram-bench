@@ -1,0 +1,58 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract While recent Large Language Model (LLM)-based Text-to-Speech (TTS) systems have achieved remarkable naturalness, they predominantly rely on implicit end-to-end generation paradigms, resulting in coarse-grained control. In scenarios demanding precise stylistic interventions and strict temporal alignment, such as audiobook narration and video dubbing, the inability to explicitly manipulate word-level acoustic attributes remains a critical bottleneck. This limitation is primarily amplified by the severe scarcity of fine-grained annotated datasets and the architectural challenge of integrating multi-dimensional control signals into discrete autoregressive generation. To address this, we propose a unified framework for highly precise word-level control. First, we construct WordVoice-5A, a massive 4.7k-hour bilingual dataset featuring five-dimensional word-level annotations (duration, boundary, energy, pitch and tone) developed through a rigorous linguistically-guided pipeline. Second, we introduce WordVoice to transform the implicit generation process into an explicit, highly controllable paradigm. Specifically, we introduce a bound-token mechanism within the LLM to formulate an explicit “acoustic planning” process, enabling adaptive multi-task prosodic planning and flexible manual intervention. Furthermore, we augment the token-to-waveform stage with a fine-grained acoustic modulation module, bridging the resolution gap to strictly align word-level attributes between highly compressed discrete tokens and continuous waveforms. Extensive experiments demonstrate that WordVoice achieves superior, decoupled control over multiple acoustic dimensions while maintaining competitive zero-shot synthesis stability. The code and audio samples are publicly available at https://xxh333.github.io/wordvoice-demo/ .
+
+## Caption of the target figure
+
+Figure 3: Overall architecture of WordVoice. (a) WordVoice-LLM: During autoregressive decoding, the bound token ⟨ b ⟩ \langle b\rangle triggers the prediction of five acoustic attributes. These form a word-level style token to explicitly guide the chunked generation of speech tokens. (b) WordVoice-FM: The style tokens are LLM-based upsampled and injected into the Flow Matching backbone, providing fine-grained word style modulation for high-fidelity waveform synthesis.
+
+## S9: 3.1 Method Overview
+
+Mainstream LLM-based TTS models [ 36 , 9 , 7 ] typically cascade an autoregressive LLM for discrete speech token generation with a non-autoregressive model (e.g., Flow Matching) for waveform synthesis. While yielding impressive zero-shot performance, this paradigm treats speech as an undifferentiated stream, lacking the explicit structural boundaries necessary for precise word-level intervention.
+
+To address this, we propose WordVoice, as illustrated in Fig. 3 . Built upon the CosyVoice3 [ 4 ] backbone, our framework refines conventional sentence-level generation into a word-level “acoustic planning” and chunked generation process. Instead of blindly predicting total speech tokens, the model explicitly plans each word’s acoustic attributes beforehand. This highly controllable, coarse-to-fine framework operates in two stages: 1) a bound-token guided mechanism within the LLM handles macro-prosodic planning, and 2) a fine-grained acoustic modulation module within the Flow Matching stage ensures micro-acoustic fidelity.
+
+## S10: 3.2 WordVoice-LLM: Bound-Token Guided Control
+
+To operationalize this “acoustic planning” process, we explicitly introduce a special boundary token \langle b\rangle . Unlike conventional multi-task prediction, this mechanism inherently restructures the causal generation process. During decoding, once the model predicts \langle b\rangle for the i -th word w_{i} , its current hidden state is immediately routed into a lightweight Word Decoder to simultaneously predict the five acoustic attributes \mathcal{A}_{i}=\{dur_{i},bnd_{i},eng_{i},pit_{i},ton_{i}\} . These predicted attributes are individually embedded and concatenated to form a dense word-level style token \mathbf{c}_{i} . To ensure precise control, we concatenate the semantic embedding of the current word, denoted as \mathbf{e}(w_{i}) , with the style token \mathbf{c}_{i} to form a unified condition representation \mathbf{v}_{i}=[\mathbf{e}(w_{i})\oplus\mathbf{c}_{i}] . Guided by this condition, the LLM autoregressively generates the corresponding speech chunk \mathbf{s}_{i} . Consequently, accounting for the initial silence segment \mathbf{s}_{0} prior to speech onset, the complete sequence \mathcal{S} for an N -word input is formulated as:
+
+Crucially, this decoupled architecture inherently supports two distinct inference modes. In the free mode , the model autonomously predicts \mathcal{A}_{i} , functioning as an intelligent prosodic planner to generate natural speech. In the control mode , users can bypass the Word Decoder (implemented as a 2-layer MLP) and directly specify desired attribute values (e.g., forcing a high pitch or a specific tone for w_{i} ). These user-specified values are seamlessly embedded to construct \mathbf{c}_{i} , thereby achieving zero-shot, highly deterministic word-level control without altering the underlying LLM weights.
+
+## S13: 3.4.1 Inference.
+
+During zero-shot inference, we construct the acoustic prompt by temporally aligning the reference audio and the text using MMS-FA [ 23 ] . We then extract the five acoustic attributes via our proposed data pipeline to form the condition sequence. For the target text generation, the LLM typically operates in the adaptive mode. However, users can actively intervene by specifying desired acoustic attributes for any specific words. These manual specifications directly replace the LLM’s autonomous predictions to achieve active control. Finally, the discrete sequence generated by the LLM inherently provides explicit temporal boundaries. The FM module directly utilizes this LLM-generated duration information to perform the frame-level upsampling of the style tokens, ensuring perfect temporal alignment without external aligners.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each of the five attributes of a word is set independently: the model fills in any left as auto, while a user can fix others, differing from word to word.
+- In the waveform stage, the upsampled style tokens are projected into a scale and a shift that modulate the speech-token features through a linear layer.
+- The speaker input conditions only the waveform-synthesis stage, not the token-generating language model.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1097" viewBox="0 0 1600 1097">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1097 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

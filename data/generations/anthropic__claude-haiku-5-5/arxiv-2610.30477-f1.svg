@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">
+<defs>
+<marker id="ka" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<marker id="kb" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fbf"/></marker>
+<marker id="ko" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e67e22"/></marker>
+</defs>
+<style>
+.t{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.b{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle;font-weight:bold}
+.bx{fill:#f2f2f2;stroke:#333;stroke-width:2}
+.dash{fill:none;stroke:#1f5fbf;stroke-width:2.5;stroke-dasharray:8 6}
+.sol{fill:none;stroke:#222;stroke-width:2.5}
+.org{fill:none;stroke:#e67e22;stroke-width:2.5}
+</style>
+<rect x="0" y="0" width="1600" height="496" fill="#ffffff"/>
+<text x="20" y="34" font-family="sans-serif" font-size="22" font-weight="bold" fill="#111">EmoFI-TTS: system overview</text>
+
+<!-- Face branch -->
+<rect class="bx" x="20" y="60" width="140" height="60"/>
+<text class="t" x="90" y="96">Face image f</text>
+<line class="sol" x1="160" y1="90" x2="200" y2="90" marker-end="url(#ka)"/>
+
+<rect class="bx" x="200" y="50" width="190" height="80"/>
+<text class="t" x="295" y="84">Face encoder enc<tspan dy="5" font-size="12">f</tspan></text>
+<text class="t" x="295" y="112">ResNet-50 (frozen)</text>
+<line class="sol" x1="390" y1="90" x2="420" y2="90" marker-end="url(#ka)"/>
+
+<rect class="bx" x="420" y="60" width="110" height="60"/>
+<text class="t" x="475" y="88">e<tspan dy="5" font-size="12">f</tspan></text>
+<text class="t" x="475" y="110">768-d</text>
+<line class="sol" x1="530" y1="90" x2="570" y2="90" marker-end="url(#ka)"/>
+
+<rect class="bx" x="570" y="40" width="220" height="110"/>
+<text class="t" x="680" y="72">Emotion head</text>
+<text class="t" x="680" y="102">Intensity head</text>
+<text class="t" x="680" y="132">(training: cross-entropy)</text>
+<line class="sol" x1="790" y1="90" x2="830" y2="90" marker-end="url(#ka)"/>
+
+<rect class="bx" x="830" y="60" width="150" height="60"/>
+<text class="t" x="905" y="84">Intensity level</text>
+<text class="t" x="905" y="110">ℓ̂ ∈ {1,2,3}</text>
+
+<path class="dash" d="M980 90 L1135 90 L1135 280" marker-end="url(#kb)"/>
+
+<!-- Text input -->
+<rect class="bx" x="20" y="160" width="140" height="60"/>
+<text class="t" x="90" y="196">Text t</text>
+<line class="sol" x1="160" y1="190" x2="690" y2="190" marker-end="url(#ka)"/>
+
+<!-- Face embedding to fusion -->
+<line class="sol" x1="475" y1="120" x2="475" y2="290" marker-end="url(#ka)"/>
+
+<!-- Audio branch -->
+<rect class="bx" x="20" y="370" width="140" height="60"/>
+<text class="t" x="90" y="396">Reference</text>
+<text class="t" x="90" y="420">audio r</text>
+<line class="sol" x1="160" y1="400" x2="180" y2="400" marker-end="url(#ka)"/>
+
+<rect class="bx" x="180" y="370" width="210" height="60"/>
+<text class="t" x="285" y="396">Speaker encoder enc<tspan dy="5" font-size="12">r</tspan></text>
+<text class="t" x="285" y="420">ECAPA-TDNN (frozen)</text>
+<line class="sol" x1="390" y1="400" x2="420" y2="400" marker-end="url(#ka)"/>
+
+<rect class="bx" x="420" y="370" width="110" height="60"/>
+<text class="t" x="475" y="396">z</text>
+<text class="t" x="475" y="420">192-d</text>
+<line class="sol" x1="475" y1="370" x2="475" y2="350" marker-end="url(#ka)"/>
+
+<!-- Fusion -->
+<rect class="bx" x="420" y="290" width="170" height="60"/>
+<text class="t" x="505" y="316">Concat + linear</text>
+<text class="t" x="505" y="340">style vector s</text>
+
+<!-- Style conditioning (blue dashed) -->
+<path class="dash" d="M590 320 L635 320 L635 205 L690 205" marker-end="url(#kb)"/>
+<path class="dash" d="M635 320 L635 345 L690 345" marker-end="url(#kb)"/>
+
+<!-- Backbone G -->
+<rect x="660" y="140" width="340" height="260" fill="#fafafa" stroke="#333" stroke-width="2"/>
+<text class="t" x="830" y="162">Backbone G (FastSpeech2)</text>
+
+<rect class="bx" x="690" y="175" width="280" height="45"/>
+<text class="t" x="830" y="203">Phoneme encoder</text>
+<line class="sol" x1="830" y1="220" x2="830" y2="245" marker-end="url(#ka)"/>
+
+<rect class="bx" x="690" y="245" width="280" height="55"/>
+<text class="t" x="830" y="269">Variance adaptor</text>
+<text class="t" x="830" y="291">(no style input)</text>
+<line class="sol" x1="830" y1="300" x2="830" y2="325" marker-end="url(#ka)"/>
+
+<rect class="bx" x="690" y="325" width="280" height="45"/>
+<text class="t" x="830" y="353">Mel decoder</text>
+
+<!-- Mel output -->
+<line class="sol" x1="970" y1="347" x2="1040" y2="347" marker-end="url(#ka)"/>
+<text class="t" x="1020" y="336">m</text>
+
+<!-- Refinement R -->
+<rect class="bx" x="1040" y="280" width="190" height="100"/>
+<text class="b" x="1135" y="312">Refinement R</text>
+<text class="t" x="1135" y="338">residual Δ,</text>
+<text class="t" x="1135" y="360">level-gated</text>
+<line class="sol" x1="1230" y1="330" x2="1260" y2="330" marker-end="url(#ka)"/>
+
+<!-- Bypass for level 1 -->
+<path class="sol" d="M1010 347 L1010 430 L1350 430 L1350 365" marker-end="url(#ka)"/>
+<text class="t" x="1180" y="454">ℓ = 1: bypass R</text>
+
+<!-- Vocoder -->
+<rect class="bx" x="1260" y="295" width="180" height="70"/>
+<text class="t" x="1350" y="322">HiFi-GAN vocoder</text>
+<text class="t" x="1350" y="346">(frozen)</text>
+<line class="sol" x1="1440" y1="330" x2="1470" y2="330" marker-end="url(#ka)"/>
+
+<!-- Output -->
+<rect class="bx" x="1470" y="295" width="110" height="70"/>
+<text class="t" x="1525" y="322">Speech</text>
+<text class="t" x="1525" y="346">x̂</text>
+
+<!-- Feature matching (training only, orange) -->
+<line class="org" x1="1525" y1="295" x2="1525" y2="240" marker-end="url(#ko)"/>
+<rect x="1270" y="160" width="310" height="80" fill="#fff4e6" stroke="#e67e22" stroke-width="2"/>
+<text class="b" x="1425" y="192">Feature matching loss</text>
+<text class="t" x="1425" y="220">wav2vec 2.0 φ, training only</text>
+
+<rect class="bx" x="1270" y="60" width="160" height="50"/>
+<text class="t" x="1350" y="91">Real mel m⋆</text>
+<line class="org" x1="1350" y1="110" x2="1350" y2="160" marker-end="url(#ko)"/>
+
+<!-- Legend -->
+<line class="sol" x1="20" y1="478" x2="60" y2="478"/>
+<text x="70" y="484" font-family="sans-serif" font-size="16" fill="#111">Signal</text>
+<line class="dash" x1="200" y1="478" x2="240" y2="478"/>
+<text x="250" y="484" font-family="sans-serif" font-size="16" fill="#111">Conditioning</text>
+<line class="org" x1="450" y1="478" x2="490" y2="478"/>
+<text x="500" y="484" font-family="sans-serif" font-size="16" fill="#111">Feature matching (training only)</text>
+</svg>

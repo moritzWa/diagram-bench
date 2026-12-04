@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1154" viewBox="0 0 1600 1154">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1154" fill="#ffffff"/>
+<text x="800" y="52" text-anchor="middle" font-family="sans-serif" font-size="26" font-weight="bold" fill="#111">ACTS: action-conditioned visuo-tactile world model</text>
+
+<!-- column headers -->
+<g font-family="sans-serif" font-size="18" font-weight="bold" fill="#111" text-anchor="middle">
+<text x="130" y="92">Observation streams</text>
+<text x="365" y="92">Frozen encoders</text>
+<text x="595" y="92">Input projectors</text>
+<text x="900" y="92">Generator</text>
+<text x="1190" y="92">Output projectors</text>
+<text x="1455" y="92">Sampling and decoding</text>
+</g>
+
+<!-- observation streams -->
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<rect x="30" y="110" width="200" height="70" rx="6" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="130" y="140" font-weight="bold">Scene view V</text>
+<text x="130" y="164">top-down RGB</text>
+
+<rect x="30" y="200" width="200" height="70" rx="6" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="130" y="230" font-weight="bold">Left wrist W<tspan dy="-7" font-size="13">L</tspan></text>
+<text x="130" y="254">RGB camera</text>
+
+<rect x="30" y="290" width="200" height="70" rx="6" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="130" y="320" font-weight="bold">Right wrist W<tspan dy="-7" font-size="13">R</tspan></text>
+<text x="130" y="344">RGB camera</text>
+
+<rect x="30" y="400" width="200" height="70" rx="6" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="130" y="430" font-weight="bold">Left GelSight T<tspan dy="-7" font-size="13">L</tspan></text>
+<text x="130" y="454">tactile image</text>
+
+<rect x="30" y="490" width="200" height="70" rx="6" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="130" y="520" font-weight="bold">Right GelSight T<tspan dy="-7" font-size="13">R</tspan></text>
+<text x="130" y="544">tactile image</text>
+
+<text x="130" y="606" font-style="italic">Actions (inputs only)</text>
+<rect x="30" y="620" width="200" height="90" rx="6" fill="#dff2d8" stroke="#3b7d2e" stroke-width="2"/>
+<text x="130" y="652" font-weight="bold">Sensor actions</text>
+<text x="130" y="676">motion + force change</text>
+<text x="130" y="700">left and right hand</text>
+
+<rect x="30" y="740" width="200" height="90" rx="6" fill="#dff2d8" stroke="#3b7d2e" stroke-width="2"/>
+<text x="130" y="772" font-weight="bold">View-aligned actions</text>
+<text x="130" y="796">scene-view geometry</text>
+<text x="130" y="820">left and right hand</text>
+</g>
+
+<!-- encoders -->
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<rect x="270" y="110" width="190" height="260" rx="6" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="365" y="220" font-weight="bold">Frozen</text>
+<text x="365" y="246">Wan2.2 causal VAE</text>
+<text x="365" y="272">encoder</text>
+<text x="365" y="298">shared by scene</text>
+<text x="365" y="324">and wrist streams</text>
+
+<rect x="270" y="400" width="190" height="160" rx="6" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="365" y="455" font-weight="bold">Frozen</text>
+<text x="365" y="481">GelSight VAE encoder</text>
+<text x="365" y="507">(variant), shared by</text>
+<text x="365" y="533">both tactile streams</text>
+</g>
+
+<!-- input projectors -->
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<rect x="500" y="170" width="190" height="110" rx="6" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="595" y="198" font-size="18" font-weight="bold">P<tspan dy="5" font-size="13">V</tspan><tspan dy="-12" font-size="13">in</tspan></text>
+<text x="595" y="222">shared by scene</text>
+<text x="595" y="246">and wrist streams</text>
+<text x="595" y="270">(frozen)</text>
+
+<rect x="500" y="420" width="190" height="110" rx="6" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="595" y="447" font-size="18" font-weight="bold">P<tspan dy="5" font-size="13">T</tspan><tspan dy="-12" font-size="13">in</tspan></text>
+<text x="595" y="471">shared by both</text>
+<text x="595" y="495">tactile streams</text>
+<text x="595" y="519">(trainable)</text>
+
+<rect x="500" y="620" width="190" height="90" rx="6" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="595" y="650">Sensor-action</text>
+<text x="595" y="674">input projection</text>
+<text x="595" y="698">(9-dim, trainable)</text>
+
+<rect x="500" y="740" width="190" height="90" rx="6" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="595" y="770">View-action</text>
+<text x="595" y="794">input projection</text>
+<text x="595" y="818">(9-dim, trainable)</text>
+</g>
+
+<!-- generator -->
+<rect x="740" y="110" width="320" height="720" rx="8" fill="#fafafa" stroke="#222" stroke-width="2"/>
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<text x="900" y="140" font-size="20" font-weight="bold">Generator</text>
+<text x="900" y="166">Cosmos3-Nano init., 36 layers</text>
+
+<rect x="765" y="185" width="270" height="60" rx="5" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="900" y="210">Pretrained generator</text>
+<text x="900" y="234">weights (frozen base)</text>
+
+<rect x="765" y="262" width="270" height="60" rx="5" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="900" y="287" font-weight="bold">LoRA adapters</text>
+<text x="900" y="311">rank 16, all 36 layers</text>
+
+<rect x="765" y="340" width="270" height="56" rx="5" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="900" y="363" font-weight="bold">Stream embeddings</text>
+<text x="900" y="387">(5 obs + 4 action streams)</text>
+
+<rect x="765" y="412" width="270" height="278" rx="5" fill="#ffffff" stroke="#888" stroke-width="1.5"/>
+<text x="900" y="436" font-weight="bold">Token sequence</text>
+<rect x="780" y="448" width="240" height="70" rx="4" fill="#cfe4f7" stroke="#2f6aa3"/>
+<text x="900" y="476">Clean history tokens</text>
+<text x="900" y="500">(all streams)</text>
+<rect x="780" y="530" width="240" height="50" rx="4" fill="#dff2d8" stroke="#3b7d2e"/>
+<text x="900" y="560">Action tokens</text>
+<rect x="780" y="592" width="240" height="70" rx="4" fill="#f9d0d0" stroke="#a33"/>
+<text x="900" y="620">Noisy future tokens</text>
+<text x="900" y="644">(all streams)</text>
+
+<rect x="765" y="706" width="270" height="102" rx="5" fill="#ffffff" stroke="#888" stroke-width="1.5"/>
+<text x="900" y="728" font-weight="bold">MRoPE time alignment</text>
+<text x="900" y="752">Full action window visible;</text>
+<text x="900" y="774">observations: same or earlier</text>
+<text x="900" y="796">timestamps only.</text>
+</g>
+
+<!-- output projectors -->
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<rect x="1100" y="170" width="180" height="110" rx="6" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="1190" y="200" font-size="18" font-weight="bold">P<tspan dy="5" font-size="13">V</tspan><tspan dy="-12" font-size="13">out</tspan></text>
+<text x="1190" y="226">RGB projector</text>
+<text x="1190" y="250">(frozen)</text>
+
+<text x="1190" y="330">latent velocity</text>
+<text x="1190" y="354">predictions</text>
+
+<rect x="1100" y="420" width="180" height="110" rx="6" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="1190" y="450" font-size="18" font-weight="bold">P<tspan dy="5" font-size="13">T</tspan><tspan dy="-12" font-size="13">out</tspan></text>
+<text x="1190" y="476">tactile projector</text>
+<text x="1190" y="502">(trainable)</text>
+</g>
+
+<!-- sampling and decoding -->
+<g font-family="sans-serif" font-size="16" fill="#111" text-anchor="middle">
+<rect x="1330" y="250" width="250" height="100" rx="6" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="1455" y="288" font-weight="bold">Sampler</text>
+<text x="1455" y="318">updates only future latents</text>
+
+<rect x="1330" y="400" width="250" height="170" rx="6" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="1455" y="430" font-weight="bold">Frozen decoders</text>
+<text x="1455" y="462">RGB decoder: scene, wrist</text>
+<text x="1455" y="490">GelSight decoder: tactile</text>
+<text x="1455" y="518">used only at sampling</text>
+
+<rect x="1330" y="620" width="250" height="110" rx="6" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="1455" y="650" font-weight="bold">Synchronized predictions</text>
+<text x="1455" y="676">scene V; wrists W<tspan dy="-6" font-size="13">L</tspan><tspan dy="6">, W</tspan><tspan dy="-6" font-size="13">R</tspan></text>
+<text x="1455" y="702">tactile T<tspan dy="-6" font-size="13">L</tspan><tspan dy="6">, T</tspan><tspan dy="-6" font-size="13">R</tspan></text>
+
+<rect x="1330" y="780" width="250" height="100" rx="6" fill="none" stroke="#555" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1455" y="808">Training: outputs are</text>
+<text x="1455" y="832">compared with target</text>
+<text x="1455" y="856">latents (no decoding)</text>
+</g>
+
+<!-- legend -->
+<g font-family="sans-serif" font-size="16" fill="#111">
+<text x="30" y="905" font-size="18" font-weight="bold">Legend</text>
+<rect x="30" y="920" width="34" height="22" fill="#e4e4e4" stroke="#555" stroke-width="2"/>
+<text x="76" y="937">Frozen: encoders, decoders, RGB projectors, base generator</text>
+<rect x="30" y="950" width="34" height="22" fill="#ffd9a3" stroke="#b35c00" stroke-width="2"/>
+<text x="76" y="967">Trainable: LoRA adapters, tactile projectors, action projectors, stream embeddings</text>
+<rect x="30" y="980" width="34" height="22" fill="#dce9f7" stroke="#2f6aa3" stroke-width="2"/>
+<text x="76" y="997">Observation streams (history latents clean, future latents noisy)</text>
+<rect x="30" y="1010" width="34" height="22" fill="#dff2d8" stroke="#3b7d2e" stroke-width="2"/>
+<text x="76" y="1027">Action streams: inputs only, never predicted</text>
+</g>
+
+<!-- arrows: stream -> encoder -->
+<g stroke="#333" stroke-width="2" fill="none" marker-end="url(#ah)">
+<line x1="230" y1="145" x2="270" y2="145"/>
+<line x1="230" y1="235" x2="270" y2="235"/>
+<line x1="230" y1="325" x2="270" y2="325"/>
+<line x1="230" y1="435" x2="270" y2="435"/>
+<line x1="230" y1="525" x2="270" y2="525"/>
+<!-- encoder -> projector -->
+<line x1="460" y1="225" x2="500" y2="225"/>
+<line x1="460" y1="480" x2="500" y2="480"/>
+<!-- action streams -> projectors -->
+<line x1="230" y1="665" x2="500" y2="665"/>
+<line x1="230" y1="785" x2="500" y2="785"/>
+<!-- projectors -> generator -->
+<line x1="690" y1="225" x2="740" y2="225"/>
+<line x1="690" y1="475" x2="740" y2="475"/>
+<line x1="690" y1="665" x2="740" y2="665"/>
+<line x1="690" y1="785" x2="740" y2="785"/>
+<!-- generator -> output projectors -->
+<line x1="1060" y1="225" x2="1100" y2="225"/>
+<line x1="1060" y1="475" x2="1100" y2="475"/>
+</g>
+
+<!-- output bus to sampler -->
+<g stroke="#333" stroke-width="2" fill="none">
+<line x1="1280" y1="225" x2="1300" y2="225"/>
+<line x1="1280" y1="475" x2="1300" y2="475"/>
+<line x1="1300" y1="225" x2="1300" y2="475"/>
+</g>
+<g stroke="#333" stroke-width="2" fill="none" marker-end="url(#ah)">
+<line x1="1300" y1="300" x2="1330" y2="300"/>
+<line x1="1455" y1="350" x2="1455" y2="400"/>
+<line x1="1455" y1="570" x2="1455" y2="620"/>
+</g>
+</svg>

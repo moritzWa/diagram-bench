@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="922" viewBox="0 0 1600 922">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#344054"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2864a5"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #17202b; }
+      .panel { fill: #fbfcfe; stroke: #9aa8b8; stroke-width: 2; }
+      .box { fill: #ffffff; stroke: #536579; stroke-width: 1.8; rx: 10; }
+      .blue { fill: #eaf3ff; stroke: #3e78b2; stroke-width: 1.8; rx: 10; }
+      .gold { fill: #fff5d9; stroke: #b48829; stroke-width: 1.8; rx: 10; }
+      .green { fill: #eaf6ee; stroke: #47845a; stroke-width: 1.8; rx: 10; }
+      .purple { fill: #f2edfa; stroke: #8065a5; stroke-width: 1.8; rx: 10; }
+      .line { fill: none; stroke: #344054; stroke-width: 2.2; marker-end: url(#arrow); }
+      .lineBlue { fill: none; stroke: #2864a5; stroke-width: 2.2; marker-end: url(#arrowBlue); }
+      .plain { fill: none; stroke: #344054; stroke-width: 2.2; }
+      .dash { fill: none; stroke: #8163a6; stroke-width: 2.2; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+      .small { font-size: 16px; }
+      .mid { font-size: 18px; }
+      .label { font-size: 20px; font-weight: 600; }
+      .head { font-size: 24px; font-weight: 700; }
+      .muted { fill: #536579; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="922" fill="#ffffff"/>
+
+  <!-- Panel A -->
+  <rect class="panel" x="30" y="24" width="1540" height="418" rx="18"/>
+  <text class="head" x="58" y="62">(a) Dual-stream encoding and quantization</text>
+
+  <rect class="box" x="60" y="170" width="142" height="82"/>
+  <text class="label" x="131" y="204" text-anchor="middle">Raw waveform</text>
+  <text class="small muted" x="131" y="231" text-anchor="middle">24 kHz</text>
+
+  <path class="line" d="M202 211 H235"/>
+  <rect class="blue" x="238" y="160" width="185" height="102"/>
+  <text class="label" x="330" y="195" text-anchor="middle">Convolutional</text>
+  <text class="label" x="330" y="220" text-anchor="middle">encoder</text>
+  <text class="small muted" x="330" y="246" text-anchor="middle">960× compression</text>
+  <path class="line" d="M423 211 H462"/>
+  <text class="mid" x="443" y="194" text-anchor="middle">Z</text>
+  <circle cx="474" cy="211" r="6" fill="#344054"/>
+
+  <!-- encoder latent split -->
+  <path class="plain" d="M474 211 V125 H535"/>
+  <path class="line" d="M535 125 H565"/>
+  <rect class="gold" x="568" y="78" width="280" height="98"/>
+  <text class="label" x="708" y="109" text-anchor="middle">Enhanced semantic</text>
+  <text class="label" x="708" y="134" text-anchor="middle">quantizer</text>
+  <text class="small" x="708" y="160" text-anchor="middle">SimVQ · single token q₀</text>
+  <path class="line" d="M848 127 H887"/>
+  <rect class="green" x="890" y="91" width="160" height="72"/>
+  <text class="label" x="970" y="121" text-anchor="middle">ConvNeXt</text>
+  <text class="small" x="970" y="147" text-anchor="middle">4 blocks</text>
+  <path class="line" d="M1050 127 H1090"/>
+  <rect class="gold" x="1093" y="91" width="150" height="72"/>
+  <text class="label" x="1168" y="121" text-anchor="middle">Semantic</text>
+  <text class="label" x="1168" y="146" text-anchor="middle">output</text>
+  <text class="mid" x="1168" y="184" text-anchor="middle">q₀</text>
+
+  <!-- residual acoustic path -->
+  <path class="plain" d="M474 211 V302 H528"/>
+  <path class="plain" d="M1168 163 V302"/>
+  <circle cx="1168" cy="302" r="6" fill="#344054"/>
+  <path class="line" d="M534 302 H573"/>
+  <circle cx="581" cy="302" r="18" fill="#ffffff" stroke="#536579" stroke-width="2"/>
+  <text class="label" x="581" y="309" text-anchor="middle">−</text>
+  <path class="line" d="M599 302 H638"/>
+  <text class="small muted" x="616" y="286" text-anchor="middle">residual</text>
+  <rect class="blue" x="641" y="266" width="235" height="72"/>
+  <text class="label" x="758" y="296" text-anchor="middle">Acoustic RVQ</text>
+  <text class="small" x="758" y="322" text-anchor="middle">11 residual codebook layers</text>
+  <path class="line" d="M876 302 H918"/>
+  <rect class="blue" x="921" y="266" width="172" height="72"/>
+  <text class="label" x="1007" y="296" text-anchor="middle">Acoustic codes</text>
+  <text class="small" x="1007" y="322" text-anchor="middle">quantized residual</text>
+
+  <!-- semantic direct output to decoder feature combine -->
+  <path class="plain" d="M1243 127 H1310 V232"/>
+  <path class="plain" d="M1093 302 H1310 V250"/>
+  <circle cx="1310" cy="241" r="18" fill="#ffffff" stroke="#536579" stroke-width="2"/>
+  <text class="label" x="1310" y="248" text-anchor="middle">+</text>
+  <path class="line" d="M1328 241 H1374"/>
+  <rect class="purple" x="1377" y="202" width="160" height="78"/>
+  <text class="label" x="1457" y="232" text-anchor="middle">De-quantized</text>
+  <text class="label" x="1457" y="257" text-anchor="middle">feature</text>
+  <text class="small muted" x="1457" y="302" text-anchor="middle">semantic + acoustic</text>
+
+  <!-- codebook detail -->
+  <rect x="61" y="360" width="788" height="60" rx="11" fill="#fffaf0" stroke="#c9a95c" stroke-width="1.5"/>
+  <text class="small" x="80" y="384">Frozen random basis S ∈ ℝᴺˣᶠ and learnable projector W ∈ ℝᶠˣᴰ</text>
+  <text class="small" x="80" y="407">C = S W; nearest-neighbor lookup in C; only W is updated</text>
+  <text class="small muted" x="869" y="382">Semantic codebook: 16,384 entries · dim 1,024</text>
+  <text class="small muted" x="869" y="407">Acoustic codebooks: size 1,024 · dim 8</text>
+
+  <!-- SSL training-only distillation -->
+  <rect x="60" y="76" width="142" height="62" rx="10" fill="#f2edfa" stroke="#8065a5" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text class="small" x="131" y="101" text-anchor="middle">Frozen SSL</text>
+  <text class="small" x="131" y="123" text-anchor="middle">w2v-BERT-2.0</text>
+  <path class="dash" d="M131 138 V157"/>
+  <rect x="70" y="278" width="152" height="58" rx="10" fill="#f2edfa" stroke="#8065a5" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text class="small" x="146" y="302" text-anchor="middle">Raw waveform</text>
+  <text class="small muted" x="146" y="324" text-anchor="middle">training target path</text>
+  <path class="dash" d="M146 278 V138 H130"/>
+  <rect x="245" y="284" width="160" height="54" rx="10" fill="#f2edfa" stroke="#8065a5" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text class="small" x="325" y="307" text-anchor="middle">Pooling</text>
+  <text class="small muted" x="325" y="328" text-anchor="middle">SSL features</text>
+  <path class="dash" d="M202 108 H225 V311 H245"/>
+  <path class="dash" d="M405 311 H457 V125 H565"/>
+  <text class="small" x="449" y="351">L₂ distillation</text>
+  <text class="small muted" x="60" y="350">Dashed: training only</text>
+
+  <!-- Panel B -->
+  <rect class="panel" x="30" y="462" width="1540" height="430" rx="18"/>
+  <text class="head" x="58" y="502">(b) Subband-aware decoding network</text>
+
+  <rect class="purple" x="72" y="627" width="174" height="86"/>
+  <text class="label" x="159" y="659" text-anchor="middle">De-quantized</text>
+  <text class="label" x="159" y="685" text-anchor="middle">feature</text>
+  <text class="small muted" x="159" y="706" text-anchor="middle">semantic + acoustic</text>
+
+  <!-- Main upsampling path -->
+  <path class="line" d="M246 670 H284"/>
+  <rect class="blue" x="287" y="618" width="178" height="102"/>
+  <text class="label" x="376" y="653" text-anchor="middle">Upsampling</text>
+  <text class="label" x="376" y="678" text-anchor="middle">block 1</text>
+  <text class="small muted" x="376" y="704" text-anchor="middle">+ ResidualUnit</text>
+
+  <path class="line" d="M465 670 H498"/>
+  <circle cx="506" cy="670" r="6" fill="#344054"/>
+  <path class="line" d="M512 670 H536"/>
+  <rect class="blue" x="539" y="618" width="178" height="102"/>
+  <text class="label" x="628" y="653" text-anchor="middle">Upsampling</text>
+  <text class="label" x="628" y="678" text-anchor="middle">block 2</text>
+  <text class="small muted" x="628" y="704" text-anchor="middle">+ ResidualUnit</text>
+
+  <path class="line" d="M717 670 H750"/>
+  <circle cx="758" cy="670" r="6" fill="#344054"/>
+  <path class="line" d="M764 670 H788"/>
+  <rect class="blue" x="791" y="618" width="178" height="102"/>
+  <text class="label" x="880" y="653" text-anchor="middle">Upsampling</text>
+  <text class="label" x="880" y="678" text-anchor="middle">block 3</text>
+  <text class="small muted" x="880" y="704" text-anchor="middle">+ ResidualUnit</text>
+
+  <path class="line" d="M969 670 H1002"/>
+  <circle cx="1010" cy="670" r="6" fill="#344054"/>
+  <path class="line" d="M1016 670 H1040"/>
+  <rect class="blue" x="1043" y="618" width="178" height="102"/>
+  <text class="label" x="1132" y="653" text-anchor="middle">Upsampling</text>
+  <text class="label" x="1132" y="678" text-anchor="middle">block 4</text>
+  <text class="small muted" x="1132" y="704" text-anchor="middle">+ ResidualUnit</text>
+  <path class="line" d="M1221 670 H1287"/>
+  <rect class="green" x="1290" y="627" width="218" height="86"/>
+  <text class="label" x="1399" y="662" text-anchor="middle">Reconstructed</text>
+  <text class="label" x="1399" y="688" text-anchor="middle">waveform</text>
+
+  <!-- Condition network path -->
+  <path class="plain" d="M159 713 V793 H282"/>
+  <rect class="green" x="285" y="758" width="236" height="72"/>
+  <text class="label" x="403" y="788" text-anchor="middle">ConvNeXt condition net</text>
+  <text class="small" x="403" y="814" text-anchor="middle">6 blocks · dim 256 / 1,024</text>
+  <path class="line" d="M521 794 H555"/>
+  <rect class="green" x="558" y="758" width="208" height="72"/>
+  <text class="label" x="662" y="788" text-anchor="middle">Subband magnitude</text>
+  <text class="label" x="662" y="814" text-anchor="middle">and phase</text>
+  <path class="line" d="M766 794 H800"/>
+  <rect class="green" x="803" y="758" width="170" height="72"/>
+  <text class="label" x="888" y="788" text-anchor="middle">Inverse STFT</text>
+  <text class="small" x="888" y="814" text-anchor="middle">subband waveform</text>
+
+  <!-- conditioning split and downsampling -->
+  <path class="plain" d="M973 794 H1000 V748 H506 V677"/>
+  <path class="plain" d="M1000 748 H758 V677"/>
+  <path class="plain" d="M1000 748 H1010 V677"/>
+  <text class="small muted" x="1007" y="778">Subband prior → downsampling features</text>
+  <text class="small muted" x="1007" y="802">added after upsampling stages 1–3</text>
+  <text class="small muted" x="1007" y="826">No condition addition after stage 4</text>
+
+  <text class="small muted" x="58" y="866">24 kHz input → 25 Hz latent frames; encoder strides 4, 5, 6, 8</text>
+  <text class="small muted" x="748" y="866">Condition path predicts a quarter subband · FFT/window/hop: 960/960/240</text>
+</svg>

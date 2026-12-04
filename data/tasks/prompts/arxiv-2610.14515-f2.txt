@@ -1,0 +1,88 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Long-horizon multi-agent collaboration requires memory that preserves both successful actions and the coordination structure underlying them. Existing memory systems support information sharing or procedural reuse, but often leave the evolution of shared procedures disconnected from the task dependencies and execution states of collaborating agents. This coupling also limits the direct transfer of procedural memory designed for individual agents to team settings. We propose Self-Evolving Procedural Memory (SEPM), a framework that uses task dependency graphs as a common representation for online coordination and procedural memory evolution. During execution, a lightweight shared blackboard records structured evidence alongside task dependencies, supporting the detection of goal, plan, and world-state divergence and evidence-based realignment. After execution, verified actions and dependencies are distilled into reusable procedures, while recurring failures inform warnings and constraints. The shared procedure pool evolves through creation, refinement, specialization, and retirement, guided by success and cost utility and constrained by evidence and safety requirements. Together, these mechanisms preserve the collaborative structure and applicability conditions needed to reuse experience across tasks. Evaluations on ALFWorld, WebArena, and OfficeBench under AutoGen and DyLAN show that SEPM achieves the highest task scores among the compared methods in all six benchmark settings. Under AutoGen, it improves task scores over the no-added-memory baseline by 29.85, 25.86, and 13.00 percentage points, respectively. The codebase is available at https://github.com/cookieApril/SEPM .
+
+## Caption of the target figure
+
+Figure 2: Overview of SEPM . Retrieved procedures instantiate collaborative task graphs. Execution records linked to task nodes support goal, plan, and state alignment. Verified outcomes and prerequisite relations support procedure creation, structural revision, and updates to conditional warnings.
+
+## S8: Procedural memory.
+
+A versioned procedure is S_{i}^{(v)}=(M_{i}^{(v)},\Pi_{i}^{(v)},G_{i}^{(v)},\mathcal{W}_{i}^{(v)}) . The metadata M_{i}^{(v)} contains the title, description, applicability conditions, tags, context conditions, exclusions and version identifier. The step set \Pi_{i}^{(v)} stores the instruction for each executable step, while the directed acyclic graph G_{i}^{(v)}=(V_{i}^{(v)},E_{i}^{(v)}) encodes their prerequisite relations. \mathcal{W}_{i}^{(v)} contains conditional warnings together with their triggering conditions and supporting evidence.
+
+## S10: 4 SEPM
+
+SEPM couples procedural reuse and collaborative execution through a shared blackboard, divergence-aware alignment, and graph-grounded memory revision. As illustrated in Figure 2 , retrieved procedural memories guide the decomposition and planning of target tasks. During execution, unmet prerequisites or plan deviations are identified and remediated, and these verified adjustments are then integrated into the shared procedure pool for reuse in future tasks.
+
+## S13: Structured execution.
+
+During execution, agent a contributes
+
+corresponding to the assigned subtask, observation, executed action, result, and error. Each entry is linked to its graph node. Private reasoning remains local. The manager updates node status and incorporates verified observations into \Sigma_{\tau}^{t} . These records preserve both successful actions and failures needed for subsequent procedure extraction.
+
+## S15: Goal divergence.
+
+We combine a discrepancy between goal-text representations with a task-conditioned goal-consistency score:
+
+\beta\in[0,1] balances the two terms. The first term measures dissimilarity between the textual representations of the current and assigned goals. The second term, J_{\mathrm{goal}}\in[0,1] , assesses whether the intended operation is consistent with the agent’s assignment and the global task constraints. This distinction matters when similar goal descriptions imply different operations, such as finding and booking a restaurant. The representation and scoring details are provided in Appendix B.2 .
+
+## S16: Plan divergence.
+
+Plan divergence measures differences between an agent’s local plan and its assigned plan in both actions and dependencies. After matching corresponding nodes, let \bar{V}=V_{a}^{t}\cup V_{\tau,a}^{t} and \bar{E}=E_{a}^{t}\cup E_{\tau,a}^{t} . We define
+
+The node-action term \sum_{u\in\bar{V}}\mathbf{1}[X_{a}^{t}(u)\neq X_{\tau,a}^{t}(u)] counts action mismatches between corresponding nodes, while the edge term |E_{a}^{t}\triangle E_{\tau,a}^{t}| counts dependency relations that occur in only one plan. Their sum is normalized by the combined plan size, so larger D_{p} indicates greater plan divergence. Node matching and missing-node handling are detailed in Appendix B.2 .
+
+## S40: Goal comparison.
+
+Goal divergence combines similarity between hashed text representations with task-conditioned goal consistency. The representation term uses the mapping f described in Appendix B.1 . For J_{\mathrm{goal}} , gpt-5-mini receives the agent’s current goal, its assigned goal, and the global task objective with its constraints. It returns a score in [0,1] , where higher values indicate greater consistency of the intended operation with the assignment and global constraints. We set \beta=0.55 and trigger goal realignment when D_{g}>0.35 .
+
+## S41: Plan comparison.
+
+Nodes are matched by persistent subtask identifiers assigned during task-graph instantiation. A different action field at a matched identifier counts as one node edit; a missing node receives a null action label. Edge differences are the symmetric difference of the directed edge sets. Ownership and completion status are stored separately and do not enter the score. Equation 6 therefore measures a normalized discrepancy under fixed node correspondence. Plan realignment is triggered when D_{p}>0.40 .
+
+## S46: Trial-based promotion.
+
+For candidate S^{\prime} , let \mathcal{T}_{S^{\prime}} contain all recorded reproduction trials. Each trial t supplies a candidate reward, a baseline reward, and a cost:
+
+Promotion evaluates the mean net benefit
+
+Failed trials are included in this average. The baseline reward is supplied in each trial record for the reference procedure or no-candidate baseline under the same validation setting. It is not inferred from the aggregate benchmark tables.
+
+Promotion requires the safety, state-verification, causal-attribution, reproduction, and nonnegative-net-benefit gates to pass. The default safety-risk threshold is 0.50 , the causal-confidence threshold is 0.65 , and the minimum reproduction count is 1 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- State conflicts are resolved by an evidence ranking: authoritative state (API, database, transaction log) beats tool observation, then verified artifact, then agent inference.
+- Agent negotiation happens only when no externally verifiable truth exists to settle a state conflict, for example one agent seeing an order unpaid and another paid.
+- Divergence detection runs continuously against the blackboard during execution, and each of goal, plan and state divergence has its own trigger leading to realignment.
+- Proposed memory edits are screened: safe additions are accepted normally, while risky ones such as deleting nodes are rejected.
+- A loop connects memory and execution: stored procedures are retrieved to inform planning, and execution outcomes flow back to create, refine or add precautions to procedures.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1135" viewBox="0 0 1600 1135">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1135 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

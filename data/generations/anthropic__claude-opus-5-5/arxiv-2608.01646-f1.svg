@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.h{font-weight:bold}.s{font-size:11px}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="921" fill="#fff"/>
+<text x="800" y="32" class="t" text-anchor="middle">Spike-HTR architecture overview</text>
+<rect x="20" y="70" width="150" height="80" fill="#eee" stroke="#333"/><text x="95" y="105" text-anchor="middle">Input line</text><text x="95" y="127" text-anchor="middle">image X</text>
+<line x1="170" y1="110" x2="208" y2="110"/>
+<rect x="210" y="70" width="170" height="80" fill="#fde9c8" stroke="#333"/><text x="295" y="100" text-anchor="middle" class="h">Lightweight stem</text><text x="295" y="125" text-anchor="middle">(non-spiking) → S</text>
+<line x1="380" y1="110" x2="418" y2="110"/>
+<rect x="420" y="60" width="300" height="100" fill="#d9ecd0" stroke="#333"/><text x="570" y="85" text-anchor="middle" class="h">InkCoder</text><text x="570" y="108" text-anchor="middle">spatial gates g₁…g_T: early = broad</text><text x="570" y="130" text-anchor="middle">strokes, later = sharper details</text><text x="570" y="152" text-anchor="middle">X_t = S ⊙ (β + (1−β) g_t)</text>
+<line x1="720" y1="110" x2="758" y2="110"/>
+<rect x="760" y="50" width="600" height="230" fill="#e0e8f8" stroke="#333"/>
+<text x="1060" y="72" text-anchor="middle" class="h">Spiking 2D encoder (t = 1…T, LIF neurons)</text>
+<rect x="775" y="85" width="170" height="60" fill="#fff" stroke="#333"/><text x="860" y="110" text-anchor="middle">Stage 1 (C)</text><text x="860" y="132" text-anchor="middle">Spiking Conv ×N</text>
+<line x1="945" y1="115" x2="963" y2="115"/>
+<rect x="965" y="85" width="170" height="60" fill="#fff" stroke="#333"/><text x="1050" y="110" text-anchor="middle">Stage 2 (2C, 1/2)</text><text x="1050" y="132" text-anchor="middle">Spiking Conv ×N</text>
+<line x1="1135" y1="115" x2="1153" y2="115"/>
+<rect x="1155" y="85" width="190" height="60" fill="#fff" stroke="#333"/><text x="1250" y="110" text-anchor="middle">Stage 3 (4C, 1/4)</text><text x="1250" y="132" text-anchor="middle">Spiking Conv ×N</text>
+<text x="1060" y="168" text-anchor="middle">stride-2 DownMix(z)=Avg+ρ(Max−Avg); Stage-2→Stage-3 gated dual-res fusion</text>
+<rect x="775" y="180" width="570" height="88" fill="#fff" stroke="#888" stroke-dasharray="4"/>
+<text x="1060" y="200" text-anchor="middle" class="h">Spiking Conv block</text>
+<text x="1060" y="224" text-anchor="middle">DWConv→GN→LIF → PWConv→GN→LIF → PWConv→GN→LIF</text>
+<text x="1060" y="252" text-anchor="middle">membrane shortcut: U + α·(analog pre-activation), α init ≈ 0</text>
+<path class="c" d="M1360,165 H1420 V318"/>
+<rect x="1370" y="320" width="210" height="100" fill="#f3e0f0" stroke="#333"/><text x="1475" y="348" text-anchor="middle" class="h">Height pooling</text><text x="1475" y="372" text-anchor="middle">ω=Softmax(Score(f))</text><text x="1475" y="396" text-anchor="middle">+ channel gate r; L₀≈W/4</text>
+<line x1="1475" y1="420" x2="1475" y2="458"/>
+<rect x="1370" y="460" width="210" height="60" fill="#f3e0f0" stroke="#333"/><text x="1475" y="496" text-anchor="middle">+ Positional encoding</text>
+<path class="c" d="M1370,490 H1312"/>
+<rect x="320" y="440" width="990" height="110" fill="#fff4d6" stroke="#333"/>
+<text x="815" y="462" text-anchor="middle" class="h">Deep 1D mixer (per timestep stream, pre-norm + residual, spiking MLP)</text>
+<rect x="1100" y="475" width="195" height="60" fill="#fff" stroke="#333"/><text x="1197" y="510" text-anchor="middle">Linear attention</text>
+<line x1="1100" y1="505" x2="1062" y2="505"/>
+<rect x="840" y="475" width="220" height="60" fill="#fff" stroke="#333"/><text x="950" y="500" text-anchor="middle">QK attn + channel</text><text x="950" y="522" text-anchor="middle">gating ×2</text>
+<line x1="840" y1="505" x2="802" y2="505"/>
+<rect x="590" y="475" width="210" height="60" fill="#fff" stroke="#333"/><text x="695" y="500" text-anchor="middle">Spiking LKBlock</text><text x="695" y="522" text-anchor="middle">×2</text>
+<line x1="590" y1="505" x2="552" y2="505"/>
+<rect x="335" y="475" width="215" height="60" fill="#fff" stroke="#333"/><text x="442" y="510" text-anchor="middle">Linear attention</text>
+<path class="c" d="M320,505 H220 V588"/>
+<rect x="40" y="590" width="360" height="80" fill="#d9ecd0" stroke="#333"/><text x="220" y="618" text-anchor="middle" class="h">Temporal fusion (convex)</text><text x="220" y="645" text-anchor="middle">Z = Σ_t λ_t Z_t^deep, Σλ_t=1, λ≥0</text>
+<line x1="220" y1="670" x2="220" y2="698"/>
+<rect x="40" y="700" width="360" height="80" fill="#fde9c8" stroke="#333"/><text x="220" y="728" text-anchor="middle" class="h">LayerNorm + Linear (CTC)</text><text x="220" y="755" text-anchor="middle">logits O ∈ ℝ^(ℓ×|V|), blank φ</text>
+<line x1="220" y1="780" x2="220" y2="808"/>
+<text x="220" y="830" text-anchor="middle" class="h">Output: transcription</text>
+<rect x="470" y="600" width="500" height="290" fill="#fafafa" stroke="#888" stroke-dasharray="4"/>
+<text x="720" y="625" text-anchor="middle" class="h">QK attention + channel gating</text>
+<text x="490" y="660">Q, K = LIF(proj(x)) (spiking)</text>
+<text x="490" y="690">A = Q ⊙ K (elementwise)</text>
+<text x="490" y="720">a = Softmax_W( Σ_c A / √d )</text>
+<text x="490" y="750">v̄ = Σ_w a_w · V_w (one vector)</text>
+<text x="490" y="780">→ projection → channel gate</text>
+<text x="490" y="820" font-style="italic">softmax over width weights values</text>
+<rect x="1000" y="600" width="580" height="290" fill="#fafafa" stroke="#888" stroke-dasharray="4"/>
+<text x="1290" y="625" text-anchor="middle" class="h">Spiking large-kernel block (LKBlock)</text>
+<text x="1020" y="660">input x</text>
+<text x="1020" y="690">branch: Conv → DWConv (large kernel) → SiLU</text>
+<text x="1020" y="720">gate: σ(x)</text>
+<text x="1020" y="750">y = σ(x) ⊙ branch</text>
+<text x="1020" y="780">→ Conv → LIF spiking neuron</text>
+<text x="1020" y="820" font-style="italic">mid-range continuity along width</text>
+</svg>

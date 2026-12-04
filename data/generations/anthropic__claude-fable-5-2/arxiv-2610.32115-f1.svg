@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="712" viewBox="0 0 1600 712">
+<defs>
+<marker id="ak" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#222"/></marker>
+<marker id="ap" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#7b2fa8"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-weight:bold;font-size:18px}
+.b{font-weight:bold}
+.m{text-anchor:middle}
+.ln{stroke:#222;stroke-width:1.8;fill:none}
+.lp{stroke:#7b2fa8;stroke-width:1.8;fill:none}
+.panel{fill:#fafafa;stroke:#888;stroke-width:1.5}
+.box{fill:#e8f0fb;stroke:#2c5aa0;stroke-width:1.5}
+.pb{fill:#f3e6fa;stroke:#7b2fa8;stroke-width:1.5}
+.ob{fill:#fff1dc;stroke:#c77a12;stroke-width:1.5}
+.gb{fill:#dff3df;stroke:#2e8b3a;stroke-width:1.5}
+.ib{fill:#eeeeee;stroke:#888;stroke-width:1.5;stroke-dasharray:5 4}
+</style>
+</defs>
+<rect width="1600" height="712" fill="#fff"/>
+<text x="800" y="34" class="m" style="font-size:21px;font-weight:bold">EDWARD-NMT architecture overview</text>
+
+<!-- LEFT PANEL -->
+<rect class="panel" x="20" y="56" width="280" height="636" rx="8"/>
+<text x="160" y="82" class="t m">Transformer block</text>
+<text x="160" y="106" class="m">8 encoder / 8 decoder layers</text>
+<text x="160" y="128" class="m">d<tspan dy="4" font-size="12">model</tspan><tspan dy="-4"> = 512, 8 heads</tspan></text>
+<rect class="ib" x="70" y="146" width="180" height="34" rx="5"/><text x="160" y="169" class="m">Input</text>
+<path class="ln" d="M160,180 V206" marker-end="url(#ak)"/>
+<rect class="box" x="70" y="206" width="180" height="34" rx="5"/><text x="160" y="229" class="m">RMSNorm</text>
+<path class="ln" d="M160,240 V266" marker-end="url(#ak)"/>
+<rect class="box" x="70" y="266" width="180" height="56" rx="5"/><text x="160" y="289" class="m">Multi-Head Attention</text><text x="160" y="311" class="m">RoPE, QK-norm</text>
+<path class="ln" d="M160,322 V338" marker-end="url(#ak)"/>
+<circle cx="160" cy="350" r="12" fill="#fff" stroke="#222" stroke-width="1.5"/><path class="ln" d="M152,350 H168 M160,342 V358"/>
+<path class="ln" d="M160,362 V388" marker-end="url(#ak)"/>
+<rect class="box" x="70" y="388" width="180" height="34" rx="5"/><text x="160" y="411" class="m">RMSNorm</text>
+<path class="ln" d="M160,422 V448" marker-end="url(#ak)"/>
+<rect class="ob" x="70" y="448" width="180" height="72" rx="5" stroke-width="2.5"/><text x="160" y="479" class="m b">Dynamic MoE layer</text><text x="160" y="502" class="m">replaces feed-forward</text>
+<path class="ln" d="M160,520 V536" marker-end="url(#ak)"/>
+<circle cx="160" cy="548" r="12" fill="#fff" stroke="#222" stroke-width="1.5"/><path class="ln" d="M152,548 H168 M160,540 V556"/>
+<path class="ln" d="M160,560 V580" marker-end="url(#ak)"/>
+<rect class="ib" x="70" y="580" width="180" height="34" rx="5"/><text x="160" y="603" class="m">Output</text>
+<path class="ln" d="M160,193 H45 V350 H148" marker-end="url(#ak)"/>
+<path class="ln" d="M160,374 H45 V548 H148" marker-end="url(#ak)"/>
+<text x="160" y="652" class="m">Pre-Norm (RMSNorm)</text>
+<path d="M250,484 H320" stroke="#c77a12" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+
+<!-- CENTER PANEL -->
+<rect class="panel" x="320" y="56" width="648" height="636" rx="8" stroke="#c77a12"/>
+<text x="644" y="82" class="t m">Dynamic MoE layer with Adaptive Sigmoid Router</text>
+
+<rect class="pb" x="340" y="120" width="150" height="56" rx="5"/>
+<text x="415" y="143" class="m">Direction emb.</text>
+<text x="415" y="165" class="m">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> (64-d)</tspan></text>
+
+<rect class="ib" x="380" y="356" width="80" height="44" rx="5" style="stroke-dasharray:none"/><text x="420" y="384" class="m b">Token x</text>
+
+<path class="ln" d="M420,356 V222 H530" marker-end="url(#ak)"/>
+<path class="lp" d="M490,148 H585 V200" marker-end="url(#ap)"/>
+<rect class="box" x="530" y="200" width="110" height="44" rx="5"/>
+<text x="585" y="227" class="m">[x ; e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4">]</tspan></text>
+<text x="585" y="264" class="m">concat</text>
+<text x="585" y="284" class="m">(router input only)</text>
+
+<rect x="672" y="96" width="284" height="196" rx="8" fill="#fff8ec" stroke="#c77a12" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="684" y="118" class="b">Adaptive Sigmoid Router</text>
+<path class="ln" d="M640,222 H680 M680,152 V248"/>
+<path class="ln" d="M680,152 H695" marker-end="url(#ak)"/>
+<path class="ln" d="M680,248 H695" marker-end="url(#ak)"/>
+<rect class="box" x="695" y="130" width="140" height="44" rx="5"/><text x="765" y="157" class="m">Score s (sigmoid)</text>
+<rect class="pb" x="695" y="220" width="140" height="56" rx="5"/><text x="765" y="243" class="m">Threshold τ</text><text x="765" y="265" class="m">(token-specific)</text>
+<path class="ln" d="M835,152 H860" marker-end="url(#ak)"/>
+<path class="ln" d="M835,248 H860" marker-end="url(#ak)"/>
+<rect class="ob" x="860" y="130" width="85" height="150" rx="5"/><text x="902" y="200" class="m b">Gate</text><text x="902" y="223" class="m">(s, τ)</text>
+<path class="ln" d="M902,280 V325" stroke-dasharray="5 4" marker-end="url(#ak)"/>
+<text x="892" y="314" text-anchor="end">selects active experts</text>
+
+<rect x="510" y="325" width="445" height="155" rx="8" fill="#fff" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="522" y="347" class="b">E = 4 routed Matryoshka experts</text>
+<path class="ln" d="M460,378 H900"/>
+<path class="ln" d="M585,378 V405" marker-end="url(#ak)"/>
+<path class="ln" d="M690,378 V405" marker-end="url(#ak)"/>
+<path class="ln" d="M795,378 V405" marker-end="url(#ak)"/>
+<path class="ln" d="M900,378 V405" marker-end="url(#ak)"/>
+<circle cx="585" cy="378" r="3" fill="#222"/><circle cx="690" cy="378" r="3" fill="#222"/><circle cx="795" cy="378" r="3" fill="#222"/>
+<rect class="gb" x="540" y="405" width="90" height="50" rx="5"/><text x="585" y="426" class="m b">E1</text><text x="585" y="446" class="m">active</text>
+<rect class="ib" x="645" y="405" width="90" height="50" rx="5"/><text x="690" y="426" class="m b">E2</text><text x="690" y="446" class="m">inactive</text>
+<rect class="gb" x="750" y="405" width="90" height="50" rx="5"/><text x="795" y="426" class="m b">E3</text><text x="795" y="446" class="m">active</text>
+<rect class="ib" x="855" y="405" width="90" height="50" rx="5"/><text x="900" y="426" class="m b">E4</text><text x="900" y="446" class="m">inactive</text>
+
+<path class="ln" d="M585,455 V520 H795"/>
+<path class="ln" d="M795,455 V586" marker-end="url(#ak)"/>
+<circle cx="795" cy="520" r="3" fill="#222"/>
+<text x="600" y="544">sum of active experts</text>
+
+<path class="ln" d="M420,400 V580 H470" marker-end="url(#ak)"/>
+<text x="428" y="510">plain x</text>
+<path class="lp" d="M355,176 V620 H470" marker-end="url(#ap)"/>
+<text x="362" y="642" fill="#7b2fa8">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> (FiLM)</tspan></text>
+<rect class="pb" x="470" y="560" width="200" height="80" rx="5"/>
+<text x="570" y="585" class="m b">DASE</text><text x="570" y="607" class="m">shared dense expert</text><text x="570" y="629" class="m">active for every token</text>
+<path class="ln" d="M670,600 H781" marker-end="url(#ak)"/>
+<circle cx="795" cy="600" r="14" fill="#fff" stroke="#222" stroke-width="1.5"/><path class="ln" d="M786,600 H804 M795,591 V609"/>
+<path class="ln" d="M809,600 H940" marker-end="url(#ak)"/>
+<text x="875" y="590" class="m b">Output y</text>
+
+<!-- TOP RIGHT -->
+<rect class="panel" x="985" y="56" width="595" height="294" rx="8"/>
+<text x="1282" y="82" class="t m">Matryoshka Expert (elastic SwiGLU)</text>
+<rect class="ib" x="1000" y="159" width="64" height="40" rx="5" style="stroke-dasharray:none"/><text x="1032" y="185" class="m b">x</text>
+<path class="ln" d="M1064,179 H1090" marker-end="url(#ak)"/>
+<rect class="gb" x="1090" y="100" width="350" height="158" rx="6" fill="#f4fbf4"/>
+<text x="1104" y="122">Shared parameter tensors, nested slices</text>
+<rect x="1105" y="136" width="30" height="20" fill="#1f6e2b"/><text x="1143" y="152">[:256]</text>
+<rect x="1105" y="166" width="60" height="20" fill="#3f9a4c"/><rect x="1105" y="166" width="30" height="20" fill="#1f6e2b"/><text x="1173" y="182">[:512]</text>
+<rect x="1105" y="196" width="120" height="20" fill="#7cc587"/><rect x="1105" y="196" width="60" height="20" fill="#3f9a4c"/><rect x="1105" y="196" width="30" height="20" fill="#1f6e2b"/><text x="1233" y="212">[:1024]</text>
+<rect x="1105" y="226" width="240" height="20" fill="#bfe6c4"/><rect x="1105" y="226" width="120" height="20" fill="#7cc587"/><rect x="1105" y="226" width="60" height="20" fill="#3f9a4c"/><rect x="1105" y="226" width="30" height="20" fill="#1f6e2b"/><text x="1353" y="242">[:2048]</text>
+<path class="ln" d="M1440,179 H1475" marker-end="url(#ak)"/>
+<rect class="ib" x="1475" y="159" width="90" height="40" rx="5" style="stroke-dasharray:none"/><text x="1520" y="185" class="m">output</text>
+<text x="1000" y="284">Elastic inner dimensions 𝒟 = {256, 512, 1024, 2048}</text>
+<text x="1000" y="308">Sample D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> ∈ 𝒟 each forward pass; truncate hidden</tspan></text>
+<text x="1000" y="332">activations to their first D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> components [:D</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4">]</tspan></text>
+
+<!-- BOTTOM RIGHT -->
+<rect class="panel" x="985" y="366" width="595" height="326" rx="8"/>
+<text x="1282" y="392" class="t m">Direction-Aware Shared Expert (DASE)</text>
+<rect class="ib" x="1000" y="450" width="60" height="40" rx="5" style="stroke-dasharray:none"/><text x="1030" y="476" class="m b">x</text>
+<path class="ln" d="M1060,470 H1090" marker-end="url(#ak)"/>
+<rect class="box" x="1090" y="440" width="140" height="60" rx="5"/><text x="1160" y="465" class="m">Shared dense</text><text x="1160" y="487" class="m">expert → h</text>
+<path class="ln" d="M1230,470 H1265" marker-end="url(#ak)"/>
+<rect class="pb" x="1265" y="440" width="160" height="60" rx="5"/><text x="1345" y="463" class="m b">FiLM</text>
+<text x="1345" y="487" class="m">γ<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> · h + β</tspan><tspan dy="4" font-size="12">dir</tspan></text>
+<path class="ln" d="M1425,470 H1450" marker-end="url(#ak)"/>
+<rect class="ob" x="1450" y="450" width="56" height="40" rx="5"/><text x="1478" y="476" class="m b">× α</text>
+<path class="ln" d="M1506,470 H1566" marker-end="url(#ak)"/>
+<text x="1478" y="522" class="m">0 &lt; α &lt; 1</text>
+<text x="1478" y="544" class="m">static damping</text>
+<text x="1000" y="540">active for every token,</text>
+<text x="1000" y="562">parallel to the router</text>
+<rect class="pb" x="1230" y="585" width="230" height="60" rx="5"/>
+<text x="1345" y="609" class="m">direction e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> selects</tspan></text>
+<text x="1345" y="632" class="m">γ<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4">, β</tspan><tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">M</tspan></text>
+<path class="lp" d="M1345,585 V500" marker-end="url(#ap)"/>
+</svg>

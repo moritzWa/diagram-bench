@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="955" viewBox="0 0 1600 955">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2a7a2a"/></marker>
+</defs>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-weight:bold;font-size:18px}
+.h{font-weight:bold;font-size:20px}
+.b{fill:#fff;stroke:#335;stroke-width:1.5}
+.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}
+.q{stroke:#2a7a2a;stroke-width:2;fill:none;stroke-dasharray:7 5;marker-end:url(#g)}
+</style>
+<rect width="1600" height="955" fill="#fff"/>
+<rect x="10" y="10" width="1580" height="600" rx="10" fill="#eef4fb" stroke="#4a6fa5" stroke-width="2"/>
+<text x="25" y="38" class="h">On-device processing (AWR1843 SoC) — slow-time phase at 20 Hz (frame rate)</text>
+<text x="25" y="62">HWA: range FFT · C674x DSP: phase, tracking, filtering, circular buffers, CNN inference · ARM Cortex-R4F: radar config, data flow, timing, host comm.</text>
+
+<rect x="25" y="80" width="230" height="150" class="b"/>
+<text x="35" y="104" class="t">Radar frame</text>
+<text x="35" y="128">48 chirps = 16 TDM MIMO</text>
+<text x="35" y="150">cycles × 3 Tx</text>
+<text x="35" y="174">1 chirp/frame (fixed Tx,</text>
+<text x="35" y="196">same TDM slot), 4 Rx,</text>
+<text x="35" y="218">256 IF samples</text>
+
+<rect x="280" y="80" width="330" height="150" class="b"/>
+<text x="290" y="104" class="t">Range FFT (HWA)</text>
+<text x="290" y="128">mean removal + Hann window w[n]</text>
+<text x="290" y="156">X<tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[k,m] = Σ</tspan><tspan dy="5" font-size="12">n</tspan><tspan dy="-5"> w[n] x</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[n,m]·</tspan></text>
+<text x="290" y="182">   exp(−j2πkn/N<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">)</tspan></text>
+<text x="290" y="212">per physical Rx channel</text>
+
+<rect x="635" y="80" width="430" height="150" class="b"/>
+<text x="645" y="104" class="t">Range-bin &amp; Rx channel selection</text>
+<text x="645" y="130">P[k,m] = Σ<tspan dy="5" font-size="12">q=1..4</tspan><tspan dy="-5"> |X</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[k,m]|</tspan><tspan dy="-7" font-size="12">2</tspan></text>
+<text x="645" y="154">manual range interval; max energy bin k*;</text>
+<text x="645" y="176">tracking: energy, position &amp; phase continuity</text>
+<text x="645" y="198">Rx q*: highest mean SNR (initial segment,</text>
+<text x="645" y="220">kept for whole recording)</text>
+
+<rect x="1090" y="80" width="485" height="150" class="b"/>
+<text x="1100" y="104" class="t">Phase extraction &amp; stabilization</text>
+<text x="1100" y="130">φ̃[m] = atan2(Im X<tspan dy="5" font-size="12">q*</tspan><tspan dy="-5">[k*,m], Re X</tspan><tspan dy="5" font-size="12">q*</tspan><tspan dy="-5">[k*,m])</tspan></text>
+<text x="1100" y="156">φ[m] = unwrap(φ̃[m])</text>
+<text x="1100" y="182">ΔR[m] = (λ/4π)(φ[m] − φ[m<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">])</tspan></text>
+<text x="1100" y="210">DC and slow drift removed</text>
+<path d="M255 155H278M610 155H633M1065 155H1088" class="l"/>
+
+<rect x="1090" y="250" width="485" height="60" fill="#fff6dc" stroke="#a07a10" stroke-width="1.5"/>
+<text x="1100" y="275" class="t">Chest displacement signal (shared)</text>
+<text x="1100" y="298">+ reference-free SQI ∈ [0,1] (no threshold) [8]</text>
+<path d="M1330 230V248" class="l"/>
+
+<path d="M1090 280H560V330" class="l"/>
+<path d="M560 280H130V330" class="l"/>
+<text x="130" y="272">HR path</text><text x="570" y="272">RR path</text>
+
+<rect x="25" y="330" width="250" height="115" class="b"/>
+<text x="35" y="354" class="t">HR window 10 s</text>
+<text x="35" y="378">200 samples @ 20 Hz</text>
+<text x="35" y="400">causal 4th-order Butterworth</text>
+<text x="35" y="422">BPF 0.7–3.5 Hz (biquad SOS)</text>
+<rect x="295" y="330" width="200" height="115" class="b"/>
+<text x="305" y="354" class="t">Normalization</text>
+<text x="305" y="382">z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">[i] = (s</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5">[i]−μ</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5">)</tspan></text>
+<text x="305" y="408">   / (σ<tspan dy="5" font-size="12">b</tspan><tspan dy="-5"> + ε)</tspan></text>
+<text x="305" y="432">per window</text>
+
+<rect x="455" y="460" width="250" height="125" class="b"/>
+<text x="465" y="484" class="t">RR window 30 s</text>
+<text x="465" y="508">causal 4th-order Butterworth</text>
+<text x="465" y="530">BPF 0.1–0.7 Hz (biquad SOS)</text>
+<text x="465" y="552">decimate ×4: 20 → 5 Hz</text>
+<text x="465" y="574">150 samples</text>
+<rect x="725" y="460" width="200" height="125" class="b"/>
+<text x="735" y="484" class="t">Normalization</text>
+<text x="735" y="512">z<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">[i] = (s</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5">[i]−μ</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5">)</tspan></text>
+<text x="735" y="538">   / (σ<tspan dy="5" font-size="12">b</tspan><tspan dy="-5"> + ε)</tspan></text>
+<text x="735" y="562">per window</text>
+<path d="M560 445V458" class="l"/>
+<path d="M275 388H293M705 522H723" class="l"/>
+
+<rect x="530" y="330" width="420" height="115" fill="#e5f0e5" stroke="#2a7a2a" stroke-width="1.5"/>
+<text x="540" y="354" class="t">Tiny 1D CNN — HR branch (INT8)</text>
+<text x="540" y="378">depthwise-separable conv, dilation 1,2,4,8</text>
+<text x="540" y="400">BN folded, ReLU, GAP · RF 67 samp ≈ 3.35 s</text>
+<text x="540" y="422">dequantize → inverse standardization</text>
+<rect x="960" y="460" width="420" height="125" fill="#e5f0e5" stroke="#2a7a2a" stroke-width="1.5"/>
+<text x="970" y="484" class="t">Tiny 1D CNN — RR branch (INT8)</text>
+<text x="970" y="508">same structure, weights not shared</text>
+<text x="970" y="530">RF 67 samples ≈ 13.4 s</text>
+<text x="970" y="552">dequantize → inverse standardization</text>
+<text x="970" y="574">SQI as additional input</text>
+<path d="M495 388H528M925 522H958" class="l"/>
+
+<rect x="1400" y="330" width="175" height="255" fill="#fde8e8" stroke="#a33" stroke-width="1.5"/>
+<text x="1410" y="354" class="t">Output packet</text>
+<text x="1410" y="376" class="t">every 1 s</text>
+<text x="1410" y="402">timestamp</text>
+<text x="1410" y="426">HR (beats/min)</text>
+<text x="1410" y="450">RR (breaths/min)</text>
+<text x="1410" y="474">SQI per estimate</text>
+<text x="1410" y="498">diagnostics</text>
+<text x="1410" y="526">1st HR after 10 s</text>
+<text x="1410" y="550">1st RR after 30 s</text>
+<text x="1410" y="574">sliding windows</text>
+<path d="M950 388H1398M1380 522H1398" class="l"/>
+<path d="M1575 300V315H1500V328" class="q"/>
+<text x="1335" y="325" fill="#2a7a2a">SQI bypass</text>
+
+<rect x="10" y="630" width="1580" height="315" rx="10" fill="#f4f4f4" stroke="#777" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="25" y="658" class="h">Offline model preparation (outside radar) and deployment</text>
+<rect x="25" y="675" width="300" height="150" class="b"/>
+<text x="35" y="699" class="t">Synchronized data</text>
+<text x="35" y="723">radar windows (acquisition mode)</text>
+<text x="35" y="747">HR labels: ECG R-R intervals</text>
+<text x="35" y="771">RR labels: respiration belt</text>
+<text x="35" y="795">targets standardized (train stats)</text>
+<rect x="345" y="675" width="330" height="150" class="b"/>
+<text x="355" y="699" class="t">Subject-independent 5-fold CV</text>
+<text x="355" y="723">train 18 / val 6 / test 6</text>
+<text x="355" y="747">participant-level split</text>
+<text x="355" y="771">before windowing</text>
+<rect x="695" y="675" width="300" height="150" class="b"/>
+<text x="705" y="699" class="t">FP training</text>
+<text x="705" y="723">Huber loss, δ = 1.0</text>
+<text x="705" y="747">Adam, lr 10<tspan dy="-7" font-size="12">−3</tspan><tspan dy="7">, batch 64</tspan></text>
+<text x="705" y="771">20 epochs, best val checkpoint</text>
+<rect x="1015" y="675" width="300" height="150" class="b"/>
+<text x="1025" y="699" class="t">Quantization-aware FT</text>
+<text x="1025" y="723">INT8 weights &amp; activations</text>
+<text x="1025" y="747">per-channel weights</text>
+<text x="1025" y="771">INT32 accumulation</text>
+<text x="1025" y="795">BN folding</text>
+<rect x="1335" y="675" width="240" height="150" fill="#e5f0e5" stroke="#2a7a2a" stroke-width="1.5"/>
+<text x="1345" y="699" class="t">Deploy to AWR1843</text>
+<text x="1345" y="723">INT8 weights in</text>
+<text x="1345" y="747">on-chip memory</text>
+<text x="1345" y="771">verified vs offline</text>
+<text x="1345" y="795">(rounding diffs only)</text>
+<path d="M325 750H343M675 750H693M995 750H1013M1315 750H1333" class="l"/>
+<path d="M1400 675V620H740V447" class="q"/>
+<path d="M1460 675V600H1170V587" class="q"/>
+<text x="760" y="616" fill="#2a7a2a">INT8 weights → both CNN branches</text>
+
+<rect x="25" y="850" width="600" height="80" fill="#fff" stroke="#555"/>
+<text x="35" y="876" class="t">Host computer (not part of estimation)</text>
+<text x="35" y="900">receives output packet only: visualization &amp; data logging</text>
+<text x="35" y="922">raw ADC / range / phase only in acquisition &amp; diagnostic modes</text>
+<path d="M1490 587V612H1590V940H625" class="l"/>
+<text x="1100" y="932">output packet → host</text>
+</svg>

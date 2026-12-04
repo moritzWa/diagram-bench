@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="616" viewBox="0 0 1600 616">
+<defs>
+<style>
+text{font:16px sans-serif;fill:#193342}.title{font-size:26px;font-weight:700}.head{font-size:20px;font-weight:700}.tag{font-weight:700;letter-spacing:1px}.eq{font:19px serif}.s{font-size:12px}.b{font-weight:700}.line{fill:none;stroke:#38566a;stroke-width:2;marker-end:url(#a)}.styleline{fill:none;stroke:#986323;stroke-width:2;marker-end:url(#g)}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#38566a"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#986323"/></marker>
+</defs>
+<rect width="1600" height="616" fill="white"/>
+<text x="24" y="35" class="title">Style-controllable trajectory planning</text>
+<text x="1575" y="33" text-anchor="end" fill="#536c79">Scene content → composable persona condition → feasible motion</text>
+<!-- Top stream -->
+<rect x="24" y="58" width="294" height="159" rx="10" fill="#ecf4f9" stroke="#a2bdcf"/>
+<text x="40" y="86" class="tag">PLANNING INPUT</text>
+<text x="40" y="116">Multi-view images I → visual tokens</text>
+<text x="40" y="145">Ego state e + navigation command g</text>
+<text x="40" y="168">→ text tokens</text>
+<text x="40" y="197">Language instructions</text>
+<path class="line" d="M318 138H347"/>
+<rect x="350" y="58" width="284" height="159" rx="10" fill="#e1eef6" stroke="#91b1c6"/>
+<text x="366" y="86" class="tag">SHARED VLA BACKBONE</text>
+<text x="366" y="118" class="head">Qwen2.5-VL-3B</text>
+<text x="366" y="148">Frozen pretrained VL encoder</text>
+<text x="366" y="175">DiT jointly encodes scene</text><text x="366" y="197">and command</text>
+<path class="line" d="M634 138H663"/>
+<rect x="666" y="86" width="242" height="104" rx="10" fill="#e1eef6" stroke="#91b1c6"/>
+<text x="682" y="116" class="head">Base content tokens</text>
+<text x="682" y="148" class="eq">h<tspan class="s" dy="5">0</tspan><tspan dy="-5">(x) = f</tspan><tspan class="s" dy="5">θ₀</tspan><tspan dy="-5">(x) ∈ ℝ</tspan><tspan class="s" dy="-7">L×d</tspan></text>
+<g fill="#679ab9"><rect x="683" y="164" width="25" height="10"/><rect x="713" y="164" width="25" height="10"/><rect x="743" y="164" width="25" height="10"/><rect x="773" y="164" width="25" height="10"/><rect x="803" y="164" width="25" height="10"/><rect x="833" y="164" width="25" height="10"/></g>
+<!-- Style branch -->
+<rect x="24" y="250" width="884" height="199" rx="10" fill="#fff7e9" stroke="#cfb483"/>
+<text x="40" y="279" class="tag">OFFLINE PERSONA DISTILLATION</text>
+<path d="M317 298V434M610 298V434" stroke="#dbc9a6"/>
+<text x="40" y="310" class="b">Teacher policy pool</text>
+<text x="40" y="338">GTRS · Hydra-MDP · WoTe</text>
+<text x="40" y="363">TransFuser · GoalFlow</text>
+<text x="40" y="388">DiffusionDriveV2</text>
+<text x="40" y="423">Teacher trajectories supervise ΔW<tspan class="s" dy="4">p</tspan></text>
+<text x="335" y="310" class="b">One LoRA adapter per persona</text>
+<text x="335" y="338">Same frozen VLA and decoder;</text>
+<text x="335" y="362">learn only the update ΔW<tspan class="s" dy="4">p</tspan><tspan dy="-4">.</tspan></text>
+<text x="335" y="395" class="eq">h<tspan class="s" dy="5">p</tspan><tspan dy="-5">(x) = f</tspan><tspan class="s" dy="5">θ₀ + ΔWₚ</tspan><tspan dy="-5">(x)</tspan></text>
+<text x="335" y="424" class="eq">Δh<tspan class="s" dy="5">p</tspan><tspan dy="-5"> = h</tspan><tspan class="s" dy="5">p</tspan><tspan dy="-5">(x) − h</tspan><tspan class="s" dy="5">0</tspan><tspan dy="-5">(x)</tspan></text>
+<path class="line" d="M491 217V247"/>
+<path class="line" d="M723 190V231H563V247"/>
+<text x="628" y="280" class="tag">SCALE &amp; COMPOSE</text>
+<text x="628" y="310" class="eq">ΔW = Σ<tspan class="s" dy="5">p</tspan><tspan dy="-5"> β</tspan><tspan class="s" dy="5">p</tspan><tspan dy="-5"> ΔW</tspan><tspan class="s" dy="5">p</tspan><tspan dy="-5"> ,  Σ</tspan><tspan class="s" dy="5">p</tspan><tspan dy="-5"> β</tspan><tspan class="s" dy="5">p</tspan><tspan dy="-5"> = 1</tspan></text>
+<text x="628" y="341" class="eq">s = α [ f<tspan class="s" dy="5">θ₀ + ΔW</tspan><tspan dy="-5">(x) − h</tspan><tspan class="s" dy="5">0</tspan><tspan dy="-5">(x) ]</tspan></text>
+<text x="628" y="371" class="eq">c = h<tspan class="s" dy="5">0</tspan><tspan dy="-5">(x) + s</tspan></text>
+<text x="628" y="400">β blends teachers; α sets strength.</text>
+<text x="628" y="424">α = 0: base · α = 1: full style</text>
+<!-- Decoder -->
+<rect x="948" y="58" width="290" height="391" rx="10" fill="#edf6f4" stroke="#96bbb3"/>
+<text x="965" y="86" class="tag">FLOW-MATCHING DECODER</text>
+<rect x="965" y="110" width="255" height="56" rx="7" fill="white" stroke="#91afa9"/>
+<text x="1092" y="144" text-anchor="middle" class="head">Cross-attention</text>
+<path class="line" d="M908 138H962"/>
+<text x="965" y="195" class="b">DiT / AdaLN head</text>
+<text x="965" y="223">16 independent noise samples</text>
+<text x="965" y="251" class="eq">z<tspan class="s" dy="5">0</tspan><tspan dy="-5"> ∼ 𝒩(0, I)</tspan></text>
+<text x="965" y="279">100 Euler steps per sample</text>
+<text x="965" y="308" class="eq">ż<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = v</tspan><tspan class="s" dy="5">φ</tspan><tspan dy="-5">(z</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">, t; c)</tspan></text>
+<rect x="965" y="326" width="78" height="42" rx="6" fill="#fff5de" stroke="#cfb483"/>
+<text x="1004" y="353" text-anchor="middle" class="b">MLP</text>
+<path class="styleline" d="M908 347H962M1043 347H1064"/>
+<rect x="1067" y="326" width="153" height="42" rx="6" fill="#fff5de" stroke="#cfb483"/>
+<text x="1143" y="353" text-anchor="middle">Scale and shift</text>
+<path class="styleline" d="M1143 368V387"/>
+<rect x="965" y="390" width="255" height="42" rx="6" fill="white" stroke="#91afa9"/>
+<text x="1092" y="417" text-anchor="middle">Modulated normalization</text>
+<!-- Rollout -->
+<rect x="1272" y="58" width="304" height="391" rx="10" fill="#f2f3f8" stroke="#b6bbce"/>
+<text x="1288" y="86" class="tag">CONSTRAINED ROLLOUT</text>
+<path class="line" d="M1238 138H1269"/>
+<text x="1288" y="120" class="b">Unnormalize sampled controls</text>
+<text x="1288" y="149" class="eq">u<tspan class="s" dy="5">k</tspan><tspan dy="-5"> = (a</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5">, ω</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5">),   z ∈ ℝ</tspan><tspan class="s" dy="-7">T×2</tspan></text>
+<text x="1288" y="179">Clip acceleration to ±5 m/s<tspan class="s" dy="-6">2</tspan></text>
+<text x="1288" y="203">and yaw rate to ±1 rad/s.</text>
+<text x="1288" y="236" class="b">Unicycle motion model</text>
+<text x="1288" y="263">Start at origin, zero heading,</text>
+<text x="1288" y="286">current ego speed; cap at 25 m/s.</text>
+<path d="M1297 398Q1374 382 1437 316M1297 398Q1383 389 1485 337M1297 398Q1412 402 1526 377M1297 398Q1403 375 1457 325M1297 398Q1416 390 1504 353" stroke="#7588a8" fill="none" stroke-width="2.3"/>
+<circle cx="1297" cy="398" r="5" fill="#384e70"/>
+<text x="1288" y="431" class="b">16 feasible candidate trajectories</text>
+<!-- Bottom training and selection -->
+<rect x="24" y="474" width="884" height="121" rx="10" fill="#f6f8f8" stroke="#becacc"/>
+<text x="40" y="502" class="tag">TRAINING TARGET</text>
+<text x="40" y="530">Human trajectories for base training;</text><text x="40" y="553">teacher trajectories for distillation.</text>
+<text x="40" y="578">Invert unicycle → standardized controls z<tspan class="s" dy="4">1</tspan><tspan dy="-4">.</tspan></text>
+<path d="M424 490V580" stroke="#c3cccf"/>
+<text x="444" y="502" class="tag">RECTIFIED-FLOW OBJECTIVE</text>
+<text x="444" y="530" class="eq">z<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = (1 − t)z</tspan><tspan class="s" dy="5">0</tspan><tspan dy="-5"> + tz</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5"> ;   target velocity: z</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5"> − z</tspan><tspan class="s" dy="5">0</tspan></text>
+<text x="444" y="555">Regress velocity with a clean-control jerk penalty:</text>
+<text x="444" y="578">weight λ<tspan class="s" dy="4">j</tspan><tspan dy="-4"> = 0.01, weighted by t for t &gt; 0.5.</tspan></text>
+<path class="line" d="M1424 449V470"/>
+<rect x="1272" y="474" width="304" height="121" rx="10" fill="#f2f3f8" stroke="#b6bbce"/>
+<text x="1288" y="502" class="tag">PDM SELECTOR</text>
+<text x="1288" y="530">Rank using scene, map and</text>
+<text x="1288" y="554">constant-velocity forecasts</text>
+<text x="1288" y="578">of surrounding agents.</text>
+<path class="line" d="M1272 535H1242"/>
+<rect x="948" y="474" width="290" height="121" rx="10" fill="#e2eff0" stroke="#89acaf"/>
+<text x="965" y="502" class="tag">SELECTED TRAJECTORY</text>
+<text x="965" y="539" class="eq">τ = ((x<tspan class="s" dy="5">k</tspan><tspan dy="-5">, y</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5">, ψ</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5">))</tspan><tspan class="s" dy="5">k = 1</tspan><tspan dy="-12" class="s">T</tspan></text>
+<text x="965" y="573">10 poses · Δt = 0.5 s</text>
+</svg>

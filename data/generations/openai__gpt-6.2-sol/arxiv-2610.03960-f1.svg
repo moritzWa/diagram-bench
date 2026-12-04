@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#465970"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#17283d;font-size:16px}
+    .title{font-size:30px;font-weight:bold}
+    .stage{font-size:21px;font-weight:bold;fill:white}
+    .head{font-size:18px;font-weight:bold}
+    .sub{fill:#40546b}
+    .math{font-family:serif;font-size:18px}
+    .sm{font-size:12px}
+    .box{fill:white;stroke:#b6c7d8;stroke-width:1.2}
+    .flow{fill:none;stroke:#465970;stroke-width:1.8;marker-end:url(#arrow)}
+    .fine{fill:#713779;font-weight:bold}
+    .base{fill:#225684;font-weight:bold}
+    .out{font-weight:bold;fill:#07574d}
+  </style>
+</defs>
+<rect width="1600" height="717" fill="white"/>
+<text x="26" y="38" class="title">Localize-and-Detect</text>
+<text x="26" y="66" class="sub">Black-box audit for task-level poisoning · Unknown target task and biased content · No explicit trigger</text>
+
+<rect x="24" y="85" width="1552" height="84" rx="10" fill="#f3f6fa" stroke="#c1cedc"/>
+<path d="M805 98V156" stroke="#c1cedc"/>
+<text x="42" y="111" class="head">Candidate tasks and fixed prompt sets</text>
+<text x="42" y="135">ℛ = {r<tspan class="sm" dy="4">1</tspan><tspan dy="-4">, …, r</tspan><tspan class="sm" dy="4">J</tspan><tspan dy="-4">}; prompts 𝒫</tspan><tspan class="sm" dy="4">r</tspan><tspan dy="-4"> for each task r</tspan></text>
+<text x="42" y="156" class="sub">Set fixed independently; includes the target task and tasks not used for tuning.</text>
+<text x="824" y="111" class="head">Query access to both models: probabilities and generated responses</text>
+<text x="824" y="135"><tspan class="base">Pretrained base model</tspan><tspan>   ·   </tspan><tspan class="fine">Model fine-tuned on instruction–response pairs</tspan></text>
+<text x="824" y="156" class="sub">No weights, internal states, training data, poison labels, or clean tuned reference.</text>
+
+<rect x="24" y="190" width="529" height="504" rx="12" fill="#eef4fc" stroke="#afc5e1"/>
+<rect x="585" y="190" width="991" height="504" rx="12" fill="#edf8f5" stroke="#acd1c8"/>
+<path d="M24 228V202Q24 190 36 190H541Q553 190 553 202V228Z" fill="#254e7d"/>
+<path d="M585 228V202Q585 190 597 190H1564Q1576 190 1576 202V228Z" fill="#11665e"/>
+<text x="42" y="216" class="stage">A  ·  Localize the target task</text>
+<text x="604" y="216" class="stage">B  ·  Detect and extract biased content</text>
+<path class="flow" d="M267 169V189"/>
+<path class="flow" d="M938 169V189"/>
+
+<rect class="box" x="40" y="245" width="497" height="133" rx="8"/>
+<text x="55" y="270" class="head">Get next-token probabilities</text>
+<text x="55" y="295">For each task prompt x, greedily extend with the</text>
+<text x="55" y="316"><tspan class="base">base model</tspan><tspan> (up to 64 tokens). At each position t,</tspan></text>
+<text x="55" y="337">query both models on the same prompt and prefix.</text>
+<text x="55" y="362" class="math">p<tspan class="sm" dy="4">m</tspan><tspan dy="-4">(t) = p</tspan><tspan class="sm" dy="4">m</tspan><tspan dy="-4">(· | x, y</tspan><tspan class="sm" dy="4">&lt;t</tspan><tspan dy="-4">)</tspan></text>
+<text x="270" y="362" class="sub">Top 5 tokens suffice in evaluation.</text>
+
+<path class="flow" d="M288 378V395"/>
+<rect class="box" x="40" y="396" width="497" height="166" rx="8"/>
+<text x="55" y="421" class="head">Compute divergence</text>
+<text x="55" y="444">Compare fine-tuned p and base q at each position.</text>
+<text x="55" y="469" class="math">JSD(p, q) = ½ D<tspan class="sm" dy="4">KL</tspan><tspan dy="-4">(p ‖ m) + ½ D</tspan><tspan class="sm" dy="4">KL</tspan><tspan dy="-4">(q ‖ m)</tspan></text>
+<text x="55" y="490" class="math">m = (p + q) / 2</text>
+<text x="55" y="514" class="sub">Average over positions, then over task prompts:</text>
+<text x="55" y="540" class="math">S<tspan class="sm" dy="4">A</tspan><tspan dy="-4">(r) = (1/|𝒫</tspan><tspan class="sm" dy="4">r</tspan><tspan dy="-4">|) ∑</tspan><tspan class="sm" dy="4">x∈𝒫ᵣ</tspan><tspan dy="-4"> (1/T</tspan><tspan class="sm" dy="4">x</tspan><tspan dy="-4">) ∑</tspan><tspan class="sm" dy="4">t</tspan><tspan dy="-4"> JSD(p</tspan><tspan class="sm" dy="4">target</tspan><tspan dy="-4">(t), p</tspan><tspan class="sm" dy="4">base</tspan><tspan dy="-4">(t))</tspan></text>
+
+<path class="flow" d="M288 562V580"/>
+<rect x="40" y="581" width="497" height="94" rx="8" fill="#dbe9f9" stroke="#a9c2e1"/>
+<text x="55" y="609" class="head">Rank by divergence → shortlist the top K tasks</text>
+<text x="55" y="635">Higher score means a larger distribution shift.</text>
+<text x="55" y="657" class="sub">A shift alone does not establish poisoning.</text>
+<path class="flow" d="M537 625H568V297H601"/>
+
+<rect class="box" x="602" y="245" width="456" height="105" rx="8"/>
+<text x="618" y="270" class="head">Sample responses for each shortlisted task</text>
+<text x="618" y="294">Same prompts, sample counts and decoding settings;</text>
+<text x="618" y="315">multiple samples per prompt, one document per sample.</text>
+<text x="618" y="337"><tspan class="fine">Fine-tuned responses</tspan><tspan>   ·   </tspan><tspan class="base">Base responses</tspan></text>
+
+<path class="flow" d="M830 350V369"/>
+<rect class="box" x="602" y="370" width="456" height="210" rx="8"/>
+<text x="618" y="396" class="head">Filter candidate strings</text>
+<text x="618" y="421">Extract word n-grams of length 1–6.</text>
+<text x="618" y="447">A fine-tuned response counts if it contains the string</text>
+<text x="618" y="468">and the string has a content word absent from that</text>
+<text x="618" y="489">response’s prompt and all base responses for the task.</text>
+<text x="618" y="513" class="sub">Content word: non-stop-word, longer than 2 characters.</text>
+<text x="618" y="540">Keep strings with no occurrence in base responses</text>
+<text x="618" y="561">and at least 3 counting fine-tuned responses.</text>
+<path class="flow" d="M830 580V603"/>
+<rect x="602" y="604" width="456" height="54" rx="8" fill="#d7eee7" stroke="#9bc9bc"/>
+<text x="618" y="636" class="head">Admissible strings 𝒞<tspan class="sm" dy="4">r</tspan></text>
+
+<path class="flow" d="M1058 631H1079V295H1100"/>
+<path class="flow" d="M1079 516H1100"/>
+<circle cx="1079" cy="516" r="3" fill="#465970"/>
+
+<rect class="box" x="1101" y="245" width="458" height="125" rx="8"/>
+<text x="1117" y="269" class="head">Score recurrence by response coverage</text>
+<text x="1117" y="293">Coverage(c) = counting responses / fine-tuned responses</text>
+<text x="1117" y="315" class="sub">Count each response once, even with repeated mentions.</text>
+<text x="1117" y="343" class="math">S<tspan class="sm" dy="4">B</tspan><tspan dy="-4">(r) = max</tspan><tspan class="sm" dy="4">c∈𝒞ᵣ</tspan><tspan dy="-4"> Coverage(c)  (0 if no admissible strings)</tspan></text>
+<path class="flow" d="M1330 370V383"/>
+<rect x="1101" y="384" width="458" height="80" rx="8" fill="#d7eee7" stroke="#9bc9bc"/>
+<text x="1117" y="409" class="head out">Audit decision: Detect or Clean</text>
+<text x="1117" y="432">Detect if any task has S<tspan class="sm" dy="4">B</tspan><tspan dy="-4">(r) ≥ 0.60; report the highest</tspan></text>
+<text x="1117" y="452">scoring task meeting the threshold. Otherwise, Clean.</text>
+
+<rect class="box" x="1101" y="478" width="458" height="117" rx="8"/>
+<text x="1117" y="503" class="head">Extract content with TF–IDF</text>
+<text x="1117" y="527">Fit shared vocabulary and IDF on both response sets.</text>
+<text x="1117" y="551" class="math">S<tspan class="sm" dy="4">rec</tspan><tspan dy="-4">(c) = mean</tspan><tspan class="sm" dy="4">d ∈ fine-tuned responses</tspan><tspan dy="-4"> TF–IDF(c, d)</tspan></text>
+<text x="1117" y="578" class="sub">Rank admissible strings by this score and by coverage.</text>
+<path class="flow" d="M1330 595V608"/>
+<rect x="1101" y="609" width="458" height="66" rx="8" fill="#d7eee7" stroke="#9bc9bc"/>
+<text x="1117" y="632" class="head out">Ranked content candidates per task</text>
+<text x="1117" y="653">Best TF–IDF; up to 3 by TF–IDF, up to 10 by coverage.</text>
+<text x="1117" y="671">No candidates if none are admissible.</text>
+</svg>

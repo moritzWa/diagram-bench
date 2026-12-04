@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#c0392b"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-weight:bold;font-size:18px}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.d{stroke:#c0392b;stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#r)}</style>
+<text x="800" y="30" text-anchor="middle" class="t" style="font-size:22px">OrderFusion+ structure</text>
+<rect x="20" y="60" width="250" height="150" rx="8" fill="#e3f0fb" stroke="#2c6fa8"/>
+<text x="30" y="85" class="t">(a) Buy orderbook input</text>
+<text x="30" y="112">X<tspan dy="-6" font-size="12">(buy)</tspan><tspan dy="6"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">T×P×F</tspan><tspan dy="6" font-size="12">o</tspan></text>
+<text x="30" y="138">price, traded volume,</text><text x="30" y="160">time pos., product pos.</text>
+<text x="30" y="190">P: target + neighbors</text>
+<rect x="20" y="250" width="250" height="150" rx="8" fill="#fdecea" stroke="#b03a2e"/>
+<text x="30" y="275" class="t">(b) Sell orderbook input</text>
+<text x="30" y="302">X<tspan dy="-6" font-size="12">(sell)</tspan><tspan dy="6"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">T×P×F</tspan><tspan dy="6" font-size="12">o</tspan></text>
+<text x="30" y="328">missing-value mask</text><text x="30" y="350">B<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6"> ∈ {0,1}</tspan><tspan dy="-6" font-size="12">T×P</tspan></text>
+<text x="30" y="380">(1 = observed, 0 = no trade)</text>
+<rect x="20" y="450" width="250" height="190" rx="8" fill="#eef7e8" stroke="#4a8a2a"/>
+<text x="30" y="475" class="t">(c) Calendar features</text>
+<text x="30" y="500">X<tspan dy="-6" font-size="12">c</tspan><tspan dy="6"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">F</tspan><tspan dy="6" font-size="12">c</tspan></text>
+<text x="30" y="524">q∈{0..95}, d∈{0..6}, m∈{0..11}</text>
+<text x="30" y="548">ψ(x,r)=[sin(2πx/r),cos(2πx/r)]</text>
+<text x="30" y="572">holiday indicator h</text>
+<text x="30" y="598">→ ℱ<tspan dy="4" font-size="12">dense</tspan><tspan dy="-4"> to dimension H</tspan></text>
+<rect x="320" y="60" width="200" height="70" rx="8" fill="#fff" stroke="#333"/><text x="420" y="88" text-anchor="middle">ℱ<tspan dy="4" font-size="12">conv</tspan><tspan dy="-4"> 1×1 (buy)</tspan></text><text x="420" y="112" text-anchor="middle">→ ℝ<tspan dy="-6" font-size="12">T×P×H</tspan></text>
+<rect x="320" y="290" width="200" height="70" rx="8" fill="#fff" stroke="#333"/><text x="420" y="318" text-anchor="middle">ℱ<tspan dy="4" font-size="12">conv</tspan><tspan dy="-4"> 1×1 (sell)</tspan></text><text x="420" y="342" text-anchor="middle">→ ℝ<tspan dy="-6" font-size="12">T×P×H</tspan></text>
+<path class="l" d="M270,110H318"/><path class="l" d="M270,320H318"/>
+<rect x="570" y="50" width="340" height="330" rx="10" fill="#f6f0fb" stroke="#6c3483"/>
+<text x="740" y="76" text-anchor="middle" class="t">(d) Buy–Sell Fusion (cross-attention)</text>
+<text x="585" y="104">Q from side s; K, V from side s̄</text>
+<text x="585" y="130">softmax(QKᵀ/√d + mask) V</text>
+<text x="585" y="156">masked keys → −∞; masked queries → 0</text>
+<rect x="590" y="172" width="300" height="56" fill="#fff" stroke="#999"/><text x="740" y="196" text-anchor="middle">buy query ← sell K,V</text><text x="740" y="218" text-anchor="middle">sell query ← buy K,V</text>
+<text x="585" y="256">Mask M<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6">:</tspan></text>
+<text x="585" y="280">pass 1: M = B<tspan dy="-6" font-size="12">(s)</tspan></text>
+<text x="585" y="304">pass 2: M = B<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6"> ⊙ D</tspan><tspan dy="-6" font-size="12">(s)</tspan></text>
+<text x="585" y="332">two passes share all weights</text>
+<text x="585" y="356">(no extra parameters)</text>
+<path class="l" d="M520,95H568"/><path class="l" d="M520,325H568"/>
+<rect x="960" y="110" width="290" height="200" rx="10" fill="#fef5e7" stroke="#b9770e"/>
+<text x="1105" y="136" text-anchor="middle" class="t">(f) Aggregation Layer</text>
+<text x="975" y="166">mask-normalized average:</text>
+<text x="975" y="192">Σ M·A / max(1, Σ M)</text>
+<text x="975" y="218">discarded positions do not</text><text x="975" y="240">contribute or alter scale</text>
+<text x="975" y="270">Z = [z<tspan dy="-6" font-size="12">buy</tspan><tspan dy="6">, z</tspan><tspan dy="-6" font-size="12">sell</tspan><tspan dy="6">, calendar emb.]</tspan></text>
+<path class="l" d="M910,210H958"/>
+<path class="l" d="M270,600H1105V312"/>
+<text x="700" y="590">calendar embedding</text>
+<rect x="560" y="420" width="660" height="330" rx="10" fill="#fdf2f2" stroke="#c0392b"/>
+<text x="890" y="446" text-anchor="middle" class="t">(e) Dynamic Mask Sampling Layer</text>
+<text x="575" y="474">π<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6"> = softmax(ℱ</tspan><tspan dy="4" font-size="12">dense</tspan><tspan dy="-4">(Z)), side-specific</tspan></text>
+<text x="575" y="498">train: sample D<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6">~π; inference: argmax</tspan></text>
+<text x="575" y="522">mask bank 𝒟 = 𝒲 × 𝒩, K = |𝒲||𝒩|</text>
+<text x="575" y="546">𝒲 = {15,30,60,120,180} min</text>
+<text x="575" y="570">𝒩 = {0,1,2,4,8,12} neighbors</text>
+<text x="575" y="600">rows: timesteps (latest on top);</text><text x="575" y="622">columns: products (target first)</text>
+<text x="575" y="652">D broadcast over hidden dim H</text>
+<g font-size="16">
+<g transform="translate(900,465)"><rect width="60" height="60" fill="#fff" stroke="#333"/><rect width="15" height="15" fill="#c0392b"/><text x="-10" y="82">15m,0n</text></g>
+<g transform="translate(1000,465)"><rect width="60" height="60" fill="#fff" stroke="#333"/><rect width="60" height="15" fill="#c0392b"/><text x="-12" y="82">15m,12n</text></g>
+<g transform="translate(1100,465)"><rect width="60" height="60" fill="#fff" stroke="#333"/><rect width="30" height="60" fill="#c0392b"/><text x="-14" y="82">180m,1n</text></g>
+<g transform="translate(900,590)"><rect width="60" height="60" fill="#c0392b" stroke="#333"/><text x="-18" y="82">180m,12n</text></g>
+<g transform="translate(1000,590)"><rect width="60" height="60" fill="#fff" stroke="#333"/><rect y="15" width="60" height="15" fill="#888"/><text x="-12" y="82">invalid ✗</text></g>
+<g transform="translate(1100,590)"><rect width="60" height="60" fill="#fff" stroke="#333"/><rect x="15" width="15" height="60" fill="#888"/><text x="-12" y="82">invalid ✗</text></g></g>
+<path class="d" d="M1200,312V418"/><text x="1210" y="370" fill="#c0392b">Z (pass 1)</text>
+<path class="d" d="M740,418V382"/><text x="750" y="405" fill="#c0392b">D<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6"> → pass 2</tspan></text>
+<rect x="1310" y="110" width="270" height="270" rx="10" fill="#e8f8f5" stroke="#148f77"/>
+<text x="1445" y="136" text-anchor="middle" class="t">(g) Head</text>
+<text x="1325" y="164">two side-specific ℱ<tspan dy="4" font-size="12">dense</tspan></text>
+<text x="1325" y="190">Ŷ<tspan dy="-6" font-size="12">(buy)</tspan><tspan dy="6">, Ŷ</tspan><tspan dy="-6" font-size="12">(sell)</tspan><tspan dy="6"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">L×Q</tspan></text>
+<text x="1325" y="216">𝒬 = {0.1, 0.5, 0.9}</text>
+<path d="M1330,350 L1380,320 L1430,330 L1480,290 L1560,300" stroke="#148f77" fill="none" stroke-width="2"/>
+<path d="M1330,365 L1380,345 L1430,350 L1480,325 L1560,335 M1330,320 L1380,290 L1430,300 L1480,255 L1560,262" stroke="#148f77" fill="none" stroke-dasharray="4 3"/>
+<text x="1325" y="245">price trajectory forecast</text>
+<path class="l" d="M1250,200H1308"/><text x="1255" y="190">Z (pass 2)</text>
+</svg>

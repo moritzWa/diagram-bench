@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1555" viewBox="0 0 1600 1555">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M0 0L8 4L0 8Z" fill="#293d55"/>
+    </marker>
+    <marker id="condArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8">
+      <path d="M0 0L8 4L0 8Z" fill="#a05417"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#182b42}
+      .title{font-size:37px;font-weight:700}
+      .heading{font-size:27px;font-weight:700}
+      .label{font-size:22px;font-weight:700}
+      .body{font-size:20px}
+      .small{font-size:18px}
+      .tag{font-size:17px;font-weight:700;letter-spacing:1px}
+      .center{text-anchor:middle}
+      .panel{fill:#fbfcfe;stroke:#c8d5e2;stroke-width:2}
+      .blue{fill:#eaf3fd;stroke:#577b9e;stroke-width:2}
+      .orange{fill:#fff1df;stroke:#a05417;stroke-width:2}
+      .green{fill:#e5f4f0;stroke:#347e71;stroke-width:2}
+      .neutral{fill:#fff;stroke:#73879c;stroke-width:2}
+      .line,.flow,.bus,.cond{fill:none;stroke:#293d55;stroke-width:2.5;stroke-linejoin:round}
+      .flow{marker-end:url(#arrow)}
+      .bus,.cond{stroke:#a05417}
+      .cond{marker-end:url(#condArrow)}
+      .warm{fill:#803d0d}
+      .teal{fill:#225c52}
+      .muted{fill:#435b73}
+    </style>
+  </defs>
+  <rect width="1600" height="1555" fill="#fff"/>
+  <text x="56" y="64" class="title">CAFi-TCN for cumulative deposited-height prediction</text>
+
+  <rect x="50" y="96" width="1500" height="564" rx="20" class="panel"/>
+  <text x="78" y="140" class="heading">(a) Overall model architecture</text>
+
+  <rect x="84" y="184" width="347" height="114" rx="12" class="blue"/>
+  <text x="106" y="214" class="label">Path-ordered spatial sequence</text>
+  <text x="106" y="243" class="body">Loc · PreLH · PreDH</text>
+  <text x="106" y="274" class="small muted">Position · prior height · prior increment</text>
+
+  <rect x="545" y="172" width="443" height="89" rx="12" class="orange"/>
+  <text x="766.5" y="205" class="label warm center">Static process conditions: N · CT · Dir</text>
+  <text x="766.5" y="235" class="small warm center">Layer number · cooling time · travel direction</text>
+  <path d="M766 261V297M146 297H1448" class="bus"/>
+  <text x="1040" y="281" class="small warm">Separate condition input to each layer</text>
+  <path d="M146 297V374M363 297V374M580 297V374M797 297V374M1014 297V374M1231 297V374M1448 297V374" class="bus"/>
+  <path d="M146 355V374M363 355V374M580 355V374M797 355V374M1014 355V374M1231 355V374M1448 355V374" class="cond"/>
+
+  <!-- White bridge separates the path input from the condition rail. -->
+  <path d="M108 298V373" fill="none" stroke="#fbfcfe" stroke-width="12"/>
+  <path d="M108 298V374" class="flow"/>
+  <text x="187" y="349" class="tag muted">SEVEN STACKED CONDITIONAL TCN LAYERS · DETAIL IN (b)</text>
+
+  <g class="blue">
+    <rect x="72" y="375" width="148" height="85" rx="10"/>
+    <rect x="289" y="375" width="148" height="85" rx="10"/>
+    <rect x="506" y="375" width="148" height="85" rx="10"/>
+    <rect x="723" y="375" width="148" height="85" rx="10"/>
+    <rect x="940" y="375" width="148" height="85" rx="10"/>
+    <rect x="1157" y="375" width="148" height="85" rx="10"/>
+    <rect x="1374" y="375" width="148" height="85" rx="10"/>
+  </g>
+  <g class="center label">
+    <text x="146" y="410">Layer 1</text><text x="363" y="410">Layer 2</text>
+    <text x="580" y="410">Layer 3</text><text x="797" y="410">Layer 4</text>
+    <text x="1014" y="410">Layer 5</text><text x="1231" y="410">Layer 6</text>
+    <text x="1448" y="410">Layer 7</text>
+  </g>
+  <g class="center small muted">
+    <text x="146" y="439">Dilation d</text><text x="363" y="439">2d</text>
+    <text x="580" y="439">4d</text><text x="797" y="439">8d</text>
+    <text x="1014" y="439">16d</text><text x="1231" y="439">32d</text>
+    <text x="1448" y="439">64d</text>
+  </g>
+  <path d="M220 417H287M437 417H504M654 417H721M871 417H938M1088 417H1155M1305 417H1372" class="flow"/>
+
+  <path d="M1448 460V511H188V559H346" class="flow"/>
+  <text x="816" y="498" class="small muted center">Backbone feature maps</text>
+  <path d="M277 559V618H717V580" class="flow"/>
+  <circle cx="277" cy="559" r="4.5" fill="#293d55"/>
+  <rect x="348" y="529" width="290" height="60" rx="10" class="green"/>
+  <text x="493" y="567" class="label teal center">Causal attention fusion (c)</text>
+  <path d="M638 559H695" class="flow"/>
+  <circle cx="717" cy="559" r="20" class="neutral"/>
+  <text x="717" y="568" class="heading center">+</text>
+  <path d="M737 559H801" class="flow"/>
+  <rect x="803" y="529" width="168" height="60" rx="10" class="blue"/>
+  <text x="887" y="567" class="label center">1×1 convolution</text>
+  <path d="M971 559H1036" class="flow"/>
+  <rect x="1038" y="529" width="447" height="60" rx="10" class="neutral"/>
+  <text x="1261.5" y="567" class="label center">Predicted current-layer cumulative height</text>
+  <text x="499" y="641" class="small muted center">Add attention output to its input feature maps</text>
+
+  <rect x="50" y="684" width="1500" height="411" rx="20" class="panel"/>
+  <text x="78" y="728" class="heading">(b) Conditional TCN module</text>
+  <text x="78" y="761" class="body muted">Same structure in all seven layers; dilation doubles from one layer to the next.</text>
+
+  <rect x="654" y="788" width="224" height="55" rx="10" class="orange"/>
+  <text x="766" y="823" class="label warm center">Conditions N · CT · Dir</text>
+  <path d="M878 815H929" class="cond"/>
+  <rect x="931" y="788" width="231" height="55" rx="10" class="orange"/>
+  <text x="1046.5" y="823" class="label warm center">Linear map</text>
+  <path d="M1047 843V906" class="cond"/>
+  <text x="1064" y="871" class="small warm">Channel-wise scale γ</text>
+  <text x="1064" y="894" class="small warm">and shift β</text>
+
+  <rect x="79" y="908" width="172" height="65" rx="10" class="neutral"/>
+  <text x="165" y="948" class="body center">Layer input</text>
+  <path d="M251 940H342" class="flow"/>
+  <rect x="344" y="908" width="221" height="65" rx="10" class="blue"/>
+  <text x="454.5" y="935" class="label center">Convolution 1</text>
+  <text x="454.5" y="959" class="small muted center">Layer dilation</text>
+  <path d="M565 940H624" class="flow"/>
+  <rect x="626" y="908" width="221" height="65" rx="10" class="blue"/>
+  <text x="736.5" y="935" class="label center">Convolution 2</text>
+  <text x="736.5" y="959" class="small muted center">Layer dilation</text>
+  <path d="M847 940H913" class="flow"/>
+  <rect x="915" y="908" width="263" height="65" rx="10" class="orange"/>
+  <text x="1046.5" y="935" class="label warm center">FiLM modulation</text>
+  <text x="1046.5" y="960" class="body warm center">γ × features + β</text>
+  <path d="M1178 940H1249" class="flow"/>
+  <circle cx="1271" cy="940" r="20" class="neutral"/>
+  <text x="1271" y="949" class="heading center">+</text>
+  <path d="M1291 940H1342" class="flow"/>
+  <rect x="1344" y="908" width="176" height="65" rx="10" class="neutral"/>
+  <text x="1432" y="948" class="body center">Layer output</text>
+
+  <path d="M291 940V1031H589" class="flow"/>
+  <circle cx="291" cy="940" r="4.5" fill="#293d55"/>
+  <rect x="591" y="1004" width="280" height="54" rx="10" class="blue"/>
+  <text x="731" y="1038" class="label center">Skip: 1×1 convolution</text>
+  <path d="M871 1031H1271V961" class="flow"/>
+
+  <rect x="50" y="1119" width="1500" height="387" rx="20" class="panel"/>
+  <text x="78" y="1163" class="heading">(c) Causal attention architecture</text>
+  <text x="78" y="1197" class="body muted">At each position, causal attention weights historical feature maps along the deposition path.</text>
+
+  <text x="111" y="1244" class="tag muted">INPUT FEATURE MAPS IN PATH ORDER</text>
+  <path d="M112 1257H715" class="flow"/>
+  <rect x="111" y="1284" width="181" height="63" rx="10" class="blue"/>
+  <text x="201.5" y="1310" class="body center">Earlier</text>
+  <text x="201.5" y="1333" class="small center">path positions</text>
+  <rect x="323" y="1284" width="181" height="63" rx="10" class="green"/>
+  <text x="413.5" y="1310" class="body center">Current</text>
+  <text x="413.5" y="1333" class="small center">path position</text>
+  <rect x="535" y="1284" width="181" height="63" rx="10" fill="#f1f4f7" stroke="#73879c" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="625.5" y="1310" class="body muted center">Later</text>
+  <text x="625.5" y="1333" class="small muted center">path positions</text>
+
+  <path d="M202 1347V1423H807" class="flow"/>
+  <path d="M414 1347V1372H807" class="flow"/>
+  <text x="611" y="1402" class="small muted center">Historical feature maps</text>
+  <text x="339" y="1470" class="small muted">Later positions are excluded by the causal constraint.</text>
+
+  <rect x="809" y="1328" width="350" height="124" rx="12" class="green"/>
+  <text x="984" y="1364" class="label teal center">Causal attention</text>
+  <text x="984" y="1395" class="body teal center">Weight preceding positions</text>
+  <text x="984" y="1423" class="body teal center">for the current position</text>
+  <path d="M1159 1390H1219" class="flow"/>
+  <rect x="1221" y="1349" width="278" height="82" rx="10" class="neutral"/>
+  <text x="1360" y="1383" class="label center">Attention output</text>
+  <text x="1360" y="1411" class="small muted center">To residual addition in (a)</text>
+</svg>

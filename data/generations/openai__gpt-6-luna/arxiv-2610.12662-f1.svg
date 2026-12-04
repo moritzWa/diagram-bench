@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#425466"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2868a8"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#287a58"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #182534; }
+      .title { font-size: 28px; font-weight: 700; }
+      .section { font-size: 21px; font-weight: 700; }
+      .head { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .mono { font-family: monospace; font-size: 16px; }
+      .box { stroke-width: 2; rx: 12; }
+      .flow { fill: none; stroke: #425466; stroke-width: 2.5; marker-end: url(#arrow); }
+      .data { fill: none; stroke: #2868a8; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .success { fill: none; stroke: #287a58; stroke-width: 2.8; marker-end: url(#greenArrow); }
+      .return { fill: none; stroke: #b05d32; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="900" fill="#ffffff"/>
+  <text x="800" y="42" text-anchor="middle" class="title">LAFT | LLM-Assisted Fortran Translation workflow</text>
+
+  <!-- Deterministic front end -->
+  <rect x="35" y="83" width="360" height="727" rx="16" fill="#f1f6fa" stroke="#6d8ba5" stroke-width="2"/>
+  <text x="215" y="117" text-anchor="middle" class="section">Deterministic front end</text>
+  <rect x="61" y="143" width="308" height="69" rx="10" fill="#ffffff" stroke="#8aa3b7" stroke-width="2"/>
+  <text x="215" y="170" text-anchor="middle" class="head">Fortran source</text>
+  <text x="215" y="194" text-anchor="middle" class="body">procedures and modules</text>
+  <path d="M215 212 V235" class="flow"/>
+  <rect x="61" y="237" width="308" height="150" rx="10" fill="#ffffff" stroke="#8aa3b7" stroke-width="2"/>
+  <text x="215" y="264" text-anchor="middle" class="head">Tree-sitter parse + metadata</text>
+  <text x="79" y="291" class="body">• Procedure boundaries and source slices</text>
+  <text x="79" y="316" class="body">• Typed signatures: type, rank, dimensions, intent</text>
+  <text x="79" y="341" class="body">• Control flow, modules, USE dependencies</text>
+  <text x="79" y="366" class="body">• Module variables; preserve OpenMP directives</text>
+  <path d="M215 387 V406" class="flow"/>
+  <rect x="61" y="408" width="308" height="73" rx="10" fill="#ffffff" stroke="#8aa3b7" stroke-width="2"/>
+  <text x="215" y="435" text-anchor="middle" class="head">Dependency analysis</text>
+  <text x="215" y="461" text-anchor="middle" class="body">module graph • cycles • dependency levels</text>
+  <path d="M215 481 V500" class="flow"/>
+  <rect x="61" y="502" width="308" height="145" rx="10" fill="#e7f1fb" stroke="#4c83b4" stroke-width="2"/>
+  <text x="215" y="530" text-anchor="middle" class="head">Generated bridge + metadata</text>
+  <text x="79" y="557" class="body">Deterministic interface; no host transpose</text>
+  <text x="79" y="582" class="body">Inside JIT: reverse axes for rank ≥ 2;</text>
+  <text x="79" y="607" class="body">transpose outputs back; 1-D/scalars pass through</text>
+  <text x="79" y="632" class="body">Fortran-facing NumPy arrays; batched device_get</text>
+  <path d="M215 647 V667" class="flow"/>
+  <rect x="61" y="669" width="308" height="112" rx="10" fill="#ffffff" stroke="#8aa3b7" stroke-width="2"/>
+  <text x="215" y="697" text-anchor="middle" class="head">Independent bridge validation</text>
+  <text x="79" y="724" class="body">Layout round trip • shapes • contiguity</text>
+  <text x="79" y="749" class="body">Status and module state • compare to direct kernel</text>
+  <text x="79" y="772" class="body">Checks bridge vs JAX kernel (not Fortran equivalence)</text>
+
+  <!-- Data handoff -->
+  <path d="M369 554 H425" class="data"/>
+  <text x="397" y="538" text-anchor="middle" class="body" fill="#2868a8">bridge + metadata</text>
+
+  <!-- Translation workflow -->
+  <rect x="425" y="83" width="655" height="727" rx="16" fill="#f7f5fc" stroke="#8477ad" stroke-width="2"/>
+  <text x="752" y="117" text-anchor="middle" class="section">LLM-driven workflow • Translation Agent (TA)</text>
+  <rect x="454" y="143" width="597" height="63" rx="10" fill="#ffffff" stroke="#a59ac3" stroke-width="2"/>
+  <text x="752" y="170" text-anchor="middle" class="head">Procedure-level translation</text>
+  <text x="752" y="194" text-anchor="middle" class="body">Array procedures: four cumulative passes • scalar-only procedures: one plain-Python pass</text>
+  <rect x="454" y="225" width="137" height="105" rx="10" fill="#eeeaf8" stroke="#8b7db8" stroke-width="2"/>
+  <text x="522" y="253" text-anchor="middle" class="head">1 · Draft</text>
+  <text x="522" y="280" text-anchor="middle" class="body">initial JAX</text>
+  <text x="522" y="304" text-anchor="middle" class="body">translation</text>
+  <path d="M591 277 H610" class="flow"/>
+  <rect x="612" y="225" width="137" height="105" rx="10" fill="#eeeaf8" stroke="#8b7db8" stroke-width="2"/>
+  <text x="680" y="253" text-anchor="middle" class="head">2 · JIT safety</text>
+  <text x="680" y="280" text-anchor="middle" class="body">checks for</text>
+  <text x="680" y="304" text-anchor="middle" class="body">JIT compatibility</text>
+  <path d="M749 277 H768" class="flow"/>
+  <rect x="770" y="225" width="137" height="105" rx="10" fill="#eeeaf8" stroke="#8b7db8" stroke-width="2"/>
+  <text x="838" y="253" text-anchor="middle" class="head">3 · Vectorize</text>
+  <text x="838" y="280" text-anchor="middle" class="body">control flow +</text>
+  <text x="838" y="304" text-anchor="middle" class="body">XLA structure</text>
+  <path d="M907 277 H926" class="flow"/>
+  <rect x="928" y="225" width="123" height="105" rx="10" fill="#eeeaf8" stroke="#8b7db8" stroke-width="2"/>
+  <text x="989" y="253" text-anchor="middle" class="head">4 · Finalize</text>
+  <text x="989" y="280" text-anchor="middle" class="body">types, self-check</text>
+  <text x="989" y="304" text-anchor="middle" class="body">and docs</text>
+  <path d="M752 330 V352" class="flow"/>
+  <rect x="454" y="354" width="597" height="87" rx="10" fill="#ffffff" stroke="#8b7db8" stroke-width="2"/>
+  <text x="752" y="382" text-anchor="middle" class="head">Candidate JAX code + generated bridge</text>
+  <text x="752" y="410" text-anchor="middle" class="body">Policy-guided code generation; artifact-mediated workflow state</text>
+  <path d="M752 441 V463" class="flow"/>
+  <rect x="454" y="465" width="597" height="205" rx="12" fill="#fff9e9" stroke="#c39b45" stroke-width="2"/>
+  <text x="752" y="493" text-anchor="middle" class="head">Correctness validation ladder</text>
+  <rect x="472" y="510" width="128" height="66" rx="8" fill="#ffffff" stroke="#d1b56f" stroke-width="1.5"/>
+  <text x="536" y="537" text-anchor="middle" class="body">1 · Static lint</text>
+  <text x="536" y="560" text-anchor="middle" class="body">structure / policy</text>
+  <path d="M600 543 H613" class="flow"/>
+  <rect x="615" y="510" width="128" height="66" rx="8" fill="#ffffff" stroke="#d1b56f" stroke-width="1.5"/>
+  <text x="679" y="537" text-anchor="middle" class="body">2 · Runtime</text>
+  <text x="679" y="560" text-anchor="middle" class="body">JIT / finite outputs</text>
+  <path d="M743 543 H756" class="flow"/>
+  <rect x="758" y="510" width="128" height="66" rx="8" fill="#ffffff" stroke="#d1b56f" stroke-width="1.5"/>
+  <text x="822" y="537" text-anchor="middle" class="body">3 · Driver</text>
+  <text x="822" y="560" text-anchor="middle" class="body">end-to-end bridge</text>
+  <path d="M886 543 H899" class="flow"/>
+  <rect x="901" y="510" width="132" height="66" rx="8" fill="#ffffff" stroke="#d1b56f" stroke-width="1.5"/>
+  <text x="967" y="537" text-anchor="middle" class="body">4 · Numerical</text>
+  <text x="967" y="560" text-anchor="middle" class="body">vs Fortran reference</text>
+  <text x="752" y="608" text-anchor="middle" class="body">Final stage establishes scientific equivalence; shape and physics checks also apply.</text>
+  <text x="752" y="641" text-anchor="middle" class="body">Each gate writes a report; failure returns to shared LLM repair.</text>
+  <rect x="478" y="689" width="550" height="87" rx="10" fill="#eaf5ef" stroke="#559273" stroke-width="2"/>
+  <text x="753" y="717" text-anchor="middle" class="head">Validation succeeds</text>
+  <text x="753" y="744" text-anchor="middle" class="body">validated code snapshot → hand off to Profiling Agent</text>
+  <text x="753" y="768" text-anchor="middle" class="body">validation status recorded in workflow.state.json</text>
+  <path d="M752 670 V687" class="success"/>
+
+  <!-- Shared repair -->
+  <rect x="565" y="822" width="360" height="58" rx="11" fill="#fff0e8" stroke="#bd6b43" stroke-width="2"/>
+  <text x="745" y="847" text-anchor="middle" class="head">Shared LLM repair</text>
+  <text x="745" y="870" text-anchor="middle" class="body">edit final translated file • bounded repair loop (max 5)</text>
+  <path d="M454 566 H414 V851 H563" class="return"/>
+  <text x="428" y="808" class="body" fill="#a4532e">validation failure</text>
+
+  <!-- Profiling workflow -->
+  <rect x="1110" y="83" width="455" height="727" rx="16" fill="#f1f8f4" stroke="#6b9a7d" stroke-width="2"/>
+  <text x="1337" y="117" text-anchor="middle" class="section">Profiling Agent (PA)</text>
+  <rect x="1140" y="143" width="395" height="84" rx="10" fill="#ffffff" stroke="#85aa91" stroke-width="2"/>
+  <text x="1337" y="171" text-anchor="middle" class="head">Profile validated JAX on GPU / XLA</text>
+  <text x="1337" y="198" text-anchor="middle" class="body">1,000 and 250 columns × 56 vertical levels</text>
+  <text x="1337" y="220" text-anchor="middle" class="body">runtime traces + optimized HLO inspection</text>
+  <path d="M1337 227 V246" class="flow"/>
+  <rect x="1140" y="248" width="395" height="157" rx="10" fill="#ffffff" stroke="#85aa91" stroke-width="2"/>
+  <text x="1337" y="276" text-anchor="middle" class="head">Diagnose performance</text>
+  <text x="1161" y="304" class="body">Measure device / end-to-end time, dispatch, copies</text>
+  <text x="1161" y="330" class="body">Count fusion, scatter, gather, while instructions</text>
+  <text x="1161" y="356" class="body">Sequential columns: critical; scatter: high severity</text>
+  <text x="1161" y="382" class="body">Fused gather accepted; unfused gather advisory</text>
+  <path d="M1337 405 V424" class="flow"/>
+  <rect x="1140" y="426" width="395" height="91" rx="10" fill="#ffffff" stroke="#85aa91" stroke-width="2"/>
+  <text x="1337" y="454" text-anchor="middle" class="head">Profiling / feedback iteration</text>
+  <text x="1337" y="482" text-anchor="middle" class="body">profile → diagnose → repair → revalidate</text>
+  <text x="1337" y="507" text-anchor="middle" class="body">profile_state.json records history and findings</text>
+  <path d="M1337 517 V537" class="flow"/>
+  <rect x="1140" y="539" width="395" height="91" rx="10" fill="#ffffff" stroke="#85aa91" stroke-width="2"/>
+  <text x="1337" y="568" text-anchor="middle" class="head">Performance outcome</text>
+  <text x="1337" y="596" text-anchor="middle" class="body">Actionable issue? repair then full validation again</text>
+  <text x="1337" y="620" text-anchor="middle" class="body">No issue remains → profiling succeeds</text>
+  <path d="M1337 630 V649" class="success"/>
+  <rect x="1160" y="651" width="355" height="126" rx="11" fill="#e6f4eb" stroke="#41805c" stroke-width="2.5"/>
+  <text x="1337" y="681" text-anchor="middle" class="head">Final translated code released</text>
+  <text x="1337" y="710" text-anchor="middle" class="body">only after validation succeeds</text>
+  <text x="1337" y="736" text-anchor="middle" class="body">and profiling also succeeds</text>
+  <text x="1337" y="762" text-anchor="middle" class="body">profiling status recorded in profile_state.json</text>
+
+  <!-- Handoff validation to profiling -->
+  <path d="M1028 732 H1085 V185 H1138" class="success"/>
+  <text x="1089" y="473" class="body" fill="#287a58" transform="rotate(-90 1089 473)">validated code handoff</text>
+
+  <!-- profiling failure shared repair and mandatory revalidation -->
+  <path d="M1140 477 H1094 V851 H927" class="return"/>
+  <text x="1098" y="790" class="body" fill="#a4532e" transform="rotate(-90 1098 790)">profiling issue → shared repair</text>
+  <path d="M565 851 H420 V566 H452" class="return"/>
+  <text x="473" y="840" class="body" fill="#a4532e">every repair returns through validation</text>
+
+  <!-- State-file note -->
+  <rect x="1110" y="822" width="455" height="58" rx="10" fill="#f7f8fa" stroke="#9ba7b3" stroke-width="1.5"/>
+  <text x="1337" y="847" text-anchor="middle" class="body">Per-stage reports and durable workflow artifacts</text>
+  <text x="1337" y="870" text-anchor="middle" class="body">Validation state: workflow.state.json • Profile state: profile_state.json</text>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1154" viewBox="0 0 1600 1154">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#182f42;font-size:18px}.h{font-size:24px;font-weight:bold}.k{font-size:16px;font-weight:bold;letter-spacing:1.2px}.s{font-size:16px}.math{font-family:serif;font-size:23px;font-style:italic}.f{fill:#edf4fa;stroke:#829eb3}.t{fill:#e2f4ec;stroke:#63a68b}.panel{fill:#fafcfd;stroke:#c5d1da}.line{fill:none;stroke:#4a6577;stroke-width:2;marker-end:url(#a)}.bus{fill:none;stroke:#4a6577;stroke-width:2}.white{fill:white}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#4a6577"/></marker>
+<pattern id="clean" width="15" height="22" patternUnits="userSpaceOnUse"><rect width="12" height="22" rx="2" fill="#568ca4"/></pattern>
+<pattern id="noise" width="15" height="22" patternUnits="userSpaceOnUse"><rect width="12" height="22" rx="2" fill="#e8b56d"/><path d="M1 5l3 -2m2 8l4 -3m-8 10l3 -2" stroke="#946333" stroke-width="1.6"/></pattern>
+<g id="tokens"><rect width="59" height="20" fill="url(#clean)"/><rect x="70" width="59" height="20" fill="url(#noise)"/></g>
+</defs>
+<rect width="1600" height="1154" fill="white"/>
+<text x="40" y="48" class="k" fill="#387164">ACTS  /  MODEL ARCHITECTURE</text>
+<text x="38" y="98" font-size="41" font-weight="bold">Joint visuo-tactile world prediction</text>
+<text x="40" y="132">Five synchronized observation streams share a generator conditioned on bimanual actions.</text>
+<rect x="1212" y="62" width="24" height="20" rx="4" class="f"/><text x="1246" y="79">Frozen</text><rect x="1340" y="62" width="24" height="20" rx="4" class="t"/><text x="1374" y="79">Trainable</text>
+<!-- Observation interface -->
+<rect x="38" y="160" width="1000" height="386" rx="14" class="panel"/>
+<text x="60" y="196" class="h">01   Encode and tokenize observations</text>
+<text x="60" y="231" class="k">STREAM</text><text x="264" y="231" class="k">OFFLINE ENCODER</text><text x="535" y="231" class="k">LATENT PATCHES</text><text x="800" y="231" class="k">STREAM TOKENS</text>
+<text x="60" y="272">Scene RGB   V</text><text x="60" y="313">Left wrist   W<tspan dy="-7" font-size="12">L</tspan></text><text x="60" y="354">Right wrist   W<tspan dy="-7" font-size="12">R</tspan></text>
+<text x="60" y="413">Left GelSight   T<tspan dy="-7" font-size="12">L</tspan></text><text x="60" y="454">Right GelSight   T<tspan dy="-7" font-size="12">R</tspan></text>
+<path d="M202 263h16v83h-16m16 -41h34M202 405h16v41h-16m16 -21h34" class="bus"/>
+<rect x="252" y="250" width="212" height="112" rx="9" class="f"/><text x="271" y="292" font-weight="bold">Wan2.2 causal VAE</text><text x="271" y="323">Shared RGB encoder</text>
+<rect x="252" y="382" width="212" height="86" rx="9" class="f"/><text x="271" y="416" font-weight="bold">Adapted causal VAE</text><text x="271" y="445">Shared tactile encoder</text>
+<path d="M464 306h58M464 425h58" class="line"/>
+<rect x="526" y="250" width="194" height="112" rx="9" class="f"/><text x="545" y="286">Patchify → project</text><text x="545" y="328" class="math">P<tspan dy="6" font-size="15">V</tspan><tspan dy="-16" font-size="15">in</tspan></text><text x="594" y="328">RGB × 3</text>
+<rect x="526" y="382" width="194" height="86" rx="9" class="t"/><text x="545" y="414">Patchify → project</text><text x="545" y="447" class="math">P<tspan dy="6" font-size="15">T</tspan><tspan dy="-16" font-size="15">in</tspan></text><text x="594" y="447">Tactile × 2</text>
+<path d="M720 306h42m0 -42v82m-42 79h42m0 -20v41" class="bus"/>
+<path d="M762 264h43M762 305h43M762 346h43M762 405h43M762 446h43" class="line"/>
+<use href="#tokens" x="814" y="254"/><use href="#tokens" x="814" y="295"/><use href="#tokens" x="814" y="336"/><use href="#tokens" x="814" y="395"/><use href="#tokens" x="814" y="436"/>
+<text x="60" y="502" class="s">Encode history and future in temporal order; split latent blocks before tokenization.</text>
+<text x="60" y="527" class="s">Only future blocks are corrupted. Only their tokens receive noise-level embeddings.</text>
+<rect x="795" y="482" width="17" height="16" fill="url(#clean)"/><text x="820" y="497" class="s">Clean history</text>
+<rect x="795" y="510" width="17" height="16" fill="url(#noise)"/><text x="820" y="525" class="s">Noisy future target</text>
+<!-- Actions -->
+<rect x="1060" y="160" width="502" height="386" rx="14" class="panel"/>
+<text x="1084" y="196" class="h">02   Encode known actions</text>
+<text x="1084" y="235" font-weight="bold">Force-aware sensor actions  ·  L / R</text>
+<text x="1084" y="263">6-DoF sensor motion + normal-force change</text>
+<rect x="1084" y="279" width="454" height="45" rx="7" class="t"/><text x="1101" y="308">9D sensor projection, shared by both hands</text>
+<text x="1084" y="367" font-weight="bold">View-aligned actions  ·  L / R</text>
+<text x="1084" y="395">Sensor geometry in the scene view</text>
+<rect x="1084" y="411" width="454" height="45" rx="7" class="t"/><text x="1101" y="440">9D view projection, shared by both hands</text>
+<text x="1084" y="504" class="s">Four conditioning streams; actions are never predicted.</text>
+<path d="M549 546v33M1310 546v33" class="line"/>
+<!-- Sequence and backbone -->
+<rect x="38" y="582" width="1524" height="81" rx="11" fill="#eaf0f3" stroke="#adbec8"/>
+<text x="60" y="615" class="h">03   Pack one sequence</text><text x="60" y="644" class="s">Common 4,096-dimensional token space</text>
+<text x="433" y="618" font-weight="bold">Clean history  +  full action window  +  noisy future targets</text>
+<rect x="1073" y="599" width="461" height="47" rx="7" class="t"/><text x="1090" y="629">Add learned stream embeddings (9 × 4,096)</text>
+<path d="M795 663v25" class="line"/>
+<rect x="38" y="691" width="1524" height="168" rx="12" class="f"/>
+<text x="60" y="728" class="h">Cosmos3-Nano generator</text>
+<text x="60" y="759">Pretrained backbone • 36 transformer layers</text>
+<rect x="60" y="780" width="414" height="53" rx="7" class="t"/><text x="77" y="813">LoRA in every layer   ·   rank 16, α = 32</text>
+<path d="M499 713v124M1013 713v124" stroke="#afc3d0"/>
+<text x="525" y="728" font-weight="bold">MRoPE  /  time, height, width</text>
+<text x="525" y="758">Shared physical time axis: latent-block endpoints,</text><text x="525" y="785">sensor-transition endpoints and view-action frames.</text>
+<text x="525" y="822" class="s">Spatial coordinates are preserved within observations.</text>
+<text x="1037" y="728" font-weight="bold">Attention in every layer</text>
+<text x="1037" y="758">All action keys; observation keys only at the same</text><text x="1037" y="785">or earlier time. Same-time streams can interact.</text>
+<text x="1037" y="822" class="s">Prefix excludes later blocks and clean current targets.</text>
+<!-- Target readout -->
+<path d="M340 859v28" class="line"/>
+<rect x="38" y="890" width="646" height="222" rx="12" class="panel"/>
+<text x="60" y="925" class="h">04   Read out future target features only</text>
+<rect x="60" y="948" width="279" height="64" rx="8" class="f"/>
+<text x="77" y="987" class="math">P<tspan dy="6" font-size="15">V</tspan><tspan dy="-16" font-size="15">out</tspan></text><text x="143" y="986">Scene + both wrists</text>
+<rect x="355" y="948" width="306" height="64" rx="8" class="t"/>
+<text x="371" y="987" class="math">P<tspan dy="6" font-size="15">T</tspan><tspan dy="-16" font-size="15">out</tspan></text><text x="440" y="986">Both tactile streams</text>
+<text x="60" y="1052" font-weight="bold">Latent velocity predictions</text><text x="60" y="1083">Each projector maps back to its modality’s latent patch space.</text>
+<path d="M684 1003h30v-64h30M714 1003v60h30" class="bus"/>
+<path d="M733 939h18M733 1063h18" class="line"/>
+<rect x="755" y="890" width="807" height="94" rx="12" fill="#faf7f1" stroke="#cfc4aa"/>
+<text x="778" y="926" class="k">TRAINING</text><text x="904" y="925" font-weight="bold">Supervise future velocities in latent space</text>
+<text x="904" y="957">Compare with latent targets; no decoding.</text>
+<rect x="755" y="1001" width="807" height="111" rx="12" class="panel"/>
+<text x="778" y="1032" class="k">SAMPLING</text>
+<text x="778" y="1063">Update only</text><text x="778" y="1087">future latents</text>
+<path d="M902 1065h42" class="line"/>
+<rect x="948" y="1039" width="187" height="52" rx="7" class="f"/><text x="970" y="1072">Frozen decoders</text>
+<path d="M1135 1065h39" class="line"/>
+<text x="1188" y="1059" font-weight="bold">Synchronized predictions</text><text x="1188" y="1086">Scene, two wrists and two tactile views</text>
+</svg>

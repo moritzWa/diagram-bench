@@ -1,0 +1,48 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Enterobacteriaceae, as common clinical pathogens, pose a significant threat to global public health because of the infections they cause. Aminoglycoside antibiotics are critical for treating these infections; however, increasing antimicrobial resistance severely limits their clinical efficacy. This review provides a synthesis of the molecular mechanisms underlying aminoglycoside resistance in Enterobacteriaceae, including the roles of aminoglycoside-modifying enzymes, high-level resistance mediated by 16S rRNA methylation, alterations in bacterial membrane permeability, and heteroresistance. These resistance mechanisms are typically mediated by mobile genetic elements such as plasmids and integrons, facilitating rapid dissemination among bacterial strains. This review aims to provide a theoretical foundation for optimizing clinical antimicrobial strategies, developing novel therapeutic agents, and establishing effective surveillance frameworks.
+
+## Caption of the target figure
+
+Mechanism of the Cpx two-component system mediating bacterial heteroresistance to aminoglycosides.The CpxRA two-component system senses envelope integrity and periplasmic protein folding stress in bacteria. Aminoglycosides disrupt the outer membrane and enter the periplasm via outer membrane protein F (OmpF), disturbing protein synthesis, accumulating misfolded proteins and aggravating envelope damage. The transmembrane histidine kinase CpxA autophosphorylates upon sensing stress signals and transfers phosphate to the cognate response regulator CpxR. Phosphorylated CpxR forms homodimers and acts as a transcription factor with dual functions. CpxR directly represses ompF transcription, while H-NS independently downregulates OmpF expression via the micF antisense RNA pathway, decreasing porin production and reducing antibiotic influx.Meanwhile, it upregulates degP and spy The periplasmic protease DegP degrades toxic misfolded proteins, and the molecular chaperone Spy promotes protein refolding. Together they relieve cellular toxicity and maintain envelope homeostasis. This adaptive mechanism allows bacterial subpopulations to survive high antibiotic concentrations and develop heteroresistance.
+
+## S23: The CpxRA two-component system
+
+Aminoglycosides enter the periplasm via OmpF porins, impair protein synthesis, and cause misfolded protein accumulation, which activates the CpxRA system ( Raivio, 2005 ). Activated CpxR then represses ompF transcription ( Batchelor et al., 2005 ) (with H-NS ( Suzuki et al., 1996 )) and upregulates chaperones/proteases (Spy/DegP ). CpxRA activation can also reduce the proton motive force (PMF), diminishing the electrochemical gradient (Δψ) that drives aminoglycoside uptake across the inner membrane ( Choi et al., 2024 ; Choe et al., 2025 ). CRISPRi screening and transcriptomic analyses have shown that CpxR directly regulates genes involved in respiratory complexes, including NADH-quinone oxidoreductase and succinate dehydrogenase, leading to membrane depolarization under gentamicin exposure ( Tsviklist et al., 2021 ; Choe et al., 2025 ).These layered responses limit drug influx, alleviate proteotoxicity, and foster a subpopulation capable of surviving high aminoglycoside concentrations, thus contributing to heteroresistance ( Choi et al., 2024 ).This is supported by evidence that cpxR inactivation increases gentamicin susceptibility in E. coli and Salmonella ( Huang et al., 2016 ), whereas constitutive Cpx activation raises MICs ( Choi et al., 2024 ) ( Figure 2 ).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Antibiotic entry through OmpF is a closed loop: the stress it causes switches on CpxR, and CpxR then shuts off ompF, cutting further entry.
+- Phosphorylated CpxR dimer has two opposite outcomes: at ompF it blocks transcription and RNA polymerase is displaced, while at degP and spy it recruits RNA polymerase to switch them on.
+- H-NS acts together with the CpxR dimer at the ompF promoter to keep it off.
+- DegP and Spy are made in the cytoplasm but act in the periplasm, DegP cutting up misfolded membrane proteins and Spy refolding them.
+- Both the antibiotic and misfolded membrane proteins in the periplasm act on the sensor domain of CpxA, which phosphorylates using ATP and passes the phosphate to CpxR.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1234" viewBox="0 0 1600 1234">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1234 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

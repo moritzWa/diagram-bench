@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+</marker>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;fill:#111;font-size:16px}
+.h{font-size:16px;fill:#555;font-weight:bold}
+.t{font-size:24px;font-weight:bold}
+.s{font-size:16px;fill:#333}
+.ln{stroke:#333;stroke-width:2;fill:none;marker-end:url(#ah)}
+</style>
+</defs>
+<rect x="0" y="0" width="1600" height="782" fill="#ffffff"/>
+
+<text x="800" y="40" text-anchor="middle" class="t">OrderFusion+ architecture</text>
+<text x="800" y="68" text-anchor="middle" class="s">Feature dimension F_o: price, traded volume, time position, product position; F_c: calendar features</text>
+
+<text x="140" y="96" text-anchor="middle" class="h">Inputs</text>
+<text x="410" y="96" text-anchor="middle" class="h">Embedding</text>
+<text x="700" y="96" text-anchor="middle" class="h">Buy–sell fusion</text>
+<text x="985" y="96" text-anchor="middle" class="h">Aggregation and mask sampling</text>
+<text x="1235" y="96" text-anchor="middle" class="h">Mask bank</text>
+<text x="1480" y="96" text-anchor="middle" class="h">Head and output</text>
+
+<!-- Inputs -->
+<rect x="30" y="110" width="220" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="140" y="146" text-anchor="middle">Buy orderbook input</text>
+<text x="140" y="178" text-anchor="middle">X<tspan font-size="12" dy="4">buy</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan font-size="12" dy="-8">T×P×F</tspan><tspan font-size="11" dy="4">o</tspan></text>
+
+<rect x="30" y="230" width="220" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="140" y="266" text-anchor="middle">Sell orderbook input</text>
+<text x="140" y="298" text-anchor="middle">X<tspan font-size="12" dy="4">sell</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan font-size="12" dy="-8">T×P×F</tspan><tspan font-size="11" dy="4">o</tspan></text>
+
+<rect x="30" y="490" width="220" height="120" fill="#eefaf0" stroke="#2e7d32" stroke-width="2" rx="6"/>
+<text x="140" y="530" text-anchor="middle">Calendar features</text>
+<text x="140" y="562" text-anchor="middle">X<tspan font-size="12" dy="4">c</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan font-size="12" dy="-8">F</tspan><tspan font-size="11" dy="4">c</tspan></text>
+
+<!-- Embedding -->
+<rect x="290" y="110" width="240" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="410" y="146" text-anchor="middle">(b) Buy 2D conv</text>
+<text x="410" y="178" text-anchor="middle">1×1 kernel → ℝ<tspan font-size="12" dy="-8">T×P×H</tspan></text>
+
+<rect x="290" y="230" width="240" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="410" y="266" text-anchor="middle">(c) Sell 2D conv</text>
+<text x="410" y="298" text-anchor="middle">1×1 kernel → ℝ<tspan font-size="12" dy="-8">T×P×H</tspan></text>
+
+<rect x="290" y="490" width="240" height="120" fill="#eefaf0" stroke="#2e7d32" stroke-width="2" rx="6"/>
+<text x="410" y="518" text-anchor="middle">(a) Calendar embedding</text>
+<text x="410" y="544" text-anchor="middle">ψ(q,96), ψ(d,7), ψ(m,12)</text>
+<text x="410" y="570" text-anchor="middle">holiday indicator h</text>
+<text x="410" y="596" text-anchor="middle">dense → H</text>
+
+<!-- Fusion pass 1 -->
+<rect x="570" y="110" width="260" height="130" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="700" y="138" text-anchor="middle">(d) Buy–sell cross-attention</text>
+<text x="700" y="164" text-anchor="middle">buy: Q = buy; K,V = sell</text>
+<text x="700" y="190" text-anchor="middle">sell: Q = sell; K,V = buy</text>
+<text x="700" y="220" text-anchor="middle">pass 1 mask: B<tspan font-size="12" dy="4">(s)</tspan></text>
+
+<!-- Aggregation pass 1 -->
+<rect x="870" y="110" width="230" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="985" y="146" text-anchor="middle">(f) Aggregation</text>
+<text x="985" y="172" text-anchor="middle">mask-normalized average</text>
+
+<!-- Dynamic mask sampling -->
+<rect x="870" y="236" width="230" height="120" fill="#fff4e6" stroke="#c77700" stroke-width="2" rx="6"/>
+<text x="985" y="262" text-anchor="middle">(e) Dynamic mask sampling</text>
+<text x="985" y="288" text-anchor="middle">π<tspan font-size="12" dy="4">(s)</tspan><tspan dy="-4"> = dense(Z) over D</tspan></text>
+<text x="985" y="314" text-anchor="middle">train: D<tspan font-size="12" dy="4">(s)</tspan><tspan dy="-4"> ~ π</tspan><tspan font-size="12" dy="4">(s)</tspan></text>
+<text x="985" y="340" text-anchor="middle">test: argmax π<tspan font-size="12" dy="4">(s)</tspan></text>
+
+<!-- Fusion pass 2 -->
+<rect x="570" y="400" width="260" height="110" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="700" y="430" text-anchor="middle">(d) Recompute cross-attn</text>
+<text x="700" y="456" text-anchor="middle">pass 2 mask: sampled D<tspan font-size="12" dy="4">(s)</tspan></text>
+<text x="700" y="482" text-anchor="middle">same weights as pass 1</text>
+
+<!-- Aggregation pass 2 -->
+<rect x="870" y="400" width="230" height="90" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="985" y="436" text-anchor="middle">(f) Aggregation</text>
+<text x="985" y="462" text-anchor="middle">mask-normalized average</text>
+
+<!-- Mask bank -->
+<rect x="1130" y="110" width="210" height="200" fill="#fff4e6" stroke="#c77700" stroke-width="2" rx="6"/>
+<text x="1235" y="138" text-anchor="middle">Mask bank D</text>
+<text x="1235" y="166" text-anchor="middle">W = {15, 30, 60,</text>
+<text x="1235" y="188" text-anchor="middle">120, 180} min</text>
+<text x="1235" y="210" text-anchor="middle">N = {0, 1, 2, 4, 8, 12}</text>
+<text x="1235" y="232" text-anchor="middle">K = |W|·|N| = 30</text>
+<text x="1235" y="254" text-anchor="middle">D<tspan font-size="12" dy="4">k</tspan><tspan dy="-4"> ∈ {0,1}</tspan><tspan font-size="12" dy="-8">T×P</tspan></text>
+
+<!-- Concatenation -->
+<rect x="1130" y="400" width="210" height="170" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="1235" y="432" text-anchor="middle">Concatenation</text>
+<text x="1235" y="458" text-anchor="middle">buy + sell aggregates</text>
+<text x="1235" y="484" text-anchor="middle">+ calendar embedding</text>
+<text x="1235" y="530" text-anchor="middle">Z<tspan font-size="12" dy="4">i</tspan></text>
+
+<!-- Head -->
+<rect x="1380" y="380" width="200" height="80" fill="#f4f8fc" stroke="#2b5c8a" stroke-width="2" rx="6"/>
+<text x="1480" y="412" text-anchor="middle">(g) Head</text>
+<text x="1480" y="438" text-anchor="middle">two dense layers</text>
+
+<rect x="1380" y="500" width="200" height="110" fill="#f3eefc" stroke="#6a3fb5" stroke-width="2" rx="6"/>
+<text x="1480" y="528" text-anchor="middle">Ŷ<tspan font-size="12" dy="4">(s)</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan font-size="12" dy="-8">L×Q</tspan></text>
+<text x="1480" y="552" text-anchor="middle">Q = {0.1, 0.5, 0.9}</text>
+<text x="1480" y="578" text-anchor="middle">probabilistic buy–sell</text>
+<text x="1480" y="600" text-anchor="middle">price trajectories</text>
+
+<!-- Arrows -->
+<path class="ln" d="M250,155 H290"/>
+<path class="ln" d="M250,275 H290"/>
+<path class="ln" d="M530,155 H570"/>
+<path class="ln" d="M530,275 H700 V240"/>
+<path class="ln" d="M830,155 H870"/>
+<path class="ln" d="M985,200 V236"/>
+<path class="ln" d="M870,300 H700 V400"/>
+<path class="ln" d="M830,445 H870"/>
+<path class="ln" d="M1100,445 H1130"/>
+<path class="ln" d="M250,550 H290"/>
+<path class="ln" d="M530,550 H1130"/>
+<path class="ln" d="M1130,290 H1100"/>
+<path class="ln" d="M1340,420 H1380"/>
+<path class="ln" d="M1480,460 V500"/>
+
+<!-- Example masks -->
+<text x="30" y="632" class="s">Example dynamic masks (grids abbreviated to 5 rows × 4 columns; row 1 = latest timestep, column 1 = target product)</text>
+
+<g>
+<!-- (a) -->
+<rect x="40" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="60" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="80" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="100" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="40" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="60" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="80" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="100" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="40" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="60" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="80" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="100" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="40" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="60" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="80" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="100" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="40" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="60" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="80" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="100" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<text x="130" y="690">(a) 15 min,</text><text x="130" y="714">0 neighbors</text>
+</g>
+
+<g>
+<rect x="298" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="318" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="338" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="358" y="660" width="18" height="18" fill="#2b5c8a"/>
+<rect x="298" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="318" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="338" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="358" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="298" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="318" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="338" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="358" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="298" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="318" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="338" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="358" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="298" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="318" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="338" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="358" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<text x="388" y="690">(b) 15 min,</text><text x="388" y="714">12 neighbors</text>
+</g>
+
+<g>
+<rect x="556" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="576" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="596" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="616" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="556" y="680" width="18" height="18" fill="#2b5c8a"/><rect x="576" y="680" width="18" height="18" fill="#2b5c8a"/><rect x="596" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="616" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="556" y="700" width="18" height="18" fill="#2b5c8a"/><rect x="576" y="700" width="18" height="18" fill="#2b5c8a"/><rect x="596" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="616" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="556" y="720" width="18" height="18" fill="#2b5c8a"/><rect x="576" y="720" width="18" height="18" fill="#2b5c8a"/><rect x="596" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="616" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="556" y="740" width="18" height="18" fill="#2b5c8a"/><rect x="576" y="740" width="18" height="18" fill="#2b5c8a"/><rect x="596" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="616" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<text x="646" y="690">(c) 180 min,</text><text x="646" y="714">1 neighbor</text>
+</g>
+
+<g>
+<rect x="814" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="834" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="854" y="660" width="18" height="18" fill="#2b5c8a"/><rect x="874" y="660" width="18" height="18" fill="#2b5c8a"/>
+<rect x="814" y="680" width="18" height="18" fill="#2b5c8a"/><rect x="834" y="680" width="18" height="18" fill="#2b5c8a"/><rect x="854" y="680" width="18" height="18" fill="#2b5c8a"/><rect x="874" y="680" width="18" height="18" fill="#2b5c8a"/>
+<rect x="814" y="700" width="18" height="18" fill="#2b5c8a"/><rect x="834" y="700" width="18" height="18" fill="#2b5c8a"/><rect x="854" y="700" width="18" height="18" fill="#2b5c8a"/><rect x="874" y="700" width="18" height="18" fill="#2b5c8a"/>
+<rect x="814" y="720" width="18" height="18" fill="#2b5c8a"/><rect x="834" y="720" width="18" height="18" fill="#2b5c8a"/><rect x="854" y="720" width="18" height="18" fill="#2b5c8a"/><rect x="874" y="720" width="18" height="18" fill="#2b5c8a"/>
+<rect x="814" y="740" width="18" height="18" fill="#2b5c8a"/><rect x="834" y="740" width="18" height="18" fill="#2b5c8a"/><rect x="854" y="740" width="18" height="18" fill="#2b5c8a"/><rect x="874" y="740" width="18" height="18" fill="#2b5c8a"/>
+<text x="904" y="690">(d) 180 min,</text><text x="904" y="714">12 neighbors</text>
+</g>
+
+<g>
+<rect x="1072" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1092" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1112" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1132" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1072" y="680" width="18" height="18" fill="#c0392b"/><rect x="1092" y="680" width="18" height="18" fill="#c0392b"/><rect x="1112" y="680" width="18" height="18" fill="#c0392b"/><rect x="1132" y="680" width="18" height="18" fill="#c0392b"/>
+<rect x="1072" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1092" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1112" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1132" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1072" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1092" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1112" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1132" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1072" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1092" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1112" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1132" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<text x="1162" y="690">(e) invalid:</text><text x="1162" y="714">timestep</text>
+</g>
+
+<g>
+<rect x="1330" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1350" y="660" width="18" height="18" fill="#c0392b"/><rect x="1370" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1390" y="660" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1330" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1350" y="680" width="18" height="18" fill="#c0392b"/><rect x="1370" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1390" y="680" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1330" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1350" y="700" width="18" height="18" fill="#c0392b"/><rect x="1370" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1390" y="700" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1330" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1350" y="720" width="18" height="18" fill="#c0392b"/><rect x="1370" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1390" y="720" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<rect x="1330" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1350" y="740" width="18" height="18" fill="#c0392b"/><rect x="1370" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/><rect x="1390" y="740" width="18" height="18" fill="#eee" stroke="#bbb"/>
+<text x="1420" y="690">(f) invalid:</text><text x="1420" y="714">product</text>
+</g>
+</svg>

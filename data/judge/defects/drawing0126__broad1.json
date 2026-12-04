@@ -1,0 +1,639 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "Dual-path Encoding with Attention-enhanced Fusion (DAF)",
+        "bbox": [
+          326,
+          18,
+          674,
+          41
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "Input X\nH×W×C",
+        "bbox": [
+          29,
+          449,
+          65,
+          490
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "CNN branch (ResNet-50, ImageNet)",
+        "bbox": [
+          102,
+          60,
+          311,
+          84
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "CNN stage ×4: Conv → BN → ReLU\nFˡ ∈ ℝ^(H/2^l × W/2^l × C_l), l=1…4",
+        "bbox": [
+          125,
+          111,
+          288,
+          161
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "local texture, fine boundaries",
+        "bbox": [
+          142,
+          210,
+          271,
+          230
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "global context",
+        "bbox": [
+          175,
+          515,
+          238,
+          535
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "MaxViT branch",
+        "bbox": [
+          162,
+          534,
+          251,
+          555
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "MaxViT stage ×4 (window-grid attention)\nfˡ ∈ ℝ^(H/2^l × W/2^l × D_l), l=1…4",
+        "bbox": [
+          117,
+          583,
+          296,
+          637
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "One MaxViT stage",
+        "bbox": [
+          163,
+          689,
+          250,
+          709
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "Conv + Squeeze-Excitation",
+        "bbox": [
+          145,
+          729,
+          267,
+          747
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "Block (local window) Attention",
+        "bbox": [
+          140,
+          786,
+          273,
+          806
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "FFN (+ residual)",
+        "bbox": [
+          170,
+          839,
+          243,
+          858
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "Grid Attention",
+        "bbox": [
+          176,
+          893,
+          237,
+          910
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "FFN (+ residual)",
+        "bbox": [
+          170,
+          945,
+          243,
+          964
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "Merge Block (applied at each scale l = 1…4)",
+        "bbox": [
+          539,
+          81,
+          799,
+          105
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "1×1 Conv\nFˡ → C=512",
+        "bbox": [
+          382,
+          136,
+          437,
+          178
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "1×1 Conv\nfˡ → C=512",
+        "bbox": [
+          383,
+          553,
+          436,
+          596
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "Concat\n2C",
+        "bbox": [
+          481,
+          342,
+          513,
+          384
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "Coordinate Attention (input U = F_cat)",
+        "bbox": [
+          598,
+          129,
+          771,
+          151
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "Residual",
+        "bbox": [
+          562,
+          351,
+          601,
+          369
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "z_h(i,c)=(1/w)Σ_jU(i,j,c) [X-pool]\nz_w(j,c)=(1/h)Σ_iU(i,j,c) [Y-pool]",
+        "bbox": [
+          624,
+          165,
+          753,
+          217
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "f = δ([z_h; z_w] W_1) (concat, shared reduce)\n[f_h; f_w] = Split(f)\na_h=σ(f_h W_h), a_w=σ(f_w W_w)\nW_1: C→C/r; W_h, W_w: C/r→C",
+        "bbox": [
+          624,
+          226,
+          808,
+          333
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "U_out = U ⊙ Expand(a_h) ⊙ Expand(a_w)\n(weights × residual input)",
+        "bbox": [
+          624,
+          373,
+          791,
+          425
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "Conv Block",
+        "bbox": [
+          887,
+          171,
+          939,
+          189
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "Conv → BN → ReLU",
+        "bbox": [
+          865,
+          196,
+          960,
+          215
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "SENetV2 (input V)",
+        "bbox": [
+          713,
+          489,
+          800,
+          510
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "s(c)=(1/hw)Σ_{i,j}V(i,j,c) (global avg pool)\nsplit s into B subsets: h_i = δ(s_i W_i + b_i), i=1…B (FC + ReLU)\ne = σ([h_1;…;h_B] W_o + b_o) ∈ ℝ^C\nV_out = V ⊙ Expand(e) (channel recalibration)",
+        "bbox": [
+          549,
+          524,
+          811,
+          635
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "Fˡ_enh = SENetV2(ConvBlock(CoordAtt(F_cat))) — spatial → channel refinement",
+        "bbox": [
+          488,
+          686,
+          850,
+          713
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "Decoder levels (skip connections from Merge Blocks)",
+        "bbox": [
+          522,
+          749,
+          841,
+          774
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "F¹_enh\n→ decoder level 1",
+        "bbox": [
+          416,
+          798,
+          497,
+          847
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "F²_enh\n→ decoder level 2",
+        "bbox": [
+          559,
+          798,
+          641,
+          847
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "F³_enh\n→ decoder level 3",
+        "bbox": [
+          703,
+          798,
+          785,
+          847
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "F⁴_enh (deepest)\n→ BRA (bottleneck)",
+        "bbox": [
+          849,
+          798,
+          939,
+          847
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "shallow levels: local spatial detail for upsampling",
+        "bbox": [
+          420,
+          887,
+          636,
+          909
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "deepest: aggregated local–global representation",
+        "bbox": [
+          692,
+          887,
+          908,
+          909
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "Input X",
+        "target": "CNN stage ×4",
+        "bbox": [
+          81,
+          132,
+          119,
+          453
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "Input X",
+        "target": "MaxViT stage ×4",
+        "bbox": [
+          81,
+          450,
+          119,
+          625
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "CNN stage ×4",
+        "target": "upper 1×1 Conv",
+        "bbox": [
+          293,
+          132,
+          362,
+          151
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "MaxViT stage ×4",
+        "target": "lower 1×1 Conv",
+        "bbox": [
+          293,
+          563,
+          362,
+          617
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "upper 1×1 Conv",
+        "target": "Concat 2C",
+        "bbox": [
+          456,
+          154,
+          503,
+          327
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "lower 1×1 Conv",
+        "target": "Concat 2C",
+        "bbox": [
+          456,
+          395,
+          503,
+          575
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "Concat 2C",
+        "target": "Residual",
+        "bbox": [
+          518,
+          352,
+          547,
+          371
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "Residual",
+        "target": "pooling equations, at the Y-pool row",
+        "bbox": [
+          581,
+          194,
+          623,
+          338
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "Residual",
+        "target": "U_out expression",
+        "bbox": [
+          610,
+          368,
+          623,
+          388
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "Coordinate Attention panel",
+        "target": "Conv Block",
+        "bbox": [
+          831,
+          182,
+          850,
+          386
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "Conv Block",
+        "target": "SENetV2 panel",
+        "bbox": [
+          907,
+          225,
+          918,
+          480
+        ]
+      },
+      {
+        "id": "C12",
+        "source": "SENetV2 panel",
+        "target": "Decoder levels panel",
+        "bbox": [
+          751,
+          648,
+          762,
+          736
+        ]
+      },
+      {
+        "id": "C13",
+        "source": "Conv + Squeeze-Excitation",
+        "target": "Block (local window) Attention",
+        "bbox": [
+          205,
+          756,
+          207,
+          775
+        ]
+      },
+      {
+        "id": "C14",
+        "source": "Block (local window) Attention",
+        "target": "first FFN (+ residual)",
+        "bbox": [
+          205,
+          814,
+          207,
+          830
+        ]
+      },
+      {
+        "id": "C15",
+        "source": "first FFN (+ residual)",
+        "target": "Grid Attention",
+        "bbox": [
+          205,
+          864,
+          207,
+          881
+        ]
+      },
+      {
+        "id": "C16",
+        "source": "Grid Attention",
+        "target": "last FFN (+ residual)",
+        "bbox": [
+          201,
+          913,
+          212,
+          937
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": true,
+  "inventory_note": "Text grouping is least certain in the equation panels. The paired pooling formulas are grouped together, the subsequent attention transformations form another block, and the spaced-down output has its own block. The first three links in the stage inset are plain strokes; source and target there describe top-to-bottom order, not visible heads.",
+  "defects": [
+    {
+      "id": "D1",
+      "kind": "clipping/spill",
+      "severity": "minor",
+      "affected_ids": [
+        "L8"
+      ],
+      "bbox": [
+        116,
+        581,
+        297,
+        604
+      ],
+      "location": "First line of the yellow MaxViT stage box",
+      "evidence": "The left outline runs into the initial M, and the closing parenthesis extends past the right outline. The line is still readable.",
+      "uncertain": false
+    },
+    {
+      "id": "D2",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C9"
+      ],
+      "bbox": [
+        609,
+        368,
+        623,
+        388
+      ],
+      "location": "Lower right edge of Residual, pointing to U_out",
+      "evidence": "The triangle's base is inside the blue box and its tip is outside. There is effectively no visible horizontal shaft behind the head.",
+      "uncertain": false
+    },
+    {
+      "id": "D3",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C10"
+      ],
+      "bbox": [
+        837,
+        181,
+        850,
+        203
+      ],
+      "location": "Left entrance to Conv Block",
+      "evidence": "The rising leg meets the underside of the right-pointing triangle. The turn is within the head instead of leaving a visible horizontal approach to its base.",
+      "uncertain": false
+    },
+    {
+      "id": "D4",
+      "kind": "text/connector interference",
+      "severity": "minor",
+      "affected_ids": [
+        "C12",
+        "L28"
+      ],
+      "bbox": [
+        743,
+        688,
+        779,
+        712
+      ],
+      "location": "“spatial → channel” below SENetV2",
+      "evidence": "The vertical decoder shaft passes through the text line immediately after the inline → and before “channel”, making the prose arrow look as if it points into the shaft. The words remain legible.",
+      "uncertain": false
+    },
+    {
+      "id": "D5",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C16"
+      ],
+      "bbox": [
+        200,
+        913,
+        212,
+        937
+      ],
+      "location": "Grid Attention to the last FFN in the inset",
+      "evidence": "The down-pointing triangle starts inside Grid Attention, straddles its bottom border and fills the gap to the FFN. Unlike the strokes above it, this link has no discernible shaft.",
+      "uncertain": false
+    }
+  ],
+  "clarity_observations": [
+    {
+      "id": "O1",
+      "bbox": [
+        579,
+        165,
+        755,
+        220
+      ],
+      "location": "Residual branch into the Coordinate Attention pooling formulas",
+      "evidence": "The upper route from Residual points specifically at z_w [Y-pool], not between the two rows. Both rows use U, and the panel heading names U as the input.",
+      "possible_reading": "The head may introduce the pair of pooling operations collectively, although its alignment alone suggests just the second operation.",
+      "uncertain": true
+    }
+  ]
+}

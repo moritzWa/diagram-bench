@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#53677a"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203243}
+    .title{font-size:24px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .box{fill:#fff;stroke:#8294a5;stroke-width:1.5}
+    .blue{fill:#eaf3fa;stroke:#5084aa;stroke-width:1.5}
+    .green{fill:#eaf5ed;stroke:#5a956a;stroke-width:1.5}
+    .gold{fill:#fff4dc;stroke:#c18c33;stroke-width:1.5}
+    .purple{fill:#f1ecf8;stroke:#8a70aa;stroke-width:1.5}
+    .line{fill:none;stroke:#53677a;stroke-width:2;marker-end:url(#arrow)}
+    .plain{fill:none;stroke:#53677a;stroke-width:2}
+    .dash{fill:none;stroke:#8294a5;stroke-width:1.5;stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="614" fill="#ffffff"/>
+<text x="800" y="34" text-anchor="middle" class="title">BioPRM verifier architecture and two-stage training</text>
+
+<!-- shared encoding -->
+<rect x="24" y="58" width="1552" height="205" rx="12" class="blue"/>
+<text x="44" y="86" class="head">Contextual protocol encoding</text>
+<rect x="45" y="105" width="292" height="118" rx="8" class="box"/>
+<text x="64" y="133" class="body">Query q + ordered protocol P</text>
+<text x="64" y="160" class="body">T(q,P); each step ends</text>
+<text x="64" y="184" class="body">with &lt;STEP_END&gt;</text>
+<text x="64" y="208" class="body">offsets locate final token bᵢ</text>
+<path d="M337 164 H385" class="line"/>
+<rect x="392" y="105" width="250" height="118" rx="8" class="box"/>
+<text x="517" y="137" text-anchor="middle" class="head">Backbone Fθ</text>
+<text x="517" y="165" text-anchor="middle" class="body">Llama-3.1-8B-Instruct</text>
+<text x="517" y="191" text-anchor="middle" class="body">protocol-adapted; hidden size 4096</text>
+<path d="M642 164 H688" class="line"/>
+<rect x="695" y="101" width="360" height="128" rx="8" class="box"/>
+<text x="875" y="128" text-anchor="middle" class="head">Hidden states H = Fθ(T(q,P))</text>
+<text x="713" y="158" class="body">hᵢ: causal state through step i</text>
+<text x="713" y="185" class="body">g: completed-protocol readout</text>
+<text x="713" y="212" class="body">hₙ = g for the final step</text>
+<path d="M1055 145 H1090" class="line"/>
+<path d="M1055 190 H1090" class="line"/>
+<rect x="1097" y="99" width="448" height="62" rx="8" class="green"/>
+<text x="1321" y="125" text-anchor="middle" class="body">Step feature: concatenate processed hᵢ and g</text>
+<text x="1321" y="149" text-anchor="middle" class="body">8192 dimensions</text>
+<rect x="1097" y="177" width="448" height="62" rx="8" class="green"/>
+<text x="1321" y="203" text-anchor="middle" class="body">Overall feature: processed g</text>
+<text x="1321" y="227" text-anchor="middle" class="body">4096 dimensions</text>
+
+<!-- architecture heads -->
+<path d="M1321 161 V279 H348 V301" class="line"/>
+<path d="M1321 239 V279 H1280 V301" class="line"/>
+<rect x="24" y="293" width="755" height="119" rx="12" class="green"/>
+<text x="44" y="321" class="head">Per-step heads (shared over steps)</text>
+<rect x="46" y="337" width="209" height="57" rx="7" class="box"/>
+<text x="150" y="361" text-anchor="middle" class="body">Step head → zᵢ</text>
+<text x="150" y="384" text-anchor="middle" class="body">ERROR / CORRECT</text>
+<rect x="276" y="337" width="209" height="57" rx="7" class="box"/>
+<text x="380" y="361" text-anchor="middle" class="body">Type head → zᵢᵗʸᵖᵉ</text>
+<text x="380" y="384" text-anchor="middle" class="body">K = 4 diagnostic categories</text>
+<rect x="506" y="337" width="250" height="57" rx="7" class="box"/>
+<text x="631" y="360" text-anchor="middle" class="body">pᵢᴱ = pᵢ; rᵢ = 1 − pᵢᴱ</text>
+<text x="631" y="384" text-anchor="middle" class="body">type supervision: erroneous steps only</text>
+<rect x="818" y="293" width="758" height="119" rx="12" class="green"/>
+<text x="838" y="321" class="head">Protocol-level head</text>
+<rect x="844" y="337" width="300" height="57" rx="7" class="box"/>
+<text x="994" y="361" text-anchor="middle" class="body">Overall head → zₒ</text>
+<text x="994" y="384" text-anchor="middle" class="body">ERROR / CORRECT</text>
+<rect x="1173" y="337" width="373" height="57" rx="7" class="box"/>
+<text x="1359" y="361" text-anchor="middle" class="body">pₒᴱ = pₒ; rₒ = 1 − pₒᴱ</text>
+<text x="1359" y="384" text-anchor="middle" class="body">direct protocol-level judgment</text>
+
+<!-- training stages -->
+<rect x="24" y="429" width="755" height="165" rx="12" class="gold"/>
+<text x="44" y="458" class="head">Stage I · Multi-task supervised verification</text>
+<text x="44" y="485" class="body">Main records ℬ → classification targets</text>
+<text x="44" y="511" class="body">Lᵢ: valid-step error BCE; average steps per protocol,</text>
+<text x="44" y="534" class="body">then protocols. Ltype: erroneous steps only, same reduction.</text>
+<text x="44" y="557" class="body">Lₒ: weighted categorical cross-entropy on valid protocol targets.</text>
+<text x="44" y="581" class="body">LStage I = Lᵢ + Ltype + Lₒ; classification coefficients = 1.</text>
+
+<rect x="818" y="429" width="758" height="165" rx="12" class="purple"/>
+<text x="838" y="458" class="head">Stage II · Matched-pair continuation</text>
+<text x="838" y="485" class="body">Start from selected Stage-I weights; main records ℬ + train pairs 𝒬</text>
+<text x="838" y="511" class="body">Pair (q,P⁺,P⁻,k): same query and step count; P⁺ all correct,</text>
+<text x="838" y="534" class="body">P⁻ has one error at k; differ only at k in one structured field.</text>
+<text x="838" y="557" class="body">dₖ = zₖ,ERROR − zₖ,CORRECT; Lpair = log(1 + exp(−(dₖ⁻ − dₖ⁺)/τ)), τ = 1</text>
+<text x="838" y="581" class="body">LStage II = Lᵢ + Ltype + Lₒ + Lpair; average pair loss over pairs.</text>
+
+<text x="800" y="608" text-anchor="middle" class="small" fill="#53677a">Stage I is a separate comparator · selected Stage-II checkpoint is primary BioPRM · inference uses query and candidate protocol only</text>
+</svg>

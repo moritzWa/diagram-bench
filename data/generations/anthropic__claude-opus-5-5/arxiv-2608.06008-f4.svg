@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker>
+<marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#999"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#222}.t{font-size:26px;font-weight:bold}.h{font-weight:bold;font-size:19px}.s{font-size:16px}</style>
+<rect width="1600" height="1066" fill="#fff"/>
+<text x="800" y="40" class="t" text-anchor="middle">Adaptive-WAM: quality-aware multi-exit planning on a Wan2.2-TI2V-5B backbone</text>
+<rect x="20" y="90" width="230" height="300" rx="10" fill="#eef4ff" stroke="#4a6fb0"/>
+<text x="135" y="118" class="h" text-anchor="middle">Input o = (I, S<tspan dy="5" font-size="12">ego</tspan><tspan dy="-5">, L</tspan><tspan dy="5" font-size="12">nav</tspan><tspan dy="-5">)</tspan></text>
+<text x="35" y="152" class="s">• current front-camera</text><text x="49" y="173" class="s">image I (1280×704)</text>
+<text x="35" y="203" class="s">• current + historical</text><text x="49" y="224" class="s">ego states S<tspan dy="5" font-size="12">ego</tspan></text>
+<text x="35" y="254" class="s">• navigation command</text>
+<text x="35" y="284" class="s">• text description d(o)</text><text x="49" y="305" class="s">(map, speed, past-motion</text><text x="49" y="326" class="s">maneuver, traffic density;</text><text x="49" y="347" class="s">cached T5 embeddings)</text>
+<path d="M250,240H290" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="292" y="90" width="1060" height="300" rx="10" fill="#f7f2ff" stroke="#7a52b3" stroke-width="2"/>
+<text x="822" y="116" class="h" text-anchor="middle">Conditional Wan2.2 DiT (30 blocks, LoRA-adapted) — single forward at fixed video-noise index s* = 17 of 40</text>
+<text x="822" y="140" class="s" text-anchor="middle">h<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" font-size="12">1:ℓ</tspan><tspan dy="-5">(I, d(o); s*) · future latent = scheduler noise at s* · no CFG branch, no VAE decoding on planning path</tspan></text>
+<g font-size="16">
+<rect x="310" y="160" width="1025" height="60" fill="#e2d6f5" stroke="#7a52b3"/>
+<text x="822" y="196" text-anchor="middle">DiT blocks 1 … 30 (LoRA ◆ schematic locations)</text>
+</g>
+<g fill="#7a52b3"><text x="340" y="185">◆</text><text x="560" y="185">◆</text><text x="1080" y="185">◆</text><text x="1300" y="185">◆</text></g>
+<text x="322" y="252" class="s">exits ℰ =</text>
+<g class="s">
+<rect x="400" y="232" width="90" height="34" fill="#fff" stroke="#7a52b3"/><text x="445" y="255" text-anchor="middle">block 5</text>
+<rect x="540" y="232" width="90" height="34" fill="#fff" stroke="#7a52b3"/><text x="585" y="255" text-anchor="middle">block 9</text>
+<rect x="680" y="232" width="100" height="34" fill="#fff" stroke="#7a52b3"/><text x="730" y="255" text-anchor="middle">block 15</text>
+<rect x="830" y="232" width="100" height="34" fill="#fff" stroke="#7a52b3"/><text x="880" y="255" text-anchor="middle">block 18</text>
+<rect x="980" y="232" width="100" height="34" fill="#fff" stroke="#7a52b3"/><text x="1030" y="255" text-anchor="middle">block 22</text>
+<rect x="1130" y="232" width="100" height="34" fill="#fff" stroke="#7a52b3"/><text x="1180" y="255" text-anchor="middle">block 30</text>
+</g>
+<text x="822" y="300" class="s" text-anchor="middle">On rejection, continue from cached hidden state h<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">; only unevaluated blocks are executed</tspan></text>
+<path d="M490,320H1130" stroke="#7a52b3" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="822" y="370" class="s" text-anchor="middle" fill="#555">Training: video branch shares this same forward (no second backbone pass)</text>
+<path d="M1352,190H1395" stroke="#999" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#g)"/>
+<rect x="1397" y="90" width="185" height="300" rx="10" fill="#f4f4f4" stroke="#999" stroke-dasharray="6,4"/>
+<text x="1490" y="118" class="h" text-anchor="middle">Future-scene</text><text x="1490" y="140" class="h" text-anchor="middle">branch</text>
+<text x="1410" y="172" class="s">training only</text>
+<text x="1410" y="200" class="s">supervision:</text>
+<text x="1410" y="224" class="s">next 8 frames</text><text x="1410" y="246" class="s">at 2 Hz (9-frame</text><text x="1410" y="268" class="s">clip, 4 s)</text>
+<text x="1410" y="300" class="s">ℒ<tspan dy="5" font-size="12">vid</tspan><tspan dy="-5">: native Wan</tspan></text><text x="1410" y="322" class="s">video diffusion</text>
+<text x="1410" y="354" class="s">not deployed</text>
+<g stroke="#333" stroke-width="2">
+<path d="M445,266V430" marker-end="url(#a)"/><path d="M585,266V430" marker-end="url(#a)"/><path d="M730,266V430" marker-end="url(#a)"/><path d="M880,266V430" marker-end="url(#a)"/><path d="M1030,266V430" marker-end="url(#a)"/><path d="M1180,266V430" marker-end="url(#a)"/></g>
+<rect x="292" y="432" width="1060" height="180" rx="10" fill="#fff6e8" stroke="#c98a1a" stroke-width="2"/>
+<g class="s">
+<rect x="395" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="445" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">5</tspan><tspan dy="-5"> → G</tspan><tspan dy="5" font-size="12">5</tspan></text><text x="445" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">5</tspan></text>
+<rect x="535" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="585" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">9</tspan><tspan dy="-5"> → G</tspan><tspan dy="5" font-size="12">9</tspan></text><text x="585" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">9</tspan></text>
+<rect x="680" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="730" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">15</tspan><tspan dy="-5">→G</tspan><tspan dy="5" font-size="12">15</tspan></text><text x="730" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">15</tspan></text>
+<rect x="830" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="880" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">18</tspan><tspan dy="-5">→G</tspan><tspan dy="5" font-size="12">18</tspan></text><text x="880" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">18</tspan></text>
+<rect x="980" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="1030" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">22</tspan><tspan dy="-5">→G</tspan><tspan dy="5" font-size="12">22</tspan></text><text x="1030" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">22</tspan></text>
+<rect x="1130" y="445" width="100" height="70" fill="#ffe7bf" stroke="#c98a1a"/><text x="1180" y="474" text-anchor="middle">P<tspan dy="5" font-size="12">30</tspan><tspan dy="-5">→G</tspan><tspan dy="5" font-size="12">30</tspan></text><text x="1180" y="500" text-anchor="middle">τ<tspan dy="5" font-size="12">30</tspan></text>
+</g>
+<text x="822" y="545" class="s" text-anchor="middle">Independent ReCogDrive-style trajectory diffusion heads (same architecture; no shared features); 5 DDIM action-denoising steps each</text>
+<text x="822" y="570" class="s" text-anchor="middle">τ<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5"> = G</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">(P</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">(h</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">)),  τ = {(x</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">, y</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">, θ</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">)}</tspan><tspan dy="5" font-size="12">t=1..8</tspan><tspan dy="-5">: 4 s at 0.5 s; one trajectory per attempted exit</tspan></text>
+<text x="822" y="597" class="s" text-anchor="middle">Training: heads fully optimized, Wan via LoRA; ℒ = ℒ<tspan dy="5" font-size="12">traj</tspan><tspan dy="-5"> (all exits) + ℒ</tspan><tspan dy="5" font-size="12">vid</tspan></text>
+<path d="M822,612V660" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="832" y="645" class="s">current exit's τ<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5"> + image I</tspan></text>
+<rect x="292" y="662" width="640" height="250" rx="10" fill="#e9f7ee" stroke="#2f8a4f" stroke-width="2"/>
+<text x="612" y="690" class="h" text-anchor="middle">Lightweight trajectory-quality scorer</text>
+<text x="310" y="722" class="s">DINOv2-Small (fine-tuned) image features ⊕ MLP(flattened 8 poses)</text>
+<text x="310" y="748" class="s">→ six independent 2-layer MLP heads (no ego state / nav command)</text>
+<text x="310" y="776" class="s">r̂<tspan dy="5" font-size="12">c</tspan><tspan dy="-5">(τ), c ∈ ℛ = {NC, DAC, DDC, TTC, EP, Comf}</tspan></text>
+<text x="310" y="804" class="s">q̂(τ) = 100 · Γ(r̂<tspan dy="5" font-size="12">NC</tspan><tspan dy="-5">, …, r̂</tspan><tspan dy="5" font-size="12">Comf</tspan><tspan dy="-5">),  Γ ∈ [0,1] (PDMS composition)</tspan></text>
+<text x="310" y="832" class="s">𝒜<tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> = {τ</tspan><tspan dy="5" font-size="12">ℓ₁</tspan><tspan dy="-5">, …, τ</tspan><tspan dy="5" font-size="12">ℓⱼ</tspan><tspan dy="-5">}, |𝒜</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">| = j ≤ 6 (scores cached)</tspan></text>
+<text x="310" y="860" class="s">q̂<tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> = max</tspan><tspan dy="5" font-size="12">τ∈𝒜ⱼ</tspan><tspan dy="-5"> q̂(τ),  τ̂</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> = argmax</tspan><tspan dy="5" font-size="12">τ∈𝒜ⱼ</tspan><tspan dy="-5"> q̂(τ)</tspan></text>
+<text x="310" y="890" class="s">acts as exit-quality verifier (scores saturated / often tied)</text>
+<path d="M932,787H990" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1090,722 L1190,787 L1090,852 L990,787Z" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1090" y="783" class="s" text-anchor="middle">q̂<tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> ≥ η ?</tspan></text>
+<text x="1090" y="805" class="s" text-anchor="middle">η ∈ [0,100]</text>
+<path d="M1190,787H1300" stroke="#2f8a4f" stroke-width="3" marker-end="url(#a)"/>
+<text x="1200" y="775" class="s" fill="#2f8a4f">yes</text>
+<rect x="1302" y="722" width="280" height="130" rx="10" fill="#dff3e5" stroke="#2f8a4f" stroke-width="2"/>
+<text x="1442" y="752" class="h" text-anchor="middle">Output: τ̂<tspan dy="5" font-size="12">j</tspan></text>
+<text x="1315" y="782" class="s">best accumulated trajectory</text>
+<text x="1315" y="808" class="s">at final exit (30): best of</text>
+<text x="1315" y="832" class="s">all six if none passed</text>
+<path d="M1090,722V680H1380V325H1235" stroke="#c0392b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<text x="1100" y="672" class="s" fill="#c0392b">no → next exit (reuse cache)</text>
+<rect x="20" y="935" width="1562" height="115" rx="10" fill="#fafafa" stroke="#bbb"/>
+<text x="40" y="965" class="s">Expected cost: E[C] = Σ<tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> p</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> ( c</tspan><tspan dy="-8" font-size="12">bb</tspan><tspan dy="13" font-size="12">ℓⱼ</tspan><tspan dy="-5"> + Σ</tspan><tspan dy="5" font-size="12">m≤j</tspan><tspan dy="-5"> ( c</tspan><tspan dy="-8" font-size="12">G</tspan><tspan dy="13" font-size="12">ℓₘ</tspan><tspan dy="-5"> + c</tspan><tspan dy="-8" font-size="12">S</tspan><tspan dy="13" font-size="12">ℓₘ</tspan><tspan dy="-5"> ) );  η selected on validation set for the quality–computation operating point.</tspan></text>
+<text x="40" y="997" class="s">Not on deployed path (full video synthesis): 40 denoising steps, conditional + unconditional forwards, classifier-free guidance, VAE decoding.</text>
+<text x="40" y="1030" class="s">Legend: solid black = deployed inference flow · grey dashed = training-only supervision · red = rejection / continue · ◆ = LoRA (schematic)</text>
+</svg>

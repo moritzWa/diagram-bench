@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "The stacked buy and sell input boxes have matching shapes and dimensions, which presents them as parallel inputs. The convolution box also shows exactly which dimension changes from Fₒ to H.",
+      "gap": "After the inputs, a single stream stands for both sides. It no longer distinguishes the two embeddings, reciprocal attention directions, pooled vectors or forecast heads. The mask notation {0,1} also does not identify which value means selected.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The main arrows carry data from inputs toward forecasts. The feedback path has useful labels in both directions: “1st pass → Z” toward sampling and “sampled D → 2nd pass” back toward fusion.",
+      "gap": "The single arrow into fusion does not show the sides exchanging query and key/value roles. At aggregation, the calendar connector says “added,” rather than showing concatenation with two separately pooled vectors. The return path shows D reaching fusion but not its elementwise combination with B.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "yes",
+      "evidence": "Each box names its operation or input directly: for example, “Calendar embedding” sits with “dense layer → H,” and “Dynamic Mask Sampling” sits with the sampling expression. The reader need not use the panel letters as a lookup key.",
+      "gap": "",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "partly",
+      "evidence": "The title and the upper row establish an input-to-forecast reading order, with the sampling loop below it.",
+      "gap": "The sampling box gives individual valid and invalid examples more prominence than the three-way construction of Z or the split into two forecasts. Those central operations are difficult to pick out in the aggregation and head boxes.",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The buy and sell inputs are paired at left, the calendar input follows a separate route to aggregation, and sampling sits between the stages it receives from and feeds back to.",
+      "gap": "The paired layout ends at the convolution box. There are no corresponding side-by-side or stacked paths through fusion and pooling, no visible three-part join at Z, and no fork into matched output heads.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "partly",
+      "evidence": "The pale frames and plain background are subordinate to the stage names and arrows along the upper row.",
+      "gap": "In the lower sampling box, the list of window and neighbor combinations and the invalid-case notes compete with the shorter explanation of what is sampled and where it goes.",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "Fusion, sampling, aggregation and prediction are all presented as model operations. The sampling box distinguishes training from prediction in words without implying that one operation is less certain.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The convolution box depicts a tensor-dimension change, and the surrounding boxes and arrows represent computation and data flow rather than physical locations.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "The fusion box mentions both side roles and “both passes.” It is unclear whether shared weights refers to the reciprocal attention directions or to the first and second mask passes.",
+    "“Pass 1 B, pass 2 D” reads as mask replacement; it does not tell the reader whether the base mask still constrains the second pass.",
+    "“+ calendar embedding → Z” could mean numerical addition rather than concatenation. The components and resulting width of Z are not shown.",
+    "The singular head box says “two dense layers on Z,” leaving it unclear whether both sides use one head or each side has its own head and reshape."
+  ]
+}

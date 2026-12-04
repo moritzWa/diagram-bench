@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1005" viewBox="0 0 1600 1005">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#19354a;font-size:19px}.title{font-weight:bold;font-size:36px}.section{font-size:23px;font-weight:bold}.head{font-size:21px;font-weight:bold}.small{font-size:17px}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.line{fill:none;stroke:#38596a;stroke-width:2.4;marker-end:url(#arrow)}.bus{fill:none;stroke:#38596a;stroke-width:2.4}.key{fill:#705018;font-weight:bold}.teal{fill:#12665e}.card{fill:white;stroke:#aac4ce;stroke-width:1.6}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#38596a"/></marker>
+<g id="step">
+<rect class="card" width="340" height="238" rx="12"/>
+<rect x="12" y="44" width="316" height="44" rx="6" fill="#eaf2fa"/>
+<text x="24" y="72">Context tokens → Decoder</text>
+<path class="line" d="M32 89v28"/><text x="50" y="110" class="small">Next-token logits</text>
+<rect x="12" y="119" width="316" height="62" rx="6" fill="#e3f3ef"/>
+<text x="24" y="144" class="head teal">GTM constrained top-k</text>
+<text x="24" y="168" class="small">Targeting attributes + trie <tspan class="key">[A]</tspan></text>
+<path class="line" d="M32 182v18"/>
+<text x="24" y="224">Update scores → Beam top-k</text>
+</g>
+</defs>
+<rect width="1600" height="1005" fill="white"/>
+<text x="46" y="55" class="title">GRACE serving path</text>
+<text x="1553" y="52" text-anchor="end" class="tag" fill="#49677a">GENERATIVE ADS RETRIEVAL</text>
+<rect x="30" y="80" width="1540" height="640" rx="16" fill="#f4f8fa" stroke="#c3d4dd"/>
+<text x="54" y="119" class="section">Online serving</text>
+<text x="55" y="161" class="tag">REQUEST</text>
+<rect x="178" y="132" width="188" height="45" rx="7" class="card"/><text x="272" y="161" text-anchor="middle">User features</text>
+<path class="line" d="M367 154h43"/>
+<rect x="414" y="132" width="145" height="45" rx="7" class="card"/><text x="487" y="161" text-anchor="middle">Encoder</text>
+<path class="line" d="M560 154h43"/>
+<rect x="607" y="132" width="209" height="45" rx="7" fill="#eaf2fa" stroke="#aac4ce"/><text x="711" y="161" text-anchor="middle">Context tokens</text>
+<rect x="920" y="132" width="310" height="45" rx="7" fill="#e3f3ef" stroke="#aac4ce"/><text x="1075" y="161" text-anchor="middle">User-side targeting attributes</text>
+<path class="bus" d="M711 177v27m364-27v27M224 204H1376"/>
+<path class="line" d="M224 204v27"/><path class="line" d="M608 204v27"/><path class="line" d="M992 204v27"/><path class="line" d="M1376 204v27"/>
+<use href="#step" x="54" y="235"/><use href="#step" x="438" y="235"/><use href="#step" x="822" y="235"/><use href="#step" x="1206" y="235"/>
+<g class="tag"><text x="77" y="264" class="tag">SID POSITION 1</text><text x="461" y="264" class="tag">SID POSITION 2</text><text x="845" y="264" class="tag">SID POSITION 3</text><text x="1229" y="264" class="tag">SID POSITION 4</text></g>
+<path class="line" d="M394 449h20V300h22"/><path class="line" d="M778 449h20V300h22"/><path class="line" d="M1162 449h20V300h22"/>
+<text x="55" y="510" class="head">At each position</text>
+<text x="55" y="540">Fused constraint kernel: keep catalog-valid transitions whose SID prefixes pass personalized targeting.</text>
+<text x="55" y="569">Score(extended prefix) = score(prefix) + log P(next token | prefix, context).</text>
+<text x="55" y="598">Keep the k highest-scoring prefixes and rearrange beam state for the next step.</text>
+<path class="line" d="M1376 474v36"/>
+<rect x="1206" y="514" width="340" height="74" rx="9" fill="#eaf2fa" stroke="#aac4ce"/>
+<text x="1376" y="542" text-anchor="middle" class="head">Completed SIDs</text>
+<text x="1376" y="570" text-anchor="middle">B · M · L</text>
+<path class="line" d="M1376 589v42"/>
+<rect x="1206" y="635" width="340" height="62" rx="8" class="card"/>
+<text x="1376" y="672" text-anchor="middle">Expand SIDs to ad IDs <tspan class="key">[B]</tspan></text>
+<path class="line" d="M1205 666h-67"/>
+<rect x="763" y="635" width="370" height="62" rx="8" class="card"/>
+<text x="948" y="672" text-anchor="middle">Exact ad-level target filtering <tspan class="key">[C]</tspan></text>
+<path class="line" d="M762 666H619"/>
+<text x="689" y="654" text-anchor="middle" class="small">Eligible ads</text>
+<rect x="192" y="635" width="422" height="62" rx="8" fill="#deefe9" stroke="#aac4ce"/>
+<text x="403" y="672" text-anchor="middle" class="head">Downstream retrieval and ranking</text>
+<rect x="30" y="740" width="1540" height="244" rx="16" fill="#faf7f0" stroke="#d6c9ad"/>
+<text x="54" y="778" class="section">Offline index build</text>
+<text x="281" y="777">Periodic and asynchronous to request serving</text>
+<rect x="54" y="849" width="178" height="69" rx="8" fill="#fff" stroke="#bbaa87"/>
+<text x="143" y="889" text-anchor="middle" class="head">Ads source data</text>
+<path class="bus" d="M232 883h27v-74h1086"/>
+<path class="line" d="M510 809v19"/><path class="line" d="M955 809v19"/><path class="line" d="M1345 809v19"/>
+<g fill="#fff" stroke="#c9ba98"><rect x="280" y="832" width="486" height="129" rx="9"/><rect x="785" y="832" width="345" height="129" rx="9"/><rect x="1149" y="832" width="397" height="129" rx="9"/></g>
+<text x="298" y="862" class="head"><tspan class="key">[A]</tspan> GTM SID trie · GPU</text>
+<text x="298" y="890" class="small">Prefix and full-SID matchers on valid trie transitions</text>
+<text x="298" y="917" class="small">Bitmasks: country, age, gender</text>
+<text x="298" y="943" class="small">Bloom filters: fine-grained locations</text>
+<text x="803" y="862" class="head"><tspan class="key">[B]</tspan> SID-to-ad index · CPU</text>
+<text x="803" y="897" class="small">Maps each completed SID to the</text>
+<text x="803" y="924" class="small">ad IDs in its cluster.</text>
+<text x="1167" y="862" class="head"><tspan class="key">[C]</tspan> Ads targeting index · CPU</text>
+<text x="1167" y="897" class="small">Checks bitmask and Bloom filter rules</text>
+<text x="1167" y="924" class="small">at exact ad granularity.</text>
+</svg>

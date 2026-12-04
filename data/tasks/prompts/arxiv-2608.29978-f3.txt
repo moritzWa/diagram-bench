@@ -1,0 +1,89 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language models are increasingly required to generate responses that satisfy multiple competing objectives. Since optimal trade-offs depend on both user preferences and input prompts, controllable multi-objective generation must dynamically adapt models at inference time without retraining. To address this, we propose Evolutionary Soups , a mixture-of-experts framework for fine-grained generation control, with gating networks trained via an evolutionary algorithm. The per-layer gating networks dynamically produce expert-merging coefficients from hidden-state representations, while the evolutionary algorithm incorporates greedy hypervolume contribution for effective evolution of these gating networks, achieving consistent improvements on large and noisy training datasets and broader coverage of the non-convex Pareto front. Experiments across three tasks demonstrate the effectiveness of Evolutionary Soups over baselines: it achieves the best hypervolume, linear utility, and Tchebyshev utility ( \sim 20% improvement) among controllable methods on all tasks.
+
+## Caption of the target figure
+
+Figure 3: Overview of Evolutionary Soups . Top: The three-stage pipeline. In stage (1), expert models are trained toward individual objectives via SFT and PPO; in stage (2), gating networks are evolved into a Pareto front; in stage (3), a gating network is selected from the front by user preference for controlled generation, where 𝝁 \bm{\mu} enters the pipeline. Left (A): A shared gating network produces context-aware, per-layer coefficients λ ( ℓ ) \lambda^{(\ell)} that merge expert LoRA increments into the hidden state o ( ℓ ) o^{(\ell)} , taking h ATTN ( ℓ ) h^{(\ell)}_{\text{ATTN}} as input. Right (B): Greedy HVC selection iteratively adds the candidate with the highest marginal hypervolume contribution, monotonically improving the Pareto front.
+
+## S4: 3.1 ES Pipeline
+
+ES operates in three stages, as shown in Figure 3 . First, objective-specific expert models are trained following Rewarded Soups ( Ramé et al., 2023 ) : each expert is realized as a LoRA adapter over a single shared frozen base model and undergoes Supervised Fine-Tuning (SFT) and Proximal Policy Optimization (PPO) toward its designated objective. Second, the trained expert models are loaded into the MoE architecture and frozen, while the gating networks controlling expert merging are evolved by our evolutionary algorithm, which incorporates greedy Hypervolume Contribution (HVC) selection. Third, the resulting Pareto front drives gating network selection according to user preference at inference time, where in-distribution generalization to unseen prompts is critical.
+
+During evolution, gating networks are iteratively refined under Pareto dominance guidance, yielding the Pareto front. Each generation consists of selection and reproduction: selection applies non-dominated sorting to filter out dominated candidates, then trims the rest to the target population size; reproduction generates child networks from selected parents through crossover and mutation.
+
+At inference time, given any user preference \bm{\mu}\in\Delta^{n-1} , we select from the evolved non-dominated set \hat{\mathcal{P}} the gating network whose normalized reward vector maximizes utility under \bm{\mu} :
+
+where u_{\bm{\mu}} is the linear or Tchebyshev utility. Since \hat{\mathcal{P}} is computed once during training, selection runs in O(|\hat{\mathcal{P}}|) time with no overhead to the MoE forward pass, enabling preference control without retraining. User preference enters the pipeline exclusively through the selection step, as the gating network itself is conditioned on hidden states alone. This selection returns the gating network that best satisfies \bm{\mu} over the evolved front.
+
+Let \hat{\mathcal{P}} be the evolved Pareto-optimal set and f(\hat{\mathcal{P}}) its image in objective space. For any user preference \bm{\mu}\in\Delta^{n-1} , the gating network g^{\bm{\mu}} selected by Eq. ( 1 ) satisfies, for every g\in\hat{\mathcal{P}} ,
+
+Moreover, if \hat{\mathcal{P}} coincides with the true Pareto-optimal set \mathcal{P}^{*} , then g^{\bm{\mu}} is globally utility-optimal: u_{\bm{\mu}}(\mathbf{f}(g^{\bm{\mu}}))\geq u_{\bm{\mu}}(\mathbf{f}(g)) for every g\in\mathcal{P}^{*} .
+
+Preference-conditioned methods produce one model per \bm{\mu} with no guarantee that it is the best available solution for that \bm{\mu} . The oracle experiment in Appendix A quantifies this gap: setting \bm{\lambda}=\bm{\mu} leaves up to 24.7\% (Summary) of attainable utility on the table. Eq. ( 1 ) removes this failure mode within the evolved front, so a front computed once supports utility-optimal inference for any \bm{\mu} without retraining.
+
+## S5: 3.2 MoE Gating Network
+
+We propose a MoE architecture that dynamically ensembles expert models by aggregating their hidden states at each transformer layer. Hidden state aggregation yields superior performance over parameter-level and logit-level strategies ( Kong et al., 2025b ) , and its adoption in state-of-the-art LLMs ( Jiang et al., 2024 ; Dai et al., 2024 ) validates it for fine-grained, layer-wise control over multi-objective outputs. Additionally, it avoids repeated parameter merging at each layer when merging coefficients vary: all expert models are loaded once, and their hidden states are aggregated via lightweight coefficient assignment at each layer, with frozen base weights shared across experts.
+
+We introduce the gating network as a 2-layer MLP ( d\rightarrow 256\rightarrow N , where d is the hidden-state size of the model and N is the number of experts), whose parameters are shared across all layers. The gating network is conditioned on the hidden states from the Attention (ATTN) sublayer at each layer \ell and produces merging coefficients \bm{\lambda}^{(\ell)} applied to the expert LoRA increments over the shared frozen Feedforward Network (FFN):
+
+Here \Delta_{i}^{(\ell)} is expert i ’s LoRA increment over the shared frozen \text{FFN}^{(\ell)} , whose contribution factors out of the sum since \bm{\lambda}^{(\ell)} lies on the simplex. The \alpha -entmax operator ( Peters et al., 2019 ) maps the gating logits onto the probability simplex, with sparsity controlled by \alpha . Unlike softmax, which assigns non-extreme weights, \alpha -entmax suppresses low-coefficient experts and allows coefficients to be exactly 0 or 1 , concentrating merging on those most relevant for a given context and layer. In particular, \lambda^{(\ell)}_{i}=1 recovers expert i ’s output exactly, so the merged hidden states can reach the Pareto-optimal boundary rather than being confined to its interior.
+
+Crucially, coefficients \bm{\lambda}^{(\ell)} are computed independently at each layer, adapting merging to both the input hidden states and the layer-wise representational structure. Because \mathcal{G}^{\mathrm{fixed}} and \mathcal{G}^{\mathrm{single}} are strict subsets of \mathcal{G} , the reachable reward region strictly expands. Universal approximation enters only to ensure the non-dominated gate is realizable, not to establish the expansion itself.
+
+Let \mathcal{G}^{\mathrm{fixed}} and \mathcal{G}^{\mathrm{single}} be the classes of fixed-coefficient and single-gating networks, and \mathcal{G} the class of per-layer context-aware gating networks. Then
+
+and \mathbf{f}(\mathcal{G}) contains points not dominated by any element of \mathbf{f}(\mathcal{G}^{\mathrm{fixed}})\cup\mathbf{f}(\mathcal{G}^{\mathrm{single}}) : there exists g_{\theta}\in\mathcal{G} such that no g\in\mathcal{G}^{\mathrm{fixed}}\cup\mathcal{G}^{\mathrm{single}} satisfies g\succ g_{\theta} ; moreover such a g_{\theta} is realizable within \mathcal{G} to arbitrary precision in objective space.
+
+The containments follow from set containment of the gating classes (Lemmas 5 – 6 ), together with the non-constancy of \bm{\lambda}^{*}(x) in x (verified in Appendix A ) and of the layer-wise optimum in \ell ( Tenney et al., 2019 ) . Universal approximation (Lemma 1 ) enters only at the final step, to show the non-dominated gate is realizable within \mathcal{G} .
+
+## S18: B.1 Preliminaries
+
+Building on the notation in Section 2 , we restate the formal objects used in the proofs. Recall that \mathcal{H} is the hidden-state space shared across layers and that a gating network g:\mathcal{H}\rightarrow\Delta^{N-1} produces a valid routing distribution over the N experts. The same g is applied at every layer \ell\in\{0,\dots,L-1\} with shared parameters, routing each token based on its hidden state h^{(\ell)}\in\mathcal{H} . Let \mathcal{G} denote the admissible gating networks, and let \mathbf{f}:\mathcal{G}\to\mathbb{R}^{n} ,
+
+denote the vector of n alignment objectives, where each f_{i}(g) is evaluated as an expectation over a dataset \mathcal{D} . All objectives are maximized without loss of generality. We write P for the target population size retained each generation by the evolutionary procedure.
+
+g\succ g^{\prime} if f_{i}(g)\geq f_{i}(g^{\prime}) for all i\in[n] and f_{j}(g)>f_{j}(g^{\prime}) for some j\in[n] .
+
+The Pareto-optimal set is
+
+and its mapping onto objective space \mathcal{F}^{*}=\mathbf{f}(\mathcal{P}^{*}) is the Pareto front .
+
+Given a reference point \mathbf{r}\in\mathbb{R}^{n} dominated by every candidate, the hypervolume of a set S\subset\mathcal{G} is
+
+where [\mathbf{f}(g),\mathbf{r}] is the hyper-rectangle in objective space between \mathbf{f}(g) and \mathbf{r} , \mathrm{vol}(\cdot) denotes the n -dimensional volume, and overlapping regions are counted once by union.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Everything in the language model stays frozen, including attention sublayers, the shared feed-forward backbone and the expert increments; only the gating network is evolved.
+- At each layer the gating network reads the attention output, and its coefficients weight the experts' increments, which are added to the shared feed-forward output.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1090 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.h{font-weight:bold;font-size:17px}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="32" text-anchor="middle" class="t">DAMM-Net++: 2.5D sequence-to-sequence thoracic segmentation</text>
+
+<rect x="20" y="60" width="200" height="420" rx="8" fill="#f2f2f2" stroke="#888"/>
+<text x="120" y="88" text-anchor="middle" class="h">Input</text>
+<text x="120" y="110" text-anchor="middle">T = 5 axial CT slices</text>
+<g fill="#cfd8e3" stroke="#556">
+<rect x="50" y="130" width="110" height="60"/><rect x="60" y="140" width="110" height="60"/><rect x="70" y="150" width="110" height="60"/></g>
+<text x="125" y="185" text-anchor="middle">I<tspan dy="4" font-size="12">t</tspan></text>
+<text x="120" y="250" text-anchor="middle">B×T×3×512×512</text>
+
+<rect x="250" y="60" width="250" height="420" rx="8" fill="#e3effa" stroke="#3a6ea5"/>
+<text x="375" y="88" text-anchor="middle" class="h">Weight-shared ConvNeXt</text>
+<text x="375" y="108" text-anchor="middle" class="h">encoder (per slice)</text>
+<text x="375" y="134" text-anchor="middle">4×4 stem; blocks (2,2,6,2)</text>
+<text x="375" y="156" text-anchor="middle">DW 7×7 conv, LN, inverted</text>
+<text x="375" y="176" text-anchor="middle">bottleneck, GELU, stoch. depth</text>
+<g fill="#fff" stroke="#3a6ea5"><rect x="270" y="195" width="210" height="44"/><rect x="270" y="250" width="210" height="44"/><rect x="270" y="305" width="210" height="44"/><rect x="270" y="360" width="210" height="44" fill="#cfe2f7"/></g>
+<text x="375" y="222" text-anchor="middle">Stage 1: H/4, 48 ch</text>
+<text x="375" y="277" text-anchor="middle">Stage 2: H/8, 96 ch</text>
+<text x="375" y="332" text-anchor="middle">Stage 3: H/16, 192 ch</text>
+<text x="375" y="387" text-anchor="middle">Stage 4: H/32, 384 ch</text>
+<text x="375" y="430" text-anchor="middle">bottleneck F<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan></text>
+<text x="375" y="458" text-anchor="middle">no inter-slice mixing</text>
+<line x1="220" y1="180" x2="248" y2="180"/>
+
+<rect x="530" y="60" width="300" height="200" rx="8" fill="#fdf0df" stroke="#c77a1a"/>
+<text x="680" y="86" text-anchor="middle" class="h">Multi-Scale Inter-Slice Transition</text>
+<text x="680" y="114" text-anchor="middle">ΔF<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> − F</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4">,  ΔF</tspan><tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> = 0</tspan></text>
+<text x="680" y="140" text-anchor="middle">scales: native, ½, ¼ resolution</text>
+<text x="680" y="164" text-anchor="middle">fuse → channel + spatial attention</text>
+<text x="680" y="190" text-anchor="middle">ΔE<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = f</tspan><tspan dy="4" font-size="12">trans</tspan><tspan dy="-4">(ΔF</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)</tspan></text>
+<text x="680" y="216" text-anchor="middle">output: ΔF<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + γ</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4">·ΔE</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (γ</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4">=0 init)</tspan></text>
+<path class="c" d="M480,382 H515 V160 H528"/>
+
+<rect x="530" y="290" width="300" height="300" rx="8" fill="#e6f4e6" stroke="#3c8d3c"/>
+<text x="680" y="316" text-anchor="middle" class="h">Bidirectional Selective SSM Memory</text>
+<text x="680" y="342" text-anchor="middle">X<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan><tspan dy="6"> + ΔE</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="680" y="366" text-anchor="middle">input-dependent Δ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, B</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, C</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">  (Mamba)</tspan></text>
+<text x="680" y="390" text-anchor="middle">s<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = Ā</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">s</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4"> + B̄</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">X</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="680" y="414" text-anchor="middle">Y<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = C</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">s</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + DX</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<rect x="550" y="428" width="125" height="36" fill="#fff" stroke="#3c8d3c"/><rect x="685" y="428" width="125" height="36" fill="#fff" stroke="#3c8d3c"/>
+<text x="612" y="451" text-anchor="middle">Forward M<tspan dy="-7" font-size="12">fwd</tspan></text>
+<text x="747" y="451" text-anchor="middle">Backward M<tspan dy="-7" font-size="12">bwd</tspan></text>
+<text x="680" y="490" text-anchor="middle">M<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = Gate(M</tspan><tspan dy="-7" font-size="12">fwd</tspan><tspan dy="7">, M</tspan><tspan dy="-7" font-size="12">bwd</tspan><tspan dy="7">) (spatial gate)</tspan></text>
+<text x="680" y="518" text-anchor="middle">Cross-attn Ψ: Q = F<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan><tspan dy="6">, K,V = M</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="680" y="544" text-anchor="middle">F̃<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan><tspan dy="6"> = F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan><tspan dy="6"> + γ</tspan><tspan dy="4" font-size="12">a</tspan><tspan dy="-4">·Ψ(F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">(4)</tspan><tspan dy="6">, M</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)</tspan></text>
+<text x="680" y="570" text-anchor="middle">γ<tspan dy="4" font-size="12">a</tspan><tspan dy="-4"> initialized to 0</tspan></text>
+<line x1="680" y1="260" x2="680" y2="288"/>
+<text x="690" y="280">ΔE<tspan dy="4" font-size="12">t</tspan></text>
+<path class="c" d="M480,395 H528"/>
+
+<rect x="860" y="60" width="330" height="530" rx="8" fill="#f1e6f7" stroke="#7b3fa0"/>
+<text x="1025" y="86" text-anchor="middle" class="h">Memory-Guided Boundary-Aware</text>
+<text x="1025" y="106" text-anchor="middle" class="h">Decoder</text>
+<rect x="880" y="120" width="290" height="40" fill="#fff" stroke="#7b3fa0"/><text x="1025" y="146" text-anchor="middle">D<tspan dy="-7" font-size="12">(4)</tspan><tspan dy="7"> = F̃</tspan><tspan dy="-7" font-size="12">(4)</tspan><tspan dy="7"> at H/32</tspan></text>
+<g fill="#fff" stroke="#7b3fa0"><rect x="880" y="180" width="290" height="70"/><rect x="880" y="265" width="290" height="70"/><rect x="880" y="350" width="290" height="70"/></g>
+<text x="1025" y="205" text-anchor="middle">Level 3: up + MGSA + boundary</text><text x="1025" y="230" text-anchor="middle">refinement → B<tspan dy="-7" font-size="12">(3)</tspan></text>
+<text x="1025" y="290" text-anchor="middle">Level 2: up + MGSA + boundary</text><text x="1025" y="315" text-anchor="middle">refinement → B<tspan dy="-7" font-size="12">(2)</tspan></text>
+<text x="1025" y="375" text-anchor="middle">Level 1 (H/4): up + MGSA +</text><text x="1025" y="400" text-anchor="middle">boundary refinement → B<tspan dy="-7" font-size="12">(1)</tspan></text>
+<rect x="880" y="435" width="290" height="40" fill="#fff" stroke="#7b3fa0"/><text x="1025" y="461" text-anchor="middle">4× upsample → Ŷ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (48 ch)</tspan></text>
+<text x="1025" y="500" text-anchor="middle">MGSA: M<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> → channel/spatial gates</tspan></text>
+<text x="1025" y="522" text-anchor="middle">on skip features F<tspan dy="-7" font-size="12">(l)</tspan></text>
+<text x="1025" y="546" text-anchor="middle">Learnable edge detector: gradient</text>
+<text x="1025" y="568" text-anchor="middle">magnitude amplifies edges (zero-init gate)</text>
+<g><line x1="1025" y1="160" x2="1025" y2="178"/><line x1="1025" y1="250" x2="1025" y2="263"/><line x1="1025" y1="335" x2="1025" y2="348"/><line x1="1025" y1="420" x2="1025" y2="433"/></g>
+<path class="c" d="M830,530 H845 V140 H878"/>
+<text x="836" y="125">F̃<tspan dy="-7" font-size="12">(4)</tspan></text>
+<path class="c" d="M830,490 H852 V200 H878" stroke-dasharray="6 4"/>
+<text x="858" y="470" font-size="16">M<tspan dy="4" font-size="12">t</tspan></text>
+<path class="c" d="M480,217 C500,620 860,640 1100,422" stroke="#3a6ea5" stroke-dasharray="3 4"/>
+<text x="560" y="625" fill="#3a6ea5">skip connections F<tspan dy="-7" font-size="12">(3)</tspan><tspan dy="7">, F</tspan><tspan dy="-7" font-size="12">(2)</tspan><tspan dy="7">, F</tspan><tspan dy="-7" font-size="12">(1)</tspan><tspan dy="7"> (stages 3,2,1)</tspan></text>
+
+<rect x="1220" y="60" width="360" height="530" rx="8" fill="#fbe9e9" stroke="#b03a3a"/>
+<text x="1400" y="86" text-anchor="middle" class="h">Task heads / Outputs</text>
+<g fill="#fff" stroke="#b03a3a"><rect x="1240" y="100" width="320" height="70"/><rect x="1240" y="180" width="320" height="50"/><rect x="1240" y="240" width="320" height="50"/><rect x="1240" y="300" width="320" height="70"/><rect x="1240" y="380" width="320" height="120"/></g>
+<text x="1400" y="125" text-anchor="middle">Segmentation Ŝ<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1400" y="152" text-anchor="middle">3×3 conv, GN, GELU, 1×1 conv</text>
+<text x="1400" y="211" text-anchor="middle">Signed distance D̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (same arch.)</tspan></text>
+<text x="1400" y="271" text-anchor="middle">Boundary B̂ = Fuse(B<tspan dy="-7" font-size="12">(1)</tspan><tspan dy="7">,B</tspan><tspan dy="-7" font-size="12">(2)</tspan><tspan dy="7">,B</tspan><tspan dy="-7" font-size="12">(3)</tspan><tspan dy="7">)</tspan></text>
+<text x="1400" y="326" text-anchor="middle">Presence: GAP + MLP on</text>
+<text x="1400" y="350" text-anchor="middle">memory-enhanced bottleneck</text>
+<text x="1400" y="405" text-anchor="middle">Uncertainty: log σ̂<tspan dy="-7" font-size="12">2</tspan><tspan dy="7"> (bias init −2.0)</tspan></text>
+<text x="1400" y="430" text-anchor="middle">confidence ĉ = σ(−log σ̂<tspan dy="-7" font-size="12">2</tspan><tspan dy="7">)</tspan></text>
+<text x="1400" y="455" text-anchor="middle">= 1/(1+σ̂<tspan dy="-7" font-size="12">2</tspan><tspan dy="7">) → Ĉ</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="1400" y="482" text-anchor="middle">ĉ &lt; 0.7 flagged for manual review</text>
+<text x="1400" y="530" text-anchor="middle">Six heads on Ŷ<tspan dy="4" font-size="12">t</tspan></text>
+<line x1="1190" y1="455" x2="1218" y2="455"/>
+<path class="c" d="M830,560 H850 V605 H1205 V335 H1238"/>
+
+<rect x="20" y="660" width="1560" height="140" rx="8" fill="#fafafa" stroke="#888"/>
+<text x="40" y="690" class="h">Multi-task loss (averaged across sequence)</text>
+<text x="40" y="720">L = 1.0·L<tspan dy="4" font-size="12">dice</tspan><tspan dy="-4"> + 0.5·L</tspan><tspan dy="4" font-size="12">focal</tspan><tspan dy="-4"> + 0.2·L</tspan><tspan dy="4" font-size="12">bnd</tspan><tspan dy="-4"> + 0.15·L</tspan><tspan dy="4" font-size="12">deep</tspan><tspan dy="-4"> + 0.2·L</tspan><tspan dy="4" font-size="12">sdm</tspan><tspan dy="-4"> + 0.1·L</tspan><tspan dy="4" font-size="12">topo</tspan><tspan dy="-4"> + 0.1·L</tspan><tspan dy="4" font-size="12">pres</tspan><tspan dy="-4"> + 0.1·L</tspan><tspan dy="4" font-size="12">unc</tspan></text>
+<text x="40" y="750">Dice/focal: uncertainty-weighted by log-variance; bnd: BCE on boundary; deep: at three decoder scales; sdm: ℓ2 on SDM;</text>
+<text x="40" y="776">topo: total variation; pres: BCE on organ presence; unc: quadratic penalty if mean log-variance exceeds threshold.</text>
+</svg>

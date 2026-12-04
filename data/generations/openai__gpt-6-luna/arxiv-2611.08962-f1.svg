@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#40566f"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2674a8"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#1b2b3a}
+    .title{font-size:27px;font-weight:700}
+    .stage{font-size:21px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .panel{fill:#f7f9fb;stroke:#aebdca;stroke-width:1.5}
+    .node{fill:#fff;stroke:#71869a;stroke-width:1.5}
+    .blue{fill:#e9f3fa;stroke:#4385ad;stroke-width:1.5}
+    .gold{fill:#fff5df;stroke:#c8932f;stroke-width:1.5}
+    .green{fill:#eaf5ed;stroke:#538867;stroke-width:1.5}
+    .line{stroke:#40566f;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    .blueline{stroke:#2674a8;stroke-width:2;fill:none;marker-end:url(#arrowBlue)}
+    .muted{fill:#52677a}
+  </style>
+</defs>
+<rect x="0" y="0" width="1600" height="856" fill="#ffffff"/>
+<text x="800" y="38" text-anchor="middle" class="title">RACE-Triage: region-aware calibrated error triage</text>
+
+<!-- stage 1 -->
+<rect x="32" y="58" width="1536" height="232" rx="14" class="panel"/>
+<circle cx="61" cy="84" r="17" fill="#2674a8"/><text x="61" y="90" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text>
+<text x="89" y="91" class="stage">Out-of-fold error learning · backbone-independent inputs</text>
+<text x="62" y="122" class="body muted">Development pool D₍fit₎ → K = 5 group-preserving folds; each fold k is predicted by fₖ trained without fold k.</text>
+
+<rect x="60" y="141" width="210" height="112" rx="10" class="node"/>
+<text x="165" y="168" text-anchor="middle" class="head">Held-out fold k</text>
+<text x="165" y="195" text-anchor="middle" class="body">image x</text>
+<text x="165" y="221" text-anchor="middle" class="body">reference y</text>
+
+<rect x="316" y="141" width="224" height="112" rx="10" class="blue"/>
+<text x="428" y="168" text-anchor="middle" class="head">Fold segmenter fₖ</text>
+<text x="428" y="195" text-anchor="middle" class="body">trained without fold k</text>
+<text x="428" y="221" text-anchor="middle" class="body">fixed epoch budget</text>
+<path d="M270 198 H310" class="line"/>
+
+<rect x="588" y="141" width="255" height="112" rx="10" class="node"/>
+<text x="715" y="167" text-anchor="middle" class="head">OOF prediction record</text>
+<text x="715" y="193" text-anchor="middle" class="body">x, p, ŷ, d</text>
+<text x="715" y="220" text-anchor="middle" class="body">error target e = 1[ŷ ≠ y]</text>
+<path d="M540 198 H582" class="line"/>
+<path d="M270 161 C385 132 497 132 588 161" fill="none" stroke="#8b9aaa" stroke-width="1.5" stroke-dasharray="5 5"/>
+<text x="426" y="145" text-anchor="middle" class="small muted">reference supplies e</text>
+
+<rect x="895" y="132" width="278" height="130" rx="10" class="gold"/>
+<text x="1034" y="160" text-anchor="middle" class="head">Train error-map network h</text>
+<text x="1034" y="188" text-anchor="middle" class="body">pooled OOF records</text>
+<text x="1034" y="213" text-anchor="middle" class="body">inputs: x, p, ŷ, clipped d</text>
+<text x="1034" y="239" text-anchor="middle" class="body">risk rᵢ ∈ [0,1]</text>
+<path d="M843 198 H889" class="line"/>
+
+<rect x="1230" y="132" width="304" height="130" rx="10" class="node"/>
+<text x="1382" y="159" text-anchor="middle" class="head">Final segmenter f_final</text>
+<text x="1382" y="187" text-anchor="middle" class="body">trained on all D₍fit₎</text>
+<text x="1382" y="213" text-anchor="middle" class="body">deployed with h</text>
+<text x="1382" y="239" text-anchor="middle" class="body">mask remains unchanged</text>
+<path d="M1173 197 H1224" class="line"/>
+<text x="800" y="279" text-anchor="middle" class="small muted">OOF inputs avoid fold-specific hidden activations; x, p and ŷ have the same meaning across segmenters.</text>
+
+<!-- stage 2 -->
+<rect x="32" y="306" width="1536" height="265" rx="14" class="panel"/>
+<circle cx="61" cy="332" r="17" fill="#2674a8"/><text x="61" y="338" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text>
+<text x="89" y="339" class="stage">Deployment · predicted contour defines two disjoint, exhaustive groups</text>
+
+<rect x="59" y="365" width="260" height="158" rx="10" class="node"/>
+<text x="189" y="392" text-anchor="middle" class="head">Image x</text>
+<text x="189" y="419" text-anchor="middle" class="body">f_final → p and unchanged ŷ</text>
+<text x="189" y="446" text-anchor="middle" class="body">h(x, p, ŷ, d) → risk map r</text>
+<text x="189" y="480" text-anchor="middle" class="body muted">distance d to predicted interface</text>
+<path d="M319 444 H358" class="line"/>
+
+<!-- schematic mask -->
+<rect x="365" y="365" width="337" height="158" rx="10" fill="#fff" stroke="#71869a" stroke-width="1.5"/>
+<text x="533" y="390" text-anchor="middle" class="head">Predicted-mask geometry</text>
+<rect x="389" y="405" width="289" height="92" rx="4" fill="#f1f4f6" stroke="#bbc5ce"/>
+<path d="M485 450 C485 427 505 416 531 419 C558 421 573 434 572 452 C571 472 550 484 525 481 C500 479 484 468 485 450Z" fill="#c8d9e6" stroke="#41677f" stroke-width="2"/>
+<path d="M476 450 C476 422 499 407 531 410 C564 412 582 431 581 453 C580 479 555 492 524 490 C494 488 475 474 476 450Z" fill="none" stroke="#dfaa42" stroke-width="8" opacity=".82"/>
+<text x="405" y="515" class="small" fill="#946515">G<tspan dy="4" font-size="12">B</tspan><tspan dy="-4"> boundary band</tspan></text>
+<text x="552" y="515" class="small" fill="#315d78">G<tspan dy="4" font-size="12">N</tspan><tspan dy="-4"> remaining pixels</tspan></text>
+<path d="M702 444 H742" class="line"/>
+
+<rect x="750" y="365" width="360" height="158" rx="10" class="blue"/>
+<text x="930" y="392" text-anchor="middle" class="head">Separate warning rules</text>
+<rect x="778" y="410" width="135" height="66" rx="8" class="gold"/>
+<text x="845" y="438" text-anchor="middle" class="head">G<tspan dy="4" font-size="12">B</tspan></text>
+<text x="845" y="462" text-anchor="middle" class="body">λ̂<tspan dy="4" font-size="12">B</tspan></text>
+<rect x="946" y="410" width="135" height="66" rx="8" class="green"/>
+<text x="1013" y="438" text-anchor="middle" class="head">G<tspan dy="4" font-size="12">N</tspan></text>
+<text x="1013" y="462" text-anchor="middle" class="body">λ̂<tspan dy="4" font-size="12">N</tspan></text>
+<text x="930" y="506" text-anchor="middle" class="small">W = W<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" font-size="12">B</tspan><tspan dy="-4">) ∪ W</tspan><tspan dy="4" font-size="12">N</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" font-size="12">N</tspan><tspan dy="-4">)</tspan></text>
+<path d="M1110 444 H1151" class="line"/>
+
+<rect x="1159" y="365" width="375" height="158" rx="10" class="node"/>
+<text x="1346" y="392" text-anchor="middle" class="head">Review overlay</text>
+<rect x="1190" y="407" width="313" height="69" rx="4" fill="#f1f4f6" stroke="#bbc5ce"/>
+<path d="M1282 441 C1282 423 1298 416 1318 418 C1338 420 1350 430 1349 444 C1348 460 1332 467 1314 465 C1295 463 1282 454 1282 441Z" fill="#c8d9e6" stroke="#41677f" stroke-width="2"/>
+<path d="M1275 438 C1277 419 1296 412 1317 414 C1342 416 1356 430 1355 445 C1354 464 1333 472 1312 471" fill="none" stroke="#e4a72e" stroke-width="7"/>
+<circle cx="1393" cy="426" r="6" fill="#c64e4e"/><circle cx="1439" cy="458" r="6" fill="#c64e4e"/>
+<text x="1346" y="505" text-anchor="middle" class="small">mask unchanged + warned pixels W</text>
+<text x="800" y="552" text-anchor="middle" class="small muted">For empty or full ŷ: no interface is constructed; all pixels belong to G<tspan dy="4" font-size="12">N</tspan><tspan dy="-4"> and d takes its clipping value.</tspan></text>
+
+<!-- stage 3 -->
+<rect x="32" y="587" width="1536" height="237" rx="14" class="panel"/>
+<circle cx="61" cy="613" r="17" fill="#2674a8"/><text x="61" y="619" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text>
+<text x="89" y="620" class="stage">Per-group conformal risk control · error-positive calibration cases</text>
+
+<rect x="63" y="644" width="283" height="143" rx="10" class="node"/>
+<text x="204" y="671" text-anchor="middle" class="head">Independent calibration</text>
+<text x="204" y="700" text-anchor="middle" class="body">For each g ∈ {B, N}, keep</text>
+<text x="204" y="725" text-anchor="middle" class="body">cases with E<tspan dy="4" font-size="12">jg</tspan><tspan dy="-4"> &gt; 0</tspan></text>
+<text x="204" y="754" text-anchor="middle" class="body">n<tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> eligible cases</tspan></text>
+<path d="M346 716 H389" class="line"/>
+
+<rect x="399" y="644" width="479" height="143" rx="10" class="gold"/>
+<text x="638" y="671" text-anchor="middle" class="head">Calibrate each group separately on fixed grid Λ</text>
+<text x="638" y="706" text-anchor="middle" class="body">M<tspan dy="4" font-size="12">jg</tspan><tspan dy="-4">(W</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">(λ)) = missed errors in g / E</tspan><tspan dy="4" font-size="12">jg</tspan></text>
+<text x="638" y="738" text-anchor="middle" class="body">λ̂<tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> = max { λ ∈ Λ : mean</tspan><tspan dy="4" font-size="12">j:E</tspan><tspan dy="-4">jg&gt;0</tspan><tspan dy="4" font-size="12"> L</tspan><tspan dy="-4">jg(λ) + 1/(n</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">+1) ≤ δ</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> }</tspan></text>
+<text x="638" y="768" text-anchor="middle" class="small">nested warnings; all-warning endpoint included</text>
+<path d="M878 716 H919" class="line"/>
+
+<rect x="929" y="644" width="277" height="143" rx="10" class="green"/>
+<text x="1067" y="671" text-anchor="middle" class="head">Deployed group guarantee</text>
+<text x="1067" y="706" text-anchor="middle" class="body">E[M<tspan dy="4" font-size="12">g</tspan><tspan dy="-4">(W</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">))]</tspan></text>
+<text x="1067" y="736" text-anchor="middle" class="body">≤ δ<tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> + 1/(n</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">+1)</tspan></text>
+<text x="1067" y="767" text-anchor="middle" class="small">expectation over calibration and test</text>
+<path d="M1206 716 H1247" class="line"/>
+
+<rect x="1257" y="644" width="277" height="143" rx="10" class="node"/>
+<text x="1395" y="671" text-anchor="middle" class="head">Two calibrated sets</text>
+<text x="1395" y="704" text-anchor="middle" class="body">W<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" font-size="12">B</tspan><tspan dy="-4">) and W</tspan><tspan dy="4" font-size="12">N</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" font-size="12">N</tspan><tspan dy="-4">)</tspan></text>
+<text x="1395" y="738" text-anchor="middle" class="body">combine as overlay W</text>
+<text x="1395" y="769" text-anchor="middle" class="small muted">if no eligible cases, warn all</text>
+<text x="800" y="812" text-anchor="middle" class="small muted">CRC is an average-case group-level bound, not a per-image guarantee. Groups are defined by ŷ, never by reference boundaries.</text>
+</svg>

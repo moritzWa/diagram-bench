@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1b7a3a"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.t{font-size:18px;font-weight:bold}
+.m{font-family:monospace;font-weight:bold}
+.c{text-anchor:middle}
+.e{text-anchor:end}
+.bx{fill:#fff;stroke:#333;stroke-width:1.5}
+.ar{stroke:#222;stroke-width:2;fill:none}
+</style>
+</defs>
+<text x="800" y="32" class="c" style="font-size:22px;font-weight:bold">LAFT: LLM-Assisted Fortran Translation workflow (Fortran → GPU-accelerated JAX)</text>
+
+<!-- Front end panel -->
+<rect x="20" y="50" width="350" height="830" rx="10" fill="#eaf2fb" stroke="#2f5d8a" stroke-width="2"/>
+<text x="195" y="78" class="c t">Deterministic Front End</text>
+
+<rect x="40" y="100" width="310" height="50" rx="6" fill="#fff6d6" stroke="#333" stroke-width="1.5"/>
+<text x="195" y="131" class="c b">Input: Fortran source</text>
+
+<rect x="40" y="180" width="310" height="110" rx="6" class="bx"/>
+<text x="195" y="206" class="c b">Tree-sitter Parse</text>
+<text x="195" y="230" class="c">procedure-level units, typed</text>
+<text x="195" y="252" class="c">argument signatures, module</text>
+<text x="195" y="274" class="c">metadata, OpenMP directives</text>
+
+<rect x="40" y="320" width="310" height="90" rx="6" class="bx"/>
+<text x="195" y="346" class="c b">Dependency Analysis</text>
+<text x="195" y="370" class="c">module USE graph, cycles,</text>
+<text x="195" y="392" class="c">dependency levels</text>
+
+<rect x="40" y="440" width="310" height="130" rx="6" class="bx"/>
+<text x="195" y="466" class="c b">Bridge Generation</text>
+<text x="195" y="490" class="c">deterministic, not LLM-generated</text>
+<text x="195" y="512" class="c">column-major ↔ row-major layout</text>
+<text x="195" y="534" class="c">jitted wrapper around _core</text>
+<text x="195" y="556" class="c">NumPy in/out, Fortran index order</text>
+
+<rect x="40" y="600" width="310" height="110" rx="6" class="bx"/>
+<text x="195" y="626" class="c b">Bridge Validation</text>
+<text x="195" y="650" class="c">round-trip layout, shapes,</text>
+<text x="195" y="672" class="c">status fields, module state;</text>
+<text x="195" y="694" class="c">vs direct JAX kernel call</text>
+
+<rect x="40" y="745" width="310" height="105" rx="6" fill="#dcebd9" stroke="#333" stroke-width="1.5"/>
+<text x="195" y="776" class="c b">Validated bridge</text>
+<text x="195" y="800" class="c b">+ Fortran metadata</text>
+<text x="195" y="824" class="c">(+ generated prompt chain)</text>
+
+<path d="M195,150 V180" class="ar" marker-end="url(#a)"/>
+<path d="M195,290 V320" class="ar" marker-end="url(#a)"/>
+<path d="M195,410 V440" class="ar" marker-end="url(#a)"/>
+<path d="M195,570 V600" class="ar" marker-end="url(#a)"/>
+<path d="M195,710 V745" class="ar" marker-end="url(#a)"/>
+
+<!-- LDW panel -->
+<rect x="410" y="50" width="1170" height="830" rx="10" fill="#f6f1fa" stroke="#6a4a8a" stroke-width="2"/>
+<text x="575" y="78" class="c t">LLM-Driven Workflow (LDW)</text>
+
+<path d="M350,797 H390 V260 H430" class="ar" marker-end="url(#a)"/>
+
+<!-- Translation -->
+<rect x="430" y="100" width="290" height="300" rx="6" class="bx"/>
+<text x="575" y="126" class="c b">Multi-pass LLM Translation</text>
+<text x="575" y="148" class="c">(Translation Agent)</text>
+<g fill="#efe6f7" stroke="#6a4a8a">
+<rect x="442" y="160" width="266" height="38" rx="4"/>
+<rect x="442" y="204" width="266" height="38" rx="4"/>
+<rect x="442" y="248" width="266" height="38" rx="4"/>
+<rect x="442" y="292" width="266" height="38" rx="4"/>
+</g>
+<text x="575" y="185" class="c">Pass 1 · initial draft</text>
+<text x="575" y="229" class="c">Pass 2 · JIT-safety</text>
+<text x="575" y="273" class="c">Pass 3 · vectorization + control flow</text>
+<text x="575" y="317" class="c">Pass 4 · finalization + self-check</text>
+<text x="575" y="358" class="c">scalar-only procedure:</text>
+<text x="575" y="380" class="c">single pass → plain Python</text>
+
+<!-- Fortran reference -->
+<rect x="430" y="440" width="290" height="80" rx="6" fill="#fff6d6" stroke="#333" stroke-width="1.5"/>
+<text x="575" y="474" class="c b">Fortran reference outputs</text>
+<text x="575" y="498" class="c">(same shared inputs)</text>
+<path d="M720,480 H790" class="ar" marker-end="url(#a)"/>
+
+<text x="575" y="600" class="c" font-style="italic">Agents coordinate only via</text>
+<text x="575" y="622" class="c" font-style="italic">durable artifacts: code snapshots,</text>
+<text x="575" y="644" class="c" font-style="italic">validation / profiling reports,</text>
+<text x="575" y="666" class="c" font-style="italic">workflow-state files</text>
+
+<!-- state files -->
+<rect x="770" y="100" width="330" height="60" rx="6" fill="#eee" stroke="#555" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="935" y="124" class="c m">workflow.state.json</text>
+<text x="935" y="147" class="c">validation status + repair log</text>
+<path d="M935,200 V162" class="ar" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="945" y="187">records status</text>
+
+<rect x="1180" y="100" width="380" height="60" rx="6" fill="#eee" stroke="#555" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="1370" y="124" class="c m">profile_state.json</text>
+<text x="1370" y="147" class="c">profiling history + diagnoses</text>
+<path d="M1370,200 V162" class="ar" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="1380" y="187">records status</text>
+
+<!-- Validation -->
+<rect x="770" y="200" width="330" height="340" rx="6" class="bx"/>
+<text x="935" y="225" class="c b">Validation Workflow</text>
+<text x="935" y="246" class="c">(batch job per gate)</text>
+<g fill="#e3f0e0" stroke="#3b7a3b">
+<rect x="790" y="258" width="290" height="40" rx="4"/>
+<rect x="790" y="312" width="290" height="40" rx="4"/>
+<rect x="790" y="366" width="290" height="40" rx="4"/>
+<rect x="790" y="420" width="290" height="106" rx="4"/>
+</g>
+<text x="935" y="284" class="c">1 · Static linting</text>
+<text x="935" y="338" class="c">2 · Runtime validation</text>
+<text x="935" y="392" class="c">3 · End-to-end JAX driver (via bridge)</text>
+<text x="935" y="446" class="c">4 · Numerical comparison</text>
+<text x="935" y="468" class="c">against Fortran reference</text>
+<text x="935" y="496" class="c b">accept: E<tspan dy="5" font-size="12">v</tspan><tspan dy="-5"> ≤ ε</tspan><tspan dy="5" font-size="12">v</tspan><tspan dy="-5"> for every</tspan></text>
+<text x="935" y="516" class="c b">output variable v</text>
+<g fill="#222"><polygon points="935,311 929,300 941,300"/><polygon points="935,365 929,354 941,354"/><polygon points="935,419 929,408 941,408"/></g>
+
+<path d="M720,290 H770" class="ar" marker-end="url(#a)"/>
+
+<!-- pass to profiling -->
+<path d="M1100,310 H1180" stroke="#1b7a3a" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+<text x="1138" y="301" class="c b" fill="#1b7a3a" style="fill:#1b7a3a">pass</text>
+
+<!-- Profiling -->
+<rect x="1180" y="200" width="380" height="220" rx="6" class="bx"/>
+<text x="1370" y="228" class="c b">Profiling &amp; Diagnosis (Profiling Agent)</text>
+<text x="1196" y="258">GPU / XLA behavior of validated code</text>
+<text x="1196" y="282">• jax.profiler.trace runtime traces</text>
+<text x="1196" y="306">• optimized XLA HLO inspection</text>
+<text x="1196" y="330">• sequential column loop → critical</text>
+<text x="1196" y="354">• HLO scatter → high severity</text>
+<text x="1196" y="378">• unfused gather → advisory only</text>
+
+<!-- Repair -->
+<rect x="770" y="650" width="330" height="150" rx="6" fill="#fde8e6" stroke="#b3261e" stroke-width="2"/>
+<text x="935" y="678" class="c b">LLM Repair (one shared step)</text>
+<text x="935" y="704" class="c">validation + profiling failures</text>
+<text x="935" y="728" class="c">repair applied to translated file</text>
+<text x="935" y="752" class="c">bounded: max 5 attempts,</text>
+<text x="935" y="776" class="c">else run aborted + durable report</text>
+
+<path d="M1020,540 V650" stroke="#b3261e" stroke-width="2.5" fill="none" marker-end="url(#r)"/>
+<text x="1030" y="600" class="b" style="fill:#b3261e">any gate fails</text>
+<path d="M850,650 V540" class="ar" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="860" y="590" class="b">revalidate</text>
+<text x="860" y="612" class="b">from linting</text>
+
+<path d="M1250,420 V705 H1100" stroke="#b3261e" stroke-width="2.5" fill="none" marker-end="url(#r)"/>
+<text x="1240" y="480" class="e b" style="fill:#b3261e">actionable</text>
+<text x="1240" y="502" class="e b" style="fill:#b3261e">issue</text>
+
+<!-- Final -->
+<path d="M1450,420 V740" stroke="#1b7a3a" stroke-width="2.5" fill="none" marker-end="url(#g)"/>
+<text x="1440" y="580" class="e b" style="fill:#1b7a3a">profiling OK:</text>
+<text x="1440" y="602" class="e b" style="fill:#1b7a3a">no actionable issues</text>
+<rect x="1320" y="740" width="240" height="100" rx="6" fill="#dcebd9" stroke="#1b7a3a" stroke-width="2"/>
+<text x="1440" y="772" class="c">Output:</text>
+<text x="1440" y="796" class="c b">Final translated</text>
+<text x="1440" y="820" class="c b">JAX code</text>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1589" viewBox="0 0 1600 1589">
+<defs>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;fill:#111}.t{font-size:30px;font-weight:bold}.h{font-size:24px;font-weight:bold}.n{font-size:20px}.s{font-size:18px}</style>
+<rect width="1600" height="1589" fill="#fff"/>
+<text x="800" y="55" text-anchor="middle" class="t">Text-free L2 pronunciation assessment with WavLM + DTW</text>
+
+<rect x="80" y="100" width="560" height="150" rx="14" fill="#fde7d4" stroke="#c96" stroke-width="2"/>
+<text x="360" y="150" text-anchor="middle" class="h">Input: L2 learner speech</text>
+<text x="360" y="190" text-anchor="middle" class="n">(second-language learner utterance)</text>
+<text x="360" y="222" text-anchor="middle" class="s">x-axis of DTW alignment</text>
+<rect x="960" y="100" width="560" height="150" rx="14" fill="#dbeafb" stroke="#69c" stroke-width="2"/>
+<text x="1240" y="150" text-anchor="middle" class="h">Native reference templates</text>
+<text x="1240" y="190" text-anchor="middle" class="n">(a few templates of the target content)</text>
+<text x="1240" y="222" text-anchor="middle" class="s">y-axis of DTW alignment</text>
+
+<rect x="80" y="300" width="1440" height="90" rx="14" fill="#eee" stroke="#666" stroke-width="2"/>
+<text x="800" y="340" text-anchor="middle" class="h">Self-supervised representations: WavLM-Large frame features</text>
+<text x="800" y="372" text-anchor="middle" class="n">applied to learner and to each native template</text>
+<line x1="360" y1="250" x2="360" y2="296" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1240" y1="250" x2="1240" y2="296" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+
+<rect x="80" y="440" width="1440" height="110" rx="14" fill="#f3e8fb" stroke="#86a" stroke-width="2"/>
+<text x="800" y="482" text-anchor="middle" class="h">Dynamic Time Warping (DTW) alignment</text>
+<text x="800" y="518" text-anchor="middle" class="n">frame distance = cosine distance; path minimizes the sum of distances between aligned frames</text>
+<line x1="800" y1="390" x2="800" y2="436" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+
+<g>
+<line x1="300" y1="550" x2="300" y2="606" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="800" y1="550" x2="800" y2="606" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1300" y1="550" x2="1300" y2="606" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+</g>
+<text x="800" y="598" text-anchor="middle" class="s" fill="#555">Comparison methods (each usable alone or combined in an ensemble)</text>
+
+<rect x="60" y="610" width="480" height="470" rx="14" fill="#fff" stroke="#2a7" stroke-width="3"/>
+<text x="300" y="650" text-anchor="middle" class="h">Phonetics (segmental)</text>
+<text x="300" y="682" text-anchor="middle" class="s">"what you say"</text>
+<text x="300" y="714" text-anchor="middle" class="n">uses the DTW distance directly</text>
+<text x="300" y="770" text-anchor="middle" class="s">Locates mismatched units:</text>
+<g class="s">
+<rect x="90" y="790" width="80" height="50" fill="#dff3e6" stroke="#2a7"/><text x="130" y="822" text-anchor="middle">unit</text>
+<rect x="180" y="790" width="80" height="50" fill="#f8c9c9" stroke="#c33" stroke-width="3"/><text x="220" y="822" text-anchor="middle">unit ✗</text>
+<rect x="270" y="790" width="80" height="50" fill="#dff3e6" stroke="#2a7"/><text x="310" y="822" text-anchor="middle">unit</text>
+<rect x="360" y="790" width="80" height="50" fill="#dff3e6" stroke="#2a7"/><text x="400" y="822" text-anchor="middle">unit</text>
+<rect x="450" y="790" width="60" height="50" fill="#f8c9c9" stroke="#c33" stroke-width="3"/><text x="480" y="822" text-anchor="middle">✗</text>
+</g>
+<text x="300" y="880" text-anchor="middle" class="s">✗ = flagged mismatch vs. native</text>
+
+<rect x="560" y="610" width="480" height="470" rx="14" fill="#fff" stroke="#d80" stroke-width="3"/>
+<text x="800" y="650" text-anchor="middle" class="h">Rhythm (prosody)</text>
+<text x="800" y="682" text-anchor="middle" class="s">"how you say it" — uses the warping path</text>
+<text x="800" y="718" text-anchor="middle" class="s">Logistic-regression classifiers (TIMIT):</text>
+<text x="800" y="744" text-anchor="middle" class="s">silence filter → vowel vs. consonant</text>
+<text x="800" y="770" text-anchor="middle" class="s">per template interval: learner frames via path</text>
+<text x="800" y="800" text-anchor="middle" class="n">rᵢ = log(d<tspan dy="5" font-size="13">learner</tspan><tspan dy="-5">/d</tspan><tspan dy="5" font-size="13">native</tspan><tspan dy="-5">)</tspan></text>
+<text x="800" y="830" text-anchor="middle" class="n">score = mean |rᵢ − r̄|</text>
+<g class="s">
+<rect x="590" y="850" width="90" height="46" fill="#f4a3a3"/><text x="635" y="879" text-anchor="middle">V +</text>
+<rect x="685" y="850" width="70" height="46" fill="#ddd"/><text x="720" y="879" text-anchor="middle">C</text>
+<rect x="760" y="850" width="110" height="46" fill="#9cc0f0"/><text x="815" y="879" text-anchor="middle">V −</text>
+<rect x="875" y="850" width="60" height="46" fill="#ddd"/><text x="905" y="879" text-anchor="middle">C</text>
+<rect x="940" y="850" width="70" height="46" fill="#f4a3a3"/><text x="975" y="879" text-anchor="middle">V +</text>
+</g>
+<text x="800" y="930" text-anchor="middle" class="s">red (+) = shorter / fast vs. native</text>
+<text x="800" y="956" text-anchor="middle" class="s">blue (−) = longer / slow vs. native</text>
+
+<rect x="1060" y="610" width="480" height="470" rx="14" fill="#fff" stroke="#36c" stroke-width="3"/>
+<text x="1300" y="650" text-anchor="middle" class="h">Intonation (prosody)</text>
+<text x="1300" y="682" text-anchor="middle" class="s">"how you say it"</text>
+<text x="1300" y="714" text-anchor="middle" class="s">alternative distance metrics over warp path:</text>
+<text x="1300" y="760" text-anchor="middle" class="n">• DTW distance over k-means</text>
+<text x="1300" y="788" text-anchor="middle" class="n">  residuals of SSL features</text>
+<text x="1300" y="826" text-anchor="middle" class="n">• pitch (F<tspan dy="5" font-size="14">0</tspan><tspan dy="-5">) features</tspan></text>
+<text x="1300" y="864" text-anchor="middle" class="n">• intensity features</text>
+
+<rect x="80" y="1140" width="1440" height="100" rx="14" fill="#eee" stroke="#666" stroke-width="2"/>
+<text x="800" y="1180" text-anchor="middle" class="h">Average raw scores over all native references</text>
+<text x="800" y="1214" text-anchor="middle" class="n">one representative comparison score per aspect</text>
+<line x1="300" y1="1080" x2="300" y2="1136" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="800" y1="1080" x2="800" y2="1136" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1300" y1="1080" x2="1300" y2="1136" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+
+<rect x="80" y="1290" width="1440" height="80" rx="14" fill="#fff6cc" stroke="#b90" stroke-width="2"/>
+<text x="800" y="1340" text-anchor="middle" class="h">Convert raw scores → ordinal scores</text>
+<line x1="800" y1="1240" x2="800" y2="1286" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+
+<line x1="300" y1="1370" x2="300" y2="1426" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="800" y1="1370" x2="800" y2="1426" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="1300" y1="1370" x2="1300" y2="1426" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="120" y="1430" width="360" height="80" rx="12" fill="#dff3e6" stroke="#2a7" stroke-width="2"/>
+<text x="300" y="1478" text-anchor="middle" class="h">Segmental score</text>
+<rect x="620" y="1430" width="360" height="80" rx="12" fill="#fde9c8" stroke="#d80" stroke-width="2"/>
+<text x="800" y="1478" text-anchor="middle" class="h">Rhythm score</text>
+<rect x="1120" y="1430" width="360" height="80" rx="12" fill="#dbe6fb" stroke="#36c" stroke-width="2"/>
+<text x="1300" y="1478" text-anchor="middle" class="h">Intonation score</text>
+<text x="800" y="1560" text-anchor="middle" class="n">Output: separate scores per aspect (no single overall score)</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:20px;fill:#111}.t{font-size:30px;font-weight:bold}.h{font-size:24px;font-weight:bold}.b{fill:#eef4ff;stroke:#3465a4;stroke-width:2}.g{fill:#f3f3f3;stroke:#666;stroke-width:2}.o{fill:#fff3e0;stroke:#d9822b;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="2040" fill="#fff"/>
+<text x="800" y="50" text-anchor="middle" class="t">SB-CFG: Sparsity-Biased Classifier-Free Guidance (overview)</text>
+
+<rect x="40" y="90" width="1520" height="680" rx="14" fill="none" stroke="#3465a4" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="70" y="130" class="h">Training: standard scDiffusion with CFG (no architectural modification)</text>
+<rect x="70" y="250" width="200" height="90" class="g"/><text x="170" y="290" text-anchor="middle">scRNA-seq data</text><text x="170" y="318" text-anchor="middle">(cells)</text>
+<rect x="340" y="250" width="220" height="90" class="g"/><text x="450" y="290" text-anchor="middle">Pretrained VAE</text><text x="450" y="318" text-anchor="middle">encoder (SCimilarity)</text>
+<rect x="630" y="250" width="200" height="90" class="b"/><text x="730" y="290" text-anchor="middle">Latent (1-D)</text><text x="730" y="318" text-anchor="middle">+ noise → noised latent</text>
+<rect x="940" y="160" width="260" height="70" class="o"/><text x="1070" y="203" text-anchor="middle">With class label (prob. P)</text>
+<rect x="940" y="360" width="260" height="70" class="o"/><text x="1070" y="403" text-anchor="middle">Without label (prob. 1−P)</text>
+<rect x="1290" y="250" width="240" height="110" class="b"/><text x="1410" y="295" text-anchor="middle">Diffusion model</text><text x="1410" y="325" text-anchor="middle">(only this is trained)</text>
+<path class="l" d="M270,295H340"/><path class="l" d="M560,295H630"/>
+<path class="l" d="M830,295L900,295L900,195L940,195"/><path class="l" d="M900,295L900,395L940,395"/>
+<path class="l" d="M1200,195L1250,195L1250,285L1290,285"/><path class="l" d="M1200,395L1250,395L1250,330L1290,330"/>
+<text x="70" y="520">Each noised latent is randomly used either with a class label (P) or without one (1−P).</text>
+<text x="70" y="560">The VAE is pretrained; only the diffusion model receives training.</text>
+
+<rect x="40" y="800" width="1520" height="1200" rx="14" fill="none" stroke="#d9822b" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="70" y="840" class="h">Sampling: SB-CFG replaces CFG (training-free; diffusion model and decoder frozen)</text>
+
+<rect x="80" y="1000" width="220" height="90" class="b"/><text x="190" y="1038" text-anchor="middle">Noisy latent</text><text x="190" y="1068" text-anchor="middle">x</text>
+<rect x="420" y="900" width="280" height="90" class="g"/><text x="560" y="938" text-anchor="middle">Diffusion model</text><text x="560" y="966" text-anchor="middle">(frozen) + class label</text>
+<rect x="420" y="1110" width="280" height="90" class="g"/><text x="560" y="1148" text-anchor="middle">Diffusion model</text><text x="560" y="1176" text-anchor="middle">(frozen), no label</text>
+<path class="l" d="M300,1045L360,1045L360,945L420,945"/><path class="l" d="M360,1045L360,1155L420,1155"/>
+<rect x="800" y="900" width="200" height="90" class="b"/><text x="900" y="940" text-anchor="middle">ε<tspan dy="6" font-size="14">cond</tspan></text><text x="900" y="970" text-anchor="middle" font-size="16">used unchanged</text>
+<rect x="800" y="1110" width="200" height="90" class="b"/><text x="900" y="1160" text-anchor="middle">ε<tspan dy="6" font-size="14">uncond</tspan></text>
+<path class="l" d="M700,945H800"/><path class="l" d="M700,1155H800"/>
+
+<rect x="440" y="1290" width="700" height="410" rx="12" fill="#fff8ee" stroke="#d9822b" stroke-width="2"/>
+<text x="470" y="1325" class="h">Sparsity-biased module (only alters uncond.)</text>
+<rect x="470" y="1370" width="260" height="90" class="o"/><text x="600" y="1408" text-anchor="middle">Random binary mask</text><text x="600" y="1438" text-anchor="middle" font-size="18">m<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ~ Bernoulli; zero w.p. π</tspan><tspan dy="5" font-size="12">i</tspan></text>
+<rect x="820" y="1370" width="290" height="90" class="o"/><text x="965" y="1408" text-anchor="middle">ε<tspan dy="6" font-size="14">sparse</tspan><tspan dy="-6"> = m ⊙ ε</tspan><tspan dy="6" font-size="14">uncond</tspan></text><text x="965" y="1440" text-anchor="middle" font-size="17">(π: empirical zero prob. of gene i)</text>
+<path class="l" d="M730,1415H820"/>
+<rect x="470" y="1550" width="640" height="100" class="o"/><text x="790" y="1590" text-anchor="middle">Blend, β∈[0,1]:</text><text x="790" y="1625" text-anchor="middle">ε<tspan dy="6" font-size="14">uncond_bias</tspan><tspan dy="-6"> = (1−β) ε</tspan><tspan dy="6" font-size="14">uncond</tspan><tspan dy="-6"> + β ε</tspan><tspan dy="6" font-size="14">sparse</tspan></text>
+<path class="l" d="M900,1200L900,1240L350,1240L350,1415L470,1415"/>
+<path class="l" d="M965,1460V1550"/>
+<path class="l" d="M900,1240L1160,1240L1160,1600L1110,1600" stroke-dasharray="6 4"/>
+<text x="1170" y="1280" font-size="17">β=0 → standard CFG</text>
+<text x="1170" y="1308" font-size="17">β=1 → fully sparse</text>
+
+<rect x="1200" y="1020" width="320" height="130" class="b"/><text x="1360" y="1055" text-anchor="middle">Guided prediction</text><text x="1360" y="1090" text-anchor="middle" font-size="18">ε = ε<tspan dy="5" font-size="12">uncond_bias</tspan><tspan dy="-5"> + w(ε</tspan><tspan dy="5" font-size="12">cond</tspan><tspan dy="-5"> − ε</tspan><tspan dy="5" font-size="12">uncond_bias</tspan><tspan dy="-5">)</tspan></text><text x="1360" y="1130" text-anchor="middle" font-size="17">w: guidance weight</text>
+<path class="l" d="M1000,945L1100,945L1100,1060L1200,1060"/>
+<path class="l" d="M790,1650L790,1760L1360,1760L1360,1150"/>
+<rect x="1200" y="1800" width="320" height="90" class="g"/><text x="1360" y="1840" text-anchor="middle">Denoising step</text><text x="1360" y="1868" text-anchor="middle" font-size="18">update x, repeat</text>
+<path class="l" d="M1440,1150L1440,1800"/>
+<path class="l" d="M1200,1845H1050L1050,1900L420,1900" />
+<rect x="80" y="1840" width="320" height="90" class="g"/><text x="240" y="1878" text-anchor="middle">Final latent → frozen</text><text x="240" y="1906" text-anchor="middle">VAE decoder → cells</text>
+<path class="l" d="M420,1900L400,1885"/>
+<path class="l" d="M190,1840L190,1200L190,1090" stroke-dasharray="6 4"/>
+<text x="210" y="1500" font-size="17">next step input</text>
+</svg>

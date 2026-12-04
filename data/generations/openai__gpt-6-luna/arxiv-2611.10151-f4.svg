@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1292" viewBox="0 0 1600 1292">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#15803d"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172033; }
+      .title { font-size: 28px; font-weight: 700; }
+      .head { font-size: 21px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 16px; }
+      .math { font-size: 18px; font-family: sans-serif; }
+      .box { stroke-width: 2; rx: 12; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.3; marker-end: url(#arrow); }
+      .blue { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .green { fill: none; stroke: #15803d; stroke-width: 2.5; marker-end: url(#greenArrow); }
+      .dash { stroke-dasharray: 7 5; }
+    </style>
+  </defs>
+  <rect width="1600" height="1292" fill="#ffffff"/>
+  <text x="800" y="42" text-anchor="middle" class="title">WorldMind: latent world simulation for spatial reasoning</text>
+
+  <!-- Inference overview -->
+  <rect x="28" y="62" width="1544" height="284" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="52" y="94" class="head">Iterative inference</text>
+
+  <rect x="52" y="112" width="245" height="118" rx="10" fill="#e0f2fe" stroke="#0284c7" class="box"/>
+  <text x="174" y="141" text-anchor="middle" class="head">Observed input</text>
+  <text x="174" y="171" text-anchor="middle" class="body">RGB frames I₁,…,Iₙ</text>
+  <text x="174" y="200" text-anchor="middle" class="body">Spatial query Q</text>
+
+  <rect x="333" y="104" width="324" height="136" rx="10" fill="#eff6ff" stroke="#3b82f6" class="box"/>
+  <text x="495" y="132" text-anchor="middle" class="head">Initial context X₀</text>
+  <text x="495" y="164" text-anchor="middle" class="math">[H₁ʳᵍᵇ, H₁ʷ, …,</text>
+  <text x="495" y="190" text-anchor="middle" class="math">Hₙʳᵍᵇ, Hₙʷ, Q]</text>
+  <text x="495" y="220" text-anchor="middle" class="small">paired visual tokens + query</text>
+
+  <rect x="710" y="104" width="285" height="136" rx="10" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+  <text x="852" y="132" text-anchor="middle" class="head">VLM</text>
+  <text x="852" y="164" text-anchor="middle" class="body">Reasoning Rₜ</text>
+  <text x="852" y="194" text-anchor="middle" class="body">Camera action Aₜ</text>
+  <text x="852" y="222" text-anchor="middle" class="small">uses accumulated context</text>
+
+  <rect x="1050" y="104" width="242" height="136" rx="10" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="1171" y="132" text-anchor="middle" class="head">World model</text>
+  <text x="1171" y="166" text-anchor="middle" class="body">executes Aₜ</text>
+  <text x="1171" y="196" text-anchor="middle" class="math">Z̃ₜ = W(Sₜ₋₁,Aₜ)</text>
+  <text x="1171" y="222" text-anchor="middle" class="small">pre-trained</text>
+
+  <rect x="1350" y="104" width="194" height="136" rx="10" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="1447" y="132" text-anchor="middle" class="head">Latent evidence</text>
+  <text x="1447" y="168" text-anchor="middle" class="math">H̃ₜʷ = Pʷ(Z̃ₜ)</text>
+  <text x="1447" y="199" text-anchor="middle" class="small">append to context</text>
+
+  <path d="M297 171 H328" class="arrow"/>
+  <path d="M657 171 H705" class="arrow"/>
+  <path d="M995 171 H1045" class="blue"/>
+  <path d="M1292 171 H1345" class="green"/>
+  <path d="M1447 244 C1447 278 852 278 852 245" class="green"/>
+  <text x="1148" y="303" text-anchor="middle" class="body">Append returned latent; repeat reasoning → action → latent simulation for t = 1,…,T</text>
+  <path d="M852 244 V268" class="arrow"/>
+  <rect x="699" y="276" width="307" height="48" rx="9" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+  <text x="852" y="307" text-anchor="middle" class="body">After T steps: justification J, answer Y</text>
+
+  <!-- Training stages -->
+  <text x="42" y="390" class="title">Training the latent interface and active policy</text>
+
+  <!-- Alignment -->
+  <rect x="28" y="410" width="480" height="842" rx="16" fill="#eff6ff" stroke="#60a5fa" stroke-width="2"/>
+  <text x="52" y="447" class="head">1 · Latent feature selection &amp; alignment</text>
+  <text x="52" y="477" class="body">Direct answer training; no iterative reasoning</text>
+
+  <rect x="52" y="502" width="186" height="78" rx="9" fill="#e0f2fe" stroke="#0284c7" class="box"/>
+  <text x="145" y="532" text-anchor="middle" class="body">RGB frames</text>
+  <text x="145" y="559" text-anchor="middle" class="math">Hᵢʳᵍᵇ</text>
+  <rect x="280" y="502" width="202" height="78" rx="9" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="381" y="530" text-anchor="middle" class="body">Pre-trained world model</text>
+  <text x="381" y="558" text-anchor="middle" class="small">candidate feature bank F</text>
+  <path d="M381 582 V612" class="green"/>
+  <rect x="279" y="618" width="203" height="86" rx="9" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="380" y="646" text-anchor="middle" class="body">Select top-K layer–</text>
+  <text x="380" y="671" text-anchor="middle" class="body">timestep features S*</text>
+  <text x="380" y="693" text-anchor="middle" class="small">offline; fixed thereafter</text>
+  <path d="M238 541 H267" class="arrow"/>
+  <path d="M380 706 V729" class="green"/>
+  <rect x="279" y="735" width="203" height="73" rx="9" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="380" y="765" text-anchor="middle" class="body">Learnable adapter Pʷ</text>
+  <text x="380" y="791" text-anchor="middle" class="math">Hᵢʷ = Pʷ({hᵢ⁽ˡ,ᵗ⁾})</text>
+
+  <rect x="52" y="618" width="186" height="86" rx="9" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+  <text x="145" y="648" text-anchor="middle" class="body">Frozen VLM</text>
+  <text x="145" y="675" text-anchor="middle" class="small">visual tokens + Q</text>
+  <path d="M145 580 V611" class="arrow"/>
+  <path d="M238 660 H266" class="arrow"/>
+
+  <rect x="52" y="835" width="430" height="101" rx="9" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="267" y="865" text-anchor="middle" class="head">Joint direct-answer context</text>
+  <text x="267" y="895" text-anchor="middle" class="math">Xalign = [Hʳᵍᵇ, Hʷ, Q]</text>
+  <text x="267" y="921" text-anchor="middle" class="small">functional alignment; complementary geometry retained</text>
+  <path d="M380 808 V825 H267 V830" class="arrow"/>
+  <path d="M145 704 V825 H267" class="arrow"/>
+
+  <rect x="52" y="956" width="430" height="80" rx="9" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="267" y="985" text-anchor="middle" class="body">Answer target Yalign = [J,Y]</text>
+  <text x="267" y="1015" text-anchor="middle" class="math">Lans = −Σₖ log pθ(yₖ | Xalign,y&lt;ₖ)</text>
+  <path d="M267 936 V950" class="arrow"/>
+
+  <rect x="52" y="1055" width="430" height="165" rx="9" fill="#dbeafe" stroke="#3b82f6" class="box"/>
+  <text x="267" y="1085" text-anchor="middle" class="head">What learns / remains frozen</text>
+  <text x="75" y="1117" class="body">Train: adapter Pʷ only</text>
+  <text x="75" y="1148" class="body">Frozen: world model and VLM backbone</text>
+  <text x="75" y="1182" class="small">Optional training-only pooled compatibility;</text>
+  <text x="75" y="1207" class="small">not token matching; branch discarded at inference</text>
+
+  <!-- SFT -->
+  <rect x="530" y="410" width="510" height="842" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2"/>
+  <text x="554" y="447" class="head">2 · Simulation-trajectory SFT</text>
+  <text x="554" y="477" class="body">Teacher-generated trajectories train active use of latents</text>
+
+  <rect x="554" y="505" width="205" height="118" rx="10" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+  <text x="656" y="535" text-anchor="middle" class="head">Frozen teacher VLM</text>
+  <text x="656" y="566" text-anchor="middle" class="body">training scenes</text>
+  <text x="656" y="597" text-anchor="middle" class="small">reasons and selects actions</text>
+  <rect x="801" y="505" width="208" height="118" rx="10" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="905" y="535" text-anchor="middle" class="head">World model</text>
+  <text x="905" y="566" text-anchor="middle" class="body">called by teacher</text>
+  <text x="905" y="597" text-anchor="middle" class="small">simulates target views</text>
+  <path d="M759 564 H796" class="blue"/>
+  <path d="M905 624 C905 657 656 657 656 628" class="green dash"/>
+  <text x="780" y="650" text-anchor="middle" class="small">camera action → simulated latent</text>
+
+  <rect x="554" y="681" width="455" height="100" rx="10" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="781" y="711" text-anchor="middle" class="head">Synthetic target trajectory</text>
+  <text x="781" y="743" text-anchor="middle" class="math">[R₁*, A₁*, H̃₁ʷ, …, Rₜ*, Aₜ*, H̃ₜʷ, J*, Y*]</text>
+  <text x="781" y="769" text-anchor="middle" class="small">latents are conditioning observations, not prediction targets</text>
+  <path d="M656 624 V676" class="arrow"/>
+
+  <rect x="554" y="811" width="455" height="120" rx="10" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="781" y="842" text-anchor="middle" class="head">Student VLM + adapter fine-tuning</text>
+  <text x="781" y="876" text-anchor="middle" class="body">reasoning Rₜ · camera action Aₜ · final J,Y</text>
+  <text x="781" y="908" text-anchor="middle" class="small">interleave reasoning, simulation, and latent conditioning</text>
+  <path d="M781 782 V806" class="arrow"/>
+
+  <rect x="554" y="958" width="455" height="103" rx="10" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="781" y="989" text-anchor="middle" class="head">Training configuration</text>
+  <text x="781" y="1021" text-anchor="middle" class="body">Train: adapter Pʷ + VLM LoRA modules</text>
+  <text x="781" y="1049" text-anchor="middle" class="body">Freeze: VLM backbone + world model</text>
+  <path d="M781 932 V953" class="arrow"/>
+
+  <rect x="554" y="1083" width="455" height="137" rx="10" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+  <text x="781" y="1115" text-anchor="middle" class="head">Step-level supervised outputs</text>
+  <text x="781" y="1149" text-anchor="middle" class="body">reasoning tokens · camera actions · final response</text>
+  <text x="781" y="1181" text-anchor="middle" class="small">returned world-model latents condition later steps</text>
+  <text x="781" y="1207" text-anchor="middle" class="small">but are not autoregressive prediction targets</text>
+
+  <!-- RL -->
+  <rect x="1062" y="410" width="510" height="842" rx="16" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+  <text x="1086" y="447" class="head">3 · Process-verifiable reinforcement learning</text>
+  <text x="1086" y="477" class="body">Optimize sampled reasoning and camera-action rollouts</text>
+
+  <rect x="1086" y="505" width="218" height="105" rx="10" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+  <text x="1195" y="535" text-anchor="middle" class="head">Trainable VLM</text>
+  <text x="1195" y="566" text-anchor="middle" class="body">samples (Rₜ,Aₜ)</text>
+  <text x="1195" y="593" text-anchor="middle" class="small">from context Cₜ</text>
+  <rect x="1340" y="505" width="208" height="105" rx="10" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="1444" y="535" text-anchor="middle" class="head">World model</text>
+  <text x="1444" y="566" text-anchor="middle" class="body">rollouts only</text>
+  <text x="1444" y="593" text-anchor="middle" class="small">not updated</text>
+  <path d="M1304 557 H1335" class="blue"/>
+  <path d="M1444 612 C1444 645 1195 645 1195 615" class="green dash"/>
+  <text x="1320" y="640" text-anchor="middle" class="small">returned latent appended to context</text>
+
+  <rect x="1086" y="670" width="462" height="123" rx="10" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="1317" y="701" text-anchor="middle" class="head">Gated step reward</text>
+  <text x="1317" y="737" text-anchor="middle" class="math">rₜproc = ΔV(Cₜ) · cₜaction · cₜstate</text>
+  <text x="1317" y="770" text-anchor="middle" class="small">progress only when action and resulting state are valid</text>
+
+  <rect x="1086" y="815" width="218" height="111" rx="10" fill="#dbeafe" stroke="#3b82f6" class="box"/>
+  <text x="1195" y="846" text-anchor="middle" class="head">Progress</text>
+  <text x="1195" y="879" text-anchor="middle" class="body">ΔV: answerability</text>
+  <text x="1195" y="907" text-anchor="middle" class="small">improvement from Cₜ</text>
+  <rect x="1330" y="815" width="218" height="111" rx="10" fill="#fef3c7" stroke="#d97706" class="box"/>
+  <text x="1439" y="846" text-anchor="middle" class="head">Action validity</text>
+  <text x="1439" y="879" text-anchor="middle" class="body">cₜaction</text>
+  <text x="1439" y="907" text-anchor="middle" class="small">Aₜ matches Rₜ</text>
+  <path d="M1195 793 V810" class="arrow"/>
+  <path d="M1439 793 V810" class="arrow"/>
+
+  <rect x="1086" y="948" width="462" height="110" rx="10" fill="#dcfce7" stroke="#16a34a" class="box"/>
+  <text x="1317" y="979" text-anchor="middle" class="head">State validity cₜstate</text>
+  <text x="1317" y="1011" text-anchor="middle" class="body">generated latent consistent with target-view latent</text>
+  <text x="1317" y="1040" text-anchor="middle" class="small">spatial-token cosine similarity, rescaled to [0,1]</text>
+
+  <rect x="1086" y="1076" width="462" height="144" rx="10" fill="#ffffff" stroke="#94a3b8" class="box"/>
+  <text x="1317" y="1108" text-anchor="middle" class="head">Trajectory reward</text>
+  <text x="1317" y="1141" text-anchor="middle" class="math">R = rₐₙₛ + rfmt + Σₜ rₜproc − λcT</text>
+  <text x="1317" y="1175" text-anchor="middle" class="small">answer correctness · format · gated process progress</text>
+  <text x="1317" y="1204" text-anchor="middle" class="small">penalty for unnecessary world-model calls</text>
+</svg>

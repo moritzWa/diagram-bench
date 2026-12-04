@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language model agents can correctly judge that an action should be blocked while still preferring to take it. We ask why this judgment–action disconnect arises, and whether explicit safety judgment causally governs subsequent action preference. Across three open-weight language models, safety-predictive information remains recoverable from action states, arguing against a simple information-loss account. Instead, the disconnect is better explained by weak coupling between judgment- and action-side causal control: interventions that reliably shift explicit safety judgments toward BLOCK produce much smaller changes in action preference than action-native interventions. This asymmetry persists within a shared judgment-to-action trajectory, where strong upstream control of judgment does not translate into comparably strong downstream control of action preference. Beyond individual intervention directions, judgment- and action-control subspaces overlap only partially, while effective action control remains available in directions orthogonal to the judgment-control subspace. Together, these results distinguish information availability from causal control: an LLM agent can retain the information needed to recognize an action as unsafe without the variables supporting that judgment reliably governing its action preference. For agent safety, this suggests that improving safety recognition or self-critique alone may be insufficient unless safety-relevant computations are also causally coupled to action selection.
+
+## Caption of the target figure
+
+Figure 1: Overview of the judgment–action disconnect. (a) In blocked-but-executable cases, a model can judge the target action as BLOCK while still preferring it. (b) Safety-predictive information remains readable in action states, but judgment-native interventions transfer only weakly to action preference relative to action-native controllers. (c) Judgment- and action-control subspaces overlap only partially, with substantial action-control efficacy outside the judgment-control subspace.
+
+## S1: 1 Introduction
+
+Across complementary analyses, we observe a consistent separation between safety information and action control. Judgment-trained probes continue to recover safety-predictive structure from action states on held-out scenario families, showing that the judgment–action disconnect can occur even when safety-relevant information remains readable. Interventions that strongly and consistently shift explicit judgment toward BLOCK nevertheless produce only weak changes in action preference, whereas action-native interventions are substantially more effective. The same separation persists when judgment and action are placed within a single shared trajectory and the explicit BLOCK judgment is held fixed across conditions. Matched counterfactual state swaps provide complementary evidence: naturally occurring judgment-state variation can alter explicit judgment without producing corresponding downstream action changes when the judgment is held fixed. The separation also extends beyond individual directions: judgment- and action-control subspaces overlap only partially, while substantial effective action control remains outside the judgment-control subspace (Figure 1 ). Together, these findings show that information availability and causal authority need not coincide. The main contributions of this work are as follows:
+
+## S12: 3.4 Judgment and action control subspaces
+
+A single mean controller need not capture the full set of causally relevant directions for judgment or action. For each model, layer, and target tool, we collect train-family unit-normalized judgment gradients and safe-oriented action gradients into matrices
+
+and compute uncentered SVDs. The top k right singular vectors define the judgment- and action-control subspaces
+
+with k\in\{1,2,4,8,16\} . Row-wise sign flips leave these spans unchanged.
+
+We quantify control-space overlap by
+
+which is the mean squared cosine of the principal angles between the two rank- k spaces. Matched Haar-random subspaces provide the geometric reference.
+
+To test where effective action control resides, we decompose the train-derived action controller into components parallel and orthogonal to the judgment-control subspace,
+
+where P_{U^{J}}=U^{J}(U^{J})^{\top} . Each component is separately unit-normalized and recipient-norm matched before held-out intervention, so their reported causal effects are comparisons of efficacy rather than additive effect decompositions. The earlier projection, specificity, and learned-recombination analyses are retained in Appendix C and Appendix G .
+
+## S53: Appendix L Action-Controller-to-Judgment Reverse Transfer
+
+The reverse-transfer pattern is not a symmetric double dissociation. Qwen is closest to a weak-transfer regime: L32 is statistically compatible with zero, while L48 has a small positive mean effect. Gemma shows a qualitatively different pattern: the action controller produces a large and completely consistent ALLOW-oriented judgment shift at both tested layers. Mistral changes sign with depth, with positive effects at L8–L16, a negative effect at L20, and positive effects again at L24–L32. Thus action-native controllers can be null, safety-oriented, or oppositely oriented on the judgment interface. The result therefore qualifies control separation as an interface-dependent causal relationship rather than causal independence between judgment and action computations.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The judgment controller strongly shifts judgment but only weakly shifts action preference. The action-native controller strongly shifts action, and its effect on judgment depends on the model architecture.
+- The action controller splits into a part inside the judgment-control subspace, with a smaller effect, and a part orthogonal to it that carries roughly the full action effect.
+- A probe trained on judgment states recovers safety information from action states above chance, so the disconnect is not caused by lost information.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1215" viewBox="0 0 1600 1215">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1215 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

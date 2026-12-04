@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="753" viewBox="0 0 1600 753">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#385468"/></marker>
+<style>
+text{font:17px sans-serif;fill:#193348}.title{font-size:30px;font-weight:bold}.panel{font-size:21px;font-weight:bold}.head{font-size:18px;font-weight:bold}.note{fill:#486072}.math{font:20px serif}.sub{font-size:13px}.box{fill:#f1f6fa;stroke:#9eb4c3;stroke-width:1.5}.mint{fill:#e7f5f1;stroke:#71aa9b;stroke-width:1.5}.gold{fill:#fff5de;stroke:#c8a761;stroke-width:1.5}.wire{fill:none;stroke:#385468;stroke-width:2;marker-end:url(#arrow)}.junction{fill:white;stroke:#385468;stroke-width:2}
+</style>
+</defs>
+<rect width="1600" height="753" fill="white"/>
+<text x="32" y="43" class="title">Round-token transformer decoder</text>
+<path d="M32 59H1568" stroke="#aabcc7"/>
+<text x="32" y="91" class="panel">(a)  From syndrome extraction to logical-flip logit</text>
+<g>
+<rect class="box" x="32" y="111" width="216" height="118" rx="9"/>
+<rect class="box" x="277" y="111" width="306" height="118" rx="9"/>
+<rect class="mint" x="612" y="111" width="306" height="118" rx="9"/>
+<rect class="mint" x="947" y="111" width="296" height="118" rx="9"/>
+<rect class="box" x="1272" y="111" width="296" height="118" rx="9"/>
+<path class="wire" d="M248 170h26"/><path class="wire" d="M583 170h26"/><path class="wire" d="M918 170h26"/><path class="wire" d="M1243 170h26"/>
+<text x="48" y="139" class="head">Round r syndromes</text>
+<text x="48" y="168">Group X, Z detector</text><text x="48" y="191">events and flags into</text><text x="48" y="214">one round vector.</text>
+<text x="292" y="139" class="head">Shared MLP encoder</text>
+<text x="292" y="165">Spatial mixing only; optional graph.</text>
+<text x="292" y="190">d = 5: W<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> shape (512, 20)</tspan></text>
+<text x="343" y="214">W<tspan class="sub" dy="4">2</tspan><tspan dy="-4"> shape (384, 512)</tspan></text>
+<text x="628" y="139" class="head">Add learned start embedding</text>
+<text x="628" y="166">Index by distance from the start,</text><text x="628" y="190">clipped to 4. The sum gives</text><text x="628" y="214">one token per round.</text>
+<text x="963" y="139" class="head">Causal transformer stack</text>
+<text x="963" y="168">Pass the current token through</text><text x="963" y="192">successive blocks; see (b) for</text><text x="963" y="215">the update in each block.</text>
+<text x="1288" y="139" class="head">Final layer normalization</text>
+<text x="1288" y="169">Normalized token h<tspan class="sub" dy="4">r</tspan><tspan dy="-4"> feeds the</tspan></text><text x="1288" y="193">gate and the running sums.</text>
+<path class="wire" d="M1420 229v38"/>
+<rect class="gold" x="1220" y="270" width="348" height="112" rx="9"/>
+<rect class="gold" x="811" y="270" width="379" height="112" rx="9"/>
+<rect class="gold" x="478" y="270" width="303" height="112" rx="9"/>
+<rect class="box" x="236" y="270" width="212" height="112" rx="9"/>
+<rect class="mint" x="32" y="270" width="174" height="112" rx="9"/>
+<path class="wire" d="M1220 326h-27"/><path class="wire" d="M811 326h-27"/><path class="wire" d="M478 326h-27"/><path class="wire" d="M236 326h-27"/>
+<text x="1237" y="299" class="head">Token-local gate</text>
+<text x="1237" y="328" class="math">g<tspan class="sub" dy="4">r</tspan><tspan dy="-4"> = gate(h</tspan><tspan class="sub" dy="4">r</tspan><tspan dy="-4">),   0 ≤ g</tspan><tspan class="sub" dy="4">r</tspan><tspan dy="-4"> ≤ 1</tspan></text>
+<text x="1237" y="359">Forward both token and scalar gate.</text>
+<text x="827" y="299" class="head">Fixed-size running accumulators</text>
+<text x="827" y="329" class="math">G = ∑ g<tspan class="sub" dy="4">j</tspan><tspan dy="-4">,     A = ∑ g</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4"> h</tspan><tspan class="sub" dy="4">j</tspan></text>
+<text x="827" y="359" class="math">M = ∑ h<tspan class="sub" dy="4">j</tspan><tspan dy="-4">,     n = token count</tspan></text>
+<text x="494" y="299" class="head">Concatenate the means</text>
+<text x="494" y="329" class="math">[ A / G  ;  M / n ]</text>
+<text x="494" y="359">Gated average, then plain average.</text>
+<text x="253" y="299" class="head">Output head</text><text x="253" y="333">Narrow MLP on</text><text x="253" y="358">the summary vector</text>
+<text x="48" y="299" class="head">Single logit</text><text x="48" y="333">Logical observable</text><text x="48" y="358">flip readout</text>
+</g>
+<path d="M32 405H1568" stroke="#aabcc7"/>
+<text x="32" y="439" class="panel">(b)  Inside one causal transformer block</text>
+<text x="32" y="469" class="note">Only the present token is updated. Each attention head queries sources up to and including round t; future rounds are masked.</text>
+<rect x="319" y="521" width="618" height="208" rx="12" fill="#f3faf7" stroke="#8abaa9"/>
+<text x="337" y="548" class="head">Multi-head causal self-attention</text>
+<rect x="32" y="572" width="110" height="69" rx="8" class="box"/>
+<text x="87" y="600" text-anchor="middle">Current</text><text x="87" y="622" text-anchor="middle">token t</text>
+<rect x="174" y="572" width="122" height="69" rx="8" class="box"/>
+<text x="235" y="600" text-anchor="middle">Layer</text><text x="235" y="622" text-anchor="middle">normalization</text>
+<path class="wire" d="M142 606h29"/><path class="wire" d="M296 606h38"/>
+<rect x="337" y="562" width="183" height="89" rx="7" class="mint"/>
+<text x="350" y="587" class="head">Project Q, K, V</text><text x="350" y="614">Normalize Q and K</text><text x="350" y="638">for the new token.</text>
+<rect x="583" y="562" width="335" height="89" rx="7" class="mint"/>
+<text x="597" y="586" class="head">Score available keys, j ≤ t</text>
+<text x="597" y="613">Add learned time bias β<tspan class="sub" dy="4">h</tspan><tspan dy="-4">(j − t) to scores;</tspan></text>
+<text x="597" y="638">use attention weights to combine values.</text>
+<path class="wire" d="M520 606h60"/><text x="539" y="598">Q</text>
+<rect x="492" y="673" width="411" height="42" rx="7" class="gold"/>
+<text x="509" y="700">K, V cache: append current pair to past pairs</text>
+<path class="wire" d="M425 651v43h64"/><path class="wire" d="M755 673v-19"/>
+<rect x="961" y="562" width="159" height="89" rx="8" class="mint"/>
+<text x="1040" y="588" text-anchor="middle">Concatenate</text><text x="1040" y="612" text-anchor="middle">head outputs;</text><text x="1040" y="636" text-anchor="middle">project out.</text>
+<path class="wire" d="M918 606h40"/>
+<path class="wire" d="M1120 606h24"/>
+<circle cx="1163" cy="606" r="16" class="junction"/><text x="1163" y="613" text-anchor="middle" class="math">+</text>
+<path class="wire" d="M156 606V499H1163V587"/><text x="533" y="493" class="note">Attention residual</text>
+<rect x="1210" y="572" width="119" height="69" rx="8" class="box"/>
+<text x="1269" y="600" text-anchor="middle">Layer</text><text x="1269" y="622" text-anchor="middle">normalization</text>
+<path class="wire" d="M1179 606h28"/>
+<rect x="1350" y="562" width="139" height="89" rx="8" class="box"/>
+<text x="1420" y="588" text-anchor="middle">Narrow</text><text x="1420" y="612" text-anchor="middle">feed-forward</text><text x="1420" y="636" text-anchor="middle">MLP</text>
+<path class="wire" d="M1329 606h18"/><path class="wire" d="M1489 606h17"/>
+<circle cx="1525" cy="606" r="16" class="junction"/><text x="1525" y="613" text-anchor="middle" class="math">+</text>
+<path class="wire" d="M1193 606v-83h332v64"/><text x="1260" y="514" class="note">Feed-forward residual</text>
+<path class="wire" d="M1525 622v56"/><text x="1567" y="704" text-anchor="end" class="head">Updated token</text>
+</svg>

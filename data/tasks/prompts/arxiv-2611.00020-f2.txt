@@ -1,0 +1,88 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Concept bottleneck models route predictions through human-understandable concepts, making their intermediate states inspectable and editable. Extending this model family to forecasting requires modeling how concept activations evolve over time as objects, actions, and their interactions change, yet existing CBMs ground concepts only in observed inputs and do not forecast their future evolution. We study this problem using videos of ongoing activities and forecast future activities through a named-concept state. We propose TRACE -CBM 1 1 1 GitHub Code: https://github.com/patrick-knab/TRACE-CBM (Temporal Relational Activity Concept Evolution), which first refines observed concept activations with sparse spatio-temporal graphs. It then recursively predicts future concept states, conditioning each transition on the prior activity distribution, and decodes both observed and predicted states with a shared activity classifier. At inference time, the model supports editing concept values, activity activations, and learned edges without parameter updates, exposing the relational spatio-temporal dependencies used for forecasting. Across multiple datasets, TRACE improves observed-activity Top-1 accuracy over concept-based methods by 1.2–8.5 percentage points and attains H3 forecast Top-1 accuracy within 1.9–2.2 points of matched black-box forecasters. Intervention experiments show concept-node edits correct 25.6–34.4% of initially incorrect H3 forecasts without flipping initially correct ones, and concept steering achieves the requested target activity in up to 90.0% of cases.
+
+## Caption of the target figure
+
+Figure 2: Overview of the TRACE pipeline. Normalized concept states are processed by shared-refinement, recognition, and forecast graph modules and decoded by a shared activity head. Activity-to-concept feedback refines the observed state and conditions recursive concept forecasting, making concept, edge, and activity-belief interventions explicit model operations.
+
+## S3: 3 Method
+
+While concept bottleneck models utilize named intermediate concepts, their standard formulation does not specify how these concepts change during forecasting or how interventions (edits) to the current model state should propagate to future concept states. Research question: Can future predictions retain a named, editable state by forecasting directly in concept space while modeling interactions between concepts over time? TRACE (Figure 2 ) refines observed concepts through normalization, sparse spatio-temporal graphs and then recursively forecasts future, editable concept states, conditioned on preceding activity beliefs. A shared linear predictor (activity head) maps observed and forecast states to activity predictions, enabling an interpretable activity forecasting pipeline by design.
+
+## S4: 3.1 Concept extraction and normalization
+
+Let a video x consist of several frames partitioned into N equal, non-overlapping windows, each with one of K activity labels: y_{t}\in\{1,\dots,K\} . At prediction time T , the model gets the observed sequence x_{1:T} and predicts the current activity y_{T} and future activities y_{T+h} for h\in\{1,\ldots,H\} , where T+H\leq N .
+
+Concept extraction. First, we represent each video window through human-understandable concept evidence. We define a vocabulary \mathcal{C} of C=|\mathcal{C}| concepts as short natural-language phrases ( Yang et al., 2023 ) and embed these concepts and the video windows into a shared vision–language space using CLIP-like models ( Radford et al., 2021 ; Bolya et al., 2025 ) . For window embedding \mathbf{v}_{t} at time t and concept-text embedding \mathbf{e}_{j} of concept j , the raw concept score is their cosine similarity, c_{t,j}=\mathbf{v}_{t}^{\top}\mathbf{e}_{j}/(\lVert\mathbf{v}_{t}\rVert\lVert\mathbf{e}_{j}\rVert) . The offline vocabulary-construction prompt and verification procedure are provided in Algorithm 1 and Appendix C.1 , with details on video embeddings in Appendix D.1 . After training-split standardization, \mathbf{c}_{t}\in\mathbb{R}^{C} are the concept scores for the t -th window. We treat these named similarity vectors as observations of human-readable concepts rather than anonymous latent vectors. To cleanly batch video sequences of different length, we distinguish observed windows from padding with a validity indicator m_{t}\in\{0,1\} , where m_{t}=1 for an observed window and m_{t}=0 for padding. Padded windows do not affect subsequent computations or losses.
+
+Concept-score normalization. Following VLM-based CBMs ( Yang et al., 2023 ; Oikarinen et al., 2023 ) , we use image–text similarity as concept evidence ( Oikarinen et al., 2023 ) , but map the raw scores to bounded concept states ( Koh et al., 2020 ) . Since similarity-score distributions can differ across concepts, we learn a separate threshold \bm{\tau} and a positive scaling factor \mathbf{s} for each concept. For each valid window t , we compute
+
+where, \sigma denotes the sigmoid function and \odot denotes elementwise multiplication.
+
+## S5: 3.2 Graph-refined concept states
+
+TRACE performs message-passing computations directly on spatio-temporal graphs of named concept states, allowing each concept to integrate information from related concepts and from its own states over time ( Yan et al., 2018 ) . We first introduce the graph modules used in TRACE (Figure 2 ) before defining the common graph architecture underlying them. Following the pipeline from left to right, the graph in the center illustrates an example of the refined concept states and relations represented by a graph module.
+
+Graph modules. The pipeline comprises three modules: a shared-refinement module \mathcal{G}_{\mathrm{shared}} that refines the sequence of concept states into a common representation \mathbf{r} , an activity module \mathcal{G}_{\mathrm{act}} that specializes this representation for current-activity prediction, and a forecasting module \mathcal{G}_{\mathrm{fut}} that recursively predicts futurestates. Each of their observed states are
+
+The activity module \mathcal{G}_{\mathrm{act}} updates the current-activity state based on \mathbf{r}^{\mathrm{shared}}_{1:T} at h=0 , whereas \mathcal{G}_{\mathrm{fut}} recursively predicts future concept states, starting from \mathbf{r}^{fut}_{1:T}=\mathbf{r}^{\mathrm{shared}}_{1:T} . For h\geq 1 , the activity head predicts the future activity labels \hat{\mathbf{y}}_{t} from the \mathcal{G}_{\mathrm{fut}} -updated forecast state without reapplying \mathcal{G}_{\mathrm{act}} .
+
+Spatio-temporal concept graph module. A node (t,j) in the graph represents concept j at window t , with initial state z_{t,j} . The graph modules perform message passing over the sequence of concept states and update their representations. Thereby, \mathcal{G}^{(l)} denotes one graph message-passing layer at depth l , and throughout this paper, we use a single layer ( l=1 ) for all modules, but additional layers can be added. Each module operates on the full sequence and applies the same local relation patterns at every window: \mathbf{r}^{(0)}_{1:t} is full the module-specific input state (Eq. 2 ), and \mathbf{r}^{(l)}_{1:t}=\mathcal{G}^{(l)}\!\left(\mathbf{r}^{(l-1)}_{1:t}\right) . Each module contains three relation families (Figure 2 ): (i) same-time relations, \mathbf{A}^{(l)}_{\mathrm{same}}\in\mathbb{R}^{C\times C} , between distinct concepts at the same time window; (ii) self-temporal relations, \mathbf{a}^{(l)}_{\mathrm{self}}\in\mathbb{R}^{C} , carrying each concept from t-1 to itself at t ; and (iii) cross-temporal relations, \mathbf{A}^{(l)}_{\mathrm{cross}}\in\mathbb{R}^{C\times C} , carrying one concept at t-1 to a different concept at t . Temporal edges connect only adjacent windows, so longer-range dependencies arise by composing these local updates across time and message-passing depth. Because concept states are bounded between 0 and 1 , the modules applies additive updates with logit transformation \phi(\mathbf{u})=\log(\mathbf{u}/(1-\mathbf{u})) and maps the result back to (0,1)^{C} with a sigmoid. For target window t , a spatio-temporal concept graph module l computes
+
+where \bm{\lambda}_{\mathcal{G}}^{(l)} is a learned per-concept update gate. The first term preserves an identity path for every concept coordinate, whereas the remaining terms aggregate relational messages. We apply top- q pruning to the additive messages, and leave the identity path unpruned. For same-time and cross-temporal relations, each target retains its strongest incoming sources under the sparsification parameters q_{\mathrm{same}} and q_{\mathrm{cross}} , respectively, and for self-temporal relations, q_{\mathrm{self}} retains the strongest same-concept channels. The sparsity budgets are ramped up during training rather than imposed from the start: pruned relations contribute zero, while the weights of retained relations remain differentiable.
+
+## S6: 3.3 Recognition and activity-conditioned forecasting
+
+Activity-to-concept feedback. To enable interventions on the activity distribution, we learn direct activity-to-concept feedback. TRACE represents this feedback with a sparse directed bipartite graph from K activity classes to C named concepts. Its rows correspond to activity classes, its columns to concepts, and A_{kj} is the raw message strength from activity k to concept j . Its effective adjacency matrix is
+
+where \bm{\lambda}_{A} contains learned gate logits and \mathbf{M}_{\mathrm{q_{\mathrm{fb}}}} is a binary top- \mathrm{q_{\mathrm{fb}}} mask that retains the strongest outgoing concept relations for each activity class. Given initial predicted activity probabilities \hat{\mathbf{y}}_{t} (before feedback refinement), \hat{\mathbf{y}}_{t}\mathbf{A}_{\mathrm{act}} is the activity-derived concept feedback. At window t , we aggregate this signal from the preceding L_{\mathrm{hist}} windows:
+
+where \delta indexes the temporal lag, \lambda_{\delta} is a learned lag gate, and m_{t-\delta}\in\{0,1\} is a validity indicator that equals 1 for an observed or already generated rollout state and 0 for padding or unavailable history. This feedback refines the activity state and the forecast state:
+
+For t<T , we set \widetilde{\mathbf{r}}^{\,\alpha}_{t}=\mathbf{r}^{\alpha}_{t} . Thus, \widetilde{\mathbf{r}}^{\,\alpha}_{t} denotes the refined concept state after activity feedback.
+
+Activity-conditioned autoregressive forecasting. The forecast module then recursively updates the concept state starting from \widetilde{\mathbf{r}}^{\,\mathrm{fut}}_{1:T} , with \widetilde{\mathbf{r}}^{\,\mathrm{fut}}_{1:T+h} denoting the forecast at T+h :
+
+At each time step, feedback is applied conditioned on the history of past activity states \mathbf{d}^{\mathrm{hist}}_{t} .
+
+Shared activity head. Since we want to have a shared predictor that maps concept states to activity labels, both current activity recognition at time T and future activity forecasting use the same linear predictor (Activity Head), parameterized by weights \mathbf{W}\in\mathbb{R}^{K\times C} and bias \mathbf{b}\in\mathbb{R}^{K} :
+
+Accordingly, the activity head predicts the activity at the future time T+h from the forecasted concept state \widetilde{\mathbf{r}}^{\,\mathrm{fut}}_{T+h} .
+
+## S34: D.1 Dataset and baseline details
+
+Perception Encoder video embeddings. All datasets are extracted once with pretrained Perception Encoder ( Bolya et al., 2025 ) backbones and are kept frozen. We partition each video into non-overlapping 32-frame windows; the final non-empty partial window is retained. For each window, eight frames are sampled uniformly, including the temporal endpoints when the window contains at least eight frames; shorter windows are completed by repeating their last frame. The frames are converted to RGB and processed with the official PE image transform at the model’s 336\times 336 input resolution, stacked as a (8,3,336,336) clip, and passed to the model’s video encoder. The resulting 1024-dimensional clip feature is computed in evaluation mode without gradients. The named concepts (in text) are embedded with the same PE text encoder and tokenizer.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- One forecast module with tied weights is reused at every future step, and each step's predicted activity distribution feeds back into concepts to condition the next step's forecast.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="726" viewBox="0 0 1600 726">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 726 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="899" viewBox="0 0 1600 899">
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#435469"/></marker>
+<marker id="tealArrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#16877f"/></marker>
+<style>
+text{font-family:sans-serif;fill:#223247;font-size:18px}
+.title{font-size:30px;font-weight:bold}
+.heading{font-size:23px;font-weight:bold}
+.label{font-size:19px;font-weight:bold}
+.small{font-size:16px}
+.line{fill:none;stroke:#435469;stroke-width:2;marker-end:url(#arrow)}
+.teal{fill:none;stroke:#16877f;stroke-width:2.5;marker-end:url(#tealArrow)}
+.box{fill:#fff;stroke:#a9b8c8;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="899" fill="white"/>
+<text x="36" y="43" class="title">Duet: dual-sparse diffusion inference</text>
+<text x="36" y="72">Generation block: B positions • Historical prefix: P positions • Zero-based layers and denoising steps</text>
+
+<rect x="28" y="92" width="1544" height="338" rx="13" fill="#f5f8fc" stroke="#ccd6e1"/>
+<text x="48" y="125" class="heading">(A) Block-level prefix selection</text>
+<text x="48" y="151">Once per generation block, after the first dense step (s = 0)</text>
+
+<rect x="48" y="177" width="255" height="161" rx="8" class="box"/>
+<text x="66" y="204" class="label">First dense forward</text>
+<text x="66" y="232">All B rows, all L layers</text>
+<text x="66" y="259">Full historical KV</text>
+<text x="66" y="286">Capture block queries</text>
+<text x="66" y="313">Initialize all B block KVs</text>
+
+<path d="M303 250 H347" class="line"/>
+<rect x="349" y="177" width="489" height="161" rx="8" class="box"/>
+<text x="367" y="204" class="label">Select separately for every layer l &gt; l<tspan dy="5" font-size="12">Q</tspan></text>
+<text x="367" y="233">Score historical keys against first-step queries</text>
+<text x="367" y="260">Top-m per query/head → union → rank / fill</text>
+<text x="367" y="287">m = max(1, ⌈B<tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> / (BH</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">)⌉)</tspan></text>
+<text x="367" y="315">One shared subset across block rows and heads</text>
+
+<path d="M838 250 H885" class="line"/>
+<rect x="887" y="173" width="348" height="178" rx="8" fill="#e9f6f3" stroke="#16877f" stroke-width="1.5"/>
+<text x="905" y="199" class="label">Layer-specific compact caches</text>
+<text x="905" y="228" class="small">Different layers may select different positions</text>
+<text x="906" y="260">Layer l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> + 1</tspan></text>
+<g fill="#16877f">
+<rect x="1046" y="242" width="22" height="24" rx="3"/><rect x="1104" y="242" width="22" height="24" rx="3"/><rect x="1191" y="242" width="22" height="24" rx="3"/>
+<rect x="1075" y="281" width="22" height="24" rx="3"/><rect x="1133" y="281" width="22" height="24" rx="3"/><rect x="1162" y="281" width="22" height="24" rx="3"/>
+</g>
+<g fill="none" stroke="#b8cec9">
+<rect x="1075" y="242" width="22" height="24" rx="3"/><rect x="1133" y="242" width="22" height="24" rx="3"/><rect x="1162" y="242" width="22" height="24" rx="3"/>
+<rect x="1046" y="281" width="22" height="24" rx="3"/><rect x="1104" y="281" width="22" height="24" rx="3"/><rect x="1191" y="281" width="22" height="24" rx="3"/>
+</g>
+<text x="906" y="299">Layer L − 1</text>
+<text x="905" y="334" class="small">S<tspan dy="4" font-size="11">P</tspan><tspan dy="-4">⁽ˡ⁾ ⊆ {1,…,P}; K</tspan><tspan dy="4" font-size="11">l</tspan><tspan dy="-4"> = min(B</tspan><tspan dy="4" font-size="11">P</tspan><tspan dy="-4">, P)</tspan></text>
+
+<path d="M1235 250 H1273" class="teal"/>
+<rect x="1275" y="177" width="275" height="161" rx="8" fill="#e9f6f3" stroke="#16877f"/>
+<text x="1293" y="204" class="label">Gather selected K and V</text>
+<text x="1293" y="233">Keep indices fixed</text>
+<text x="1293" y="260">Reuse at every step s ≥ 1</text>
+<text x="1293" y="287">within this block</text>
+<text x="1293" y="316" class="small">No extra dense model forward</text>
+
+<text x="49" y="373">Selection uses strongest matches over all query/head rows; the budget is enforced after merging candidates.</text>
+<text x="49" y="404">Full historical KV cache remains stored. Layers 0,…,l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> keep full prefix KV; the next block reselects from the full history.</tspan></text>
+
+<rect x="28" y="446" width="1544" height="425" rx="13" fill="#fafbfc" stroke="#ccd6e1"/>
+<text x="48" y="480" class="heading">(B) Step-wise query selection</text>
+<text x="48" y="506">Subsequent denoising steps (s ≥ 1): dense early layers, sparse deep layers</text>
+
+<rect x="48" y="537" width="163" height="119" rx="8" class="box"/>
+<text x="64" y="564" class="label">Full block state</text>
+<text x="64" y="592">B positions</text>
+<text x="64" y="619">at step s</text>
+<path d="M211 593 H246" class="line"/>
+
+<rect x="248" y="537" width="224" height="119" rx="8" fill="#edf2fa" stroke="#9badc4"/>
+<text x="265" y="564" class="label">Dense early layers</text>
+<text x="265" y="592">Layers 0,…,l<tspan dy="5" font-size="12">Q</tspan></text>
+<text x="265" y="620">B rows + full prefix KV</text>
+<path d="M472 593 H507" class="line"/>
+
+<rect x="509" y="537" width="282" height="119" rx="8" fill="#fff5e6" stroke="#d49b43"/>
+<text x="526" y="564" class="label">Select at layer l<tspan dy="5" font-size="12">Q</tspan></text>
+<text x="526" y="592">Original decoding rule on</text>
+<text x="526" y="619">shallow representations</text>
+<text x="526" y="644" class="small">Active rows: S<tspan dy="4" font-size="11">Q</tspan><tspan dy="-4">⁽ˢ⁾; count Q</tspan><tspan dy="4" font-size="11">s</tspan></text>
+
+<path d="M791 583 H856" class="teal"/>
+<text x="801" y="567" class="small" fill="#16877f">Active</text>
+<rect x="858" y="537" width="354" height="144" rx="8" fill="#e9f6f3" stroke="#16877f" stroke-width="1.5"/>
+<text x="877" y="564" class="label">Sparse suffix: l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> + 1,…,L − 1</tspan></text>
+<text x="877" y="592">Only Q<tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> rows: projections, attention,</tspan></text>
+<text x="877" y="618">and FFN / MoE</text>
+<text x="877" y="646">Attend to K<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> prefix + all B block KVs</tspan></text>
+<text x="877" y="670" class="small">Update active block KVs; reuse other entries</text>
+
+<path d="M1412 338 V458 H1236 V521 H1110 V537" class="teal"/>
+<rect x="1250" y="467" width="286" height="40" fill="#fafbfc"/>
+<text x="1260" y="492" class="small" fill="#16877f">Reused per-layer prefix KV</text>
+
+<path d="M1212 593 H1262" class="line"/>
+<rect x="1264" y="537" width="286" height="144" rx="8" class="box"/>
+<text x="1282" y="564" class="label">Scatter and recombine</text>
+<text x="1282" y="592">Restore original row positions</text>
+<text x="1282" y="620">Decode active unresolved rows</text>
+<text x="1282" y="648">Merge with bypassed states</text>
+<text x="1282" y="672" class="small">Unselected unresolved stay masked</text>
+
+<path d="M650 656 V709 H1407 V681" fill="none" stroke="#8f99a7" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="810" y="695" width="440" height="27" fill="#fafbfc"/>
+<text x="823" y="714" class="small">Inactive rows bypass all suffix computation</text>
+
+<text x="49" y="752" class="small">Active set = all previously resolved positions + ⌈ρ<tspan dy="4" font-size="11">Q</tspan><tspan dy="-4"> |U⁽ˢ⁾|⌉ selected unresolved positions; U⁽ˢ⁾ is the unresolved set.</tspan></text>
+<text x="49" y="779" class="small">Selection follows the model policy: confidence-based for LLaDA; block order for sequential SDAR. No learned predictor.</text>
+
+<path d="M1530 681 V811 H130 V656" class="line"/>
+<rect x="358" y="796" width="971" height="32" fill="#fafbfc"/>
+<text x="375" y="818">Repeat selection and denoising until the block is resolved → append block to history → begin next block</text>
+<text x="49" y="852" class="small">Dual savings in the suffix: Q<tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> rather than B query rows, and K</tspan><tspan dy="4" font-size="11">l</tspan><tspan dy="-4"> + B rather than P + B attended KV positions.</tspan></text>
+</svg>

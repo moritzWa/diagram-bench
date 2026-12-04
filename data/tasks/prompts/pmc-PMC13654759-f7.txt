@@ -1,0 +1,70 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Legacy clinical reporting pipelines bottleneck drug development and pharmacovigilance: they encode regulatory-grade analytical logic but produce opaque output with no machine-readable intermediate layer, resisting integration with artificial intelligence (AI). Existing modernization approaches force a choice between full rewrites that abandon validated logic and incremental refactoring that preserves structural barriers to AI access. We present a non-destructive framework that achieves AI-driven pharmacoinformatics readiness without altering legacy source code. A metadata layer — a bridge map, a typed Intermediate Representation (IR), and an orchestrator — wraps existing reporting components, re-exposes their outputs as structured data consumable by large language models (LLMs), and enables optional incremental consolidation of selected components while the remainder operates unchanged. On a 558-component industrial SAS reporting library (373,000 lines of code), the framework demonstrated immediate AI readiness under coexistence mode with the legacy library unchanged. Where consolidation was elected, the modernized core achieved a 92% reduction in consolidated-core SAS lines of code (excluding the Python and YAML layers). Parity validation on 14 report types from an internal Phase III study cleared an 80% cell-level triage-admission gate on 11 of 14 reports (mean across all 14 report types 82.7%, best 99.2%); the three remaining reports differed in table-layout geometry rather than in computed values. A public benchmark on CDISC CDISCPilot01 data achieved 100% regression-consistency against frozen reference outputs across 5 reports (4,764 cells, 0 mismatches) — a reproducibility benchmark rather than independent validation. In a proof-of-concept study with a single large language model, the IR illustrated the feasibility of table summarization, adverse-event anomaly detection (a pharmacovigilance signal-detection example), and trial configuration generation — feasibility rather than validated performance. The framework offers a regulation-aware path to AI-integrated clinical trial reporting intended to reduce modernization overhead without interrupting ongoing regulatory submissions. Its regulatory-traceability features are design properties rather than validated compliance: no formal Installation/Operational/Performance Qualification (IQ/OQ/PQ) has been performed. All results derive from a single case study; the methodology is designed to be reusable across organizations and library scales, pending multi-site empirical validation. Keywords: artificial intelligence, CDISC, clinical reporting systems, intermediate representation, non-destructive modernization, pharmacoinformatics, pharmacovigilance, SAS
+
+## Caption of the target figure
+
+AI integration pathways under the non-destructive adoption pattern. Top row: legacy workflow producing RTF that is opaque to AI agents. Middle row: coexistence-mode adoption, in which the legacy library is preserved unchanged and the metadata layer (bridge map + IR) re-exposes outputs as JSON consumable by LLMs, R, and Python. Bottom row: optional consolidation-mode adoption, in which selected legacy macros are replaced by parameterized core macros while the same metadata layer continues to produce JSON. The IR contract is identical in the middle and bottom rows, demonstrating that AI readiness is decoupled from source-level modernization. Coexistence delivers AI readiness at initial deployment with no change to legacy SAS source; consolidation rides on the same metadata layer and is applied incrementally. (a) Legacy (b) Coexistence (c) Consolidation.
+
+## S30: AI-cooperative interfaces
+
+The architecture provides three AI integration points. JSON export ( ir_to_json ) exports IR datasets as structured JSON with typed columns and cell arrays, enabling LLMs to reason about clinical results as structured data. SAP document parser ( sap_parser ) extracts table specifications from SAP documents. Configuration generator ( config_generator ) produces draft YAML configurations from parsed SAP output, with a matcher module mapping specifications to registry entries. Generated configurations require human review — the framework inserts an explicit review gate.
+
+The design choice is that AI agents interact with IR and YAML layers, not raw SAS output. Structured data enables structured reasoning: an LLM can identify that a p-value cell contains 0.0312 and the method is chi-square, without parsing RTF layout. Throughout this paper, AI readiness is used operationally: it denotes the property that every compute step’s output is available as typed JSON conforming to the IR schema, consumable by LLMs, R, and Python without format-specific parsing.
+
+## S59: Legacy library profile
+
+The legacy library was developed incrementally over approximately 15 years on SAS 9.4. It served as the sole production system for generating TFLs across regulatory submissions in multiple therapeutic areas. At evaluation, the library comprised 558 callable macro components across 400 SAS source files, totaling 372,698 lines of code.
+
+## S60: Modernized framework profile
+
+For the consolidation portion of the case study, the modern SAS core comprises 158 files totaling 28,340 lines of code. The data preparation layer provides 69 macros (10,387 LOC); the compute layer provides 43 macros (11,334 LOC); the render layer provides 28 macros (3,139 LOC); the framework layer provides 9 macros (790 LOC) for logging, error handling, and audit trails; the ADaM derivation layer provides 7 macros; and the bridge compatibility layer provides 2 facade files (together accounting for the remaining ∼ 2,690 LOC).
+
+## S77: Experiment setup
+
+Three proof-of-concept tasks were conducted using Claude Opus 4.6 (Anthropic) to evaluate whether the IR enables meaningful AI interaction with clinical trial results. Input artifacts were derived from CDISCPilot01 data processed through the modernized framework. For the two table inputs, the IR was produced through the bridge map’s coexistence pathway: the underlying compute step was executed by the original legacy SAS macro for the report type, with no modification to the legacy source, and the IR was captured from that macro’s output via the adapter metadata defined in the bridge map entry. The third input (a SAP excerpt) is independent of either deployment mode because it tests configuration generation from a natural-language requirement document. This arrangement was chosen so that the AI tasks evaluated below exercise the IR contract as it would be obtained by a non-destructive adopter at initial deployment, rather than the IR contract as it would be obtained only after consolidation. The IR follows an 8-field typed-cell schema: report_id, execution_id, row_id, col_id, cell_value (raw numeric), cell_formatted (display string), cell_type (INTEGER, DECIMAL, PVALUE, PERCENTAGE, TEXT, HEADER, LABEL, FOOTNOTE, or EMPTY), and sort_order. Three inputs were used: a demographics table (T-14.1.1, 74 cells), an adverse event summary (T-14.3.1, 80 cells), and a natural-language SAP excerpt (T-14.2.2). Tasks were evaluated on numeric accuracy, structural comprehension, clinical appropriateness, and schema compliance. Figure 7 illustrates the experimental design across coexistence and consolidation deployment modes.
+
+## S94: Regulatory implications
+
+The IR also offers a potential advantage for regulatory review. Current submissions include RTF tables that reviewers must visually inspect. A structured IR could enable automated consistency checks — verifying that population counts match across tables, that percentages sum correctly within categories, that treatment arm labels are consistent throughout a submission. These checks are currently performed manually or with ad hoc scripts; a standardized IR would make them systematic.
+
+## S98: Future work
+
+Expanding AI capabilities to cross-table QC, submission-level consistency validation, and interactive exploration of clinical results would further demonstrate the IR’s practical value. A controlled comparison of LLM performance on IR versus RTF inputs across multiple models would provide stronger evidence for AI readiness claims.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In both new modes the SAP document is AI-parsed into a YAML config, then passes through the bridge map and compute step to JSON IR.
+- In the legacy workflow the SAP is coded by hand into the macros, and the output is checked by hand, with the output opaque to AI at each handoff.
+- The compute step is the only part that differs: in coexistence all legacy macros are kept unchanged; in consolidation about 80 modern macros replace the 558.
+- The AI agent reads the IR in both modes. Only in consolidation do the configs it generates feed back into the YAML config stage.
+- The agent's listed tasks are summarizing, detecting anomalies, generating configs and cross-table QC; the last is prospective, not demonstrated.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="540" viewBox="0 0 1600 540">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 540 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

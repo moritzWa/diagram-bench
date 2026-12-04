@@ -1,0 +1,144 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Mathematical discovery requires preserving partial ideas and the evidence supporting their reuse. We present Ansatz, a research harness whose continual graph memory separates model-accepted claims and dependencies from curated exploration, and Ansätze, a community platform for inspecting, guiding and checking this work. On First Proof, Ansatz recorded nine local verifier closures in each of two ten-problem batches; a partial result in the Second Batch also counted as a pass under the study’s criterion. These model-assessed outcomes include continued searches and differ from expert validation. Component studies and re-review expose disagreements and their dependency reach. Open-problem investigations produced candidate results, with five Lean formalizations reported. The platform connects problem discovery, research records, manuscript analysis and formal checking while preserving distinct evidence states. Together, these systems support cumulative human–AI research through persistent investigation and inspectable contributions.
+
+## Caption of the target figure
+
+Figure 1: Ansatz framework and continual graph memory. a , Workers submit candidates for prechecks, independent verification and admission to graph memory; revocation removes declared descendants. b , The exploration graph connects plans, findings, obstacles, counterexamples and other intermediate results of exploration through typed relations. c , The curator continually updates frontier-node scores and status as exploration progresses. d , Neighbourhood retrieval returns declared predecessors and nearby accepted facts. e , Cross-project recall and lessons support subsequent exploration; recalled claims require local proof before use. f , Hosted execution proceeds through scaffold, explore, verify, curate and synthesize stages under explicit budgets.
+
+## S3: 2.1 Harness framework and exploration graph
+
+Ansatz coordinates a main agent, parallel mathematical workers, a separate verifier and a resident curator around a persistent project workspace (Fig. 1 a). The main agent assigns research directions and can obtain strategy consultation; workers develop arguments and publish intermediate results; the verifier reviews candidate facts; and the curator maintains the research frontier. Each worker retains private notes, while shared findings, accepted facts and graph annotations persist across sessions. A new worker session reads its current assignment and recovers relevant research state from these stores, allowing an investigation to continue beyond an individual context window.
+
+The shared memory contains both a fact graph of accepted statements and their declared proof dependencies, and an exploration graph connecting plans, directions, conclusions, examples, counterexamples, proof attempts, obstacles, dead ends, strategic guidance, progress syntheses, verification records and reports, together with accepted facts and symbolic goals (Fig. 1 b). Exploration nodes refer to existing shared findings, accepted facts or symbolic goals, identified by goal:<slug> . This reuses the underlying records rather than maintaining a separate copy of their mathematical content. A finding records its type, claim, evidence, author, time and optional glossary; objectively checkable findings require explicit evidence, whereas plans and directions record proposed lines of investigation. Relations and curator annotations are stored as separate append-only event logs, from which adjacency, current annotations and the frontier are reconstructed on demand.
+
+Workers declare relations when publishing findings so that the graph retains how an investigation develops. Fourteen relation types encode complementary aspects of this process: addresses , decomposes-into , alternative-of and depends-on organize goals and approaches; supports , refutes and blocks attach evidence and obstacles; refines and promoted-to connect successive research stages; supersedes and prioritizes record changes in guidance; and reduces-to , equivalent-to and generalizes express transformations of the goal. Each edge retains its endpoints, type, author, timestamp and rationale. Thus, a failed route remains connected to the evidence that ruled it out, while a useful intermediate result remains associated with the goals it may support.
+
+Decompositions carry an and_group identifier that groups jointly required subgoals, with alternative plans represented as separate routes. An optional technique tag identifies obligations associated with localization, invariant arguments, extremal constructions, compactness or witness construction. For example, a localization plan includes both local statements and a reassembly step in its AND group. Reduction and reformulation edges record the identifiers of their supporting bridge or equivalence facts in the rationale. These relations preserve the obligations behind a proposed strategy; accepted proof dependencies remain recorded separately in the fact graph.
+
+## S4: 2.2 Curator design and frontier maintenance
+
+The curator is a dedicated agent that maintains the evolving exploration state while workers continue their investigations (Fig. 1 c). Its gateway permissions allow it to read shared findings and facts, inspect the frontier, append node annotations and record retrospective lessons. It cannot publish findings, declare relations, submit or revoke facts, or reassign workers through these tools. This division assigns exploration to workers, fact admission to the verification pathway, strategic coordination to the main agent and frontier assessment to the curator.
+
+For each assessed node, the curator records a status, an optional score in [0,1] , the identifiers of evidence considered, an explanatory comment and a timestamp. Status takes one of five values: open , active , blocked , dead or closed . The score expresses the estimated promise of pursuing the node towards the project target. The operating contract requires the comment to explain this judgment using cited evidence, and instructs the curator to fetch complete findings and verification reports before assessing them. New annotations preserve the history of earlier assessments; the most recently appended event supplies the current view.
+
+Updates proceed asynchronously in batches. The curator is instructed to inspect changes after verification results, accumulated findings or new strategic guidance, then propagate statuses and re-score affected nodes. A node is mechanically marked stale when an incident edge has a timestamp later than its current annotation, making newly connected evidence visible as a reason to reconsider the score. The frontier includes open or active plans, directions and annotated symbolic goals. Linked nodes rank ahead of unlinked nodes; within each group, scored nodes precede unscored nodes, higher scores rank first and remaining ties favour older records. Unlinked proposals are left unscored under the curator contract until workers connect them to the graph. Workers consult this frontier when choosing the next step within their assignments.
+
+The curator’s status rules follow the structure of the proposed argument. An AND route is complete only when all its obligations, including any reassembly step, are complete; a failed obligation invalidates that route. Alternative routes remain independent. A reduction from P to Q supports completion of P only when Q is complete and an accepted bridge establishes Q\Rightarrow P . Equivalence requires supporting facts in both directions, whereas a proved generalization supports its special case through a specialization fact. Refutation of the special case also refutes the generalization. Obstacles and counterexamples justify terminal or blocked statuses only when verified or otherwise decisive. These are instructions applied by the curator to the recorded evidence; the storage layer validates relation types, statuses and score ranges without performing mathematical inference.
+
+Scoring combines an assessment of potential progress with a heuristic exploration bonus for less-explored directions. The curator also considers how many accepted facts directly depend on a prerequisite, so that a result supporting several ongoing arguments can receive greater attention. Strategic guidance takes precedence over the ranking, and disagreements are recorded in comments. No fixed numerical exploration-bonus formula or trained scoring model is imposed. Scores prioritize further work, while a closed annotation records an exploration judgment; neither operation admits a mathematical fact.
+
+## S5: 2.3 Graph-based retrieval
+
+Graph-based retrieval combines lexical search with the proof dependencies and exploratory relationships recorded in project memory (Fig. 1 d). Agents first locate relevant findings or facts using BM25. Search ranks complete shared-finding records and stored fact documents. Finding results contain metadata and claim previews, after which agents request selected records in full to inspect their evidence, verification feedback and current status. Fact search returns identifiers and statements that provide entry points for neighbourhood retrieval.
+
+For a selected fact, neighbourhood retrieval follows two complementary structures. The fact graph supplies its declared predecessors, exposing the premises on which the argument depends. The exploration graph supplies additional accepted facts connected directly to the selected fact or through an intermediate non-fact node within two steps. For example, two facts linked to the same symbolic goal can be retrieved together even when their statements share no query terms. Traversal considers either edge direction, while returned paths preserve the relation labels and directions so that the agent can interpret each connection. Repeated facts reached through multiple exploration paths are deduplicated, and facts already returned as predecessors are excluded from the additional results.
+
+Neighbourhood retrieval prioritizes declared predecessors before returning additional facts connected through the exploration graph. Immediate dependents can also be requested, and their count is always reported to indicate how many accepted arguments directly rely on the selected fact. Results provide statements and connecting paths; agents read the full proofs of relevant facts separately. Search and neighbourhood views are reconstructed from the current stores, making newly admitted facts and newly recorded relations available to subsequent queries. This mechanism assembles relevant research context from accumulated exploration trajectories, while keeping exploratory connections distinct from declared proof dependencies.
+
+## S6: 2.4 Cross-project experience and continual memory
+
+Cross-project experience makes selected knowledge from earlier exploration trajectories available to a new investigation (Fig. 1 e). A deployment setting disables this access, restricts it to projects with the same batch label or allows access across projects. The retrieval filter enforces project membership; the run protocol determines which completed projects are available in a sequential study. Workers and the main agent can query three channels: accepted fact statements, negative findings comprising dead ends, obstacles and counterexamples, and retrospective curator lessons. Strategic guidance and progress summaries are excluded from this recall interface.
+
+Each channel is ranked independently with BM25, and the requested result budget is divided across channels. Results retain source-project provenance, with record types, timestamps or fact identifiers as applicable. Fact recall returns statements; negative-finding recall returns claims and short evidence excerpts; lesson recall returns a scoring pattern and its proposed adjustment. These records can suggest relevant results, identify previously encountered obstacles or guide the choice of an approach. A retrieved mathematical claim must be proved and admitted within the receiving project before it can serve as a local premise.
+
+Lessons provide a second route for transferring experience. At project close, the curator can review its annotation history against recorded route outcomes and identify recurring scoring errors. Each lesson stores a pattern, supporting evidence and a concrete adjustment, together with its source project and author, in a deployment-level log. The contract restricts lessons to methodological guidance, such as requiring a separately established reassembly step before assigning a high score to a localization plan. The launcher adds the latest 20 eligible lessons to the next curator’s initial context under the same visibility setting. Experience therefore changes the information available for subsequent search and curation through external memory, while model parameters and the curator’s standing contract remain fixed.
+
+The formal memory specification and execution pseudocode are provided in Supplementary Note 3. Benchmark configurations, grading procedures, re-review selection and resource-accounting conventions are detailed in Supplementary Note 7.
+
+## S7: 2.5 Community workspaces and hosted execution
+
+The hosted controller provides a bounded execution path through scaffolding, exploration, verification, curation and synthesis. Model-backed stages use response-only calls. Application checks establish required fields, valid predecessors and an acyclic dependency structure. Verification then follows the target’s predecessor closure, reviewing each argument with its accepted premise statements. Critical errors or substantive gaps prevent acceptance; oversized inputs are refused, and repair proceeds within reserved budgets. Publication renders the accepted target and its supporting closure. A controller receipt binds this rendering to the exploration records, calls and configuration, providing provenance within the trusted host boundary [ 11 ] .
+
+## S17: 6 Extended Data
+
+Supplementary Information
+
+Continual Graph Memory and Community Infrastructure for AI-Assisted Mathematical Discovery
+
+Jiang et al.
+
+Contents
+
+Supplementary Note 1. The Ansätze platform: components, surfaces and public data (Supplementary Tables 1–3; Supplementary Figs. 1 – 3 )
+
+Supplementary Note 2. Hosted CGM controller and analysis budgets (Supplementary Tables 4 and 5)
+
+Supplementary Note 3. Formal specification of continual graph memory and the persistent runtime (Supplementary Tables 6 and 7; Supplementary Algorithms 1 and 2)
+
+Supplementary Note 4. Manuscript analysis: verdicts and recorded cases (Supplementary Table 8; Supplementary Fig. 4 )
+
+Supplementary Note 5. Formal verification states and recorded formal examples (Supplementary Table 9; Supplementary Fig. 5 )
+
+Supplementary Note 6. Execution boundaries
+
+Supplementary Note 7. Benchmark study: provenance, accounting and audits (Supplementary Tables 10–15)
+
+Supplementary Note 8. Software verification and capture provenance (Supplementary Table 16)
+
+Supplementary Note 9. Open problems: statements and claimed results
+
+Supplementary Data and Software
+
+Values describe the inspected sources and archived records. Unless stated otherwise, platform values refer to source snapshot b30740e (13 October 2026); benchmark values are read from the archived records with no new model runs.
+
+## S24: 8.1 Stages, parsing and review
+
+Scaffold validates the workspace and problem without a model call. Explore invokes a strategist and the selected workers; each worker returns delimited lemma and theorem blocks, a self-reported outcome and optional findings. The parser checks unique labels, required statements and proofs, size limits, known dependencies, self-reference and acyclicity, and computes a deterministic topological order of the target’s predecessor closure in which written order breaks ties; a forward reference is not itself a cycle. Ready blocks can be reviewed in waves, so concurrency need not preserve identical call consumption, but canonical candidate order rather than network arrival governs admission. The verifier sees accepted predecessor statements, not the search transcript or earlier proofs, through a fresh invocation; this separates interaction contexts without establishing statistically independent model errors. Critical errors or gaps override positive verdict text, substantive repair hints are incompatible with clean acceptance, and an unreadable response yields no acceptance. A stop before publication abandons pending work without a new result, a deadline can preserve settled material under the deadline policy, and abandoned replies cannot mutate saved artefacts. The receipt records the execution policy and call order without presenting response-arrival order as proof order.
+
+## S28: 9.2 Fact admission, promotion and revocation
+
+A candidate records the problem p , statement S , proof \Pi , declared predecessors P , glossary G and bibliographic metadata. Its identifier is the first 16 hexadecimal characters of \mathrm{SHA256}(\mathrm{canon}(p,P,G,S,\Pi)) . Canonicalization sorts predecessors and glossary entries and normalizes statement and proof whitespace. Bibliographic metadata is excluded, allowing citation corrections without changing dependency identifiers.
+
+Admission requires deterministic prechecks, an accepting verdict from a fresh verifier invocation and a completed write. Revoked predecessors are checked before verification and again at persistence. For a successfully written fact u , admission adds u to F_{t} and (r,u) to E^{F}_{t} for every declared predecessor r\in P . Revocation removes the selected fact and its declared descendants from the active store:
+
+Once a verdict exists, the gateway records it together with the report, returned identifier and any write failure in shared memory. An accepting verdict without a successful write therefore does not create a fact. If the worker supplies a valid originating finding identifier, the gateway also records its fact identifier, advances its status to verified for a verifiable finding or supported for a judgment, and adds a promoted-to edge unless that edge already exists. This back-link is advisory: failure to record it does not reverse an already completed fact write.
+
+Starting from an empty fact store, if every addition uses the default gateway and persistence succeeds, every admitted fact has an accepting verdict from a separate verification invocation, and changing curator scores alone cannot admit a fact.
+
+This property follows from the gateway’s write condition and role-specific tool exposure. It describes the admission mechanism, not verifier soundness. The persistent store rejects revoked predecessors but does not itself enforce predecessor existence or acyclicity; those requirements remain part of the agent workflow, unlike the structural checks of the hosted controller in Supplementary Note 2.
+
+## S31: 9.5 Cross-project experience and curator lessons
+
+Cross-project access is disabled by default. When enabled, it covers projects with the same batch label or all other accessible projects. The filter enforces membership; chronological ordering and the availability of completed projects are controlled by the run protocol. Workers and the main agent can request accepted fact statements, negative findings (dead ends, obstacles and counterexamples), or curator lessons. Strategic guidance and progress syntheses are excluded.
+
+Each channel is ranked independently. For requested channels \mathcal{C} and eligible corpus \mathcal{D}_{c} ,
+
+where \mathrm{Top}^{+} retains only positive-scoring results. Scores are channel-specific and are not jointly normalized. Returned items retain source-project provenance: fact results contain statements and identifiers, negative findings contain claims and short evidence excerpts, and lessons contain patterns and proposed adjustments. A recalled mathematical statement requires proof and admission in the receiving project before use as a local premise. Under batch filtering, eligible lessons can include those from the current project as well as other projects with the same label.
+
+A lesson \ell=(\mathrm{pattern},\mathrm{evidence},\mathrm{adjustment}) records a scoring habit, the observations motivating it and a concrete change for subsequent curation. Each submitted field must be non-empty after whitespace stripping and no longer than 2,000 characters before stripping; the stored fields are stripped. The curator contract restricts lessons to methodology, while the code checks field presence and length. At project close, the curator can use its annotation history and recorded route outcomes to formulate a retrospective. A new curator receives its standing contract followed by the latest 20 eligible lessons when cross-project memory is enabled. This changes the context available to the agent without changing model parameters or the standing contract. Retrospectives are optional and may be absent after forced termination.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The main agent may revoke facts but cannot submit candidates; only workers submit them, and strategy consultation gives guidance without any memory write access.
+- A candidate that fails prechecks or fresh verification returns to the workers for repair before it can be admitted.
+- In the revocation example, revoking one fact also removes its dependent descendant, while the fact's own predecessors stay in memory.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1052" viewBox="0 0 1600 1052">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1052 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="618" viewBox="0 0 1600 618">
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#36546a"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#172d40}
+    .title{font-size:29px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .eq{font-family:serif;font-size:18px}
+    .small{font-size:11px}
+    .blue{fill:#f1f7fc;stroke:#b4cddd}
+    .green{fill:#f0f8f5;stroke:#accdc2}
+    .warm{fill:#fcf6ed;stroke:#dfc7a6}
+    .flow{fill:none;stroke:#36546a;stroke-width:1.8;marker-end:url(#arrow)}
+    .rule{stroke:#c5d5df}
+  </style>
+</defs>
+<rect width="1600" height="618" fill="white"/>
+<text x="28" y="39" class="title">FTC · Function-driven structured compression</text>
+<text x="1572" y="37" text-anchor="end">Sequential post-training compression · no fine-tuning or gradient-based recovery</text>
+
+<rect x="28" y="57" width="274" height="45" rx="8" class="green"/>
+<text x="165" y="85" text-anchor="middle" class="head">Current student input · X<tspan dy="-6" class="small">S</tspan><tspan dy="11" class="small">ℓ</tspan></text>
+<path d="M165 102V123" class="flow"/>
+<text x="322" y="85">Earlier layers already compressed</text>
+
+<rect x="28" y="124" width="274" height="276" rx="9" class="blue"/>
+<rect x="326" y="124" width="409" height="276" rx="9" class="blue"/>
+<rect x="759" y="124" width="397" height="276" rx="9" class="blue"/>
+<rect x="1180" y="124" width="392" height="276" rx="9" class="blue"/>
+<path d="M302 256H325M735 256H758M1156 256H1179" class="flow"/>
+
+<text x="43" y="153" class="head">1 · Student-induced metric</text>
+<path d="M43 165H287" class="rule"/>
+<text x="43" y="191">Empirical second moment</text>
+<text x="43" y="216" class="eq">C<tspan dy="5" class="small">s</tspan><tspan dy="-5"> = (X</tspan><tspan dy="-6" class="small">S</tspan><tspan dy="6">)ᵀ X</tspan><tspan dy="-6" class="small">S</tspan><tspan dy="6"> / N</tspan></text>
+<text x="43" y="247">Damp and factorize</text>
+<text x="43" y="272" class="eq">H<tspan dy="5" class="small">ε</tspan><tspan dy="-5"> = C</tspan><tspan dy="5" class="small">s</tspan><tspan dy="-5"> + ε t̄ I = LᵀL</tspan></text>
+<text x="43" y="298">t̄ = mean diagonal of C<tspan dy="5" class="small">s</tspan></text>
+<text x="43" y="333">Measure projection error on X<tspan dy="-6" class="small">S</tspan></text>
+<text x="43" y="359" class="eq">‖X<tspan dy="-6" class="small">S</tspan><tspan dy="6">ΔW‖</tspan><tspan dy="5" class="small">F</tspan><tspan dy="-11" class="small">2</tspan><tspan dy="6"> / N = tr(ΔWᵀ C</tspan><tspan dy="5" class="small">s</tspan><tspan dy="-5"> ΔW)</tspan></text>
+<text x="43" y="385">No teacher statistics for Q/K/V</text>
+
+<text x="341" y="153" class="head">2 · Joint Q/K/V Tucker approximation</text>
+<path d="M341 165H720" class="rule"/>
+<rect x="342" y="177" width="28" height="22" rx="3" fill="#c6e0f4"/><rect x="374" y="177" width="28" height="22" rx="3" fill="#d6e9df"/><rect x="406" y="177" width="28" height="22" rx="3" fill="#eedfc7"/>
+<text x="356" y="194" text-anchor="middle">Q</text><text x="388" y="194" text-anchor="middle">K</text><text x="420" y="194" text-anchor="middle">V</text>
+<text x="445" y="194">Stack native head slices in mode 3</text>
+<text x="341" y="222" class="eq">Shape: d<tspan dy="5" class="small">model</tspan><tspan dy="-5"> × d</tspan><tspan dy="5" class="small">head</tspan><tspan dy="-5"> × m,   m = h</tspan><tspan dy="5" class="small">q</tspan><tspan dy="-5"> + 2h</tspan><tspan dy="5" class="small">kv</tspan></text>
+<text x="341" y="247">No K/V replication; head mode stays intact</text>
+<text x="341" y="274" class="eq">Whiten: W̃ = W ×<tspan dy="5" class="small">1</tspan><tspan dy="-5"> L  →  Euclidean reconstruction</tspan></text>
+<text x="341" y="302" class="eq">Balance: W̄<tspan dy="5" class="small">j</tspan><tspan dy="-5"> = W̃</tspan><tspan dy="5" class="small">j</tspan><tspan dy="-5"> / ‖W̃</tspan><tspan dy="5" class="small">j</tspan><tspan dy="-5">‖</tspan><tspan dy="5" class="small">F</tspan><tspan dy="-5">   (relative slice error)</tspan></text>
+<text x="341" y="331" class="eq">W̄ ≈ Ḡ ×<tspan dy="5" class="small">1</tspan><tspan dy="-5"> Ũ</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5"> ×</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5"> U</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5">; core shape R</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5"> × R</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5"> × m</tspan></text>
+<text x="341" y="358">Shared orthonormal feature factors</text>
+<text x="341" y="383">Estimate from normalized head projections</text>
+
+<text x="774" y="153" class="head">3 · Allocate ranks and core capacity</text>
+<path d="M774 165H1141" class="rule"/>
+<text x="774" y="190">For each feasible rank pair R, compute</text>
+<text x="774" y="216" class="eq">F = d<tspan dy="5" class="small">model</tspan><tspan dy="-5">R</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5"> + d</tspan><tspan dy="5" class="small">head</tspan><tspan dy="-5">R</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5">;  M = R</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5">R</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5">m</tspan></text>
+<text x="774" y="242" class="eq">Cost in bits: b<tspan dy="5" class="small">v</tspan><tspan dy="-5">(F + K) + M ≤ B</tspan><tspan dy="-6" class="small">bit</tspan></text>
+<text x="774" y="268" class="eq">K(R) = min(M, ⌊B − F − M/b<tspan dy="5" class="small">v</tspan><tspan dy="-5">⌋)</tspan></text>
+<text x="774" y="293">B in value units; bit-packed mask + K values</text>
+<text x="774" y="320" class="eq">Select R*, K* via min<tspan dy="5" class="small">R</tspan><tspan dy="-5"> [D</tspan><tspan dy="5" class="small">sub</tspan><tspan dy="-5"> + β D</tspan><tspan dy="5" class="small">sp</tspan><tspan dy="-5">(R,K(R))]</tspan></text>
+<text x="774" y="346">Projection residual + top-K core tail energy</text>
+<text x="774" y="370">Errors add exactly before discounting;</text>
+<text x="774" y="389">β accounts for subsequent refitting.</text>
+
+<text x="1195" y="153" class="head">4 · Progressive prune–refit</text>
+<path d="M1195 165H1557" class="rule"/>
+<text x="1195" y="190">Start with the dense projection core</text>
+<text x="1195" y="216" class="eq">Ḡ<tspan dy="5" class="small">proj</tspan><tspan dy="-5"> = W̄ ×</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5"> Ũ</tspan><tspan dy="5" class="small">1</tspan><tspan dy="-5">ᵀ ×</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5"> U</tspan><tspan dy="5" class="small">2</tspan><tspan dy="-5">ᵀ</tspan></text>
+<text x="1195" y="245">Prune by magnitude → shrink support Ω</text>
+<text x="1195" y="271" class="eq">Refit at fixed ranks and Ω: Ḡ = P<tspan dy="5" class="small">Ω</tspan><tspan dy="-5">(Ḡ</tspan><tspan dy="5" class="small">proj</tspan><tspan dy="-5">)</tspan></text>
+<text x="1195" y="297">Two orthogonal factor-refit rounds per stage,</text>
+<text x="1195" y="320">then reproject; keep zeros outside Ω.</text>
+<text x="1195" y="344">Reorder by refined values; repeat to |Ω| = K*.</text>
+<text x="1195" y="369" class="eq">Undo slice scaling and recover U<tspan dy="5" class="small">1</tspan><tspan dy="-5"> = L⁻¹Ũ</tspan><tspan dy="5" class="small">1</tspan></text>
+<text x="1195" y="390" font-weight="700">Install compressed Q/K/V in student</text>
+
+<rect x="28" y="426" width="1180" height="140" rx="9" class="warm"/>
+<rect x="1232" y="426" width="340" height="140" rx="9" class="green"/>
+<path d="M1376 400V414H138V425" class="flow"/>
+<path d="M1208 501H1231" class="flow"/>
+<path d="M252 502H274M705 502H730" class="flow"/>
+
+<text x="43" y="451" class="head">5 · Separate output projection W<tspan dy="5" class="small">O</tspan></text>
+<text x="43" y="480">Updated student attention</text>
+<text x="43" y="507" class="eq">Z<tspan dy="-6" class="small">S</tspan><tspan dy="6"> and teacher reference Z</tspan><tspan dy="-6" class="small">T</tspan></text>
+<text x="43" y="536">Inputs to W<tspan dy="5" class="small">O</tspan></text>
+
+<text x="280" y="480" font-weight="700">Calibrate toward teacher branch output</text>
+<text x="280" y="504" class="eq">min<tspan dy="5" class="small">W</tspan><tspan dy="-5"> ‖Z</tspan><tspan dy="-6" class="small">S</tspan><tspan dy="6">W − Z</tspan><tspan dy="-6" class="small">T</tspan><tspan dy="6">W</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">‖</tspan><tspan dy="5" class="small">F</tspan><tspan dy="-11" class="small">2</tspan><tspan dy="6"> / N + μ</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">‖W − W</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">‖</tspan><tspan dy="5" class="small">F</tspan><tspan dy="-11" class="small">2</tspan></text>
+<text x="280" y="528" class="eq">Solve (C<tspan dy="5" class="small">SS</tspan><tspan dy="-5"> + μ</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">I) W</tspan><tspan dy="5" class="small">tar</tspan><tspan dy="-5"> = (C</tspan><tspan dy="5" class="small">ST</tspan><tspan dy="-5"> + μ</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">I) W</tspan><tspan dy="5" class="small">O</tspan></text>
+<text x="280" y="552" class="eq">C<tspan dy="5" class="small">AB</tspan><tspan dy="-5"> = (Z</tspan><tspan dy="-6" class="small">A</tspan><tspan dy="6">)ᵀZ</tspan><tspan dy="-6" class="small">B</tspan><tspan dy="6"> / N; use original W</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5"> if uncalibrated</tspan></text>
+
+<text x="736" y="451" font-weight="700">Teacher-anchored metric and low-rank compression</text>
+<text x="736" y="477" class="eq">C<tspan dy="5" class="small">O</tspan><tspan dy="-5"> = (1 − a)C</tspan><tspan dy="5" class="small">SS</tspan><tspan dy="-5"> + a C</tspan><tspan dy="5" class="small">TT</tspan><tspan dy="-5">,   a = 0.5</tspan></text>
+<text x="736" y="501" class="eq">C<tspan dy="5" class="small">O</tspan><tspan dy="-5"> + ε t̄</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5"> I = L</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">ᵀ L</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">  (same ε; mean diagonal t̄</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">)</tspan></text>
+<text x="736" y="526" class="eq">SVD of L<tspan dy="5" class="small">O</tspan><tspan dy="-5">W</tspan><tspan dy="5" class="small">tar</tspan><tspan dy="-5"> → keep leading r</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5"> terms (own budget)</tspan></text>
+<text x="736" y="551" class="eq">Recover Ŵ<tspan dy="5" class="small">O</tspan><tspan dy="-5"> by solving L</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5">Ŵ</tspan><tspan dy="5" class="small">O</tspan><tspan dy="-5"> = truncated whitened target</tspan></text>
+
+<text x="1249" y="456" class="head">6 · Advance the student</text>
+<text x="1249" y="486">Install compressed W<tspan dy="5" class="small">O</tspan></text>
+<text x="1249" y="516">Run the updated student layer</text>
+<text x="1249" y="544" class="eq">Pass X<tspan dy="-6" class="small">S</tspan><tspan dy="11" class="small">ℓ+1</tspan><tspan dy="-5"> to the next layer</tspan></text>
+<path d="M1402 566V598H15V80H27" class="flow"/>
+<rect x="510" y="583" width="580" height="28" rx="14" fill="white"/>
+<text x="800" y="603" text-anchor="middle" font-weight="700">Repeat at layer ℓ + 1 with the new student representations</text>
+</svg>

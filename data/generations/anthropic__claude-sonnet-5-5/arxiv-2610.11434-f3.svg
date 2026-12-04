@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="898" viewBox="0 0 1600 898">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:22px;font-weight:bold}.b{font-weight:bold}.bx{stroke:#333;stroke-width:2;rx:8}</style>
+<rect width="1600" height="898" fill="#fff"/>
+<text x="800" y="34" text-anchor="middle" class="t">SI-TokCom: offline codebook pretraining and online joint optimization</text>
+
+<rect x="20" y="60" width="520" height="800" fill="#eef4fb" stroke="#4a7ab5" stroke-width="2" rx="12"/>
+<text x="280" y="90" text-anchor="middle" class="t">Offline codebook pretraining</text>
+<rect x="40" y="110" width="480" height="70" class="bx" fill="#fff"/>
+<text x="280" y="140" text-anchor="middle">Expert dataset 𝒟<tspan dy="5" font-size="12">E</tspan><tspan dy="-5"> (centralized + local policy rollouts,</tspan></text>
+<text x="280" y="165" text-anchor="middle">half of episodes each)</text>
+<rect x="40" y="225" width="220" height="150" class="bx" fill="#dcebff"/>
+<text x="150" y="255" text-anchor="middle" class="b">State branch</text>
+<text x="150" y="285" text-anchor="middle">S-Token encoder</text>
+<text x="150" y="312" text-anchor="middle">VQ: S-Token codebook</text>
+<text x="150" y="339" text-anchor="middle">S semantic decoder 𝒟<tspan dy="5" font-size="12">S</tspan></text>
+<rect x="300" y="225" width="220" height="150" class="bx" fill="#ffe9d0"/>
+<text x="410" y="255" text-anchor="middle" class="b">Intent branch</text>
+<text x="410" y="285" text-anchor="middle">I-Token encoder</text>
+<text x="410" y="312" text-anchor="middle">VQ: I-Token codebook</text>
+<text x="410" y="339" text-anchor="middle">I semantic decoder 𝒟<tspan dy="5" font-size="12">I</tspan></text>
+<path d="M150 180V225M410 180V225" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="410" width="480" height="260" class="bx" fill="#fff"/>
+<text x="280" y="440" text-anchor="middle" class="b">Offline training losses</text>
+<text x="60" y="472">• VQ loss (commitment coeff. β<tspan dy="5" font-size="12">g</tspan><tspan dy="-5">)</tspan></text>
+<text x="60" y="500">• Semantic reconstruction loss</text>
+<text x="60" y="528">• Action-consistency loss (predictor ℋ<tspan dy="5" font-size="12">ψ</tspan><tspan dy="-5">,</tspan></text>
+<text x="76" y="554">expert action a*<tspan dy="-6" font-size="12">⋆</tspan><tspan dy="6"> from decoded semantics)</tspan></text>
+<text x="60" y="582">• Usage regularizer vs. uniform u<tspan dy="5" font-size="12">g</tspan><tspan dy="-5"> (anti-collapse)</tspan></text>
+<text x="60" y="618">Weights λ<tspan dy="5" font-size="12">act</tspan><tspan dy="-5">, λ</tspan><tspan dy="5" font-size="12">VQ</tspan><tspan dy="-5">, λ</tspan><tspan dy="5" font-size="12">use</tspan></text>
+<text x="60" y="648">Joint training → task-relevant semantics</text>
+<path d="M150 375V410M410 375V410" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="710" width="480" height="120" class="bx" fill="#e6f5e6"/>
+<text x="280" y="745" text-anchor="middle" class="b">Frozen after pretraining</text>
+<text x="280" y="775" text-anchor="middle">S/I-Token codebooks + semantic decoders</text>
+<text x="280" y="803" text-anchor="middle">(fixed token-index-to-semantics mapping)</text>
+<path d="M280 670V710" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="580" y="60" width="1000" height="800" fill="#fbf3e8" stroke="#c08030" stroke-width="2" rx="12"/>
+<text x="1080" y="90" text-anchor="middle" class="t">Online joint optimization</text>
+<path d="M520 770H640V700" stroke="#2a8a2a" stroke-width="3" fill="none" marker-end="url(#a)"/>
+<text x="540" y="755" fill="#2a8a2a">reused unchanged</text>
+
+<rect x="600" y="110" width="560" height="580" class="bx" fill="#fff"/>
+<text x="880" y="140" text-anchor="middle" class="b">Online execution (UAV k, slot t)</text>
+<rect x="620" y="160" width="230" height="80" class="bx" fill="#f4f4f4"/>
+<text x="735" y="190" text-anchor="middle">Local observation</text>
+<text x="735" y="215" text-anchor="middle">o<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t]</tspan></text>
+<rect x="900" y="160" width="240" height="80" class="bx" fill="#ffe9d0"/>
+<text x="1020" y="190" text-anchor="middle">Token actor: select and</text>
+<text x="1020" y="215" text-anchor="middle">compose S/I token IDs</text>
+<path d="M850 200H900" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="620" y="290" width="520" height="90" class="bx" fill="#dcebff"/>
+<text x="880" y="320" text-anchor="middle">Exchange among UAVs: only token indices</text>
+<text x="880" y="347" text-anchor="middle">(state and intent token IDs) are sent</text>
+<path d="M1020 240V290" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="620" y="420" width="520" height="90" class="bx" fill="#e6f5e6"/>
+<text x="880" y="450" text-anchor="middle">Frozen decoders 𝒟<tspan dy="5" font-size="12">S</tspan><tspan dy="-5">, 𝒟</tspan><tspan dy="5" font-size="12">I</tspan><tspan dy="-5"> decode peers' IDs</tspan></text>
+<text x="880" y="477" text-anchor="middle">→ semantic vector c<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t]</tspan></text>
+<path d="M880 380V420" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="620" y="550" width="300" height="110" class="bx" fill="#ffe9d0"/>
+<text x="770" y="580" text-anchor="middle">Physical actor: input</text>
+<text x="770" y="606" text-anchor="middle">õ<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t] = [o</tspan><tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t], c</tspan><tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t]]</tspan></text>
+<text x="770" y="634" text-anchor="middle">outputs V, A, B, P</text>
+<rect x="950" y="550" width="190" height="110" class="bx" fill="#f4e6ff"/>
+<text x="1045" y="580" text-anchor="middle">FP + KKT update</text>
+<text x="1045" y="606" text-anchor="middle">of beamforming W</text>
+<text x="1045" y="634" text-anchor="middle">(W fed back)</text>
+<path d="M880 510L800 550M920 605H950" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="1200" y="110" width="360" height="100" class="bx" fill="#f4f4f4"/>
+<text x="1380" y="150" text-anchor="middle" class="b">Rollout buffer</text>
+<text x="1380" y="178" text-anchor="middle">executed actions, rewards</text>
+<path d="M1140 200H1200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1200" y="260" width="360" height="400" class="bx" fill="#fff"/>
+<text x="1380" y="290" text-anchor="middle" class="b">Training (reads buffer)</text>
+<text x="1380" y="325" text-anchor="middle">Token actor (PPO)</text>
+<text x="1380" y="352" text-anchor="middle">Physical actor (MAPPO)</text>
+<text x="1380" y="379" text-anchor="middle">Centralized critic V<tspan dy="5" font-size="12">φ,k</tspan><tspan dy="-5">(s</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">), GAE</tspan></text>
+<rect x="1215" y="410" width="330" height="235" rx="8" fill="#fff8d6" stroke="#b09000" stroke-width="2"/>
+<text x="1380" y="438" text-anchor="middle" class="b">Token credit</text>
+<text x="1380" y="466" text-anchor="middle">Team reward r̄[t] with all tokens</text>
+<text x="1380" y="492" text-anchor="middle">vs. r̄<tspan dy="-6" font-size="12">(−k,g,l)</tspan><tspan dy="6">[t] with one token</tspan></text>
+<text x="1380" y="518" text-anchor="middle">masked (others unchanged)</text>
+<text x="1380" y="552" text-anchor="middle">difference weighted by λ<tspan dy="5" font-size="12">CF</tspan></text>
+<text x="1380" y="580" text-anchor="middle">is added to critic advantage</text>
+<text x="1380" y="608" text-anchor="middle">Â<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">[t]</tspan></text>
+<path d="M1380 210V260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1380 660V740H880V690" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="1130" y="730" text-anchor="middle">updated token actor, physical actor, critic</text>
+<text x="1080" y="800" text-anchor="middle">Reward: penalty-relaxed surrogate of 𝒫₁ (rate shortfall penalties)</text>
+</svg>

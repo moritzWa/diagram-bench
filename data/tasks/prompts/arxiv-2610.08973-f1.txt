@@ -1,0 +1,70 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract This paper investigates a reconfigurable intelligent surface (RIS)-assisted backscatter non-orthogonal multiple access (NOMA) network operating as the secondary system of an underlay cognitive radio network. A multi-antenna base station serves several user clusters through the RIS, each containing a backscatter device (BD). We maximise the weighted sum rate of the secondary network by jointly optimising the transmit beamformers and the RIS reflection matrix, subject to the power budget, the interference-temperature limit and minimum rate requirements. The non-convex problem is solved by alternating optimisation, using semidefinite relaxation and sequential rank-one constraint relaxation. Interference-normalised user ordering makes the successive interference cancellation constraints redundant. A closed-form equal-rate power split is derived; it agrees closely with simulation and costs about 4.5 % of the sum rate. Supporting the BDs reduces the NOMA sum rate by 8.7 % relative to a no-BD design, while a larger BD reflection coefficient raises the backscatter rate with little NOMA loss.
+
+## Caption of the target figure
+
+Fig. 1: RIS-assisted symbiotic-backscatter MISO-NOMA network operating as the secondary of an underlay cognitive-radio system.
+
+## S2: II System Model and Problem Formulation
+
+As shown in Fig. 1 , we consider the downlink of an RIS -assisted backscatter NOMA network operating as the secondary of an underlay CR system. The primary network consists of a single-antenna primary transmitter (PT) transmitting at fixed power P^{\mathrm{p}} and a single-antenna primary receiver (PR) , whose operation is independent of the secondary design. The secondary network comprises an M -antenna BS , a passive RIS with N reflecting elements, and L=KK_{c} single-antenna users partitioned into K clusters of K_{c} users each, indexed by k\in\mathcal{K}\triangleq\{1,\dots,K\} and i\in\mathcal{K}_{c}\triangleq\{1,\dots,K_{c}\} . Each cluster contains one single-antenna BD and is served by the beamforming vector \mathbf{w}_{k}\in\mathbb{C}^{M\times 1} . The direct BS –user and BS – BD links are blocked, so the secondary transmission reaches its receivers only through the RIS , whose configuration jointly shapes the NOMA and backscatter channels. The deployment is configured such that the RIS is shadowed from the primary network. Consequently, no RIS -assisted cross-network paths are considered: primary interference reaches the secondary receivers over the direct PT –secondary links, while secondary leakage reaches the PR over the direct BS – PR link. Within cluster k , BD k is illuminated by both the RIS -reflected secondary waveform and the directly received primary signal, and modulates its own information symbol c_{k} onto the resulting incident field. The fraction of incident power it re-radiates is set by the BD reflection coefficient \eta_{k}\in[0,1] , which governs the strength of the backscatter link and, as shown below, the interference it imposes on the NOMA users of the cluster. Perfect channel state information (CSI) is assumed at the BS . 1 1 1 The direct cross-network CSI is obtained through the core network coordinating the two tiers [ 20 ] , and the cascaded RIS – BD and BD –user coefficients using the backscatter channel-estimation procedure of [ 21 ] .
+
+Denote by \mathbf{H}\in\mathbb{C}^{N\times M} , \mathbf{g}_{k,i}\in\mathbb{C}^{N\times 1} , \mathbf{g}_{k,b}\in\mathbb{C}^{N\times 1} , and f_{k,i}\in\mathbb{C} the BS – RIS , RIS –user (k,i) , RIS – BD k , and BD k –user (k,i) channels, respectively. The direct PT –user, PT – BD k , BS – PR , and PT – PR channels are denoted by h^{ps}_{k,i}\in\mathbb{C} , h^{pb}_{k}\in\mathbb{C} , \mathbf{h}^{sp}\in\mathbb{C}^{M\times 1} , and h^{pp}\in\mathbb{C} , respectively. The RIS -related channels are modelled as Rician fading, while the remaining channels follow Rayleigh fading.
+
+With \boldsymbol{\Theta}=\mathrm{diag}(e^{j\theta_{1}},\dots,e^{j\theta_{N}}) , where \theta_{n}\in[0,2\pi) , the effective BS –user and cascaded BS – BD k –user channels for user (k,i) are
+
+Thus, \boldsymbol{\Theta} affects the secondary links only through ( 1 ), while the direct cross-network interference links are independent of the RIS configuration.
+
+Employing superposition coding, the BS transmits \mathbf{s}=\sum_{k=1}^{K}\mathbf{w}_{k}\sum_{i=1}^{K_{c}}\sqrt{\alpha_{k,i}}\,s_{k,i} , where \mathbb{E}\{|s_{k,i}|^{2}\}=1 and the power allocation coefficients satisfy \sum_{i=1}^{K_{c}}\alpha_{k,i}=1 , while the PT transmits x_{p}=\sqrt{P^{\mathrm{p}}}s_{p} with \mathbb{E}\{|s_{p}|^{2}\}=1 . As a passive scatterer, BD k modulates its information symbol c_{k} , with \mathbb{E}\{|c_{k}|^{2}\}=1 , onto the field impinging on it, comprising the RIS -reflected secondary signal and the directly received primary signal. Its transmitted signal is
+
+The received signal at user (k,i) is then
+
+where n_{k,i}\sim\mathcal{CN}(0,\sigma^{2}) . The direct and backscattered primary terms both contain the unknown primary symbol s_{p} and are therefore treated as interference. The backscattered secondary component carrying c_{k} is desired only at the user decoding the BD symbol and acts as interference elsewhere. Backscatter from BD j , j\neq k , is assumed negligible owing to the doubly faded path and is absorbed into the effective noise floor. The received signal at the PR is
+
+with n_{p}\sim\mathcal{CN}(0,\sigma_{p}^{2}) .
+
+Let C^{p}_{k,i} denote the primary interference collected at user (k,i) and \Omega_{k,i} the residual interference-plus-noise floor it sees in every decoding event,
+
+where i^{\star}_{k} denotes the user of cluster k that decodes the BD symbol, identified below once the decoding order has been introduced. Both terms of C^{p}_{k,i} are independent of \{\mathbf{w}_{k}\} and \boldsymbol{\Theta} but scale with \eta_{k} , so a larger reflection coefficient raises the primary interference seen by every user of cluster k . User (k,i) decodes the symbols of cluster k in the order \pi_{k} . When it decodes the symbol of user (k,m) with \pi_{k}(m)\leq\pi_{k}(i) , only the symbols with \pi_{k}(m^{\prime})>\pi_{k}(m) remain, so the SINR at user (k,i) when decoding the symbol of user (k,m) is
+
+where the arrow notation i\to m reads as user (k,i) decoding the symbol intended for user (k,m) , and \bar{\alpha}_{k,m}\triangleq\sum_{m^{\prime}:\pi_{k}(m^{\prime})>\pi_{k}(m)}\alpha_{k,m^{\prime}} denotes the residual intra-cluster power, that is, the power carried by the symbols that remain undecoded when the symbol of user (k,m) is detected. Setting m=i gives the decoding SINR of user (k,i) for its own symbol, \gamma_{k,i}\triangleq\gamma_{k,i\to i} , and the corresponding rate R_{k,i}=\log_{2}(1+\gamma_{k,i}) . The user in the last decoding position, i^{\star}_{k}=\pi_{k}^{-1}(K_{c}) , has cancelled every NOMA symbol of its cluster and reuses them as a data-aided reference to detect c_{k} , so that the own-cluster component of the backscattered field is known while the remaining clusters’ symbols stay undecoded. The SINR at i^{\star}_{k} for the backscatter symbol c_{k} is
+
+so that the achievable rate of BD k is R_{k,c}=\log_{2}(1+\gamma_{k,c}) . 2 2 2 The backscattered primary term of ( 3 ) carries c_{k} but reaches the decoding user over a channel that is not known to it, and is therefore retained as interference within C^{p}_{k,i^{\star}_{k}} rather than combined coherently with the wanted component. Equation ( 9 ) is consequently a conservative estimate of the achievable backscatter rate. Let \nu_{k,i}\geq 0 and \nu_{k,c}\geq 0 denote the weighting coefficients assigned to NOMA user (k,i) and BD k , respectively. The weighted sum rate of the secondary network is
+
+We hold \boldsymbol{\alpha} and \boldsymbol{\eta} fixed and jointly optimise the active and passive beamformers; the effect of \boldsymbol{\eta} is characterised by direct sweep in Section IV-C . The joint optimisation problem is formulated as
+
+where \mathcal{S}_{k}\triangleq\big\{(i,m):\pi_{k}(m)<\pi_{k}(i)\big\} denotes the set of intra-cluster user pairs for which user (k,i) is required to decode the symbol intended for user (k,m) . Constraint ( 11b ) imposes the interference-temperature limit at the primary receiver, while ( 11c ) ensures successful SIC . Constraints ( 11d )–( 11e ) specify the minimum QoS requirements of the NOMA users and backscatter streams, respectively, whereas ( 11f ) and ( 11g ) enforce the secondary transmit-power budget and the unit-modulus RIS constraint. Problem (\mathrm{P1}) is non-convex because the achievable rates are non-concave in \{\mathbf{w}_{k}\} due to the interference terms, the active beamforming variables \{\mathbf{w}_{k}\} and the RIS reflection matrix \boldsymbol{\Theta} are coupled through the cascaded channels in ( 1 ), and the unit-modulus constraint in ( 11g ) is itself non-convex.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The primary transmitter and the secondary base station are both wired to one shared core network, which coordinates the two tiers; the primary receiver has no such link.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1537" viewBox="0 0 1600 1537">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1537 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

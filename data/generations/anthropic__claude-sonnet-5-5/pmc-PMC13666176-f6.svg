@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1555" viewBox="0 0 1600 1555">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{fill:#eef4fb;stroke:#345;stroke-width:2}.t{font-size:24px;font-weight:bold}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="1555" fill="#fff"/>
+<text x="30" y="40" class="t">CAFi-TCN architecture for cumulative deposited-height prediction</text>
+
+<text x="30" y="85" class="t">(a) Overall model architecture</text>
+<rect x="30" y="110" width="200" height="90" class="b"/><text x="45" y="145">Path sequence:</text><text x="45" y="172">Loc, PreLH, PreDH</text>
+<rect x="30" y="260" width="200" height="90" fill="#fdf1e0" stroke="#852" stroke-width="2"/><text x="45" y="295">Process conditions:</text><text x="45" y="322">N, CT, Dir</text>
+<rect x="300" y="110" width="460" height="240" class="b"/><text x="320" y="150">Conditional TCN module</text><text x="320" y="180">7 stacked conditional layers</text><text x="320" y="210">(dilation doubles with depth)</text><text x="320" y="250">See (b)</text>
+<rect x="840" y="110" width="260" height="90" class="b"/><text x="855" y="145">Causal attention</text><text x="855" y="172">fusion block (CAFB)</text>
+<rect x="1170" y="110" width="180" height="90" class="b"/><text x="1185" y="145">1×1 conv</text>
+<rect x="1400" y="110" width="170" height="90" class="b"/><text x="1415" y="145">Predicted</text><text x="1415" y="172">height</text>
+<path class="l" d="M230 155H300"/><path class="l" d="M230 305H300"/><path class="l" d="M760 155H840"/><path class="l" d="M1100 155H1170"/><path class="l" d="M1350 155H1400"/>
+<text x="840" y="240">CAFB output is added to its own input</text><text x="840" y="265">feature maps (residual), then 1×1 conv</text>
+
+<text x="30" y="430" class="t">(b) Conditional TCN module (one of 7 layers; layer 1 receives path sequence)</text>
+<rect x="30" y="470" width="190" height="80" class="b"/><text x="45" y="505">Input features</text><text x="45" y="530">(layer 1: path seq.)</text>
+<rect x="290" y="470" width="220" height="80" class="b"/><text x="305" y="502">Dilated causal</text><text x="305" y="528">conv 1</text>
+<rect x="580" y="470" width="220" height="80" class="b"/><text x="595" y="502">Dilated causal</text><text x="595" y="528">conv 2</text>
+<rect x="870" y="470" width="200" height="80" class="b"/><text x="885" y="502">FiLM: γ·x + β</text><text x="885" y="528">(after conv 2 only)</text>
+<circle cx="1160" cy="510" r="25" class="b"/><text x="1150" y="518">+</text>
+<rect x="1230" y="470" width="200" height="80" class="b"/><text x="1245" y="515">Layer output</text>
+<path class="l" d="M220 510H290"/><path class="l" d="M510 510H580"/><path class="l" d="M800 510H870"/><path class="l" d="M1070 510H1135"/><path class="l" d="M1185 510H1230"/>
+<rect x="290" y="620" width="510" height="60" class="b"/><text x="305" y="656">1×1 conv skip path (bypasses both convs)</text>
+<path d="M125 550V650H290" class="l"/><path d="M800 650H1160V535" class="l"/>
+<rect x="580" y="760" width="490" height="80" fill="#fdf1e0" stroke="#852" stroke-width="2"/><text x="595" y="795">Static conditions N, CT, Dir</text><text x="595" y="822">fed to every one of the 7 layers</text>
+<rect x="870" y="690" width="200" height="50" class="b"/><text x="885" y="722">Linear map → γ, β</text>
+<path class="l" d="M970 760V740"/><path class="l" d="M970 690V550"/>
+<text x="30" y="900">Dilation doubles with each depth; the first convolution has no modulation.</text>
+
+<text x="30" y="980" class="t">(c) Causal attention architecture</text>
+<rect x="30" y="1020" width="230" height="80" class="b"/><text x="45" y="1055">Input feature maps</text><text x="45" y="1080">(path positions)</text>
+<rect x="340" y="1020" width="400" height="80" class="b"/><text x="355" y="1055">Causal attention: weights over</text><text x="355" y="1080">previous path positions only</text>
+<circle cx="840" cy="1060" r="25" class="b"/><text x="830" y="1068">+</text>
+<rect x="930" y="1020" width="260" height="80" class="b"/><text x="945" y="1067">Fused output</text>
+<path class="l" d="M260 1060H340"/><path class="l" d="M740 1060H815"/><path class="l" d="M865 1060H930"/>
+<path d="M145 1100V1170H840V1085" class="l"/><text x="400" y="1200">Input added back to attention output</text>
+</svg>

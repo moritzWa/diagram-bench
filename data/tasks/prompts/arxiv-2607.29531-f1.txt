@@ -1,0 +1,61 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Cross-site identification of major depressive disorder (MDD) from resting-state functional magnetic resonance imaging (rs-fMRI) is hindered by inter-site distribution shifts and heterogeneous functional connectivity (FC) views. These views capture complementary neural relationships but exhibit distinct site biases and graph topologies, complicating alignment without sacrificing disease-relevant information or cross-view consistency. Existing studies largely treat multi-view connectome learning and cross-site adaptation separately. To the best of our knowledge, few studies have jointly modeled multiple FC views under multi-source unsupervised domain adaptation for cross-site rs-fMRI-based MDD classification. We construct Pearson correlation, sparse representation, and Granger causality graphs, each encoded by a view-specific graph attention network. Dual-stream adaptive fusion explicitly integrates pairwise cross-view interactions, followed by lightweight hyperbolic residual encoding for curvature-aware representation refinement. Class-wise Cauchy–Schwarz alignment reduces inter-source and source-target discrepancies, complemented by adversarial learning, information maximization, and confidence-aware pseudo-labeling. Across seven unlabeled target domains, our framework achieves 73.60% mean accuracy and 71.90% AUC, demonstrating effective generalization under heterogeneous acquisition conditions. These results highlight the effectiveness of unified heterogeneous-view modeling, curvature-aware refinement, and multi-source domain adaptation for cross-site MDD identification. The source code is at https://github.com/OPUS-Lightphenexx/MM-HyperGDA
+
+## Caption of the target figure
+
+Figure 1: Overview of the proposed multi-source hyperbolic multi-view graph domain adaptation framework. PC, SR, and GCM functional graphs are encoded by view-specific graph attention branches. Pairwise cross-view interactions and original view representations are integrated by dual-stream adaptive fusion, followed by a post-fusion hyperbolic representation encoder. Source supervision and multi-source domain adaptation are jointly used to optimize the final representation.
+
+## S14: 4.2 Overall Framework
+
+Figure 1 illustrates the proposed framework. It contains five principal components:
+
+three view-specific graph attention encoders;
+
+pairwise cross-view interaction modules;
+
+a dual-stream adaptive fusion module;
+
+a post-fusion hyperbolic representation encoder; and
+
+classification and multi-source domain-adaptation objectives.
+
+For each subject, the PC, SR, and GCM functional graphs are first processed by separate graph attention branches Veličković et al. (2018) . Pairwise interaction modules then model dependencies between PC–SR, PC–GCM, and SR–GCM representations. The original view representations and the cross-view interaction representations constitute two complementary information streams, which are integrated through sample-adaptive fusion.
+
+The resulting Euclidean fused feature is subsequently processed by a post-fusion hyperbolic encoder. The final representation is used simultaneously for MDD classification, source-source alignment, source-target adaptation, adversarial learning, information maximization, and confidence-aware target pseudo-label supervision.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Source-site and target-site scans pass through the same view-specific graph encoders, fusion and hyperbolic encoder, with weights shared between the two paths.
+- Class-conditional alignment is applied among source-site features only; source-target minimization compares source and target features; a gradient-reversal domain discriminator sees both.
+- Labeled supervision applies only to source sites; target-site predictions of MDD versus healthy control go through pseudo-label selection and return as extra training supervision.
+- The depression classifier outputs two classes, MDD and healthy control, and is fed by the hyperbolic representation.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="864" viewBox="0 0 1600 864">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 864 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="857" viewBox="0 0 1600 857">
+<defs>
+<marker id="a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#222"/></marker>
+<marker id="p" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#6d28d9"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.s{font-size:11px}
+.m{text-anchor:middle}
+.g{fill:#f8fafc;stroke:#cbd5e1;stroke-width:1.2}
+.v{fill:#dbeafe;stroke:#2563eb;stroke-width:1.4}
+.au{fill:#ffedd5;stroke:#c2410c;stroke-width:1.4}
+.sh{fill:#eef1f5;stroke:#475569;stroke-width:1.4}
+.pr{fill:#dcfce7;stroke:#15803d;stroke-width:1.4}
+.ar{stroke:#222;stroke-width:1.6;fill:none;marker-end:url(#a)}
+.fb{stroke:#6d28d9;stroke-width:2;fill:none;stroke-dasharray:7 5}
+</style>
+</defs>
+<rect width="1600" height="857" fill="#fff"/>
+<text x="22" y="25" class="b" style="font-size:19px">AV-FlowEdit: overall framework (training-free, inversion-free audio-video editing)</text>
+
+<!-- text strip -->
+<rect class="sh" x="30" y="38" width="150" height="30" rx="5"/><text class="m" x="105" y="59">Source prompt</text>
+<rect class="sh" x="30" y="74" width="150" height="30" rx="5"/><text class="m" x="105" y="95">Target prompt</text>
+<line class="ar" x1="180" y1="53" x2="215" y2="66"/><line class="ar" x1="180" y1="89" x2="215" y2="80"/>
+<rect class="sh" x="215" y="53" width="170" height="40" rx="5"/><text class="m" x="300" y="79">Frozen text encoder</text>
+<line class="ar" x1="385" y1="73" x2="520" y2="73"/>
+<rect class="sh" x="520" y="53" width="174" height="40" rx="5"/>
+<text class="m" x="607" y="78">text conditions c<tspan class="s" dy="5">s</tspan><tspan dy="-5"> , c</tspan><tspan class="s" dy="5">t</tspan></text>
+
+<!-- legend -->
+<rect class="v" x="730" y="44" width="18" height="18"/><text x="754" y="59">video</text>
+<rect class="au" x="815" y="44" width="18" height="18"/><text x="839" y="59">audio</text>
+<rect class="sh" x="900" y="44" width="18" height="18"/><text x="924" y="59">shared / text</text>
+<rect class="pr" x="1035" y="44" width="18" height="18"/><text x="1059" y="59">preservation</text>
+<line class="fb" x1="1165" y1="53" x2="1205" y2="53"/><text x="1213" y="59">fed to next sampling step</text>
+<text x="730" y="95">All networks are frozen: no model training, no external masks, no optimization-based inversion.</text>
+
+<!-- groups -->
+<rect class="g" x="22" y="118" width="192" height="704" rx="8"/>
+<rect class="g" x="224" y="118" width="654" height="704" rx="8"/>
+<rect class="g" x="885" y="118" width="205" height="704" rx="8"/>
+<rect class="g" x="1094" y="118" width="502" height="704" rx="8"/>
+<text class="m b" x="118" y="141">Modality-specific</text><text class="m b" x="118" y="162">encoders</text>
+<text class="b" x="236" y="141">Joint editing direction under</text><text class="b" x="236" y="162">shared perturbations (step i)</text>
+<text class="m b" x="988" y="141">Trajectory</text><text class="m b" x="988" y="162">stabilization</text>
+<text class="m b" x="1345" y="141">Cross-Modal Event-Aware</text><text class="m b" x="1345" y="162">Spectral Trajectory Preservation</text>
+
+<!-- c arrow -->
+<line class="ar" x1="607" y1="93" x2="607" y2="183"/>
+
+<!-- G1 -->
+<rect class="v" x="30" y="183" width="176" height="38" rx="5"/>
+<text class="m" x="118" y="208">Source video X<tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">v</tspan></text>
+<line class="ar" x1="118" y1="221" x2="118" y2="239"/>
+<rect class="v" x="30" y="239" width="176" height="54" rx="5"/>
+<text class="m" x="118" y="262">Video encoder E<tspan class="s" dy="5">v</tspan></text>
+<text class="m" x="118" y="283">frozen VAE + packing</text>
+<line class="ar" x1="118" y1="293" x2="118" y2="311"/>
+<rect class="v" x="30" y="311" width="176" height="38" rx="5"/>
+<text class="m" x="118" y="336">Video latent z<tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">v</tspan></text>
+
+<rect class="sh" x="30" y="424" width="176" height="116" rx="5"/>
+<text class="m b" x="118" y="448">Edited latents</text>
+<text class="m" x="118" y="472">z<tspan class="s" dy="5">e,i</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6"> , z</tspan><tspan class="s" dy="5">e,i</tspan><tspan class="s" dy="-11">a</tspan></text>
+<text class="m" x="118" y="500">init (i = 0):</text>
+<text class="m" x="118" y="524">z<tspan class="s" dy="5">e,0</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> = z</tspan><tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">m</tspan></text>
+
+<rect class="au" x="30" y="610" width="176" height="38" rx="5"/>
+<text class="m" x="118" y="635">Source audio X<tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">a</tspan></text>
+<line class="ar" x1="118" y1="648" x2="118" y2="666"/>
+<rect class="au" x="30" y="666" width="176" height="54" rx="5"/>
+<text class="m" x="118" y="689">Audio encoder E<tspan class="s" dy="5">a</tspan></text>
+<text class="m" x="118" y="710">frozen VAE + packing</text>
+<line class="ar" x1="118" y1="720" x2="118" y2="738"/>
+<rect class="au" x="30" y="738" width="176" height="38" rx="5"/>
+<text class="m" x="118" y="763">Audio latent z<tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">a</tspan></text>
+
+<line class="ar" x1="206" y1="330" x2="240" y2="330"/>
+<line class="ar" x1="206" y1="482" x2="240" y2="482"/>
+<line class="ar" x1="206" y1="757" x2="240" y2="757"/>
+
+<!-- 2a -->
+<rect class="v" x="240" y="289" width="242" height="82" rx="5"/>
+<text class="m b" x="361" y="311">Video state pair</text>
+<text class="m" x="361" y="334">x<tspan class="s" dy="5">s,i,j</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6"> , x</tspan><tspan class="s" dy="5">t,i,j</tspan><tspan class="s" dy="-11">v</tspan></text>
+<text class="m" x="361" y="359">(same perturbation)</text>
+
+<rect class="sh" x="240" y="400" width="242" height="268" rx="5"/>
+<text class="m b" x="361" y="425">Shared perturbations</text>
+<text class="m" x="361" y="449">K<tspan class="s" dy="5">i</tspan><tspan dy="-5"> candidate pairs j:</tspan></text>
+<text class="m" x="361" y="473">(ε<tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6"> , ε</tspan><tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">a</tspan><tspan dy="6">)</tspan></text>
+<text class="m" x="361" y="497">standard Gaussian, correlated</text>
+<text class="m" x="361" y="521">across steps (α<tspan class="s" dy="5">i</tspan><tspan dy="-5"> ∈ [0,1])</tspan></text>
+<line x1="252" y1="534" x2="470" y2="534" stroke="#94a3b8" stroke-width="1"/>
+<text class="m b" x="361" y="556">Paired states, m ∈ {v, a}</text>
+<text class="m" x="361" y="580">source x<tspan class="s" dy="5">s,i,j</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> : interpolate</tspan></text>
+<text class="m" x="361" y="604">z<tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> and ε</tspan><tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> at flow time t</tspan><tspan class="s" dy="5">i</tspan></text>
+<text class="m" x="361" y="628">target x<tspan class="s" dy="5">t,i,j</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> =</tspan></text>
+<text class="m" x="361" y="652">z<tspan class="s" dy="5">e,i</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> + (x</tspan><tspan class="s" dy="5">s,i,j</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> − z</tspan><tspan class="s" dy="5">s</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6">)</tspan></text>
+
+<rect class="au" x="240" y="716" width="242" height="82" rx="5"/>
+<text class="m b" x="361" y="738">Audio state pair</text>
+<text class="m" x="361" y="761">x<tspan class="s" dy="5">s,i,j</tspan><tspan class="s" dy="-11">a</tspan><tspan dy="6"> , x</tspan><tspan class="s" dy="5">t,i,j</tspan><tspan class="s" dy="-11">a</tspan></text>
+<text class="m" x="361" y="786">(same perturbation)</text>
+
+<line class="ar" x1="361" y1="400" x2="361" y2="371"/>
+<line class="ar" x1="361" y1="668" x2="361" y2="716"/>
+
+<!-- denoiser -->
+<rect class="sh" x="502" y="183" width="210" height="629" rx="8"/>
+<text class="m b" x="607" y="210">Frozen joint AV</text>
+<text class="m b" x="607" y="232">denoiser F<tspan class="s" dy="5">θ</tspan></text>
+<rect class="v" x="514" y="300" width="186" height="60" rx="5"/><text class="m b" x="607" y="336">Video branch</text>
+<rect class="au" x="514" y="727" width="186" height="60" rx="5"/><text class="m b" x="607" y="763">Audio branch</text>
+<line class="ar" x1="532" y1="540" x2="532" y2="360"/>
+<line class="ar" x1="532" y1="540" x2="532" y2="727"/>
+<text x="548" y="420">cross-attention:</text>
+<text x="548" y="442">video ↔ audio</text>
+<text x="548" y="464">information</text>
+<text x="548" y="486">exchange</text>
+<text x="548" y="560">Two passes per</text>
+<text x="548" y="582">candidate j:</text>
+<text x="548" y="606">source (x<tspan class="s" dy="5">s</tspan><tspan dy="-5"> , c</tspan><tspan class="s" dy="5">s</tspan><tspan dy="-5">)</tspan></text>
+<text x="548" y="630">target (x<tspan class="s" dy="5">t</tspan><tspan dy="-5"> , c</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">)</tspan></text>
+<text x="548" y="656">→ video + audio</text>
+<text x="548" y="678">velocities</text>
+
+<line class="ar" x1="482" y1="330" x2="514" y2="330"/>
+<line class="ar" x1="482" y1="757" x2="514" y2="757"/>
+<line class="ar" x1="700" y1="330" x2="730" y2="330"/>
+<line class="ar" x1="700" y1="757" x2="730" y2="757"/>
+
+<!-- diff -->
+<text class="m" x="800" y="262">Candidate editing</text><text class="m" x="800" y="282">direction</text>
+<rect class="v" x="730" y="293" width="140" height="74" rx="5"/>
+<text class="m" x="800" y="316">Δu<tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6"> =</tspan></text>
+<text class="m" x="800" y="338">target − source</text>
+<text class="m" x="800" y="359">velocity</text>
+<rect class="au" x="730" y="720" width="140" height="74" rx="5"/>
+<text class="m" x="800" y="743">Δu<tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">a</tspan><tspan dy="6"> =</tspan></text>
+<text class="m" x="800" y="765">target − source</text>
+<text class="m" x="800" y="786">velocity</text>
+<line class="ar" x1="870" y1="330" x2="895" y2="330"/>
+<line class="ar" x1="870" y1="757" x2="895" y2="757"/>
+
+<!-- stabilization -->
+<rect class="sh" x="895" y="183" width="190" height="629" rx="8"/>
+<text class="m" x="990" y="236">Cross-step correlated</text>
+<text class="m" x="990" y="258">perturbations (α<tspan class="s" dy="5">i</tspan><tspan dy="-5">)</tspan></text>
+<text class="m b" x="990" y="400">For each m ∈ {v, a}:</text>
+<text class="m" x="990" y="430">1. Project each</text>
+<text class="m" x="990" y="452">candidate Δu<tspan class="s" dy="5">i,j</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6"> to</tspan></text>
+<text class="m" x="990" y="474">the clean endpoint.</text>
+<text class="m" x="990" y="504">2. Aggregate over j</text>
+<text class="m" x="990" y="526">by source similarity:</text>
+<text class="m" x="990" y="548">softmax (temp. τ) of</text>
+<text class="m" x="990" y="570">mean-centered</text>
+<text class="m" x="990" y="592">cosine similarity</text>
+<text class="m" x="990" y="614">→ direction Δu<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">m</tspan><tspan dy="6">.</tspan></text>
+<text class="m" x="990" y="644">3. Temporary next</text>
+<text class="m" x="990" y="666">state: step size</text>
+<text class="m" x="990" y="688">h<tspan class="s" dy="5">i</tspan><tspan dy="-5"> = t</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5"> − t</tspan><tspan class="s" dy="5">i+1</tspan><tspan dy="-5"> ,</tspan></text>
+<text class="m" x="990" y="710">edit scale γ<tspan class="s" dy="5">m</tspan><tspan dy="-5">.</tspan></text>
+
+<!-- stab outputs -->
+<line class="ar" x1="1085" y1="238" x2="1180" y2="238"/>
+<text class="m" x="1133" y="229">Δu<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">v</tspan></text>
+<line class="ar" x1="1085" y1="348" x2="1180" y2="348"/>
+<text class="m" x="1133" y="339">Δu<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">a</tspan></text>
+<line class="ar" x1="1085" y1="505" x2="1180" y2="505"/>
+<text class="m" x="1136" y="478">temporary</text><text class="m" x="1136" y="497">video state</text>
+<circle cx="1150" cy="505" r="3.5" fill="#222"/>
+<path class="ar" d="M1150,505 V724 H1441"/>
+<text x="1162" y="716">to be corrected (video only)</text>
+<line class="ar" x1="1085" y1="791" x2="1441" y2="791"/>
+<text x="1104" y="783">temporary audio state passes unchanged</text>
+<text x="1104" y="811">(no preservation correction on audio)</text>
+
+<!-- G4 left -->
+<rect class="v" x="1180" y="183" width="238" height="110" rx="5"/>
+<text class="m b" x="1299" y="207">Flow saliency</text>
+<text class="m" x="1299" y="229">|Δu<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6">| per video token n,</tspan></text>
+<text class="m" x="1299" y="251">EMA across steps (β<tspan class="s" dy="5">s</tspan><tspan dy="-5">),</tspan></text>
+<text class="m" x="1299" y="273">quantile norm. + smoothing</text>
+
+<rect class="au" x="1180" y="305" width="238" height="86" rx="5"/>
+<text class="m b" x="1299" y="329">Audio activity</text>
+<text class="m" x="1299" y="351">|Δu<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">a</tspan><tspan dy="6">| over audio time bins,</tspan></text>
+<text class="m" x="1299" y="373">aligned to video-token times</text>
+
+<rect class="pr" x="1180" y="405" width="238" height="200" rx="5"/>
+<text class="m b" x="1299" y="432">Multiscale decomposition</text>
+<text class="m" x="1299" y="454">video displacement after the</text>
+<text class="m" x="1299" y="476">temporary update → grid R</text>
+<text class="m" x="1299" y="498">(d<tspan class="s" dy="5">v</tspan><tspan dy="-5"> × T × H × W)</tspan></text>
+<text class="m" x="1299" y="520">3-D low-pass L<tspan class="s" dy="5">r</tspan><tspan dy="-5"> at scales</tspan></text>
+<text class="m" x="1299" y="542">r ∈ {local, mid, global}</text>
+<text class="m" x="1299" y="564">→ combined low-frequency</text>
+<text class="m" x="1299" y="586">displacement</text>
+
+<rect class="pr" x="1180" y="617" width="238" height="76" rx="5"/>
+<text class="m b" x="1299" y="640">Diffusion-stage schedule</text>
+<text class="m" x="1299" y="662">strong at high-noise steps,</text>
+<text class="m" x="1299" y="683">fades → 0 at low-noise steps</text>
+
+<!-- G4 right -->
+<rect class="pr" x="1441" y="195" width="139" height="165" rx="5"/>
+<text class="m b" x="1510" y="218">Event-aware</text>
+<text class="m b" x="1510" y="240">edit gate</text>
+<text class="m" x="1510" y="265">G<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">evt</tspan><tspan dy="6"> ∈ [0,1]</tspan><tspan class="s" dy="-7">N</tspan><tspan class="s" dy="3">v</tspan></text>
+<text class="m" x="1510" y="289">saliency</text>
+<text class="m" x="1510" y="309">modulated by</text>
+<text class="m" x="1510" y="329">aligned audio</text>
+<text class="m" x="1510" y="349">activity</text>
+<line class="ar" x1="1418" y1="238" x2="1441" y2="238"/>
+<line class="ar" x1="1418" y1="348" x2="1441" y2="348"/>
+<line class="ar" x1="1510" y1="360" x2="1510" y2="390"/>
+
+<rect class="pr" x="1441" y="390" width="139" height="66" rx="5"/>
+<text class="m" x="1510" y="416">Preservation gate</text>
+<text class="m" x="1510" y="440">1 − G<tspan class="s" dy="5">i</tspan><tspan class="s" dy="-11">evt</tspan></text>
+<line class="ar" x1="1510" y1="456" x2="1510" y2="490"/>
+
+<rect class="pr" x="1441" y="490" width="139" height="174" rx="5"/>
+<text class="m b" x="1510" y="512">Preservation</text>
+<text class="m b" x="1510" y="532">correction</text>
+<text class="m" x="1510" y="552">(video only):</text>
+<text class="m" x="1510" y="572">strength ∝</text>
+<text class="m" x="1510" y="592">schedule ×</text>
+<text class="m" x="1510" y="612">preserv. gate ×</text>
+<text class="m" x="1510" y="632">low-frequency</text>
+<text class="m" x="1510" y="652">displacement</text>
+<line class="ar" x1="1418" y1="540" x2="1441" y2="540"/>
+<line class="ar" x1="1418" y1="655" x2="1441" y2="655"/>
+<line class="ar" x1="1510" y1="664" x2="1510" y2="692"/>
+
+<rect class="v" x="1441" y="692" width="139" height="64" rx="5"/>
+<text class="m" x="1510" y="717">Edited video</text>
+<text class="m" x="1510" y="741">latent z<tspan class="s" dy="5">e,i+1</tspan><tspan class="s" dy="-11">v</tspan></text>
+<rect class="au" x="1441" y="768" width="139" height="46" rx="5"/>
+<text class="m" x="1510" y="786">Edited audio</text>
+<text class="m" x="1510" y="806">latent z<tspan class="s" dy="5">e,i+1</tspan><tspan class="s" dy="-11">a</tspan></text>
+
+<!-- feedback -->
+<path class="fb" d="M1580,724 H1588 V849"/>
+<path class="fb" d="M1510,814 V849"/>
+<path class="fb" d="M1588,849 H10 V482 H30" marker-end="url(#p)"/>
+<text class="m" x="760" y="841">Repeat over sampling steps (i → i+1): edited latents are fed back; the final edited latents give the edited clip X<tspan class="s" dy="5">e</tspan><tspan dy="-5"> = (X</tspan><tspan class="s" dy="5">e</tspan><tspan class="s" dy="-11">v</tspan><tspan dy="6"> , X</tspan><tspan class="s" dy="5">e</tspan><tspan class="s" dy="-11">a</tspan><tspan dy="6">)</tspan></text>
+</svg>

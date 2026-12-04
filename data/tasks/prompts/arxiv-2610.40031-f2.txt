@@ -1,0 +1,90 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language models (LLMs) can improve task performance during learning, yet these gains do not necessarily reflect learners’ ability to thereafter apply the knowledge and skills independently. We present AI Cosmos ( https://aicosmos.ai/ ), an agentic infrastructure for situated learning that organizes learning around two complementary principles: scenario-based participation and cumulative assets of practice. AI Cosmos organizes learners and role-specialized agents within learning scenarios that integrate task-relevant knowledge and, when needed, executable workbenches. An asset–memory loop preserves the processes and outcomes of practice as reusable assets with explicit provenance and dependencies. We evaluate scenario-based interaction through two preregistered randomized controlled studies examining the acquisition of legal reasoning and programming competence, holding the same underlying LLM across conditions. AI Cosmos achieves greater learning gains than a conventional LLM in legal reasoning and higher mastery of unseen programming problems than an LLM-as-Teacher baseline.
+
+## Caption of the target figure
+
+Figure 1 : Overview of the Scenario–Asset Framework. AI Cosmos shifts AI-assisted learning from request–artifact exchange to scenario-based participation, and from one-off outputs to cumulative assets of practice, supporting competence development through sustained practice.
+
+## S1: 1 Introduction
+
+Yet, this remedy may not close the gap between knowing and doing but instead widen it in a new form. Across educational settings, learners become more fluent in reproducing AI-provided concepts, explanations, and solutions ( Handa et al., 2025 ) without commensurate gains in their ability to apply that knowledge independently ( Fan et al., 2024b ; Bastani et al., 2025b ) , a discrepancy we refer to as performance–competence decoupling ( Yan et al., 2025 ) . For instance, an undergraduate student may be able to explain the divide-and-conquer tactic of quicksort yet struggle to implement it robustly ( Lehmann et al., 2025 ) ; similarly, a bar-exam candidate can fluently state a legal doctrine yet fails to apply it to an unfamiliar case ( Kowalski, 2010 ) . These examples reflect a structural asymmetry: generative AI has substantially reduced the cost of accessing and reproducing declarative knowledge (“knowing what”) ( Usdan et al., 2024 ) , without producing an equivalent improvement in procedural knowledge (“knowing how”) ( Lee et al., 2025 ) .
+
+We should note that this asymmetry no longer stems from LLM capability, but from the interaction scheme in which these models are used ( Ding and Chan, 2023 ; Shi et al., 2024 ) . Despite the diversity of AI-assisted educational applications, from content creation to lesson planning ( Yu et al., 2024 ; Fan et al., 2024a ; Zheng et al., 2025 ) , a common interaction pattern is the request–artifact exchange , where the learner submits a request, the system produces an explanation or artifact, and the interaction often ends once that artifact is delivered ( Chao et al., 2026 ) . Question answering is such an epistemic outsourcing example, more accurate and pedagogically appropriate responses may improve immediate task performance without requiring learners to reason through, test, or revise solutions themselves. The limitation, therefore, is not simply the quality of generated outputs, but whether the interaction supports the activities through which competence develops. Learning research emphasizes active participation, feedback, and iterative revision within meaningful, scaffolded activities ( Chi and Wylie, 2014 ; Lave and Wenger, 1991 ; Collins and Kapur, 2006 ; Hmelo-Silver et al., 2007 ) . When assistance is organized primarily around output delivery, learners’ actions, feedback, and revisions may remain outside the interaction, limiting opportunities to support continued practice and use its outcomes to inform subsequent learning ( Laurillard, 2013 ; Beale, 2025 ) .
+
+We translate these considerations into two complementary architectural shifts. The first shift moves from request-artifact exchange to scenario-based participation , which organizes learning around learners’ active involvement in socially mediated, tool-supported activities ( Lave and Wenger, 1991 ; Kaptelinin and Nardi, 1997 ) . Each scenario integrates three configurable dimensions of practice: social (learners and role-specialized agents as co-participants), epistemic (task-relevant knowledge resources), and operational (stateful, executable workbenches, i.g., a coding IDE,, when needed). Learners and agents coordinate through dialogue and, when applicable, perform task-relevant operations on shared workbench states. The resulting observations inform subsequent dialogue and actions, supporting learners in applying knowledge, evaluating outcomes, and adapting their approaches through practice. The second shift moves from one-off artifacts to cumulative assets of practice . Rather than treating final outputs as the endpoint of learning activities, this shift makes the processes and outcomes of practice available for reuse. Subsequent scenarios can thus build on accumulated experience, supporting continuity across learning activities. Together, these shifts place learners’ active participation and the accumulation of practical experience at the center of AI-assisted learning, shifting the emphasis from task completion to the development of learners’ competence ( Kolb, 2014 ; Schön, 2017 ) .
+
+## S3: 2.1 The Scenario
+
+Definition 2.1 (Scenario). A scenario is a configured learning activity specified by the tuple \mathcal{S}=\langle o_{\mathcal{S}},\mathcal{P}_{\mathcal{S}},\mathcal{K}_{\mathcal{S}},\mathcal{W}_{\mathcal{S}}\rangle , where o_{\mathcal{S}} is the learning objective around which the activity is organized, and the remaining components operationalize three complementary dimensions of practice:
+
+\mathcal{P}_{\mathcal{S}} ( social ): The participant configuration, comprising role-specialized agents \mathcal{P}^{\mathrm{agent}}_{\mathcal{S}} (e.g., explainer, mentor) and human learners \mathcal{P}^{\mathrm{human}}_{\mathcal{S}} . Their assigned roles determine how responsibility and action are distributed within the scenario;
+
+\mathcal{K}_{\mathcal{S}} ( epistemic ): The task-relevant knowledge resources available to participants are queryable, e.g., reference materials, datasets, and retrieved from memory;
+
+\mathcal{W}_{\mathcal{S}} ( operational ): The set of stateful workbenches through which participants act, e.g., a coding IDE. Each w\in\mathcal{W}_{\mathcal{S}} maintains a mutable state and exposes operations for inspecting, creating, modifying, executing, or evaluating task-relevant objects.
+
+The epistemic and operational components may be empty, where \mathcal{W}_{\mathcal{S}}=\varnothing , participation is entirely discursive, and \mathcal{K}_{\mathcal{S}}=\varnothing , no external knowledge resource is explicitly bound to the activity. A scenario proceeds through three stages: initialization configures its components, execution advances the scenario through successive state transitions directed toward o_{\mathcal{S}} , and completion packages its residue and outputs for asset extraction.
+
+## S5: 2.3 The Asset–Memory Feedback Loop
+
+Definition 2.3 (Asset Memory). At system update t , the asset memory \mathcal{M}_{t} is the set of admitted assets, denoted as a asset-dependency graph \mathcal{G}_{t}=(\mathcal{M}_{t},\mathcal{E}_{t}) , where \mathcal{E}_{t}=\{(a^{\prime},a)\mid a\in\mathcal{M}_{t};a^{\prime}\in\mathcal{A}_{a}^{\mathrm{prior}}\}. An edge a^{\prime}\to a denotes that a depends on or is derived from a^{\prime} . As dependencies refer only to prior assets, \mathcal{G}_{t} forms a directed acyclic graph. Scenarios interact with asset memory via three operations:
+
+Retrieval : At initialization and, when needed, during execution R(q_{\mathcal{S},t},\mathcal{M}_{t})\to\penalty\ \mathcal{A}^{\mathrm{in}}_{\mathcal{S},t}\subseteq\mathcal{M}_{t} . The query is initialized from the learning objective and scenario configuration and may subsequently incorporate the evolving scenario’s runtime state. Retrieved assets can configure roles, supply knowledge resources, or inform the selection and use of workbenches.
+
+Production : During execution, the system records artifacts, participant interactions, and workbench traces. At completion, the system distills these records into candidate assets, \mathcal{S}\to\penalty\ \mathcal{A}^{\mathrm{out}}_{\mathcal{S}} , each of which records its originating scenario and dependencies on retrieved assets or earlier candidates.
+
+Admission : Candidates are evaluated using a type-specific predicate \mathcal{V}_{\tau_{a}}(a)\in\{0,1\} . Let \mathcal{A}^{+}_{\mathcal{S}} be the largest dependency-closed subset of validated candidates: \mathcal{A}^{+}_{\mathcal{S}}=\{a\in\mathcal{A}^{\mathrm{out}}_{\mathcal{S}}\mid\mathcal{V}_{\tau_{a}}(a)=1\} . The memory is updated as \mathcal{M}_{t+1}=\mathcal{M}_{t}\cup\mathcal{A}^{+}_{\mathcal{S}} , with the related dependency edges added to \mathcal{E}_{t+1} .
+
+With these three operations, later scenarios can inspect, compose, and extend validated contributions from prior activities, enabling assets and records of practice to accumulate across interactions.
+
+## S7: 3.1 The Scenario Control Plane
+
+This plane instantiates the scenario-configuration operator \mathcal{F}_{\text{config}} , mapping an initial learning request to an executable scenario for the task execution plane. Rather than relying on a fixed agent team and tool set, it configures the three dimensions according to the learning objective. Let u be a user input, comprising a request and a (possibly empty) set \mathcal{U} of uploaded resources. The operator is defined as:
+
+It first grounds the request into the objective o_{\mathcal{S}} through intent parsing. This objective then conditions the scenario configuration that may reuse previously admitted assets through relevance-gated retrieval: \mathcal{A}^{\text{in}}_{\mathcal{S}}=R(o_{\mathcal{S}},\mathcal{M}) , which returns only assets whose relevance to o_{\mathcal{S}} exceeds a predefined threshold, otherwise \mathcal{A}^{\text{in}}_{\mathcal{S}}=\varnothing . We write \mathcal{A}^{\text{in},\mathcal{P}}_{\mathcal{S}} , \mathcal{A}^{\text{in},\mathcal{K}}_{\mathcal{S}} , and \mathcal{A}^{\text{in},\mathcal{W}}_{\mathcal{S}} for the asset subsets used in three dimensions.
+
+Social configuration. This dimension is realized as a shared, multiparty interaction space comprising both agents and human participants: \mathcal{P}_{\mathcal{S}}=\mathcal{P}^{\text{agent}}_{\mathcal{S}}\cup\mathcal{P}^{\text{human}}_{\mathcal{S}} . Given the objective o_{\mathcal{S}} and any retrieved role specifications, it determines the roles required by the scenario and instantiates one agent per role, with both the number of roles n and each profile determined adaptively:
+
+Each role profile r_{i} specifies the participant’s task responsibility, expertise, interaction policy, and access to knowledge resources and workbench operations. When \mathcal{A}^{\text{in},\mathcal{P}}_{\mathcal{S}}\neq\varnothing , \mathrm{Roles}(\cdot) reuses or adapts roles from previously admitted configurations; otherwise, it synthesizes new role profiles from scratch.
+
+Epistemic configuration. This dimension is realized as a knowledge base that remains queryable throughout scenario execution. AI Cosmos holds a library \Sigma of modular skills that can be loaded on demand ( Anthropic, 2025 ) . For each uploaded resource \rho\in\mathcal{U} , the control plane selects a compatible skill \sigma_{\rho}\in\Sigma and applies it to produce a set of indexed, retrievable units \sigma_{\rho}(\rho) . Let \mathcal{A}^{\text{in},\mathcal{K}}_{\mathcal{S}}\subseteq\mathcal{A}^{\text{in}}_{\mathcal{S}} denote the retrieved knowledge-bearing assets, and \mathrm{Index}(\mathcal{A}^{\mathrm{in},\mathcal{K}}_{\mathcal{S}}) denote the indexed units derived from the retrieved assets. The knowledge base is
+
+During execution, authorized participants access \mathcal{K}_{\mathcal{S}} through a retrieval service. When neither uploaded resources nor previously accumulated knowledge is required, \mathcal{K}_{\mathcal{S}}=\varnothing .
+
+Operational configuration. This dimension is realized by selecting and binding workbenches through which participants execute task-relevant objects. Let \mathcal{W} denote the registry of available workbenches (e.g., a coding IDE or domain-specific instrument), the plane selects the subset required by the objective:
+
+For a purely discursive objective, \mathcal{W}_{\mathcal{S}}=\varnothing . Each workbench w\in\mathcal{W}_{\mathcal{S}} maintains a shared, mutable state x_{w} and exposes a typed action interface \mathcal{I}_{w} . The interface consists of named operations for inspecting or transforming that state, such as creating, modifying, executing, or querying a task-relevant object. Binding a workbench connects its action interface to the scenario’s shared interaction stream. An authorized agent invokes an operation in \mathcal{I}_{w} through a structured tool call, whereas a human participant acts through a graphical interface whose interactions are mapped to the same underlying operations. An operation updates x_{w} and emits an observation that is recorded in the shared interaction history. Thus, conversation and operation remain synchronized: dialogue can initiate changes to the workbench, and workbench observations can immediately inform subsequent dialogue and action. The access scope encoded in each role profile r_{i} determines which workbenches in \mathcal{W}_{\mathcal{S}} , and which operations in their \mathcal{I}_{w} , the corresponding agent is authorized to invoke.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Knowledge resources ground both sides of a scenario: the dialogue between the learner and role-specialized agents, and the operations on the workbench.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="811" viewBox="0 0 1600 811">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 811 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

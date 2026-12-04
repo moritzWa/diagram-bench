@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="903" viewBox="0 0 1600 903">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193044;font-size:18px}.title{font-size:34px;font-weight:bold}.section{font-size:24px;font-weight:bold}.head{font-size:20px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1.2px}.eq{font-family:serif;font-size:22px}.sub{font-size:14px}.note{font-size:16px}.line{fill:none;stroke:#476174;stroke-width:2.3;marker-end:url(#arr)}.rule{stroke:#c6d4dc;stroke-width:1.5}.box{fill:white;stroke:#9bb0bd;stroke-width:1.6}
+</style>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#476174"/></marker>
+</defs>
+<rect width="1600" height="903" fill="white"/>
+<text x="36" y="48" class="title">AccentCL</text><text x="214" y="46" font-size="24">Class-incremental English accent classification</text>
+<rect x="34" y="72" width="1532" height="230" rx="14" fill="#f1f5f8"/>
+<text x="54" y="104" class="tag">SHARED REPRESENTATION  /  BOTH PHASES</text>
+<g text-anchor="middle">
+<text x="113" y="195" class="head">Utterance</text><text x="113" y="221" class="eq">x<tspan dy="5" class="sub">i</tspan></text>
+<path class="line" d="M178 199H213"/>
+<rect x="216" y="124" width="257" height="157" rx="10" fill="#dce8f1" stroke="#9bb0bd"/>
+<text x="344" y="153" class="head">Whisper-Large-v3</text><text x="344" y="178">Frozen encoder</text>
+<g fill="white" stroke="#829aab"><rect x="242" y="193" width="206" height="18" rx="3"/><rect x="242" y="218" width="206" height="18" rx="3"/><rect x="242" y="243" width="206" height="18" rx="3"/></g>
+<path class="line" d="M448 202H525"/><path class="line" d="M448 227H525"/><path class="line" d="M448 252H525"/>
+<text x="619" y="153" class="head">Layer-wise</text><text x="619" y="177">projection</text>
+<g fill="#d8eae8" stroke="#7fa7a2"><rect x="529" y="193" width="181" height="18" rx="3"/><rect x="529" y="218" width="181" height="18" rx="3"/><rect x="529" y="243" width="181" height="18" rx="3"/></g>
+<path d="M710 202H737V252H710M710 227H737" fill="none" stroke="#476174" stroke-width="2"/><path class="line" d="M737 227H761"/>
+<rect x="765" y="194" width="164" height="65" rx="8" class="box"/><text x="847" y="233">Concatenation</text>
+<path class="line" d="M929 227H956"/>
+<rect x="960" y="194" width="194" height="65" rx="8" class="box"/><text x="1057" y="220">Attentive statistics</text><text x="1057" y="242">pooling</text>
+<path class="line" d="M1154 227H1180"/><rect x="1184" y="194" width="85" height="65" rx="8" class="box"/><text x="1226" y="233">MLP</text>
+<path class="line" d="M1269 227H1295"/><rect x="1299" y="194" width="244" height="65" rx="8" fill="#d8eae8" stroke="#7fa7a2"/>
+<text x="1421" y="233" class="head">Accent embedding z<tspan dy="5" class="sub">i</tspan></text>
+</g>
+<rect x="34" y="323" width="604" height="550" rx="12" fill="#f1f8f6" stroke="#b5d6d0"/>
+<rect x="659" y="323" width="907" height="550" rx="12" fill="#f7f5fa" stroke="#d3cadd"/>
+<text x="55" y="355" class="tag" style="fill:#28685d">PHASE 1</text><text x="55" y="389" class="section">Train the regional classifier</text>
+<text x="681" y="355" class="tag" style="fill:#70558c">PHASE 2</text><text x="681" y="389" class="section">Expand by one accent class per step</text>
+<rect x="55" y="408" width="562" height="57" rx="6" class="box"/>
+<text x="73" y="443">Embedding z<tspan dy="4" class="sub">i</tspan><tspan dy="-4">  →  five-class base head  →  logits a</tspan><tspan dy="4" class="sub">i</tspan></text>
+<text x="55" y="505" class="head">Imbalance-aware classification</text>
+<text x="55" y="537" class="eq">ℒ<tspan dy="5" class="sub">cls</tspan><tspan dy="-5"> = CE(a</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> + τ log π, y</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="55" y="566" class="note">π: empirical class priors; τ = 0 recovers ordinary CE.</text>
+<path class="rule" d="M55 587H617"/>
+<text x="55" y="621" class="head">Domain mean alignment on the embedding</text>
+<text x="55" y="655" class="eq">ℒ<tspan dy="5" class="sub">align</tspan><tspan dy="-5"> = (1/|𝒢|) ∑</tspan><tspan dy="5" class="sub">(y,d)∈𝒢</tspan><tspan dy="-5"> ‖μ</tspan><tspan dy="5" class="sub">y,d</tspan><tspan dy="-5"> − μ</tspan><tspan dy="5" class="sub">y</tspan><tspan dy="-5">‖</tspan><tspan dy="-8" class="sub">2</tspan></text>
+<text x="55" y="692">Align each class–corpus mean to its accent’s batch mean.</text>
+<text x="55" y="723" class="note">Active groups 𝒢: ≥ 2 examples per class–domain group;</text>
+<text x="55" y="746" class="note">the accent must occur in ≥ 2 domains in the mini-batch.</text>
+<rect x="55" y="788" width="562" height="60" rx="6" fill="#d9ebe6"/>
+<text x="74" y="826" class="eq">ℒ<tspan dy="5" class="sub">base</tspan><tspan dy="-5"> = ℒ</tspan><tspan dy="5" class="sub">cls</tspan><tspan dy="-5"> + β</tspan><tspan dy="5" class="sub">align</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" class="sub">align</tspan></text>
+<path class="line" d="M617 436H677"/>
+<rect x="681" y="408" width="864" height="57" rx="6" class="box"/>
+<text x="698" y="432" class="head">Expanded classifier head: C<tspan dy="4" class="sub">old</tspan><tspan dy="-4"> → C</tspan><tspan dy="4" class="sub">old</tspan><tspan dy="-4"> + 1</tspan></text>
+<text x="698" y="454" class="note">Copy old-class weights; initialize the new-class weights randomly.</text>
+<text x="683" y="498" class="tag">TRAINING INPUT</text><text x="683" y="528">New-class data ∪ old-class replay memory</text>
+<path class="line" d="M1038 521H1080"/>
+<text x="1094" y="498" class="tag">EXPANDED MODEL</text><text x="1094" y="528">z<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> → expanded head → logits a</tspan><tspan dy="4" class="sub">i</tspan></text>
+<text x="683" y="560" class="note">All training samples: cross-entropy on the expanded label space + domain mean alignment on z<tspan dy="4" class="sub">i</tspan>.</text>
+<path class="rule" d="M681 578H1545"/>
+<text x="683" y="608" class="tag" style="fill:#70558c">REPLAY SAMPLES ONLY</text>
+<path class="rule" d="M1140 622V770"/>
+<text x="683" y="641" class="head">Retention by distillation</text>
+<text x="683" y="669" class="note">Frozen base teacher → old-class distribution p.</text>
+<text x="683" y="693" class="note">Expanded model → old logits only → distribution q.</text>
+<text x="683" y="721" class="note">Both use softmax with distillation temperature τ.</text>
+<text x="683" y="754" class="eq">ℒ<tspan dy="5" class="sub">ret</tspan><tspan dy="-5"> = τ</tspan><tspan dy="-8" class="sub">2</tspan><tspan dy="8"> mean</tspan><tspan dy="5" class="sub">replay</tspan><tspan dy="-5"> KL(p ‖ q)</tspan></text>
+<text x="1160" y="641" class="head">Old-to-new margin</text>
+<text x="1160" y="669" class="note">Keep the true old-class score above the</text>
+<text x="1160" y="693" class="note">new-class score by margin m.</text>
+<text x="1160" y="728" class="eq">ℒ<tspan dy="5" class="sub">old,new</tspan><tspan dy="-5"> = mean</tspan><tspan dy="5" class="sub">replay</tspan></text>
+<text x="1200" y="756" class="eq">max(0, m + a<tspan dy="5" class="sub">i,new</tspan><tspan dy="-5"> − a</tspan><tspan dy="5" class="sub">i,true old</tspan><tspan dy="-5">)</tspan></text>
+<rect x="681" y="788" width="864" height="60" rx="6" fill="#e9e2ef"/>
+<text x="700" y="826" class="eq">ℒ<tspan dy="5" class="sub">CL</tspan><tspan dy="-5"> = ℒ</tspan><tspan dy="5" class="sub">CE</tspan><tspan dy="-5"> + β</tspan><tspan dy="5" class="sub">align</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" class="sub">align</tspan><tspan dy="-5"> + β</tspan><tspan dy="5" class="sub">ret</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" class="sub">ret</tspan><tspan dy="-5"> + β</tspan><tspan dy="5" class="sub">old,new</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" class="sub">old,new</tspan></text>
+</svg>

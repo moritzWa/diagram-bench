@@ -1,0 +1,68 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Universal audio representations must preserve acoustic detail while making high-level concepts accessible across speech, music, environmental sound, and downstream models of different capacities. We study semantic refinement of an acoustically pretrained encoder by adding audio–description alignment to a foundation of BEST-RQ, reconstruction, and CTC. We compare matched control, shuffled-description, and correctly paired trajectories to distinguish correct correspondence from an extra contrastive objective. Each endpoint is frozen and evaluated with a temporal-mean linear probe and a sequence-aware LLM readout, testing whether the refined information is directly accessible and remains useful to a stronger model. Across three paired seeds, correct alignment improves domain-balanced classification by 4.66 points with the linear probe and 2.59 points with the sequence-aware LLM, with positive changes in every domain. Correct pairing accounts for 87% of the linear-probe gain, while the LLM shows its clearest correspondence-specific benefit in captioning. Dense acoustic objectives provide complementary gains under both readouts. A separate 24-layer continuation remains competitive with leading public encoders under the shared evaluator, supporting the recipe beyond the controlled study.
+
+## Caption of the target figure
+
+Figure 1: Overview of the matched training intervention and frozen evaluation. Speech, Music, and Sound share the BEST-RQ–Conformer initialization but provide different supervision. Three paired trajectories produce control, shuffled-description, and correctly aligned endpoints, which are frozen and evaluated with identical linear and sequence-aware LLM protocols.
+
+## S1: 1 Introduction
+
+We address this gap by extending the encoder-refinement stage of Dai et al. [ 5 ] from music to speech, music, and environmental sound with a shared BEST-RQ–Conformer [ 4 , 12 ] . We retain masked acoustic learning, mel/chroma reconstruction, and a CTC-based ASR objective, then add clip-level audio–description alignment and test time-structured and event-description variants. To isolate their contribution, three paired seeds compare acoustic+CTC, shuffled-description, and correctly aligned trajectories under matched initialization, audio exposure and order, control objectives, and optimizer schedule (Figure 1 ). Descriptions come from Music and Sound, leaving Speech to test transfer without description supervision. Temporal-mean linear probes measure class structure available through a simple decision surface; a sequence-aware LLM readout following XARES-LLM [ 8 ] tests whether the frozen sequence remains useful to a higher-capacity downstream model under the same X-ARES-style tasks and exposure [ 27 ] .
+
+## S3: 2.1 Acoustic and semantic objectives
+
+We continue a shared BEST-RQ representation across speech, music, and environmental sound. All trajectories begin from the same 12-block slice of a pretrained 24-block encoder, which converts 24-kHz audio into 128-bin mel features, reduces the frame rate to 25 Hz with two ConvNeXt blocks [ 17 ] , and processes the sequence with a 1024-dimensional Conformer. Continued BEST-RQ prediction preserves masked acoustic context. The acoustic+CTC control also reconstructs mel and chroma for signal and pitch structure and applies a CTC-based ASR objective to available transcripts or lyrics for sequence-aligned lexical cues [ 11 ] .
+
+Reconstruction and CTC still leave many global concepts unnamed, especially in music and environmental sound. We therefore align each clip with its descriptions. The audio embedding is obtained by masked temporal averaging, projection, and normalization; a two-layer Transformer over frozen multilingual-BERT token embeddings [ 6 ] produces the text embedding. For normalized embeddings \mathbf{a}_{i} and \mathbf{t}_{j} , symmetric multi-positive InfoNCE [ 10 ] is
+
+\mathcal{P}(i) contains every description view of a recording, including exact duplicates that would otherwise become false negatives; the reverse term swaps audio and text anchors. Music and Sound provide descriptions, while Speech continues through the shared control objectives. Missing targets are masked, and annotated losses are normalized within domain before fixed domain weighting.
+
+Finer targets reuse the text encoder and contrastive loss. Music time text encodes ordered section ranges, intensity, and instruments; Sound time text describes recording-level spatiotemporal dynamics. The time loss applies position-aware query pooling to the full sequence; the Sound event loss aligns a mean-pooled clip with up to four event phrases. Missing targets are skipped.
+
+## S4: 2.2 Matched training trajectories
+
+Better downstream scores after adding descriptions could come from correct semantic pairing or simply from adding another contrastive objective. To separate the two, let E_{s}^{\mathrm{RQ}} , E_{s}^{0} , E_{s}^{\mathrm{shuf}} , and E_{s}^{\mathrm{clip}} denote the RQ-only, acoustic+CTC, shuffled, and correctly paired frozen encoders for representation seed s . For readout r and metric M_{r} , our primary estimate is
+
+Within a seed, the three main trajectories share encoder initialization, accepted audio and order, control objectives, and optimizer schedule. Correct and shuffled training also share the text-side initialization, caption counts, and contrastive weight; shuffling only permutes caption bundles within domain and length strata and forbids self-assignment. Thus correct–control measures the complete alignment component, whereas correct–shuffled tests the contribution of correct correspondence.
+
+Secondary comparisons place clip alignment in the objective stack. Clip-only and all-description variants match data, order, control objectives, and clip loss; the latter adds time/event losses under pooled or domain-normalized aggregation. RQ-only versus acoustic+CTC tests reconstruction and CTC; removing BEST-RQ, mel, and chroma tests whether semantics replace or complement dense learning.
+
+## S6: 3.1 Training setup and frozen readouts
+
+We freeze every continued encoder to test whether the information sought by the training design is already present in its representation. The three training domains play different roles in this test: Speech supplies transcripts but no descriptions, Music supplies both lyrics and descriptions, and Sound supplies descriptions without CTC. Speech therefore reveals whether description learning transfers beyond the captioned data, while Music and Sound measure its direct effect. The smaller time/event subsets support the tests of finer supervision. Table 1 summarizes this routing and the evaluated conditions.
+
+The two readouts answer complementary questions. The linear probe mean-pools valid states and trains one classifier per dataset, asking whether semantic categories are already accessible through a simple decision surface. The sequence-aware LLM readout follows XARES-LLM [ 8 ] : it retains the frozen sequence and connects it through a learned projector to rank-8 LoRA-adapted Qwen3-0.6B [ 24 , 13 ] , asking whether the same representation remains useful to a stronger downstream model. Both follow fixed X-ARES-style protocols [ 27 ] , share splits, labels, exposure sequences, and representation seeds, and hold readout initialization and data order fixed within protocol. Linear probes train for 6250 steps; the sequence-aware protocol uses 400k downstream examples.
+
+## S7: 3.2 Tasks, metrics, and statistical analysis
+
+We first test whether the representation supports recognition across all three domains. Task 1 follows X-ARES across 14 datasets. Speech comprises CREMA-D, FSC, LibriCount, SC-V1, VocalSound, VoxCeleb1, and VoxLingua33; Music comprises FMA, GTZAN, and NSynth; Sound comprises ESC-50, FSD50K, FSDKaggle2018, and US8K. We use accuracy except mAP for the FSD datasets, average within domain, and weight the three domain means equally. This prevents the larger Speech suite from dominating T1.
+
+The sequence-aware LLM also tests whether these representations support generation. Task 2 ASR averages 1-\mathrm{CER} on AISHELL-1 [ 1 ] and 1-\mathrm{WER} on LibriSpeech [ 22 ] ; captioning uses FENSE [ 28 ] on Clotho [ 9 ] and SongDescriber [ 18 ] , and DATE on MECAT [ 21 ] . Scores are mapped to a 0–100 higher-is-better scale. We use their macro-average only as a compact description and interpret ASR and captioning separately.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 658 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

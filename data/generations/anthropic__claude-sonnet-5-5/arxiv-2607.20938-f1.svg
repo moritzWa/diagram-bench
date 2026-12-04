@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="576" viewBox="0 0 1600 576">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.s{font-size:16px}rect{stroke:#333;stroke-width:2}</style>
+<rect x="0" y="0" width="1600" height="576" fill="#fff" stroke="none"/>
+<text x="800" y="32" text-anchor="middle" class="b" style="font-size:24px">CCBR pipeline</text>
+
+<rect x="20" y="60" width="500" height="250" rx="10" fill="#eef5ff" stroke-dasharray="6 4"/>
+<text x="35" y="86" class="b">1) Text profile from item content</text>
+<rect x="35" y="104" width="130" height="80" rx="6" fill="#fff"/>
+<text x="100" y="134" text-anchor="middle">Item content</text>
+<text x="100" y="158" text-anchor="middle" class="s">image / audio / video</text>
+<rect x="195" y="104" width="145" height="80" rx="6" fill="#fff"/>
+<text x="267" y="134" text-anchor="middle">Multimodal LM</text>
+<text x="267" y="158" text-anchor="middle" class="s">verbalizes items</text>
+<rect x="370" y="104" width="135" height="80" rx="6" fill="#fff"/>
+<text x="437" y="134" text-anchor="middle">Item text</text>
+<text x="437" y="158" text-anchor="middle" class="s">descriptions</text>
+<rect x="195" y="220" width="145" height="70" rx="6" fill="#fff"/>
+<text x="267" y="250" text-anchor="middle">Language model</text>
+<text x="267" y="272" text-anchor="middle" class="s">aggregates per user</text>
+<rect x="370" y="220" width="135" height="70" rx="6" fill="#fff"/>
+<text x="437" y="250" text-anchor="middle">Textual user</text>
+<text x="437" y="272" text-anchor="middle">profile</text>
+<path d="M165 144H193M340 144H368" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M437 184V200H267V218" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M340 255H368" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="560" y="60" width="330" height="250" rx="10" fill="#fff4e6" stroke-dasharray="6 4"/>
+<text x="575" y="86" class="b">2) Text encoding (trainable)</text>
+<rect x="580" y="110" width="290" height="70" rx="6" fill="#fff"/>
+<text x="725" y="140" text-anchor="middle">Text encoder (BGE-M3)</text>
+<text x="725" y="164" text-anchor="middle" class="s">z_text ∈ ℝ¹⁰²⁴</text>
+<rect x="580" y="215" width="290" height="70" rx="6" fill="#fff"/>
+<text x="725" y="245" text-anchor="middle">Linear projection head</text>
+<text x="725" y="269" text-anchor="middle">z′<tspan dy="5" font-size="12">text</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">d</tspan></text>
+<path d="M725 180V213" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M505 255H540V145H578" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="560" y="360" width="330" height="190" rx="10" fill="#f3f3f3" stroke-dasharray="6 4"/>
+<text x="575" y="386" class="b">3) Frozen CF backbone</text>
+<rect x="30" y="430" width="200" height="80" rx="6" fill="#fff"/>
+<text x="130" y="462" text-anchor="middle">User–item</text>
+<text x="130" y="486" text-anchor="middle">interactions x</text>
+<rect x="590" y="410" width="270" height="60" rx="6" fill="#dfe"/>
+<text x="725" y="446" text-anchor="middle">CF encoder (frozen)</text>
+<text x="725" y="500" text-anchor="middle" class="s">z_collab ∈ ℝ</text>
+<path d="M230 455H588" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M725 470V484" stroke="#333" stroke-width="2"/>
+
+<rect x="950" y="150" width="200" height="110" rx="10" fill="#ffe9ec"/>
+<text x="1050" y="188" text-anchor="middle" class="b">Alignment</text>
+<text x="1050" y="214" text-anchor="middle" class="s">InfoNCE: positive =</text>
+<text x="1050" y="236" text-anchor="middle" class="s">same user; negatives =</text>
+<text x="1050" y="256" text-anchor="middle" class="s">other users in batch</text>
+<path d="M870 250H948" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M860 440H1050V262" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="1210" y="150" width="200" height="110" rx="6" fill="#dfe"/>
+<text x="1310" y="190" text-anchor="middle">CF decoder</text>
+<text x="1310" y="214" text-anchor="middle" class="s">copied, fine-tuned</text>
+<text x="1310" y="236" text-anchor="middle" class="s">for text branch</text>
+<path d="M1150 205H1208" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M870 265H900V120H1310V148" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1000" y="112" class="s">z′ text to decoder</text>
+
+<rect x="1210" y="330" width="200" height="70" rx="6" fill="#fff"/>
+<text x="1310" y="360" text-anchor="middle">Item scores</text>
+<text x="1310" y="384" text-anchor="middle">x̂ (recommendations)</text>
+<path d="M1310 260V328" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1210" y="450" width="200" height="70" rx="6" fill="#fff"/>
+<text x="1310" y="480" text-anchor="middle">Reconstruct x</text>
+<text x="1310" y="504" text-anchor="middle" class="s">reconstruction loss</text>
+<path d="M1310 400V448" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M130 510V550H1500V485H1412" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1000" y="540" class="s">x is also the reconstruction target</text>
+</svg>

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#344454"/></marker>
+  <style>
+    text {font-family:sans-serif;fill:#243444;font-size:16px}
+    .title {font-size:23px;font-weight:bold}
+    .heading {font-size:18px;font-weight:bold}
+    .small {font-size:16px}
+    .wire {fill:none;stroke:#344454;stroke-width:2;marker-end:url(#arrow)}
+    .skip {fill:none;stroke:#344454;stroke-width:2}
+    .box {fill:#edf3f7;stroke:#657d90;stroke-width:1.5}
+    .both {fill:#fff0d6;stroke:#bc791d;stroke-width:2}
+    .extra {fill:#eee5fa;stroke:#8152ad;stroke-width:2}
+    .group {fill:#fafcfd;stroke:#bdcbd5;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="559" fill="white"/>
+<text x="24" y="32" class="title">SwinIR: Landsat → Sentinel-2 spatial downscaling (×3)</text>
+<rect x="25" y="49" width="19" height="17" class="box"/>
+<text x="52" y="63">Frozen in both configurations</text>
+<rect x="335" y="49" width="19" height="17" class="both"/>
+<text x="362" y="63">Trainable in Training 1 and Training 2</text>
+<rect x="728" y="49" width="19" height="17" class="extra"/>
+<text x="755" y="63">Additionally trainable in Training 2</text>
+
+<rect x="354" y="91" width="749" height="151" rx="9" class="group"/>
+<text x="374" y="117" class="heading">Deep feature extraction</text>
+<text x="374" y="139">Six identical residual Swin transformer blocks (RSTBs)</text>
+
+<rect x="20" y="155" width="135" height="78" rx="5" class="box"/>
+<text x="87" y="178" text-anchor="middle">Landsat input</text>
+<text x="87" y="202" text-anchor="middle">I<tspan dy="4" font-size="11">LR</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="11">H×W×C</tspan></text>
+<text x="87" y="223" text-anchor="middle">Low resolution</text>
+
+<rect x="192" y="155" width="135" height="78" rx="5" class="box"/>
+<text x="259" y="180" text-anchor="middle">Shallow feature</text>
+<text x="259" y="203" text-anchor="middle">extraction</text>
+<path d="M155 194 H192" class="wire"/>
+<path d="M327 194 H376" class="wire"/>
+
+<rect x="376" y="160" width="81" height="67" rx="4" class="box"/>
+<rect x="475" y="160" width="81" height="67" rx="4" class="box"/>
+<rect x="574" y="160" width="81" height="67" rx="4" class="box"/>
+<rect x="673" y="160" width="81" height="67" rx="4" class="box"/>
+<rect x="772" y="160" width="81" height="67" rx="4" class="box"/>
+<rect x="871" y="160" width="81" height="67" rx="4" class="extra"/>
+<g text-anchor="middle">
+<text x="416" y="188">RSTB</text><text x="416" y="211">1</text>
+<text x="515" y="188">RSTB</text><text x="515" y="211">2</text>
+<text x="614" y="188">RSTB</text><text x="614" y="211">3</text>
+<text x="713" y="188">RSTB</text><text x="713" y="211">4</text>
+<text x="812" y="188">RSTB</text><text x="812" y="211">5</text>
+<text x="911" y="188">RSTB</text><text x="911" y="211">6</text>
+</g>
+<path d="M457 194 H475 M556 194 H574 M655 194 H673 M754 194 H772 M853 194 H871 M952 194 H980" class="wire"/>
+<rect x="980" y="160" width="102" height="67" rx="4" class="both"/>
+<text x="1031" y="188" text-anchor="middle">Output</text>
+<text x="1031" y="211" text-anchor="middle">convolution</text>
+
+<path d="M1082 194 H1133" class="wire"/>
+<text x="1109" y="168" text-anchor="middle">F<tspan dy="4" font-size="11">DF</tspan></text>
+<circle cx="1147" cy="194" r="14" fill="white" stroke="#344454" stroke-width="2"/>
+<text x="1147" y="200" text-anchor="middle" font-size="21">+</text>
+<path d="M340 194 V266 H1147 V208" class="wire"/>
+<circle cx="340" cy="194" r="3" fill="#344454"/>
+<text x="688" y="259">Shallow-feature bypass: F<tspan dy="4" font-size="11">0</tspan></text>
+
+<path d="M1161 194 H1200" class="wire"/>
+<rect x="1200" y="145" width="190" height="98" rx="5" class="both"/>
+<text x="1295" y="168" text-anchor="middle" class="heading">Reconstruction</text>
+<text x="1295" y="194" text-anchor="middle">Sub-pixel convolution</text>
+<text x="1295" y="218" text-anchor="middle">upsampling ×3</text>
+<path d="M1390 194 H1420" class="wire"/>
+<rect x="1420" y="145" width="160" height="98" rx="5" class="box"/>
+<text x="1500" y="169" text-anchor="middle">Sentinel-2-like</text>
+<text x="1500" y="193" text-anchor="middle">HR output</text>
+<text x="1500" y="219" text-anchor="middle">I<tspan dy="4" font-size="11">HR</tspan></text>
+<text x="1200" y="281">I<tspan dy="4" font-size="11">HR</tspan><tspan dy="-4"> = H</tspan><tspan dy="4" font-size="11">REC</tspan><tspan dy="-4">(F</tspan><tspan dy="4" font-size="11">DF</tspan><tspan dy="-4"> + F</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">)</tspan></text>
+
+<rect x="20" y="310" width="685" height="225" rx="8" class="group"/>
+<text x="38" y="337" class="heading">Inside each RSTB</text>
+<text x="38" y="362">Six Swin transformer layers → convolution → residual addition</text>
+<path d="M42 442 H72" class="wire"/>
+<path d="M55 442 V388 H660 V428" class="wire"/>
+<g class="box">
+<rect x="72" y="407" width="63" height="70" rx="3"/>
+<rect x="151" y="407" width="63" height="70" rx="3"/>
+<rect x="230" y="407" width="63" height="70" rx="3"/>
+<rect x="309" y="407" width="63" height="70" rx="3"/>
+<rect x="388" y="407" width="63" height="70" rx="3"/>
+<rect x="467" y="407" width="63" height="70" rx="3"/>
+<rect x="550" y="407" width="80" height="70" rx="3"/>
+</g>
+<g text-anchor="middle">
+<text x="103" y="434">Layer</text><text x="103" y="459">1</text>
+<text x="182" y="434">Layer</text><text x="182" y="459">2</text>
+<text x="261" y="434">Layer</text><text x="261" y="459">3</text>
+<text x="340" y="434">Layer</text><text x="340" y="459">4</text>
+<text x="419" y="434">Layer</text><text x="419" y="459">5</text>
+<text x="498" y="434">Layer</text><text x="498" y="459">6</text>
+<text x="590" y="447">Conv.</text>
+</g>
+<path d="M135 442 H151 M214 442 H230 M293 442 H309 M372 442 H388 M451 442 H467 M530 442 H550 M630 442 H646" class="wire"/>
+<circle cx="660" cy="442" r="14" fill="white" stroke="#344454" stroke-width="2"/>
+<text x="660" y="448" text-anchor="middle">+</text>
+<path d="M674 442 H692" class="wire"/>
+<text x="38" y="512">RSTB 6: all internal layers become trainable in Training 2.</text>
+
+<rect x="725" y="310" width="855" height="225" rx="8" class="group"/>
+<text x="745" y="337" class="heading">Inside each Swin transformer layer</text>
+<text x="745" y="362">Localized shifted-window multi-head self-attention</text>
+<rect x="770" y="414" width="80" height="65" rx="4" class="box"/>
+<text x="810" y="439" text-anchor="middle">Layer</text>
+<text x="810" y="461" text-anchor="middle">norm.</text>
+<rect x="877" y="414" width="146" height="65" rx="4" class="box"/>
+<text x="950" y="439" text-anchor="middle">Multi-head</text>
+<text x="950" y="461" text-anchor="middle">self-attention</text>
+<circle cx="1060" cy="446" r="14" fill="white" stroke="#344454" stroke-width="2"/>
+<text x="1060" y="452" text-anchor="middle">+</text>
+<rect x="1120" y="414" width="80" height="65" rx="4" class="box"/>
+<text x="1160" y="439" text-anchor="middle">Layer</text>
+<text x="1160" y="461" text-anchor="middle">norm.</text>
+<rect x="1235" y="414" width="110" height="65" rx="4" class="box"/>
+<text x="1290" y="452" text-anchor="middle">MLP</text>
+<circle cx="1420" cy="446" r="14" fill="white" stroke="#344454" stroke-width="2"/>
+<text x="1420" y="452" text-anchor="middle">+</text>
+<path d="M742 446 H770 M850 446 H877 M1023 446 H1046 M1074 446 H1120 M1200 446 H1235 M1345 446 H1406 M1434 446 H1555" class="wire"/>
+<path d="M752 446 V389 H1060 V432 M1095 446 V389 H1420 V432" class="wire"/>
+<text x="745" y="512">Each normalization–transform pair has its own residual addition.</text>
+</svg>

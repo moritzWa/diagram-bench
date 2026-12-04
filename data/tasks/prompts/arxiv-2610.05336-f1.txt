@@ -1,0 +1,71 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Transcribing music into a human-readable score requires a coherent understanding of rhythm, harmony, melody, and form. Two obstacles limit this goal: annotated recordings are scarce, and accurate local predictions can still produce inconsistent musical sequences. We present SheetSage2, a unified music transcription framework that combines synthetic data, task-specific structured decoding, and autoregressive distillation. Automatically annotated MIDI, rendered into audio, provides scalable supervision across music understanding tasks. Task-specific structured decoders integrate complementary musical cues and their temporal dependencies to produce musically coherent scores. Autoregressive distillation further retains transcription accuracy without task-specific dynamic programming at inference. Across eight benchmark collections, a single SheetSage2-AR model exceeds the listed prior systems on 12 of 15 benchmark–metric pairs in our evaluation, substantially improving over SheetSage1 and surpassing task-specific models on several benchmarks. Model weights and inference code are publicly available at https://huggingface.co/m-a-p/SheetSage2 .
+
+## Caption of the target figure
+
+Figure 1: SheetSage2-AR inference. Audio representations and preceding events condition a unified event sequence, which is converted into ABC notation and an editable lead sheet. The right panel aligns an illustrative score, its ABC notation, and its events. The excerpt is serialized independently, with the active key emitted at its first beat and omitted thereafter unless it changes. Musical units are used for readability.
+
+## S3: 2.1 SheetSage2-AR
+
+We first describe SheetSage2-AR, the final model produced by our training pipeline. It transcribes audio into a single event sequence representing rhythm, harmony, melody, and musical form (Figure 1 ). A MERT-v2-FullSong (MERT2-FS) encoder ( Yuan et al., 2026 ) from the MERT family ( Li et al., 2024b ; Yuan et al., 2023 ) processes mono audio x at 24 kHz. An autoregressive decoder attends to the audio representations and preceding tokens y_{<n} to predict p_{\theta}(y_{n}\mid y_{<n},x) . At inference, greedy decoding selects the highest-probability token allowed by the event grammar.
+
+The event language combines absolute beat timestamps with relative positions on a sixteenth-note grid. Typed tokens encode meter, beat position, section, key, chord, melody pitch and source, and note duration. Timestamps are quantized into 10-ms bins. A deterministic notation builder converts the decoded sequence into an ABC score or a MIDI file. Appendix A specifies the event format and decoding constraints with token-level examples, and Appendix F shows lead-sheet excerpts.
+
+## S28: A unified musical event language.
+
+All attributes share one vocabulary and one chronological sequence. Within each event group, the field order is subbeat shift, timestamp, meter and beat position, structure, key, chord, then melody. Fields that need no update are omitted.
+
+Absolute beat time. A token such as <time_8.48s> gives a beat onset relative to the beginning of the current audio window, quantized at 100 Hz (10 ms). Successive anchors define the mapping between musical position and audio time, including local tempo variation.
+
+Beat position and meter. A meter token, such as <meter_4/4> , establishes the time signature at the first beat and whenever it changes. A separate token gives the zero-based eighth-note position within the measure: in 4/4 , <eighth_pos_0> marks a downbeat and <eighth_pos_6> the fourth beat. The AR vocabulary supports numerators 1–32 and denominators 1, 2, 4, 8, 16, and 32; the Prober’s evaluated meter inventory is narrower.
+
+Relative subbeat position. Each event group begins with a shift from the preceding group, measured in sixteenth notes. For example, <subbeat_shift_2> advances by an eighth note, or half a quarter-note beat. Attributes at the same onset share an event group and require no intervening shift; an initial zero shift is allowed.
+
+Melody pitch and track. Each melody onset combines a MIDI pitch in 0 – 127 with a source track, as in <pitch_78_track_0> . Track 0 denotes vocal melody and Track 1 instrumental melody. Full melody includes both tracks, whereas vocal-only transcription includes Track 0.
+
+Note duration. A pitch can be followed by a duration token indexing a fixed set of 24 templates in sixteenth-note units. For example, <duration_1> represents two sixteenth notes (an eighth note), and <duration_3> represents four (a quarter note). Omitting a duration token assigns the shortest template, one sixteenth note. Silent gaps are implicit in note onsets and durations, so no separate rest token is needed.
+
+Chord. A chord token encodes its root, quality, and, where applicable, inversion, for example <chord_full_F#:maj> . The full vocabulary contains 361 labels, including a no-chord symbol; the major/minor alternative contains 25. The active chord is emitted initially, at chord changes, and again at downbeats to anchor each measure.
+
+Key. Tokens encode 24 tonic–mode combinations, such as <key_F#:minor> in Figure 1 . The active key is emitted at the first beat and subsequently when it changes.
+
+Musical structure. Section tokens, such as <structure_chorus> , select among 23 labels. The active section is emitted at the first beat of a window and at subsequent section changes.
+
+## S36: B.3 Models
+
+Table 10 summarizes the three acoustic models, and Figure 4 shows how the two Prober models and their decoders are combined. Each model adapts its own copy of the MERT2-FS encoder with LoRA (rank 64, \alpha=128 ) and is trained with AdamW in BF16 mixed precision. Each evaluated checkpoint has the lowest validation loss of its training run. At inference, all models run in BF16 without test-time augmentation.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The decoder's cross-attention reads a learned mix of the encoder's 24 layers, not only its final layer.
+- In the worked example only the vocal line has notes; the instrumental line is a rest, so no instrumental melody events appear in the event stream.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 889 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

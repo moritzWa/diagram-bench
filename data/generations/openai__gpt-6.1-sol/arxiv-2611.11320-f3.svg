@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="672" viewBox="0 0 1600 672">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#34465b"/></marker>
+<marker id="grad" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#bd4b37"/></marker>
+<pattern id="noise" width="19" height="19" patternUnits="userSpaceOnUse"><rect width="19" height="19" fill="#d3dae0"/><rect width="7" height="9" fill="#66747f"/><rect x="10" y="4" width="9" height="6" fill="#a3aeb8"/><rect x="3" y="12" width="10" height="7" fill="#f1f3f5"/><rect x="14" y="13" width="5" height="6" fill="#87949e"/></pattern>
+<style>
+text{font-family:sans-serif;fill:#203247;font-size:17px}
+.heading{font-size:23px;font-weight:bold}
+.sub{font-size:19px;font-weight:bold}
+.small{font-size:16px}
+.math{font-family:serif;font-size:21px}
+.line{fill:none;stroke:#34465b;stroke-width:2;marker-end:url(#arrow)}
+.grad{fill:none;stroke:#bd4b37;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#grad)}
+</style>
+</defs>
+<rect width="1600" height="672" fill="white"/>
+<rect x="20" y="20" width="752" height="632" rx="14" fill="#f5f9fc" stroke="#cad7e3"/>
+<rect x="792" y="20" width="788" height="632" rx="14" fill="#f7faf7" stroke="#ccdccc"/>
+<text x="42" y="55" class="heading">1  Block-aware rank promotion</text>
+<text x="814" y="55" class="heading">2  Sample selection &amp; block-wise training</text>
+
+<rect x="43" y="91" width="95" height="88" rx="3" fill="url(#noise)" stroke="#8293a1"/>
+<text x="43" y="204">Gaussian noise</text>
+<text x="43" y="226" class="small" fill="#bd4b37">Trainable image X</text>
+<path d="M145 134H204" class="line"/>
+<rect x="211" y="88" width="332" height="99" rx="9" fill="#e3edf7" stroke="#7799b8"/>
+<text x="230" y="115" class="sub">Frozen pretrained ViT</text>
+<rect x="232" y="133" width="73" height="35" rx="4" fill="white" stroke="#96aec3"/>
+<rect x="328" y="133" width="73" height="35" rx="4" fill="white" stroke="#96aec3"/>
+<rect x="424" y="133" width="96" height="35" rx="4" fill="white" stroke="#96aec3"/>
+<text x="243" y="157">Block 1</text><text x="310" y="156">…</text><text x="341" y="157">Block l</text><text x="411" y="156">…</text><text x="437" y="157">Block L</text>
+<path d="M543 137H588" class="line"/>
+<rect x="597" y="91" width="150" height="94" rx="8" fill="white" stroke="#a4b5c3"/>
+<text x="614" y="119">Prediction p</text>
+<text x="614" y="145">Label y</text>
+<text x="614" y="170" class="math">ℒ<tspan dy="5" font-size="13">CE</tspan><tspan dy="-5"> = CE(y, p)</tspan></text>
+
+<path d="M374 188V253" class="line"/>
+<rect x="43" y="265" width="704" height="207" rx="9" fill="white" stroke="#a4b5c3"/>
+<text x="62" y="293" class="sub">Block l: self-contrastive rank promotion</text>
+<text x="62" y="321">Patch features → patch similarity matrix S<tspan dy="4" font-size="12">l</tspan></text>
+<rect x="67" y="342" width="137" height="48" rx="6" fill="#e3edf7" stroke="#789dbd"/>
+<text x="83" y="372">Patch i feature</text>
+<rect x="386" y="338" width="332" height="47" rx="6" fill="#e5f2e8" stroke="#79a483"/>
+<text x="402" y="367">Own augmented feature i: positive</text>
+<rect x="386" y="400" width="332" height="47" rx="6" fill="#f6ece8" stroke="#c39b8f"/>
+<text x="402" y="429">Other augmented patches: negatives</text>
+<path d="M205 359H378" class="line"/>
+<text x="237" y="349" class="small">attract</text>
+<path d="M205 379L378 421" class="line"/>
+<text x="249" y="426" class="small">contrast</text>
+<text x="62" y="456" class="small">Promote diverse feature directions without computing rank at each step</text>
+
+<path d="M374 473V499" class="line"/>
+<path d="M674 186V485H566V499" class="line"/>
+<rect x="211" y="505" width="536" height="63" rx="8" fill="#fff3e7" stroke="#c79967"/>
+<text x="231" y="532" class="math">ℒ = ℒ<tspan dy="5" font-size="13">CE</tspan><tspan dy="-5"> + ℒ</tspan><tspan dy="5" font-size="13">rp</tspan><tspan dy="-5">,     ℒ</tspan><tspan dy="5" font-size="13">rp</tspan><tspan dy="-5"> = ∑</tspan><tspan dy="5" font-size="13">l</tspan><tspan dy="-5"> [1/w(l)] ℒ</tspan><tspan dy="5" font-size="13">rp,l</tspan></text>
+<text x="231" y="555" class="small">Block-dependent weighting of self-contrastive losses</text>
+<path d="M211 536H165V244H90V181" class="grad"/>
+<text x="43" y="598" fill="#bd4b37">Combined loss gradient updates only the noise image</text>
+<text x="43" y="625" class="small">Pretrained ViT weights remain frozen throughout generation</text>
+
+<path d="M748 214H830V105H854" class="line"/>
+<text x="602" y="239" class="small">Generated samples</text>
+<rect x="862" y="83" width="690" height="187" rx="9" fill="white" stroke="#a2bba6"/>
+<text x="880" y="111" class="sub">Assess each generated sample X<tspan dy="4" font-size="12">i</tspan></text>
+<text x="880" y="143" class="math">r<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> = (1/L) ∑</tspan><tspan dy="5" font-size="13">l</tspan><tspan dy="-5"> rank(S</tspan><tspan dy="5" font-size="13">l</tspan><tspan dy="-5">(X</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">))</tspan></text>
+<text x="1260" y="143" class="small">Average rank across blocks</text>
+<text x="880" y="177" class="math">m<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> = (y</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> + p</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">)/2</tspan></text>
+<text x="1110" y="177" class="small">One-hot label y; prediction p</text>
+<text x="880" y="211" class="math">d<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> = JSD(y</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">, p</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">) = ½ KL(y</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> ∥ m</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">) + ½ KL(p</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> ∥ m</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="880" y="247" class="small">Semantic consistency with the label; mixture weight π = 0.5</text>
+<path d="M1177 270V295" class="line"/>
+<rect x="930" y="302" width="483" height="62" rx="8" fill="#e5f2e8" stroke="#79a483"/>
+<text x="950" y="328" class="sub">Keep: high rank AND low JSD</text>
+<text x="950" y="351" class="small">High inverse JSD → selected training set 𝒟 (N selected)</text>
+<path d="M1414 333H1450" class="line"/>
+<text x="1458" y="327" class="small">Others:</text><text x="1458" y="351" class="small">drop</text>
+
+<path d="M1120 365V387H859V451" class="line"/>
+<text x="821" y="480" class="math">X<tspan dy="-7" font-size="13">l</tspan></text>
+<circle cx="859" cy="456" r="4" fill="#34465b"/>
+<path d="M859 456V414H961" class="line"/>
+<path d="M859 456V513H961" class="line"/>
+<text x="814" y="537" class="small">Same input</text>
+<rect x="969" y="393" width="278" height="55" rx="7" fill="#e3edf7" stroke="#7799b8"/>
+<text x="984" y="416" class="sub">Original block l</text><text x="984" y="438" class="small">Full precision • frozen</text>
+<rect x="969" y="487" width="278" height="55" rx="7" fill="#fff0df" stroke="#bd9563"/>
+<text x="984" y="510" class="sub">Quantized block l</text><text x="984" y="533" class="small">Trainable</text>
+<path d="M1248 420H1333V449H1363" class="line"/>
+<path d="M1248 514H1333V486H1363" class="line"/>
+<rect x="1371" y="437" width="179" height="63" rx="8" fill="white" stroke="#a2bba6"/>
+<text x="1390" y="463" class="sub">Output MSE</text><text x="1390" y="487" class="small">Reconstruction</text>
+<path d="M1459 501V554H1107V544" class="grad"/>
+<text x="1264" y="576" class="small" fill="#bd4b37">Gradient to quantized block only</text>
+<text x="815" y="611" class="math">min   (1/|𝒟|) ∑<tspan dy="5" font-size="13">X ∈ 𝒟</tspan><tspan dy="-5"> ‖ℳ</tspan><tspan dy="5" font-size="13">q</tspan><tspan dy="-12" font-size="13">l</tspan><tspan dy="7">(X</tspan><tspan dy="-7" font-size="13">l</tspan><tspan dy="7">) − ℳ</tspan><tspan dy="5" font-size="13">FP</tspan><tspan dy="-12" font-size="13">l</tspan><tspan dy="7">(X</tspan><tspan dy="-7" font-size="13">l</tspan><tspan dy="7">)‖</tspan><tspan dy="5" font-size="13">F</tspan><tspan dy="-12" font-size="13">2</tspan></text>
+<text x="815" y="638" class="small">Repeat block-wise: mimic full-precision outputs to recover quantized accuracy</text>
+</svg>

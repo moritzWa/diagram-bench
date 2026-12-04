@@ -1,0 +1,91 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract The growing autonomy of Artificial Intelligence (AI) agents has enabled self-improvement, where agents iteratively refine their programs through execution feedback and performance evaluation. As these agents increasingly operate in physical environments and rely on wireless connectivity, communication conditions become an integral part of their improvement process. However, existing approaches largely assume ideal communication, overlooking how wireless conditions shape both the feedback that guides program modifications and the evaluation outcomes that determine which modifications survive. This challenge is further complicated by the coupling between agent behavior and wireless connectivity, as agents influence their own communication conditions through mobility and transmission decisions. To address this problem, we propose WiSI, a wireless-in-the-loop self-improvement framework that integrates spatiotemporal wireless channels, edge-assisted perception, and Large Language Model (LLM)-driven program improvement. By incorporating wireless execution into the improvement loop, WiSI reveals how wireless execution experience shapes the generation and retention of program structures, and investigates the wireless conditions needed for robust improvement. Experiments show that agents improved under ideal links achieve only 40.0% task success under congestion, compared with 77.2% when improved under realistic wireless conditions. More importantly, wireless-aware feedback and selection jointly enable agents to discover and retain communication-efficient program structures that outperform parameter tuning and remain robust even with inaccurate run-time channel observations. We further find that moderate-load or mixed-network evaluation maintains strong performance across deployment conditions, while simplified models preserving link-rate statistics achieve comparable results without detailed spatial channel information. The code is available at https://github.com/NICE-HKU/WiSI .
+
+## Caption of the target figure
+
+Fig. 2: Wireless execution and its implications for program evolution. (a) Agent mobility and transmission decisions affect communication outcomes under time-varying wireless conditions. (b) Execution feedback influences candidate program generation, wireless evaluation determines program retention, and inherited programs shape subsequent improvement generations.
+
+## S7: III-A Wireless-Connected Embodied Agents
+
+As illustrated in Fig. 2 (a), we consider an embodied agent operating in a physical environment and performing tasks \tau\sim\mathcal{T} , where \mathcal{T} denotes the task distribution. Each task specifies an objective, an environment configuration, and a completion deadline T_{\tau} . The agent is represented by an executable program a\in\Pi , where \Pi is the space of admissible programs. Its execution policy \pi_{a} maps observations and internal states to actions involving physical interaction, local computation, and communication with external computing resources. Observations may include sensory information, task progress, and wireless link measurements. Let \xi denote a realization of the wireless environment over a task, including propagation effects, temporal fading, and network contention. The task reward is
+
+where \mathbb{1}\{\cdot\} equals one when its condition holds and zero otherwise. The formulation also accommodates general task-dependent utility functions.
+
+Wireless communication couples the agent’s actions with its access to external intelligence. Let \mathbf{x}_{t} be the agent’s position at time t , and let r(\mathbf{x}_{t},t;\xi) denote the achievable uplink rate at that position and time under wireless realization \xi . The execution program determines the agent’s movement and transmission decisions, thereby determining which portions of the wireless environment it encounters. In the indoor embodied scenario considered here, the agent accesses edge-hosted perception models through a wireless connection. Its action space is
+
+where \textsc{EdgeQuery}(b,\theta) requests edge perception by transmitting a payload of b bits subject to an upload timeout \theta . The remaining actions support navigation, local perception, waiting, and task completion.
+
+We instantiate the wireless environment using a spatiotemporal channel model [ 40 ] . The received signal-to-noise ratio (SNR) in decibels is
+
+where P_{\mathrm{tx}} and N_{0} are the transmit and receiver noise powers in dBm, respectively. The terms \mathrm{PL}(\mathbf{x}_{t}) , S(\mathbf{x}_{t}) , and F_{t} represent path loss, spatially correlated shadowing loss, and time-varying fading gain in dB. The path loss follows a multi-wall propagation model [ 40 ] , given by
+
+where \mathrm{PL}_{0} denotes reference path loss at distance d_{0} , \nu is the path-loss exponent, and d(\mathbf{x}) is the distance from position \mathbf{x} to the access point. The set \mathcal{W}(\mathbf{x}) contains obstacles along the propagation path, each with penetration loss L_{w} . The resulting uplink rate is
+
+where \gamma(\mathbf{x}_{t},t)=10^{\gamma_{\mathrm{dB}}(\mathbf{x}_{t},t)/10} is the SNR in linear scale, W is the bandwidth, \eta is the implementation efficiency, and r_{\max} is the maximum uplink rate. The airtime share \rho\in(0,1] represents network contention. The variable z_{t} denotes an optional Gilbert–Elliott outage state [ 41 , 42 ] , with \mathsf{G} indicating link availability.
+
+For an upload initiated at time t_{0} while the agent remains at position \mathbf{x}_{t_{0}} , the payload is delivered within timeout \theta if
+
+Transmission outcomes and subsequent edge-inference and response-delivery delays contribute to task completion time. Different programs may therefore experience different communication outcomes under the same underlying wireless realization because they communicate at different positions and times.
+
+## S10: IV-A Wireless-in-the-Loop Self-Improvement
+
+WiSI improves agent programs through repeated execution and evaluation under a wireless environment E . Execution feedback guides the generation of candidate programs, while their evaluated performance determines which program is retained for the next generation. At generation g\in\{0,\ldots,G-1\} , let p_{g}\in\Pi denote the current parent program and \mathcal{L}_{g} its execution feedback. Starting from p_{0}=a_{0} , the improvement operator \mathcal{I} generates a set of candidate programs \mathcal{A}_{g} according to
+
+where \mathcal{L}(\cdot) is the feedback-generation process. The feedback includes execution outcomes and may contain communication failures, action histories, and task statistics. In our implementation, \mathcal{I} is an LLM that rewrites executable agent programs using this feedback. Each candidate is validated before performance evaluation.
+
+The parent and valid candidates are evaluated under E using a common task batch. The next parent is selected as
+
+where \widehat{U}_{E}(a) denotes the empirical utility measured under E , and ties favor p_{g} . Algorithm 1 describes this process for G generations with at most C proposals per generation. The task batch \mathcal{B}_{g} specifies the tasks used for feedback initialization or candidate evaluation at generation g , with g=0,\ldots,G . The retained program’s selection logs provide the execution feedback for the next generation.
+
+The effects of wireless conditions on this loop can be understood through the program-evolution mechanisms illustrated in Fig. 2 (b).
+
+Failure exposure. Let f denote an execution failure mode, such as an upload timeout, and let \pi_{f}(p_{g};E) denote the probability that parent p_{g} experiences this failure in one episode under E . If N episodes are independent, the probability that the failure occurs at least once is
+
+This probability characterizes whether a failure can become visible in the feedback used to generate program modifications. Under ideal communication, upload timeouts are absent, so they cannot prompt changes to the program’s communication behavior.
+
+Selection pressure. Candidate programs may favor different payload sizes and upload deadlines. For an upload of b bits with timeout \theta , the probability of successful delivery under E is
+
+For a given transmission process, this probability is non-increasing in b and non-decreasing in \theta . Let \alpha(b) denote the perception accuracy associated with payload size b for a specified visual content and encoding scheme. Candidate performance depends on the information conveyed by an upload, the likelihood of its completion, and the time it consumes. Evaluating programs under different wireless conditions can consequently change which communication behaviors are selected.
+
+Program inheritance. Let m denote a program feature, such as compact image transmission. Define M_{g}(m) as the event that at least one candidate generated at generation g exhibits m , and K_{g}(m) as the event that a candidate exhibiting m becomes the next parent. Given p_{g} and the improvement environment E , the probability of proposing and retaining this feature is
+
+The first factor captures the influence of execution feedback on candidate generation, and the second captures retention through evaluation. Since the selected program becomes the parent of the next generation, these influences also affect subsequent execution and program modifications.
+
+The resulting search can explore new program structures. Let \Theta denote the parameter space of a fixed strategy template and h:\Theta\rightarrow\Pi its mapping to executable programs. Parameter optimization is confined to the programs in h(\Theta) , while program rewriting can modify the communication and decision-making procedures defining that template. By incorporating wireless execution feedback into program generation and selection, WiSI allows communication conditions to influence the structures explored and inherited across generations.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In the example, the agent first uploads a full frame from a weak-signal room and the payload is only partly sent before the timeout.
+- The agent then moves toward the access point, retries with a smaller cropped upload, and completes it within the time limit despite fading and contention.
+- Of two candidate programs, the one that uploads a crop is retained and the one that uploads the full image is discarded at evaluation.
+- The retained candidate becomes the next parent, passes through further generations to a final program that is deployed, so its crop-based behavior is inherited.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1124" viewBox="0 0 1600 1124">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1124 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

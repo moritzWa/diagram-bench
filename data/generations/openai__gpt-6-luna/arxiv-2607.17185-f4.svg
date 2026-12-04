@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="634" viewBox="0 0 1600 634">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#526579"/>
+  </marker>
+  <style>
+    text{font-family:sans-serif;fill:#203044}
+    .title{font-size:24px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .panel{fill:#f7f9fc;stroke:#91a4b8;stroke-width:1.5}
+    .box{fill:#fff;stroke:#7890a8;stroke-width:1.3}
+    .blue{fill:#e9f2fb;stroke:#6b91b5}
+    .teal{fill:#e8f5f2;stroke:#6b9d92}
+    .amber{fill:#fff4df;stroke:#b89959}
+    .purple{fill:#f1ecf8;stroke:#9381ad}
+    .arrow{fill:none;stroke:#526579;stroke-width:2;marker-end:url(#arrow)}
+    .line{stroke:#9aabba;stroke-width:1.3}
+  </style>
+</defs>
+<rect width="1600" height="634" fill="#fff"/>
+<text x="800" y="34" text-anchor="middle" class="title">PocketPPD data processing and analysis pipeline</text>
+
+<!-- sequential stages -->
+<rect x="24" y="54" width="330" height="398" rx="12" class="panel"/>
+<text x="42" y="82" class="head">A · Preprocessing</text>
+<rect x="42" y="98" width="294" height="68" rx="8" class="blue"/>
+<text x="56" y="122" class="head">Raw data streams</text>
+<text x="56" y="146" class="body">PMS sensors · daily EMA · baseline survey</text>
+<rect x="42" y="180" width="294" height="76" rx="8" class="box"/>
+<text x="56" y="204" class="head">Continuous-stream denoising</text>
+<text x="56" y="228" class="body">GPS accuracy filtering; limited-time</text>
+<text x="56" y="248" class="body">linear interpolation for short gaps</text>
+<rect x="42" y="270" width="294" height="76" rx="8" class="box"/>
+<text x="56" y="294" class="head">Feature filtering &amp; imputation</text>
+<text x="56" y="318" class="body">Drop global missing &gt;0.3 or per-user &gt;0.5;</text>
+<text x="56" y="338" class="body">user median, then global median</text>
+<rect x="42" y="360" width="294" height="78" rx="8" class="box"/>
+<text x="56" y="384" class="head">Context-aware segmentation</text>
+<text x="56" y="408" class="body">JST: Late Night · Morning · Afternoon · Evening</text>
+<text x="56" y="430" class="body">00–06 · 06–12 · 12–18 · 18–24; Workday / Off-day</text>
+
+<rect x="374" y="54" width="410" height="398" rx="12" class="panel"/>
+<text x="392" y="82" class="head">B · Maternal digital biomarkers</text>
+<text x="392" y="108" class="body">Contextual aggregation across time-of-day × day-type</text>
+<rect x="392" y="122" width="374" height="188" rx="8" class="teal"/>
+<text x="408" y="148" class="head">Six behavioral domains</text>
+<text x="408" y="176" class="body">PMS: Mobility · Phone Usage · Physical Activity</text>
+<text x="408" y="202" class="body">EMA: Sleep (nocturnal awakenings)</text>
+<text x="408" y="226" class="body">EMA: Emotion (momentary valence)</text>
+<text x="408" y="252" class="body">Social-Demographic: maternal/infant age,</text>
+<text x="408" y="276" class="body">employment status, household income</text>
+<text x="408" y="300" class="body">Phone, Sleep, Emotion, Demographic: direct aggregation</text>
+<rect x="392" y="320" width="374" height="118" rx="8" class="box"/>
+<text x="408" y="345" class="head">Additional mobility &amp; rhythm indicators</text>
+<text x="408" y="369" class="body">GPS DBSCAN: home = most frequent Late-Night cluster</text>
+<text x="408" y="393" class="body">Life Space Breadth · Exploration Rate · Location Distance</text>
+<text x="408" y="417" class="body">Active Movement · Automotive Ratio · IS · IV · M10 / L5</text>
+
+<rect x="804" y="54" width="334" height="398" rx="12" class="panel"/>
+<text x="822" y="82" class="head">C · Feature selection</text>
+<rect x="822" y="101" width="298" height="60" rx="8" class="blue"/>
+<text x="971" y="126" text-anchor="middle" class="head">364 candidate features</text>
+<text x="971" y="149" text-anchor="middle" class="body">Global z-score standardization</text>
+<rect x="822" y="174" width="298" height="62" rx="8" class="box"/>
+<text x="971" y="199" text-anchor="middle" class="head">Low variance + LassoCV</text>
+<text x="971" y="222" text-anchor="middle" class="body">104 candidates</text>
+<rect x="822" y="249" width="298" height="76" rx="8" class="box"/>
+<text x="971" y="274" text-anchor="middle" class="head">Resolve collinearity</text>
+<text x="971" y="298" text-anchor="middle" class="body">Pearson threshold + participant-random-</text>
+<text x="971" y="319" text-anchor="middle" class="body">intercept LMM; retain smaller p-value</text>
+<rect x="822" y="338" width="298" height="46" rx="8" class="box"/>
+<text x="971" y="368" text-anchor="middle" class="body">Benjamini–Hochberg FDR correction</text>
+<rect x="822" y="397" width="298" height="42" rx="8" class="purple"/>
+<text x="971" y="424" text-anchor="middle" class="head">17 selected features</text>
+
+<rect x="1158" y="54" width="418" height="398" rx="12" class="panel"/>
+<text x="1176" y="82" class="head">D · Subject-wise classification</text>
+<rect x="1176" y="101" width="382" height="72" rx="8" class="blue"/>
+<text x="1192" y="126" class="head">Weekly EPDS binary label</text>
+<text x="1192" y="151" class="body">yᵢ = 𝕀[sᵢ ≥ 9] · sensitivity analysis: ≥13</text>
+<rect x="1176" y="187" width="382" height="72" rx="8" class="box"/>
+<text x="1192" y="212" class="head">Candidate estimators</text>
+<text x="1192" y="238" class="body">XGBoost · Random Forest · SVM · Logistic Regression</text>
+<rect x="1176" y="273" width="382" height="88" rx="8" class="teal"/>
+<text x="1192" y="298" class="head">Leave-Five-Participants-Out CV</text>
+<text x="1192" y="323" class="body">Participants grouped; no person in both partitions</text>
+<text x="1192" y="347" class="body">Fold-fit imputation, scaling, class weights, tuning</text>
+<rect x="1176" y="375" width="382" height="64" rx="8" class="box"/>
+<text x="1192" y="400" class="head">Evaluate held-out participants</text>
+<text x="1192" y="425" class="body">Primary: AUC, sensitivity · Supplement: specificity, F1</text>
+
+<!-- connectors -->
+<path d="M189 166 V178" class="arrow"/>
+<path d="M189 256 V268" class="arrow"/>
+<path d="M189 346 V358" class="arrow"/>
+<path d="M354 223 H372" class="arrow"/>
+<path d="M784 222 H802" class="arrow"/>
+<path d="M1138 222 H1156" class="arrow"/>
+
+<!-- targeted analyses -->
+<rect x="24" y="472" width="1552" height="140" rx="12" class="panel"/>
+<text x="42" y="501" class="head">E · Targeted analyses</text>
+<rect x="42" y="516" width="739" height="78" rx="8" class="amber"/>
+<text x="60" y="541" class="head">RQ1 · Source contribution</text>
+<text x="60" y="566" class="body">Top estimator, same L5PO protocol: full set; leave-one-source-out; single-source PMS, EMA, Social-Demographic</text>
+<text x="60" y="587" class="body">Report AUC, sensitivity and change versus full-set baseline (ΔAUC, ΔSensitivity)</text>
+<rect x="799" y="516" width="759" height="78" rx="8" class="purple"/>
+<text x="817" y="541" class="head">RQ2 · Reliable digital biomarkers</text>
+<text x="817" y="566" class="body">Triangulate EPDS-label LMM association with model importance:</text>
+<text x="817" y="587" class="body">XGBoost mean |SHAP|; SVM/LR AUC-loss permutation; average ordinal ranks; require both evidence lines</text>
+</svg>

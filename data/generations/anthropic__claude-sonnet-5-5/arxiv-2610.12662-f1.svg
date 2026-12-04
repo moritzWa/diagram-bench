@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:22px;font-weight:bold}.h{font-size:18px;font-weight:bold}.m{font-family:monospace;font-size:16px}.b{stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+</defs>
+<rect width="1600" height="900" fill="#fff"/>
+<text x="20" y="32" class="t">LAFT workflow: Fortran → validated, profiled JAX</text>
+
+<rect x="20" y="55" width="320" height="560" rx="10" fill="#eef4fb" class="b"/>
+<text x="35" y="82" class="h">Deterministic front end</text>
+<rect x="40" y="100" width="280" height="50" rx="6" fill="#fff" class="b"/>
+<text x="55" y="122">Fortran source</text><text x="55" y="142" font-size="16">(input)</text>
+<rect x="40" y="185" width="280" height="150" rx="6" fill="#fff" class="b"/>
+<text x="52" y="210" class="h">Tree-sitter parse +</text><text x="52" y="232" class="h">dependency analysis</text>
+<text x="52" y="257">Procedure metadata: typed</text><text x="52" y="278">signatures, modules, USE</text><text x="52" y="299">graph, OpenMP directives</text>
+<rect x="40" y="375" width="280" height="120" rx="6" fill="#fff" class="b"/>
+<text x="52" y="400" class="h">Bridge generation</text>
+<text x="52" y="424">Deterministic (not LLM)</text><text x="52" y="445">(ncol, nz) ↔ (nz, ncol)</text><text x="52" y="466">transposes inside jax.jit</text>
+<rect x="40" y="525" width="280" height="70" rx="6" fill="#fff" class="b"/>
+<text x="52" y="552" class="h">Bridge validation</text><text x="52" y="576">vs. direct JAX kernel call</text>
+<path d="M180 150V185M180 335V375M180 495V525" class="l"/>
+
+<rect x="380" y="55" width="1200" height="560" rx="10" fill="#f6f6f6" class="b"/>
+<text x="395" y="82" class="h">LLM-driven workflow (LDW)</text>
+
+<rect x="400" y="100" width="290" height="270" rx="8" fill="#fff4e0" class="b"/>
+<text x="412" y="125" class="h">Translation Agent</text>
+<text x="412" y="150">Multi-pass translation:</text>
+<text x="412" y="175">1. Initial draft</text><text x="412" y="198">2. JIT-safety</text><text x="412" y="221">3. Vectorization / control flow</text><text x="412" y="244">4. Finalization</text>
+<text x="412" y="275">Scalar-only: single pass</text>
+<text x="412" y="305">Inputs: bridge + metadata</text>
+<text x="412" y="330">Output: candidate JAX code</text>
+
+<rect x="740" y="100" width="300" height="270" rx="8" fill="#e8f5e9" class="b"/>
+<text x="752" y="125" class="h">Validation ladder</text>
+<text x="752" y="155">1. Static linting</text><text x="752" y="181">2. Runtime validation</text><text x="752" y="207">3. End-to-end JAX driver</text><text x="752" y="233">4. Numerical comparison</text><text x="752" y="257">    vs. Fortran reference</text>
+<text x="752" y="290">Accept if E</text><text x="835" y="295" font-size="12">v</text><text x="845" y="290">≤ ε</text><text x="866" y="295" font-size="12">v</text><text x="878" y="290">for every v</text>
+<text x="752" y="320">and all checks pass</text>
+<text x="752" y="350" class="m">workflow.state.json</text>
+
+<rect x="1090" y="100" width="300" height="270" rx="8" fill="#fde9ef" class="b"/>
+<text x="1102" y="125" class="h">Profiling Agent</text>
+<text x="1102" y="152">Profile 1,000 and 250 columns</text><text x="1102" y="176">XLA HLO + runtime traces</text>
+<text x="1102" y="206">Defects: sequential column</text><text x="1102" y="228">loop (critical), scatter (high)</text>
+<text x="1102" y="258">Unfused gathers: advisory only</text>
+<text x="1102" y="350" class="m">profile_state.json</text>
+
+<rect x="1430" y="170" width="140" height="130" rx="8" fill="#d9ecff" class="b"/>
+<text x="1442" y="225" class="h">Final</text><text x="1442" y="248" class="h">translated</text><text x="1442" y="271" class="h">code</text>
+
+<rect x="740" y="470" width="400" height="120" rx="8" fill="#fff" class="b"/>
+<text x="752" y="497" class="h">LLM repair (shared)</text>
+<text x="752" y="523">Bounded loop, logged in state files</text>
+<text x="752" y="547">Failures from validation or profiling</text>
+<text x="752" y="571">Every repair is revalidated</text>
+
+<path d="M320 435H370V235H400" class="l"/>
+<path d="M690 235H740" class="l"/>
+<path d="M1040 235H1090" class="l"/>
+<text x="1052" y="224" font-size="16">pass</text>
+<path d="M1390 235H1430" class="l"/>
+<text x="1385" y="320" font-size="16" transform="translate(0,0)"></text>
+<path d="M890 370V470" class="l"/>
+<text x="900" y="425">validation fails</text>
+<path d="M1240 370V530H1140" class="l"/>
+<text x="1250" y="450">profiling issue</text>
+<path d="M740 530H545V370" class="l"/>
+<text x="560" y="500">repair → revalidate</text>
+
+<text x="400" y="650" class="h">Release rule</text>
+<text x="400" y="676">Code is released only after validation succeeds and profiling then also succeeds.</text>
+<text x="400" y="700">Repaired code always returns through the validation ladder, never directly to final code.</text>
+<text x="400" y="724">Each stage records its status in its own state file.</text>
+</svg>

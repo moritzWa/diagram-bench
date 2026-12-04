@@ -1,0 +1,202 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1938" viewBox="0 0 1600 1938">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<style>
+text{font-family:sans-serif;font-size:18px;fill:#111}
+.b{font-weight:bold}
+.io{fill:#e8f5e9;stroke:#2e7d32;stroke-width:2}
+.fz{fill:#e3f2fd;stroke:#1565c0;stroke-width:2;stroke-dasharray:8 4}
+.tr{fill:#fff3e0;stroke:#e65100;stroke-width:2}
+.fx{fill:#efefef;stroke:#616161;stroke-width:2}
+.bx{fill:#ffffff;stroke:#333;stroke-width:2}
+.loss{fill:#fdecea;stroke:#c62828;stroke-width:2}
+.pred{fill:#eceff1;stroke:#455a64;stroke-width:2}
+.tot{fill:#ede7f6;stroke:#4527a0;stroke-width:2}
+.mod{fill:#fafafa;stroke:#444;stroke-width:2}
+.ln{fill:none;stroke:#333;stroke-width:2}
+</style>
+
+<text x="800" y="55" text-anchor="middle" font-size="32" font-weight="bold">BIOTRAM: full architecture (per bottle)</text>
+<text x="800" y="88" text-anchor="middle">Per-BIN quantities. Trained parts in orange; frozen parts dashed blue; arrows show data flow.</text>
+
+<!-- Inputs -->
+<rect class="io" x="40" y="130" width="200" height="56" rx="6"/>
+<text x="140" y="163" text-anchor="middle">DNA barcode</text>
+<rect class="io" x="540" y="130" width="200" height="56" rx="6"/>
+<text x="640" y="163" text-anchor="middle">BIN taxonomy</text>
+<rect class="io" x="900" y="130" width="170" height="56" rx="6"/>
+<text x="985" y="163" text-anchor="middle">Bottle location</text>
+<rect class="io" x="1200" y="130" width="170" height="56" rx="6"/>
+<text x="1285" y="163" text-anchor="middle">Collection date</text>
+
+<!-- Encoders -->
+<rect class="tr" x="40" y="240" width="200" height="66" rx="6"/>
+<text x="140" y="268" text-anchor="middle">Convolutional</text>
+<text x="140" y="292" text-anchor="middle">network (trained)</text>
+<rect class="fz" x="290" y="240" width="220" height="66" rx="6"/>
+<text x="400" y="268" text-anchor="middle">BarcodeMamba</text>
+<text x="400" y="292" text-anchor="middle">embedding (frozen)</text>
+<rect class="tr" x="530" y="240" width="220" height="66" rx="6"/>
+<text x="640" y="268" text-anchor="middle">Taxonomy</text>
+<text x="640" y="292" text-anchor="middle">embedding (trained)</text>
+<rect class="fz" x="900" y="240" width="170" height="66" rx="6"/>
+<text x="985" y="268" text-anchor="middle">Geographic</text>
+<text x="985" y="292" text-anchor="middle">encoder (frozen)</text>
+<rect class="fx" x="1200" y="240" width="170" height="66" rx="6"/>
+<text x="1285" y="268" text-anchor="middle">Seasonal</text>
+<text x="1285" y="292" text-anchor="middle">encoding</text>
+
+<!-- Input to encoder arrows -->
+<path class="ln" d="M140,186 V240" marker-end="url(#ah)"/>
+<path class="ln" d="M240,158 H265 V273 H290" marker-end="url(#ah)"/>
+<path class="ln" d="M640,186 V240" marker-end="url(#ah)"/>
+<path class="ln" d="M985,186 V240" marker-end="url(#ah)"/>
+<path class="ln" d="M1285,186 V240" marker-end="url(#ah)"/>
+
+<!-- Per-BIN features -->
+<rect class="bx" x="240" y="380" width="1020" height="74" rx="6"/>
+<text x="750" y="408" text-anchor="middle" font-weight="bold">Per-BIN features</text>
+<text x="750" y="434" text-anchor="middle">barcode features (CNN, frozen embedding, taxonomy) + location and date</text>
+
+<path class="ln" d="M140,306 V343 H300 V380" marker-end="url(#ah)"/>
+<path class="ln" d="M400,306 V380" marker-end="url(#ah)"/>
+<path class="ln" d="M640,306 V380" marker-end="url(#ah)"/>
+<path class="ln" d="M985,306 V380" marker-end="url(#ah)"/>
+<path class="ln" d="M1285,306 V343 H1240 V380" marker-end="url(#ah)"/>
+
+<!-- Heads -->
+<rect class="tr" x="40" y="520" width="600" height="170" rx="6"/>
+<text x="60" y="550" font-weight="bold">Presence head (own attention + MLP, trained)</text>
+<text x="60" y="576">inputs: per-BIN features, primer efficiencies,</text>
+<text x="60" y="600">bottle total specimens ν<tspan dy="-8" font-size="13">(b)</tspan><tspan dy="8">, BIN replicate read counts</tspan></text>
+<text x="60" y="628">output: logit z<tspan dy="5" font-size="13">i</tspan><tspan dy="-13" font-size="13">(b)</tspan><tspan dy="8">; σ(z) = presence probability</tspan></text>
+
+<rect class="tr" x="960" y="520" width="600" height="170" rx="6"/>
+<text x="980" y="550" font-weight="bold">Body-mass head (own attention + MLP, trained)</text>
+<text x="980" y="576">inputs: per-BIN features, barcode-predicted</text>
+<text x="980" y="600">body size (Section 4.1)</text>
+<text x="980" y="628">output: body-mass term m<tspan dy="5" font-size="13">i</tspan></text>
+
+<path class="ln" d="M400,454 V490 H340 V520" marker-end="url(#ah)"/>
+<path class="ln" d="M1100,454 V490 H1200 V520" marker-end="url(#ah)"/>
+
+<!-- Amplification module -->
+<rect class="mod" x="240" y="760" width="1120" height="345" rx="8"/>
+<text x="260" y="786" font-weight="bold">Amplification module: masked self-attention over all BINs of the bottle, once per replicate</text>
+
+<rect class="bx" x="260" y="800" width="320" height="140" rx="6"/>
+<text x="276" y="824" font-weight="bold">Per-BIN input</text>
+<text x="276" y="845">barcode representation</text>
+<text x="276" y="866">primer efficiencies (×2)</text>
+<text x="276" y="887">flag: retrieved or predicted</text>
+<text x="276" y="908">predicted body size</text>
+<text x="276" y="929">own read count and read share</text>
+
+<rect class="bx" x="620" y="800" width="280" height="140" rx="6"/>
+<text x="760" y="835" text-anchor="middle" font-weight="bold">Self-attention</text>
+<text x="760" y="862" text-anchor="middle">over all BINs (masked)</text>
+<text x="760" y="889" text-anchor="middle">one pass per replicate</text>
+
+<rect class="bx" x="940" y="800" width="400" height="140" rx="6"/>
+<text x="1140" y="830" text-anchor="middle" font-weight="bold">Amplification term</text>
+<text x="1140" y="858" text-anchor="middle">a<tspan dy="5" font-size="13">i,ρ</tspan><tspan dy="-13" font-size="13">(b)</tspan><tspan dy="8"> per BIN and replicate</tspan></text>
+<text x="1140" y="886" text-anchor="middle">read-blind variant: own read omitted</text>
+
+<rect class="bx" x="260" y="985" width="1000" height="100" rx="6"/>
+<text x="276" y="1010" font-weight="bold">Bottle summary (per BIN)</text>
+<text x="276" y="1032">softmax-weighted mean of all BIN representations; weights from</text>
+<text x="276" y="1054">amplification demand (predicted body size, two primer efficiencies;</text>
+<text x="276" y="1076">learned temperature), bottle covariates, replicate total reads T<tspan dy="5" font-size="13">ρ</tspan><tspan dy="-13" font-size="13">(b)</tspan></text>
+
+<path class="ln" d="M580,870 H620" marker-end="url(#ah)"/>
+<path class="ln" d="M900,870 H940" marker-end="url(#ah)"/>
+<path class="ln" d="M760,985 V940" marker-end="url(#ah)"/>
+
+<!-- Eq. 2 -->
+<rect class="bx" x="240" y="1140" width="1120" height="140" rx="6"/>
+<text x="800" y="1168" text-anchor="middle" font-weight="bold">Eq. 2: count from reads, merged over replicates and gated by presence</text>
+<text x="800" y="1200" text-anchor="middle" font-size="20">n̂<tspan dy="5" font-size="13">i,ρ</tspan><tspan dy="-5"> = ν · (r</tspan><tspan dy="5" font-size="13">i,ρ</tspan><tspan dy="-5"> / T</tspan><tspan dy="5" font-size="13">ρ</tspan><tspan dy="-5">) / (m</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> · exp(a</tspan><tspan dy="5" font-size="13">i,ρ</tspan><tspan dy="-5">))</tspan></text>
+<text x="800" y="1228" text-anchor="middle">merge M<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> over 3 replicate channels (smallest, median, largest read count)</tspan></text>
+<text x="800" y="1254" text-anchor="middle">then gate by σ(z<tspan dy="5" font-size="13">i</tspan><tspan dy="-13" font-size="13">(b)</tspan><tspan dy="8">) to give the count n̂</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-13" font-size="13">(b)</tspan></text>
+
+<!-- Eq. 2 connections -->
+<path class="ln" d="M1300,940 V1140" marker-end="url(#ah)"/>
+<path class="ln" d="M120,690 V1210 H240" marker-end="url(#ah)"/>
+<path class="ln" d="M1480,690 V1210 H1360" marker-end="url(#ah)"/>
+<text x="126" y="1000">z</text>
+<text x="1488" y="1000">m</text>
+
+<!-- Dispersion -->
+<path class="ln" d="M800,1280 V1320" marker-end="url(#ah)"/>
+<text x="812" y="1306" font-size="16">count n̂</text>
+<path class="ln" d="M120,1210 V1365 H240" marker-end="url(#ah)"/>
+<path class="ln" d="M1480,1210 V1365 H1360" marker-end="url(#ah)"/>
+<rect class="tr" x="240" y="1320" width="1120" height="90" rx="6"/>
+<text x="800" y="1352" text-anchor="middle" font-weight="bold">Dispersion MLP (trained) → NB dispersion α<tspan dy="5" font-size="13">i</tspan><tspan dy="-13" font-size="13">(b)</tspan></text>
+<text x="800" y="1384" text-anchor="middle">inputs: predicted count, presence logit z, body-mass term m</text>
+
+<!-- Predictions bar -->
+<path class="ln" d="M800,1410 V1450" marker-end="url(#ah)"/>
+<rect class="pred" x="240" y="1450" width="1120" height="40" rx="6"/>
+<text x="800" y="1476" text-anchor="middle">Per-BIN predictions: count, dispersion, presence probability, body-mass term, mean amplification ā</text>
+
+<!-- Loss bus -->
+<path class="ln" d="M800,1490 V1510"/>
+<path class="ln" d="M210,1510 H1350"/>
+<path class="ln" d="M210,1510 V1550" marker-end="url(#ah)"/>
+<path class="ln" d="M590,1510 V1550" marker-end="url(#ah)"/>
+<path class="ln" d="M970,1510 V1550" marker-end="url(#ah)"/>
+<path class="ln" d="M1350,1510 V1550" marker-end="url(#ah)"/>
+
+<!-- Losses -->
+<rect class="loss" x="40" y="1550" width="340" height="150" rx="6"/>
+<text x="210" y="1578" text-anchor="middle" font-weight="bold">NB count likelihood</text>
+<text x="210" y="1604" text-anchor="middle">observed vs predicted count</text>
+<text x="210" y="1628" text-anchor="middle">with per-row dispersion α</text>
+<text x="210" y="1652" text-anchor="middle">over-dispersion of counts</text>
+
+<rect class="loss" x="420" y="1550" width="340" height="150" rx="6"/>
+<text x="590" y="1578" text-anchor="middle" font-weight="bold">Composition L<tspan dy="5" font-size="13">comp</tspan></text>
+<text x="590" y="1604" text-anchor="middle">JSD between predicted and true</text>
+<text x="590" y="1628" text-anchor="middle">within-bottle composition</text>
+<text x="590" y="1652" text-anchor="middle">symmetric; finite where truth = 0</text>
+
+<rect class="loss" x="800" y="1550" width="340" height="150" rx="6"/>
+<text x="970" y="1578" text-anchor="middle" font-weight="bold">Presence L<tspan dy="5" font-size="13">pres</tspan></text>
+<text x="970" y="1604" text-anchor="middle">binary loss on σ(z)</text>
+<text x="970" y="1628" text-anchor="middle">against y = 1[count ≥ 1]</text>
+<text x="970" y="1652" text-anchor="middle">reads with no specimens = false</text>
+
+<rect class="loss" x="1180" y="1550" width="340" height="150" rx="6"/>
+<text x="1350" y="1578" text-anchor="middle" font-weight="bold">Reads per specimen L<tspan dy="5" font-size="13">rps</tspan></text>
+<text x="1350" y="1604" text-anchor="middle">Huber (δ = 1) on residual of</text>
+<text x="1350" y="1628" text-anchor="middle">ā + log m vs target ℓ, scale s</text>
+<text x="1350" y="1652" text-anchor="middle">weight w: BINs in ≥3 bottles</text>
+
+<!-- Loss to total -->
+<path class="ln" d="M210,1700 V1722"/>
+<path class="ln" d="M590,1700 V1722"/>
+<path class="ln" d="M970,1700 V1722"/>
+<path class="ln" d="M1350,1700 V1722"/>
+<path class="ln" d="M210,1722 H1350"/>
+<path class="ln" d="M800,1722 V1745" marker-end="url(#ah)"/>
+
+<rect class="tot" x="240" y="1745" width="1120" height="45" rx="6"/>
+<text x="800" y="1774" text-anchor="middle" font-weight="bold">Training objective (Eq. 3): NB + composition + presence + reads-per-specimen terms</text>
+
+<text x="800" y="1826" text-anchor="middle" font-size="18">Batches: 8 whole bottles, padded to the largest BIN count and masked; padding excluded from attention and all Eq. 3 terms</text>
+
+<!-- Legend -->
+<rect class="fz" x="60" y="1845" width="44" height="22" rx="3"/>
+<text x="116" y="1863">frozen (pretrained, not updated)</text>
+<rect class="tr" x="480" y="1845" width="44" height="22" rx="3"/>
+<text x="536" y="1863">trained</text>
+<rect class="io" x="650" y="1845" width="44" height="22" rx="3"/>
+<text x="706" y="1863">input</text>
+<rect class="fx" x="800" y="1845" width="44" height="22" rx="3"/>
+<text x="856" y="1863">fixed encoding</text>
+
+<text x="60" y="1892" font-size="16">b = bottle, i = BIN, ρ = replicate. n = specimen count, ν = bottle specimen total, r = reads, T = replicate total reads, m = body-mass term</text>
+<text x="60" y="1914" font-size="16">a = amplification term, z = presence logit, σ = sigmoid, α = NB dispersion, ā = mean of a over replicates, ℓ and s = target and scale of reads per specimen</text>
+</svg>

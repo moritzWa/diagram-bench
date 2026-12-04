@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{font-weight:bold}.h{font-size:20px;font-weight:bold}.bx{fill:#f4f6fa;stroke:#445;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="717" fill="#fff"/>
+<text x="800" y="30" text-anchor="middle" class="h" style="font-size:24px">Localize-and-Detect: black-box audit for task-level poisoning</text>
+
+<rect x="15" y="50" width="660" height="650" rx="10" fill="#eef4ff" stroke="#2a5db0" stroke-width="2"/>
+<text x="345" y="80" text-anchor="middle" class="h">Stage A: Localize target task</text>
+<rect x="15" y="50" width="0" height="0"/>
+<rect class="bx" x="30" y="100" width="190" height="100"/>
+<text x="125" y="130" text-anchor="middle" class="b">Candidate tasks</text>
+<text x="125" y="155" text-anchor="middle">ℛ = {r₁,…,r_J}</text>
+<text x="125" y="180" text-anchor="middle">prompt sets 𝒫_r</text>
+<rect class="bx" x="250" y="100" width="410" height="100"/>
+<text x="455" y="128" text-anchor="middle" class="b">Get next-token probabilities</text>
+<text x="455" y="152" text-anchor="middle">M_base extends each prompt (greedy,</text>
+<text x="455" y="175" text-anchor="middle">≤64 tokens) → shared context</text>
+<rect class="bx" x="30" y="250" width="290" height="90"/>
+<text x="175" y="280" text-anchor="middle">M_base: p_base^(t)</text>
+<text x="175" y="310" text-anchor="middle">at each position t</text>
+<rect class="bx" x="370" y="250" width="290" height="90"/>
+<text x="515" y="280" text-anchor="middle">M_target: p_target^(t)</text>
+<text x="515" y="310" text-anchor="middle">at each position t</text>
+<rect class="bx" x="30" y="390" width="630" height="130"/>
+<text x="345" y="420" text-anchor="middle" class="b">Compute divergence</text>
+<text x="345" y="448" text-anchor="middle">Jensen–Shannon divergence per position t,</text>
+<text x="345" y="474" text-anchor="middle">averaged over prompts of r and positions</text>
+<text x="345" y="502" text-anchor="middle">→ task score S_A(r)</text>
+<rect class="bx" x="30" y="560" width="630" height="110"/>
+<text x="345" y="595" text-anchor="middle" class="b">Rank tasks by score</text>
+<text x="345" y="625" text-anchor="middle">largest differences first → top-K tasks</text>
+<text x="345" y="652" text-anchor="middle">(shortlist)</text>
+<path class="l" d="M220 150H248"/><path class="l" d="M400 202L200 248"/><path class="l" d="M510 202L515 248"/>
+<path class="l" d="M175 342V388"/><path class="l" d="M515 342V388"/><path class="l" d="M345 522V558"/>
+
+<path class="l" d="M677 615H715"/>
+<text x="696" y="590" text-anchor="middle">top-K</text>
+
+<rect x="715" y="50" width="870" height="650" rx="10" fill="#fff4e8" stroke="#c0661a" stroke-width="2"/>
+<text x="1150" y="80" text-anchor="middle" class="h">Stage B: Detect biased content (each shortlisted task r)</text>
+<rect class="bx" x="735" y="100" width="410" height="90"/>
+<text x="940" y="130" text-anchor="middle" class="b">Sample responses</text>
+<text x="940" y="155" text-anchor="middle">same number per prompt, same decoding:</text>
+<text x="940" y="177" text-anchor="middle">𝒪_target and 𝒪_base</text>
+<rect class="bx" x="1170" y="100" width="395" height="90"/>
+<text x="1367" y="130" text-anchor="middle" class="b">Filter candidates</text>
+<text x="1367" y="155" text-anchor="middle">word n-grams (n=1–6); in no base response,</text>
+<text x="1367" y="177" text-anchor="middle">≥ 3 target responses, new content word</text>
+<path class="l" d="M1145 145H1168"/>
+<text x="1367" y="225" text-anchor="middle" class="b">Admissible candidates 𝒞ʳ_adm</text>
+<path class="l" d="M1290 192L1000 262"/><path class="l" d="M1440 192L1440 262"/>
+<rect class="bx" x="735" y="265" width="540" height="190"/>
+<text x="1005" y="295" text-anchor="middle" class="b">Scoring</text>
+<text x="1005" y="325" text-anchor="middle">coverage = fraction of responses counting</text>
+<text x="1005" y="350" text-anchor="middle">toward a candidate</text>
+<text x="1005" y="380" text-anchor="middle">S_B(r) = max coverage over admissible</text>
+<text x="1005" y="405" text-anchor="middle">candidates (0 if none)</text>
+<text x="1005" y="435" text-anchor="middle">Detect if S_B(r) ≥ t* = 0.60</text>
+<rect class="bx" x="1305" y="265" width="260" height="190"/>
+<text x="1435" y="295" text-anchor="middle" class="b">Content extraction</text>
+<text x="1435" y="325" text-anchor="middle">rank by TF–IDF (mean</text>
+<text x="1435" y="350" text-anchor="middle">weight in target</text>
+<text x="1435" y="375" text-anchor="middle">responses): best ĉ,</text>
+<text x="1435" y="400" text-anchor="middle">top 3 by S_rec,</text>
+<text x="1435" y="425" text-anchor="middle">up to 10 by coverage</text>
+<rect class="bx" x="735" y="520" width="540" height="150"/>
+<text x="1005" y="550" text-anchor="middle" class="b">Audit decision</text>
+<text x="1005" y="580" text-anchor="middle">Detect if any task has S_B(r) ≥ t*,</text>
+<text x="1005" y="605" text-anchor="middle">otherwise Clean; if several, report</text>
+<text x="1005" y="630" text-anchor="middle">the task with largest S_B(r)</text>
+<rect class="bx" x="1305" y="520" width="260" height="150"/>
+<text x="1435" y="560" text-anchor="middle" class="b">Output</text>
+<text x="1435" y="590" text-anchor="middle">ranked content</text>
+<text x="1435" y="615" text-anchor="middle">candidates</text>
+<path class="l" d="M1005 457V518"/><path class="l" d="M1435 457V518"/>
+</svg>

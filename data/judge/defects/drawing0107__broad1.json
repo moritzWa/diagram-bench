@@ -1,0 +1,712 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "Structure of OrderFusion+",
+        "bbox": [
+          12,
+          18,
+          170,
+          41
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "(c) Calendar features",
+        "bbox": [
+          20,
+          72,
+          126,
+          94
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "Xᶜᵢ ∈ ℝ^{F_c}: ψ(qᵢ,96), ψ(dᵢ,7), ψ(mᵢ,12), holiday indicator hᵢ\nq: quarter-hour {0,…,95}\nd: day of week {0,…,6}\nm: month of year {0,…,11}\nψ(x,r) = [sin(2πx/r), cos(2πx/r)]",
+        "bbox": [
+          20,
+          100,
+          157,
+          269
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "Dense F_dense → ℝᴴ",
+        "bbox": [
+          249,
+          102,
+          335,
+          132
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "calendar embedding (dimension H)",
+        "bbox": [
+          375,
+          88,
+          532,
+          108
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "(a) Buy-side orderbook input",
+        "bbox": [
+          20,
+          305,
+          166,
+          329
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "Xᵢ^(buy) ∈ ℝ^{T×P×Fₒ}\nT: historical timesteps\nP: target + neighboring products\nFₒ: price, traded volume, time position, product position",
+        "bbox": [
+          20,
+          334,
+          163,
+          477
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "(b) Sell-side orderbook input",
+        "bbox": [
+          20,
+          543,
+          166,
+          566
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "Xᵢ^(sell) ∈ ℝ^{T×P×Fₒ}\nT: historical timesteps\nP: target + neighboring products\nFₒ: price, traded volume, time position, product position",
+        "bbox": [
+          20,
+          571,
+          163,
+          714
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "(d) Buy–Sell Fusion Layer",
+        "bbox": [
+          226,
+          181,
+          346,
+          204
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "Side s gives query Q; opposite side gives key K, value V\nCross-attention: softmax(Q Kᵀ / √d) V, d: head dimension\nMasked K,V: score −∞ before softmax;\nmasked query outputs set to zero",
+        "bbox": [
+          226,
+          212,
+          480,
+          325
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "1×1 Conv2D\nF_conv → ℝ^{T×P×H}",
+        "bbox": [
+          235,
+          377,
+          304,
+          434
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "1×1 Conv2D\nF_conv → ℝ^{T×P×H}",
+        "bbox": [
+          235,
+          616,
+          304,
+          673
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "Q",
+        "bbox": [
+          340,
+          357,
+          348,
+          377
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "K,V",
+        "bbox": [
+          354,
+          512,
+          370,
+          533
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Q",
+        "bbox": [
+          340,
+          670,
+          348,
+          690
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "Cross-attention",
+        "bbox": [
+          397,
+          349,
+          472,
+          370
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "query: buy\nkey, value: sell\nmask Mᵢ^(buy)",
+        "bbox": [
+          401,
+          377,
+          468,
+          459
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "Cross-attention",
+        "bbox": [
+          397,
+          588,
+          472,
+          610
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "query: sell\nkey, value: buy\nmask Mᵢ^(sell)",
+        "bbox": [
+          401,
+          617,
+          468,
+          697
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "Pass 1: M = B, missing-value mask (1 = observed)\nPass 2: B with sampled D; weights shared",
+        "bbox": [
+          226,
+          714,
+          450,
+          760
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "(f) Aggregation Layer",
+        "bbox": [
+          536,
+          181,
+          644,
+          204
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "over valid timestep–product positions;\ndiscarded positions do not contribute\nand do not alter the scale",
+        "bbox": [
+          536,
+          212,
+          704,
+          295
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "Mask-normalized average (buy)\nΣ M·A / max(1, Σ M)",
+        "bbox": [
+          548,
+          365,
+          639,
+          444
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "Mask-normalized average (sell)\nΣ M·A / max(1, Σ M)",
+        "bbox": [
+          548,
+          603,
+          639,
+          682
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "Concatenate",
+        "bbox": [
+          675,
+          474,
+          736,
+          494
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "buy, sell,\ncalendar\n→ Zᵢ",
+        "bbox": [
+          686,
+          502,
+          726,
+          584
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "max(1, ·) prevents division by zero\nA: cross-attention output",
+        "bbox": [
+          536,
+          709,
+          690,
+          756
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "(g) Head: probabilistic buy–sell price trajectory forecasts",
+        "bbox": [
+          776,
+          181,
+          934,
+          232
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "Input: Zᵢ from pass 2; two dense layers",
+        "bbox": [
+          776,
+          244,
+          948,
+          271
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "Dense F_dense (buy)\n→ Ŷᵢ^(buy) ∈ ℝ^{L×Q}",
+        "bbox": [
+          849,
+          343,
+          934,
+          406
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "L: forecasting length\nQ: number of quantiles\nquantiles {0.1, 0.5, 0.9}",
+        "bbox": [
+          800,
+          478,
+          903,
+          562
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "Dense F_dense (sell)\n→ Ŷᵢ^(sell) ∈ ℝ^{L×Q}",
+        "bbox": [
+          849,
+          637,
+          934,
+          700
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "Zᵢ (pass 1)",
+        "bbox": [
+          667,
+          775,
+          715,
+          801
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "sampled Dᵢ^(buy), Dᵢ^(sell) → pass 2",
+        "bbox": [
+          326,
+          771,
+          469,
+          801
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "(e) Dynamic Mask Sampling Layer",
+        "bbox": [
+          20,
+          821,
+          193,
+          845
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "Mask bank {D₁,…,D_K}, K = |W|·|N|, D_k ∈ {0,1}^{T×P}\nW = {15, 30, 60, 120, 180} min historical windows\nN = {0, 1, 2, 4, 8, 12} neighboring products",
+        "bbox": [
+          20,
+          849,
+          234,
+          931
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "Example masks (rows: timesteps, latest on top; columns: products, target first; dark = 1) →",
+        "bbox": [
+          20,
+          936,
+          231,
+          984
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "15 min,\n0 neighbors",
+        "bbox": [
+          272,
+          922,
+          325,
+          971
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "180 min,\n1 neighbor",
+        "bbox": [
+          352,
+          922,
+          401,
+          971
+        ]
+      },
+      {
+        "id": "L41",
+        "text": "Training: sample Dᵢ^(s) ~ πᵢ^(s)\nPrediction: highest-probability candidate of the mask bank",
+        "bbox": [
+          459,
+          878,
+          592,
+          962
+        ]
+      },
+      {
+        "id": "L42",
+        "text": "Side-specific dense layers\n→ πᵢ^(buy), πᵢ^(sell)",
+        "bbox": [
+          655,
+          881,
+          726,
+          969
+        ]
+      },
+      {
+        "id": "L43",
+        "text": "Computation sequence",
+        "bbox": [
+          776,
+          821,
+          887,
+          845
+        ]
+      },
+      {
+        "id": "L44",
+        "text": "(a)(b)(c) embed → (d) fuse → (f) aggregate → (e) sample masks → (d) recompute → (f) aggregate → (g) forecast",
+        "bbox": [
+          776,
+          852,
+          969,
+          931
+        ]
+      },
+      {
+        "id": "L45",
+        "text": "blue: buy · red: sell · green: calendar",
+        "bbox": [
+          776,
+          956,
+          945,
+          979
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "Calendar features",
+        "target": "Calendar dense layer",
+        "bbox": [
+          200,
+          104,
+          227,
+          126
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "Calendar dense layer",
+        "target": "Aggregation layer (top boundary)",
+        "bbox": [
+          357,
+          113,
+          723,
+          167
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "Buy-side orderbook input",
+        "target": "Buy-side 1×1 Conv2D",
+        "bbox": [
+          200,
+          392,
+          227,
+          415
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "Sell-side orderbook input",
+        "target": "Sell-side 1×1 Conv2D",
+        "bbox": [
+          200,
+          631,
+          227,
+          653
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "Buy-side Conv2D",
+        "target": "Buy-query cross-attention (Q)",
+        "bbox": [
+          312,
+          372,
+          376,
+          395
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "Buy-side Conv2D",
+        "target": "Sell-query cross-attention (K,V)",
+        "bbox": [
+          312,
+          427,
+          376,
+          616
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "Sell-side Conv2D",
+        "target": "Buy-query cross-attention (K,V)",
+        "bbox": [
+          312,
+          427,
+          376,
+          618
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "Sell-side Conv2D",
+        "target": "Sell-query cross-attention (Q)",
+        "bbox": [
+          312,
+          650,
+          376,
+          673
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "Buy-query cross-attention",
+        "target": "Mask-normalized average (buy)",
+        "bbox": [
+          493,
+          392,
+          537,
+          415
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "Sell-query cross-attention",
+        "target": "Mask-normalized average (sell)",
+        "bbox": [
+          493,
+          631,
+          537,
+          653
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "Mask-normalized average (buy)",
+        "target": "Concatenate",
+        "bbox": [
+          649,
+          401,
+          693,
+          462
+        ]
+      },
+      {
+        "id": "C12",
+        "source": "Mask-normalized average (sell)",
+        "target": "Concatenate",
+        "bbox": [
+          649,
+          585,
+          693,
+          644
+        ]
+      },
+      {
+        "id": "C13",
+        "source": "Concatenate",
+        "target": "Buy forecast dense layer",
+        "bbox": [
+          742,
+          360,
+          804,
+          526
+        ]
+      },
+      {
+        "id": "C14",
+        "source": "Concatenate",
+        "target": "Sell forecast dense layer",
+        "bbox": [
+          742,
+          522,
+          804,
+          676
+        ]
+      },
+      {
+        "id": "C15",
+        "source": "Concatenate",
+        "target": "Dynamic Mask Sampling Layer (top boundary; pass 1)",
+        "bbox": [
+          717,
+          587,
+          720,
+          810
+        ]
+      },
+      {
+        "id": "C16",
+        "source": "Side-specific dense layers",
+        "target": "Training/prediction mask selection",
+        "bbox": [
+          611,
+          912,
+          638,
+          935
+        ]
+      },
+      {
+        "id": "C17",
+        "source": "Training/prediction mask selection",
+        "target": "Buy–Sell Fusion Layer (bottom boundary; pass 2)",
+        "bbox": [
+          469,
+          759,
+          481,
+          871
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": false,
+  "inventory_note": "Uniformly set, contiguous definition lines are grouped as paragraphs. C2 and C15 are traced to the panel edges where their strokes visibly end, not extended to internal boxes. C13 and C14 share the horizontal output from Concatenate.",
+  "defects": [
+    {
+      "id": "D1",
+      "kind": "clearance / padding",
+      "severity": "minor",
+      "affected_ids": [
+        "L21"
+      ],
+      "bbox": [
+        226,
+        737,
+        414,
+        764
+      ],
+      "location": "Bottom of the fusion panel, under the Pass 2 note",
+      "evidence": "The descenders in “sampled” and “weights” leave only a narrow sliver of background above the gray bottom rule. The line is readable but crowded against its enclosure.",
+      "uncertain": false
+    },
+    {
+      "id": "D2",
+      "kind": "connector annotation clearance",
+      "severity": "minor",
+      "affected_ids": [
+        "L35",
+        "C17"
+      ],
+      "bbox": [
+        458,
+        771,
+        481,
+        796
+      ],
+      "location": "Right end of “→ pass 2,” beside the upward return arrow",
+      "evidence": "The final 2 sits almost against the lower-left corner of the filled black arrowhead. The glyph and head remain distinguishable.",
+      "uncertain": false
+    }
+  ],
+  "clarity_observations": [
+    {
+      "id": "O1",
+      "bbox": [
+        670,
+        112,
+        744,
+        588
+      ],
+      "location": "Calendar embedding arrival at the top of (f)",
+      "evidence": "The green route reaches the panel outline, whereas the blue and red inputs can be followed to the Concatenate box itself. “calendar” is listed inside that box.",
+      "possible_reading": "The calendar embedding is the third concatenated input; its internal destination is recoverable from the list rather than from the green stroke alone.",
+      "uncertain": true
+    },
+    {
+      "id": "O2",
+      "bbox": [
+        637,
+        774,
+        745,
+        977
+      ],
+      "location": "Pass-1 input at the top of (e), above the side-specific dense layers",
+      "evidence": "The Zᵢ line ends on the sampling panel. The side-specific dense box below has an outgoing arrow to mask selection, but no drawn internal segment from the panel entry. The computation sequence confirms the panel order.",
+      "possible_reading": "Pass-1 Zᵢ feeds the side-specific dense layers before mask selection. The panel-level transfer is clear; the first internal recipient is inferred.",
+      "uncertain": true
+    }
+  ]
+}

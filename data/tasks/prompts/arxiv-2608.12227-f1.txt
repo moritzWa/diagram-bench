@@ -1,0 +1,102 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Hyperspectral imaging (HSI) offers nondestructive assessment of fish freshness by detecting biochemical alterations across spectral bands. However, conventional deep learning approaches do not fully address the particular characteristics of HSI data, such as spectral dominance over spatial textures, ordinal label structure, and a small number of training samples. We propose SGNet (Spectral-Grouped Network), a lightweight architecture that separates spectral and spatial feature extraction using grouped convolutions and a depthwise spatial pathway. A dual attention mechanism that couples channel-wise squeeze-and-excitation with spatial gating adaptively highlights informative features. SGNet achieves 97.8% classification accuracy and 0.64 days mean absolute error (MAE) with just 4.75M parameters when tested on our newly developed 16-day refrigerator-stored salmon fillet dataset. Ablation studies validate the contribution of each component, while comparisons demonstrate a five- to eighteen-fold parameter reduction relative to ResNet-50 and Vision Transformers. Our findings indicate that domain-aware design supports precise, real-time freshness prediction for industrial implementation.
+
+## Caption of the target figure
+
+Figure 1: Proposed SGNet framework for hyperspectral fish freshness classification.
+
+## S8: 3.2 Design Rationale
+
+The hyperspectral fish freshness classification task presents three principal obstacles. First, spectral dominance means that freshness information is carried primarily by wavelength-dependent reflectance patterns rather than by spatial texture. Second, temporal smoothness requires that representations of neighbouring days remain close in feature space, so that an error of one day is treated as far less severe than an error of several days. Third, the available data are limited in number and are subject to additional sources of variation and noise. Generic CNNs that combine spectral and spatial information without regard for these constraints perform poorly, because they entangle correlated bands prematurely and overfit to spurious patterns. The proposed design therefore contains two independent processing paths that use grouped convolutions together with lightweight attention to suppress unimportant variation while performing spectral and spatial interaction in a controlled manner.
+
+Table 2 and Figure 1 summarise the SGNet architecture.
+
+## S9: 3.3 Spectral Projection and Patch Embedding
+
+We first perform a linear spectral projection with a point-wise convolution on the hyperspectral cube X\in\mathbb{R}^{C\times H\times W} :
+
+where C_{0}=64 and \mathrm{LN}(\cdot) denotes channel-wise layer normalisation. This operation performs controlled spectral mixing, compressing the C -dimensional spectral signature into a learned C_{0} -dimensional embedding while preserving full spatial resolution.
+
+To obtain spatially efficient representations, a strided convolution is subsequently applied:
+
+yielding feature maps of size 64\times\frac{H}{4}\times\frac{W}{4} . Unlike the pooling-based patchification common in vision transformers [ 24 ] , this learnable downsampling preserves spectral fidelity while enabling early spatial abstraction.
+
+## S11: 3.4.1 Spectral Mixing
+
+Cross-channel interaction is performed via grouped pointwise convolution:
+
+where W_{s}^{(g)} denotes a 1\times 1 convolution with g=8 groups, \phi(\cdot) is GELU activation, and the output is further processed by a two-layer MLP with expansion ratio 2. Grouped convolution constrains cross-band interaction to local channel subsets, preventing premature entanglement of unrelated spectral features and reducing sensitivity to noise.
+
+## S12: 3.4.2 Spatial Mixing
+
+Local spatial context is aggregated independently per channel using depthwise separable convolution:
+
+where W_{d}\in\mathbb{R}^{D\times 1\times k\times k} is a depthwise convolution with kernel size k=7 , and W_{p}\in\mathbb{R}^{D\times D\times 1\times 1} is a pointwise projection. This factorisation captures local tissue structure and spatial patterns while preserving spectral independence.
+
+## S13: 3.4.3 Dual Attention Gating
+
+To adaptively emphasise informative spectral responses and spatial regions, we introduce a lightweight dual attention mechanism inspired by squeeze-and-excitation [ 18 ] and convolutional attention [ 19 ] . Channel-wise attention is computed via squeeze-and-excitation:
+
+where \mathrm{GAP}(\cdot) denotes global average pooling, \delta(\cdot) is ReLU activation, and the bottleneck reduction ratio is r=4 . Spatial attention is computed as:
+
+where W_{a}\in\mathbb{R}^{1\times D\times 1\times 1} produces a spatial attention map. The gated output combines both attention mechanisms:
+
+where \odot denotes element-wise multiplication with appropriate broadcasting. Unlike self-attention, this mechanism introduces minimal computational overhead (less than 5% of block parameters) and remains stable under limited data regimes.
+
+## S14: 3.4.4 Feed-Forward Network
+
+The final output is obtained via a residual feed-forward transformation:
+
+where \mathrm{FFN}(\cdot) consists of two pointwise convolutions with expansion ratio 4 and GELU activation:
+
+## S15: 3.5 Hierarchical Encoder
+
+The complete network stacks SGNet blocks across three stages with progressively increasing channel dimensions \{64,128,256\} and correspondingly decreasing spatial resolutions \{56^{2},28^{2},14^{2}\} . Block depths are set to \{3,3,4\} for stages 1–3 respectively. Downsampling between stages is performed via layer-normalised strided convolution:
+
+This hierarchical design enables the model to capture freshness-related cues across multiple spatial scales, ranging from fine-grained local tissue variation to coarse global structural change indicative of degradation. The progressive structure mirrors the multi-scale philosophy of hierarchical transformers [ 25 ] while retaining the efficiency of convolutional primitives.
+
+## S17: 3.7 The SGNet Forward Pass
+
+For clarity, Algorithm 1 collects the operations defined above into a single end-to-end procedure. The listing makes explicit the order in which spectral and spatial information are processed and shows that the two pathways remain decoupled until the dual attention stage recombines them. We regard this controlled separation, rather than the early joint mixing favoured by generic spectral-spatial networks, as the principal source of the model’s sample efficiency.
+
+## S19: 4.1 Experimental Setup
+
+Dataset and Implementation. Our curated salmon hyperspectral dataset [ 29 ] consists of N=800 HSI cubes acquired over a 16-day refrigerated storage period ( K=16 classes), where day 6 is the labelled expiry date. Each cube comprises C=462 spectral bands spanning the visible and near-infrared range. The dataset is split into training (560), validation (112), and test (128) sets with balanced class distributions. To avoid data leakage, distinct fish packs were assigned to each split (35 packs for training, 7 for validation, and 8 for testing), so that no cube from a given pack appears in more than one split.
+
+Evaluation Metrics. We report top-1 accuracy and macro-averaged F1 as categorical measures, together with MAE and RMSE expressed in days to capture the magnitude of ordinal error. Quadratic weighted kappa (QWK) quantifies agreement while accounting for the severity of disagreement, which is appropriate for an ordinal target. Reporting both categorical and ordinal measures provides a more faithful picture of performance than accuracy alone, since two models with identical accuracy may differ substantially in how far their mistakes fall from the true day.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Every SGNet block repeats the same sequence: spectral mixing, spatial mixing, dual attention, then a feed-forward network, and the stages differ only in channels and resolution.
+- After the last stage, global average pooling and a fully connected layer map the features to 16 output classes, one per storage day.
+- Predictions are scored with MAE, accuracy, QWK and RMSE, with MAE also tracked day by day across storage, and an ablation comparison is run.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 639 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

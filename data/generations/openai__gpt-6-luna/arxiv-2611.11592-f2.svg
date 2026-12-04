@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="635" viewBox="0 0 1600 635">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#40546a"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #17283b; }
+      .title { font-size: 25px; font-weight: 700; }
+      .label { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .note { font-size: 16px; fill: #40546a; }
+      .box { stroke-width: 2; rx: 14; }
+      .arrow { fill: none; stroke: #40546a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .branch { fill: none; stroke: #718297; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1600" height="635" fill="#ffffff"/>
+  <text x="800" y="43" class="title" text-anchor="middle">LAION-Audio-XL dataset curation pipeline</text>
+
+  <!-- Collection -->
+  <rect x="35" y="104" width="245" height="164" class="box" fill="#eaf2fb" stroke="#6d91b8"/>
+  <text x="157" y="137" class="label" text-anchor="middle">Collection</text>
+  <text x="157" y="170" class="body" text-anchor="middle">Academic datasets · Internet</text>
+  <text x="157" y="195" class="body" text-anchor="middle">Web collections · Common Crawl</text>
+  <text x="157" y="220" class="body" text-anchor="middle">YouTube</text>
+  <text x="157" y="251" class="label" text-anchor="middle">1.48B collected samples</text>
+  <path d="M280 186 H322" class="arrow"/>
+
+  <!-- Initial validity gate -->
+  <rect x="326" y="104" width="244" height="164" class="box" fill="#f2f5f8" stroke="#8495a8"/>
+  <text x="448" y="137" class="label" text-anchor="middle">Readability &amp; signal checks</text>
+  <text x="448" y="170" class="body" text-anchor="middle">Remove empty, partial, unreadable</text>
+  <text x="448" y="195" class="body" text-anchor="middle">or undecodable audio</text>
+  <text x="448" y="222" class="body" text-anchor="middle">Keep 0.5–120 s; ≥0.5 s audible</text>
+  <text x="448" y="251" class="label" text-anchor="middle">1.47B enter deduplication</text>
+  <path d="M570 186 H612" class="arrow"/>
+
+  <!-- Dedup -->
+  <rect x="616" y="84" width="310" height="204" class="box" fill="#fff4df" stroke="#d6a64d"/>
+  <text x="771" y="117" class="label" text-anchor="middle">Deduplication &amp; screening</text>
+  <text x="771" y="150" class="body" text-anchor="middle">Exact MD5 + duration</text>
+  <text x="771" y="175" class="body" text-anchor="middle">−151.1M samples</text>
+  <text x="771" y="202" class="body" text-anchor="middle">Acoustic fingerprints (Olaf) · −1.2M</text>
+  <text x="771" y="229" class="body" text-anchor="middle">Semantic near-duplicates</text>
+  <text x="771" y="254" class="body" text-anchor="middle">SemDeDup (Dasheng embeddings) · −18.2M</text>
+  <text x="771" y="278" class="note" text-anchor="middle">Also remove silent audio &amp; evaluation matches</text>
+  <path d="M926 186 H966" class="arrow"/>
+
+  <!-- post dedup pool -->
+  <rect x="970" y="104" width="230" height="164" class="box" fill="#eaf5ed" stroke="#71a17d"/>
+  <text x="1085" y="139" class="label" text-anchor="middle">Filtered pool</text>
+  <text x="1085" y="176" class="body" text-anchor="middle">After silence, duplicates</text>
+  <text x="1085" y="201" class="body" text-anchor="middle">&amp; evaluation data removed</text>
+  <text x="1085" y="242" class="label" text-anchor="middle">1.28B samples</text>
+  <path d="M1200 186 H1240" class="arrow"/>
+
+  <!-- Selection -->
+  <rect x="1244" y="94" width="320" height="184" class="box" fill="#e8f4f1" stroke="#69a191"/>
+  <text x="1404" y="127" class="label" text-anchor="middle">Taxonomy-based selection</text>
+  <text x="1404" y="160" class="body" text-anchor="middle">Categorical annotations</text>
+  <text x="1404" y="186" class="body" text-anchor="middle">Coverage-aware selection</text>
+  <text x="1404" y="212" class="body" text-anchor="middle">Protect rare categories; reduce common</text>
+  <text x="1404" y="249" class="label" text-anchor="middle">500M selected samples</text>
+  <path d="M1404 278 V321" class="arrow"/>
+
+  <!-- Caption paths -->
+  <rect x="1042" y="329" width="260" height="105" class="box" fill="#f4f0fb" stroke="#9a83bd"/>
+  <text x="1172" y="362" class="label" text-anchor="middle">Already described</text>
+  <text x="1172" y="391" class="body" text-anchor="middle">Human annotations or captions</text>
+  <text x="1172" y="417" class="body" text-anchor="middle">Skip generated-caption models</text>
+
+  <rect x="1320" y="329" width="244" height="105" class="box" fill="#f4f0fb" stroke="#9a83bd"/>
+  <text x="1442" y="362" class="label" text-anchor="middle">No textual description</text>
+  <text x="1442" y="391" class="body" text-anchor="middle">471M samples</text>
+  <text x="1442" y="417" class="body" text-anchor="middle">Annotations prompt captioners</text>
+
+  <path d="M1404 278 V308 H1172 V325" class="arrow"/>
+  <path d="M1404 278 V325" class="arrow"/>
+
+  <rect x="1318" y="463" width="246" height="91" class="box" fill="#fff4df" stroke="#d6a64d"/>
+  <text x="1441" y="495" class="label" text-anchor="middle">Caption generation</text>
+  <text x="1441" y="523" class="body" text-anchor="middle">Qwen3-Omni + MOSS-Audio</text>
+  <text x="1441" y="546" class="body" text-anchor="middle">Short + long captions</text>
+  <path d="M1442 434 V459" class="arrow"/>
+
+  <path d="M1172 434 V572 H1260" class="branch"/>
+  <path d="M1441 554 V572 H1260" class="branch"/>
+  <path d="M1260 572 H1120" class="arrow"/>
+  <rect x="804" y="526" width="314" height="78" class="box" fill="#e8f4f1" stroke="#69a191"/>
+  <text x="961" y="557" class="label" text-anchor="middle">500M captioned samples</text>
+  <text x="961" y="584" class="body" text-anchor="middle">500M selection, both paths combined</text>
+
+  <!-- Final duration subset -->
+  <path d="M804 565 H752" class="arrow"/>
+  <rect x="430" y="526" width="318" height="78" class="box" fill="#eaf2fb" stroke="#6d91b8"/>
+  <text x="589" y="557" class="label" text-anchor="middle">LAION-Audio-XL</text>
+  <text x="589" y="584" class="body" text-anchor="middle">365M samples · audio up to 30 s</text>
+</svg>

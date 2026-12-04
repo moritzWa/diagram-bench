@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#344054"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3877b8"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172b4d; }
+      .title { font-size: 26px; font-weight: 700; }
+      .head { font-size: 20px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 16px; }
+      .math { font-family: serif; font-size: 18px; }
+      .mono { font-family: monospace; font-size: 16px; }
+      .box { fill: #f7f9fc; stroke: #8da0b8; stroke-width: 1.6; }
+      .softblue { fill: #edf5fc; stroke: #74a1cc; stroke-width: 1.5; }
+      .softgold { fill: #fff7e6; stroke: #d4a33e; stroke-width: 1.5; }
+      .line { fill: none; stroke: #344054; stroke-width: 2; marker-end: url(#arrow); }
+      .cond { fill: none; stroke: #3877b8; stroke-width: 2; stroke-dasharray: 6 5; marker-end: url(#blueArrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="728" fill="#ffffff"/>
+  <text x="52" y="44" class="title">OpsSatNet — sensor-aware segment anomaly detection</text>
+
+  <!-- Input adaptation -->
+  <rect x="38" y="75" width="262" height="550" rx="14" class="box"/>
+  <text x="58" y="109" class="head">Input adaptation</text>
+  <text x="58" y="142" class="body">Variable-length telemetry</text>
+  <text x="58" y="168" class="math">S = {(tᵢ, vᵢ)}ᵢ₌₁ⁿ</text>
+  <text x="58" y="199" class="small">Univariate, irregularly sampled</text>
+  <text x="58" y="224" class="small">timestamps; n varies by segment</text>
+  <line x1="67" y1="298" x2="263" y2="298" stroke="#a8b4c4" stroke-width="1.5"/>
+  <polyline points="68,279 91,265 111,282 132,247 153,263 171,231 193,255 215,221 239,245 261,218" fill="none" stroke="#5b8db8" stroke-width="3"/>
+  <text x="58" y="328" class="small">Interpolate over normalized</text>
+  <text x="58" y="350" class="small">sample index to T = 256 positions</text>
+  <text x="58" y="382" class="math">xₒₗd,ᵢ = (i − 1)/(n − 1)</text>
+  <text x="58" y="408" class="math">xₙₑw,ⱼ = (j − 1)/(T − 1)</text>
+  <text x="58" y="434" class="math">ṽ = Interp(xₙₑw; xₒₗd, v)</text>
+  <text x="58" y="474" class="small">Original timestamp spacing is</text>
+  <text x="58" y="496" class="small">not used in interpolation.</text>
+  <rect x="56" y="520" width="224" height="77" rx="9" class="softblue"/>
+  <text x="72" y="549" class="body" font-weight="700">Instance normalization</text>
+  <text x="72" y="578" class="math">x = (ṽ − μ(ṽ))/(σ(ṽ) + ε)</text>
+
+  <!-- Shared signal path -->
+  <path d="M300 346 H326" class="line"/>
+  <rect x="326" y="75" width="660" height="550" rx="14" fill="#f8fbfe" stroke="#74a1cc" stroke-width="1.7"/>
+  <text x="348" y="109" class="head">Shared dilated residual encoder</text>
+  <text x="348" y="139" class="small">Same signal path for either sensor type</text>
+  <text x="348" y="182" class="math">h⁽⁰⁾ = x</text>
+  <rect x="355" y="210" width="130" height="126" rx="10" class="softblue"/>
+  <text x="378" y="240" class="body" font-weight="700">Block 1</text>
+  <text x="369" y="270" class="small">2 × Conv1D</text>
+  <text x="371" y="293" class="small">k = 7, d = 1</text>
+  <text x="382" y="319" class="small">C = 16</text>
+
+  <rect x="507" y="210" width="130" height="126" rx="10" class="softblue"/>
+  <text x="530" y="240" class="body" font-weight="700">Block 2</text>
+  <text x="521" y="270" class="small">2 × Conv1D</text>
+  <text x="523" y="293" class="small">k = 7, d = 2</text>
+  <text x="534" y="319" class="small">C = 32</text>
+
+  <rect x="659" y="210" width="130" height="126" rx="10" class="softblue"/>
+  <text x="682" y="240" class="body" font-weight="700">Block 3</text>
+  <text x="673" y="270" class="small">2 × Conv1D</text>
+  <text x="675" y="293" class="small">k = 7, d = 4</text>
+  <text x="686" y="319" class="small">C = 64</text>
+
+  <rect x="811" y="210" width="130" height="126" rx="10" class="softblue"/>
+  <text x="834" y="240" class="body" font-weight="700">Block 4</text>
+  <text x="825" y="270" class="small">2 × Conv1D</text>
+  <text x="827" y="293" class="small">k = 7, d = 8</text>
+  <text x="838" y="319" class="small">C = 128</text>
+
+  <path d="M485 273 H507" class="line"/>
+  <path d="M637 273 H659" class="line"/>
+  <path d="M789 273 H811" class="line"/>
+  <path d="M941 273 H1009" class="line"/>
+
+  <text x="350" y="373" class="small">Each block: two same-padded convolutions, each followed by batch normalization;</text>
+  <text x="350" y="396" class="small">residual shortcut uses 1 × 1 Conv when channel widths differ.</text>
+  <text x="350" y="427" class="math">u = BN(Convₖ, d(h⁽ˡ⁻¹⁾))</text>
+  <text x="350" y="453" class="math">h′ = BN(Convₖ, d(ReLU(u)))</text>
+  <text x="350" y="479" class="math">h⁽ˡ⁾ = ReLU(FiLMₗ(h′) + Conv₁×₁(h⁽ˡ⁻¹⁾))</text>
+  <text x="350" y="518" class="small">Dilation doubles by block; base receptive field up to 181 positions.</text>
+  <text x="350" y="548" class="small">Base: D = 4, widths 16 / 32 / 64 / 128</text>
+  <text x="350" y="574" class="small">Tiny variant: D = 3, widths 8 / 16 / 32</text>
+
+  <!-- Sensor metadata and type conditioning -->
+  <rect x="326" y="641" width="660" height="70" rx="12" class="softgold"/>
+  <text x="345" y="669" class="body" font-weight="700">Sensor type metadata → type code g(c) ∈ {0, 1}</text>
+  <text x="345" y="695" class="small">Magnetometer or photodiode • no channel identifier; shared encoder is conditioned per block</text>
+  <path d="M974 641 V610 H420 V336" class="cond"/>
+  <path d="M552 610 V336" class="cond"/>
+  <path d="M704 610 V336" class="cond"/>
+  <path d="M856 610 V336" class="cond"/>
+  <text x="854" y="599" class="small" fill="#3877b8">separate FiLM conditioning</text>
+
+  <!-- Attention and classification -->
+  <rect x="1009" y="75" width="304" height="550" rx="14" class="box"/>
+  <text x="1031" y="109" class="head">Attention pooling</text>
+  <text x="1031" y="142" class="math">H = [h₁, …, hT] ∈ ℝ¹²⁸×ᵀ</text>
+  <text x="1031" y="179" class="small">Per-timestep additive scorer</text>
+  <rect x="1033" y="196" width="256" height="55" rx="8" class="softblue"/>
+  <text x="1050" y="230" class="math">eₜ = wᵀ tanh(W hₜ)</text>
+  <text x="1031" y="282" class="math">αₜ = exp(eₜ) / Σₛ exp(eₛ)</text>
+  <text x="1031" y="312" class="math">z = Σₜ αₜ hₜ</text>
+  <text x="1031" y="350" class="small">Softmax weights sum to 1 over time.</text>
+
+  <rect x="1033" y="372" width="256" height="126" rx="9" fill="#f2f7fb" stroke="#9aafc5" stroke-width="1.3"/>
+  <text x="1048" y="398" class="body" font-weight="700">Temporal weight profile</text>
+  <line x1="1051" y1="466" x2="1272" y2="466" stroke="#a8b4c4" stroke-width="1.2"/>
+  <polyline points="1052,455 1074,450 1096,456 1118,430 1140,447 1162,414 1184,437 1206,423 1228,451 1250,430 1271,443" fill="none" stroke="#3877b8" stroke-width="2.5"/>
+  <text x="1048" y="487" class="small">α over encoded positions; inspect across segments</text>
+  <text x="1031" y="528" class="small">Weights aggregate encoded features, not pointwise</text>
+  <text x="1031" y="550" class="small">causal attribution to original samples.</text>
+  <text x="1031" y="581" class="small">Each hₜ can encode up to 181 input positions.</text>
+  <path d="M1313 346 H1340" class="line"/>
+
+  <rect x="1340" y="75" width="224" height="550" rx="14" class="box"/>
+  <text x="1362" y="109" class="head">Classification</text>
+  <text x="1362" y="145" class="body">Pooled vector z</text>
+  <rect x="1363" y="174" width="178" height="70" rx="9" class="softblue"/>
+  <text x="1409" y="203" class="body" font-weight="700">Two-layer</text>
+  <text x="1405" y="227" class="body" font-weight="700">MLP + dropout</text>
+  <path d="M1452 244 V276" class="line"/>
+  <text x="1382" y="304" class="math">logit</text>
+  <path d="M1452 313 V343" class="line"/>
+  <rect x="1363" y="350" width="178" height="62" rx="9" class="softgold"/>
+  <text x="1417" y="389" class="math">p̂ = σ(logit)</text>
+  <text x="1375" y="444" class="body" font-weight="700">Anomaly score</text>
+  <text x="1374" y="474" class="small">Probability in [0, 1]</text>
+  <text x="1374" y="514" class="small">Segment label:</text>
+  <text x="1374" y="540" class="small">y = 1 anomalous</text>
+  <text x="1374" y="566" class="small">y = 0 non-anomalous</text>
+  <text x="1374" y="600" class="small">Threshold used: 0.5</text>
+</svg>

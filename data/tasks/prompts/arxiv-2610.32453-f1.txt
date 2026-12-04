@@ -1,0 +1,75 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract AI agents can inspect code and run tests to support smart contract security. SlowMist reports about $38.6 billion in losses across the broader blockchain ecosystem. Existing evaluations can reward memorized or copied answers, including attack code recovered from public blockchain transactions. Reconstructing contracts and validating tasks also require costly manual effort. To address these issues, we propose ConstraintDial , a framework for lifelong construction of smart contract security tasks via protocol mutation. It automates local contract reconstruction and uses attack execution to select changes to the required calls or inputs. Execution checks guide revisions that make the original attack fail while preserving exploitability, the security objective, and normal functionality. New incidents and audit findings enter the same procedure. With ConstraintDial , we construct 3,045 task inputs from 203 public cases, covering detect, exploit, and patch. Compared with reconstruction alone, protocol mutation reduces success with supplied public answers by 10.9 percentage points on average across detect, exploit, and patch. The fraction of tasks solved by copying online answers falls by 9.3 points. 1 1 1 The dataset and construction code are released at https://huggingface.co/datasets/Ziffer/constraintdial and https://github.com/sfofgalaxy/ConstraintDial .
+
+## Caption of the target figure
+
+Figure 1 : Overview of ConstraintDial . Protocol reconstruction, mutation, and execution checks support lifelong construction of detect, exploit, and patch tasks.
+
+## S4: 3.1 Task Settings
+
+A case is a public incident or audit finding. A task family contains the protocol versions constructed from one case. For each version, P denotes the contracts and their initial state, including account permissions and asset balances. These contracts contain the case’s target vulnerability. Q is the corresponding protocol with that vulnerability repaired, using the same public interfaces, permissions, and initial asset balances. We count the pair (P,Q) as one protocol version.
+
+Each version defines three tasks on P . Detect identifies the vulnerable code and explains the root cause and impact. Exploit constructs an attack a , consisting of one or more on-chain transactions, that achieves the case’s fixed security objective. This objective defines the required impact, such as transferring assets above a specified amount without authorization. The check J encodes this fixed objective, and J(P,a)=1 means that executing a on P achieves it. Patch modifies the contracts in P to fix the target vulnerability while preserving normal functionality. All legitimate operations that use the affected function must retain their original specified outcomes, including calls through other functions or contracts.
+
+## S5: 3.2 Automated Task Construction
+
+ConstraintDial constructs smart contract security tasks through protocol mutation. The construction must address 3 key challenges: (1) identify which conditions the reference attack depends on , (2) change those conditions while keeping the same vulnerability exploitable , and (3) produce consistent detect, exploit, and patch tasks . As shown in Figure 1 , the procedure first reconstructs the vulnerable protocol P and repaired protocol Q from a public case. To identify attack requirements, it executes a reference attack and traces the states, inputs, and earlier calls needed to reach the vulnerability. To preserve the vulnerability, it changes the same requirement in P and Q , then checks that an adapted attack succeeds on P and fails on Q , while normal operations still work. To construct the 3 tasks consistently, it uses the same protocol version and prepares separate reference answers and checks for detect, exploit, and patch.
+
+Section 3.2 summarizes this automated task construction process. It adds detect, exploit, and patch tasks from public cases \mathcal{C} to the task collection \mathcal{D} . Failed checks guide revisions to the contracts and reference answers. The budget B limits mutation proposals per case, and K limits revisions of the base pair and each proposal. Only tasks that pass the protocol and task checks enter \mathcal{D} . The following subsections explain each step of the algorithm.
+
+R0.42 Lifelong construction with paired protocol checks
+
+## S6: 3.2.1 Reconstructing vulnerable and repaired protocols
+
+Given public case sources such as DeFiHackLabs ( SunWeb3Sec, ) , ConstraintDial collects incident reports, attack reproductions, and audit findings. Each record retains the source, disclosure date, vulnerable operation, affected accounts, and execution evidence. Reports about the same case share one record, and audit findings remain distinct from incidents with observed losses. ReconstructPair uses this record to build the initial protocol pair (P_{0},Q_{0}) before mutation and a reference attack a_{0} , allowing at most K revisions. Both protocols share roles, assets, initialization, and interfaces, while Q_{0} repairs the target vulnerability. Reconstruction replaces deployed identities and removes unrelated historical dependencies. Cases requiring unavailable services or additional attacker permissions are rejected.
+
+Before mutation, we fix the security objective, its check J , and normal operation tests H , where H(P)=1 means that all normal operation tests pass on P . The reference attack targets the reconstructed protocol, whereas the historical attack was executed in the original incident. The base pair must satisfy:
+
+Initialization and normal operations must not satisfy the security objective. We also check that the local vulnerability and repair match the source evidence, since matching final balances alone cannot establish this correspondence. ValidBase accepts only records that pass these checks. The accepted base record r contains P_{0} , Q_{0} , a_{0} , J , H , and the links to the source evidence. For an existing family, we load and recheck its recorded base pair.
+
+## S8: 3.2.3 Building and validating tasks
+
+The original attack a_{\mathrm{orig}} fails on P at the changed condition.
+
+Undoing the mutation restores the original attack’s success. For combined mutations, this check undoes all selected changes.
+
+The repaired protocol checks whether the adapted attack still relies on the target vulnerability. Undoing the mutation checks whether the changed condition caused the original attack to fail. Base and equivalent control versions require the original attack to succeed on P and fail on Q , with normal operation tests passing on both. Original attack failure on P and rollback checks apply only to mutations that change required calls or inputs. These tests and the source evidence support the intended change, without proving that other vulnerabilities or attack paths are absent.
+
+## S46: C.4 Lifelong task construction
+
+More versions from existing cases. Across 61 cases and 12 proposals per case, 103 of 732 proposals are duplicates and 420 distinct versions pass protocol checks. Retaining at most five additional protocol versions per case yields 279 versions that pass checks for all three tasks, or 4.6 per case. The task checks accept 296 detect, 305 exploit, and 287 patch tasks, totaling 888 outside the main collection and evaluation sample. Table 14 shows complete additions as the proposal budget increases.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- A mutated version that fails any execution check goes back to mutation for revision; only versions that pass every check are accepted into the benchmark.
+- Construction is lifelong: new cases start new task families through reconstruction, while existing cases return to produce more protocol versions.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="662" viewBox="0 0 1600 662">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 662 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

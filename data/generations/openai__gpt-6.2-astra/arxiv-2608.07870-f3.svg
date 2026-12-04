@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193446;font-size:18px}.title{font-size:36px;font-weight:bold}.section{font-size:22px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1px;fill:#466471}.sm{font-size:16px}.mid{text-anchor:middle}.box{fill:#fff;stroke:#76909c;stroke-width:1.5}.norm{fill:#daf1ec;stroke:#5b9e91;stroke-width:1.5}.res{fill:#eeeafa;stroke:#9380b5;stroke-width:1.5}.line,.skip{fill:none;stroke:#405a68;stroke-width:2;marker-end:url(#arrow)}.skip{stroke-dasharray:6 4}.panel{fill:#f7fafb;stroke:#cbd8dd;stroke-width:1.5}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#405a68"/></marker>
+</defs>
+<rect width="1600" height="901" fill="white"/>
+<text x="34" y="51" class="title">V-Simba architecture</text>
+<text x="1565" y="47" text-anchor="end">Visual actor–critic with a shared image encoder</text>
+
+<rect x="30" y="74" width="1540" height="183" rx="13" class="panel"/>
+<text x="50" y="109" class="section">01  Image preprocessing</text>
+<text x="850" y="109" class="section">02  Encoder</text>
+<g class="mid">
+<rect x="50" y="142" width="154" height="69" rx="7" class="box"/>
+<text x="127" y="171">3 RGB frames</text><text x="127" y="196" class="sm">84 × 84 × 9</text>
+<rect x="230" y="142" width="103" height="69" rx="7" class="norm"/><text x="281" y="182">LayerNorm</text>
+<rect x="359" y="142" width="116" height="69" rx="7" class="box"/><text x="417" y="171">3 × 3 conv</text><text x="417" y="196" class="sm">stride 2</text>
+<rect x="501" y="142" width="103" height="69" rx="7" class="norm"/><text x="552" y="182">LayerNorm</text>
+<rect x="630" y="142" width="153" height="69" rx="7" class="box"/><text x="706" y="171">2 × 2 max-pool</text><text x="706" y="196" class="sm">stride 2</text>
+<rect x="858" y="142" width="114" height="69" rx="7" class="res"/><text x="915" y="182">Block 1</text>
+<rect x="1052" y="142" width="114" height="69" rx="7" class="res"/><text x="1109" y="182">Block 2</text>
+<rect x="1246" y="142" width="112" height="69" rx="7" class="box"/><text x="1302" y="182">Flatten</text>
+<rect x="1395" y="142" width="151" height="69" rx="7" class="box"/><text x="1470" y="171">Image latent z</text><text x="1470" y="196" class="sm">800 features</text>
+<text x="818" y="237" class="sm">f<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> : 21 × 21 × 32</tspan></text>
+<text x="1010" y="237" class="sm">f<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> : 10 × 10 × 32</tspan></text>
+<text x="1206" y="237" class="sm">f<tspan dy="4" font-size="12">2</tspan><tspan dy="-4"> : 5 × 5 × 32</tspan></text>
+</g>
+<path class="line" d="M204 177h25 M333 177h25 M475 177h25 M604 177h25 M783 177h74 M972 177h79 M1166 177h79 M1358 177h36"/>
+<rect x="30" y="271" width="1540" height="175" rx="13" fill="#faf8fd" stroke="#c9bfda"/>
+<text x="50" y="304" class="section">Inside each encoder block</text>
+<text x="605" y="310" class="tag">IDENTITY SKIP</text>
+<path class="skip" d="M101 377V324H1022V356"/>
+<g class="mid">
+<text x="68" y="383">Input</text>
+<rect x="144" y="348" width="155" height="60" rx="7" class="box"/><text x="221" y="373">3 × 3 conv</text><text x="221" y="396" class="sm">spatial mixing</text>
+<rect x="340" y="348" width="124" height="60" rx="7" class="norm"/><text x="402" y="384">LayerNorm</text>
+<rect x="507" y="348" width="201" height="60" rx="7" class="box"/><text x="607" y="373">1 × 1 conv</text><text x="607" y="396" class="sm">4× channel expansion</text>
+<rect x="750" y="348" width="201" height="60" rx="7" class="box"/><text x="850" y="373">1 × 1 conv</text><text x="850" y="396" class="sm">channel projection</text>
+<text x="729" y="433" class="sm">Pointwise refinement with nonlinearities</text>
+<circle cx="1022" cy="378" r="20" class="res"/><text x="1022" y="385" font-size="22">+</text>
+<rect x="1089" y="348" width="172" height="60" rx="7" class="box"/><text x="1175" y="373">2 × 2 max-pool</text><text x="1175" y="396" class="sm">stride 2</text>
+<rect x="1304" y="348" width="138" height="60" rx="7" class="norm"/><text x="1373" y="384">LayerNorm</text><text x="1513" y="384">Output</text>
+</g>
+<path class="line" d="M93 378h50 M299 378h40 M464 378h42 M708 378h41 M951 378h50 M1042 378h46 M1261 378h42 M1442 378h36"/>
+
+<rect x="30" y="461" width="1540" height="347" rx="13" class="panel"/>
+<text x="50" y="496" class="section">03  Predictor</text>
+<text x="293" y="496" class="tag">HEAD INPUT</text><text x="573" y="496" class="tag">EMBEDDING</text><text x="812" y="496" class="tag">RESIDUAL NONLINEAR BLOCK</text><text x="1262" y="496" class="tag">READOUT</text>
+<g class="mid">
+<text x="89" y="566" class="section">Actor</text>
+<rect x="270" y="533" width="180" height="54" rx="7" class="box"/><text x="360" y="567">Image latent z</text>
+<rect x="508" y="533" width="229" height="54" rx="7" class="box"/><text x="622" y="556">Linear → LayerNorm</text><text x="622" y="578" class="sm">128 features</text>
+<rect x="800" y="538" width="302" height="45" rx="7" class="res"/><text x="951" y="567">LN → Linear → ReLU → Linear</text>
+<circle cx="1150" cy="560" r="17" class="res"/><text x="1150" y="567">+</text>
+<rect x="1203" y="533" width="332" height="54" rx="7" class="box"/><text x="1369" y="567">LayerNorm → Linear → tanh</text>
+<text x="1369" y="614" class="tag">POLICY OUTPUT</text>
+<text x="91" y="685" class="section">Critic</text>
+<rect x="151" y="650" width="130" height="48" rx="7" class="box"/><text x="216" y="681">Image latent z</text>
+<rect x="319" y="650" width="139" height="48" rx="7" class="box"/><text x="388" y="681">Concatenate</text>
+<rect x="508" y="647" width="229" height="54" rx="7" class="box"/><text x="622" y="670">Linear → LayerNorm</text><text x="622" y="692" class="sm">512 features</text>
+<rect x="800" y="652" width="302" height="45" rx="7" class="res"/><text x="951" y="681">LN → Linear → ReLU → Linear</text>
+<circle cx="1150" cy="674" r="17" class="res"/><text x="1150" y="681">+</text>
+<text x="981" y="730" class="sm">Apply residual block twice</text>
+<rect x="1203" y="647" width="332" height="54" rx="7" class="box"/><text x="1369" y="681">LayerNorm → Linear</text>
+<text x="1369" y="731" class="tag">Q-VALUE DISTRIBUTION</text>
+<text x="87" y="768">Action</text>
+<rect x="145" y="738" width="129" height="48" rx="7" class="norm"/><text x="209" y="768">ℓ<tspan dy="4" font-size="12">2</tspan><tspan dy="-4"> normalize</tspan></text>
+<rect x="303" y="738" width="94" height="48" rx="7" class="box"/><text x="350" y="768">Linear</text>
+<rect x="429" y="738" width="123" height="48" rx="7" class="norm"/><text x="490" y="768">LayerNorm</text>
+</g>
+<path class="line" d="M450 560h57 M737 560h62 M1102 560h30 M1167 560h35 M281 674h37 M458 674h49 M737 674h62 M1102 674h30 M1167 674h35 M118 762h26 M274 762h28 M397 762h31"/>
+<path class="line" d="M490 738v-19H388v-20"/>
+<path class="skip" d="M767 560v-43h383v25 M767 674v-43h383v25"/>
+<rect x="30" y="825" width="1540" height="57" rx="9" fill="#eaf2f3"/>
+<text x="50" y="860" class="tag">TRAINING STABILITY</text>
+<text x="255" y="860">Input shift-and-norm</text><text x="485" y="860">•</text><text x="518" y="860">ℓ<tspan dy="4" font-size="12">2</tspan><tspan dy="-4"> weight regularization</tspan></text><text x="753" y="860">•</text><text x="787" y="860">Distributional critic with KL loss</text><text x="1088" y="860">•</text><text x="1120" y="860">Reward scaling by return standard deviation</text>
+</svg>

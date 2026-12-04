@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="584" viewBox="0 0 1600 584">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#3b5264"/></marker>
+<style>
+text{font:16px sans-serif;fill:#193347}.title{font-size:29px;font-weight:bold}.head{font-size:20px;font-weight:bold}.bold{font-weight:bold}.math{font:19px serif}.tag{font-weight:bold;fill:#167464}.line{fill:none;stroke:#3b5264;stroke-width:2;marker-end:url(#arrow)}.train{fill:none;stroke:#89642a;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrow)}.box{fill:white;stroke:#a5bac5;stroke-width:1.4}.learn{fill:#e4f4ef;stroke:#58a894;stroke-width:1.5}.freeze{fill:#edf2fa;stroke:#8ba4c2;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="584" fill="white"/>
+<text x="24" y="37" class="title">Point-and-Play</text><text x="248" y="35" class="head">Cue-conditioned timbre extraction and playable note synthesis</text>
+<rect x="22" y="58" width="890" height="306" rx="14" fill="#f4f9f8" stroke="#b8d4ce"/>
+<rect x="928" y="58" width="650" height="306" rx="14" fill="#f5f7fb" stroke="#c2ccdc"/>
+<text x="40" y="87" class="head">01   Extract the selected instrument</text>
+<text x="946" y="87" class="head">02   Synthesize a new note</text>
+<rect x="38" y="112" width="179" height="88" rx="8" class="box"/>
+<text x="50" y="142" class="bold">Polyphonic mixture</text><text x="50" y="174" class="math">x<tspan dy="5" font-size="13">mix</tspan></text>
+<path class="line" d="M217 155H239"/>
+<rect x="241" y="112" width="212" height="88" rx="8" class="learn"/>
+<text x="254" y="138" class="bold">CLAP audio encoder</text><text x="254" y="163">HTSAT-base + LoRA</text><text x="254" y="186">rank 8, α = 16</text>
+<rect x="38" y="245" width="179" height="91" rx="8" class="box"/>
+<text x="50" y="269" class="bold">Source cue</text><text x="50" y="294">Audio reference or</text><text x="50" y="317">text (e.g., “guitar”)</text>
+<path class="line" d="M217 290H239"/>
+<rect x="241" y="245" width="212" height="91" rx="8" class="freeze"/>
+<text x="254" y="271" class="bold">Frozen CLAP</text><text x="254" y="296">Audio / text encoder</text><text x="254" y="319">Shared embedding space</text>
+<path class="line" d="M453 155H529"/><text x="473" y="145" class="math">H</text>
+<path class="line" d="M453 290H529"/><text x="474" y="280" class="math">q</text>
+<rect x="532" y="106" width="360" height="234" rx="9" class="learn"/>
+<text x="546" y="132" class="head">Cue-Gated Statistics Pooling</text>
+<text x="546" y="161" class="bold">1   Gate each mixture token independently</text>
+<text x="568" y="184" class="math">W<tspan dy="4" font-size="12">h</tspan><tspan dy="-4">h</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">,  W</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-4">q  →  sigmoid gate a</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> ∈ [0, 1]</tspan></text>
+<text x="546" y="214" class="bold">2   Pool the token sequence H</text>
+<text x="568" y="237">Gate-weighted mean μ and std. dev. σ<tspan dy="4" font-size="11">h</tspan></text>
+<text x="546" y="267" class="bold">3   Fuse residual with the cue prior</text>
+<text x="568" y="291" class="math">z = norm(norm(q) + R<tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">([μ; σ</tspan><tspan dy="4" font-size="12">h</tspan><tspan dy="-4">]))</tspan></text>
+<text x="546" y="321">ℓ<tspan dy="4" font-size="11">2</tspan><tspan dy="-4"> norm; MLP final layer initialized to zero</tspan></text>
+<path class="line" d="M892 182H946"/>
+<rect x="949" y="140" width="224" height="84" rx="8" class="box"/>
+<text x="961" y="164" class="bold">Timbre code z · 512-D</text>
+<text x="961" y="190" class="math">c = W<tspan dy="4" font-size="12">z</tspan><tspan dy="-4">z + E</tspan><tspan dy="4" font-size="12">p</tspan><tspan dy="-4">(p) + E</tspan><tspan dy="4" font-size="12">v</tspan><tspan dy="-4">(v)</tspan></text>
+<text x="961" y="213">1,024-D condition</text>
+<text x="949" y="115">Pitch p + velocity v</text><path class="line" d="M1033 119V138"/>
+<path class="line" d="M1173 182H1196"/>
+<rect x="1199" y="140" width="174" height="84" rx="8" class="box"/>
+<text x="1211" y="165" class="bold">Flow-matching DiT</text><text x="1211" y="190">24 AdaLN blocks</text><text x="1211" y="213">16 heads</text>
+<text x="1200" y="115">Gaussian noise</text><path class="line" d="M1260 119V138"/>
+<path class="line" d="M1373 182H1397"/>
+<rect x="1400" y="140" width="161" height="84" rx="8" class="freeze"/>
+<text x="1411" y="166" class="bold">Frozen VAE</text><text x="1411" y="191">DiffRhythm</text><text x="1411" y="214">waveform decoder</text>
+<path class="line" d="M1481 224V248"/>
+<rect x="1199" y="251" width="362" height="84" rx="8" class="box"/>
+<text x="1212" y="277" class="bold">Select the synthesized note</text><text x="1212" y="302">Of 8 candidates, keep the frozen CLAP</text><text x="1212" y="324">embedding with highest cosine similarity to z.</text>
+<text x="948" y="266" class="tag">Inference</text><text x="948" y="291">Integrate from noise:</text><text x="948" y="314">50 Euler steps per latent.</text>
+<!-- Training supervision, separated from inference -->
+<rect x="22" y="387" width="1556" height="177" rx="13" fill="#fffbf2" stroke="#b89b62" stroke-dasharray="7 5"/>
+<text x="40" y="416" class="head">Training only</text><text x="181" y="416">The isolated target supplies supervision; it is not an inference input.</text>
+<rect x="40" y="437" width="155" height="74" rx="7" class="box"/><text x="52" y="467" class="bold">Isolated source</text><text x="52" y="492" class="math">s</text>
+<path class="train" d="M195 474H216"/>
+<rect x="219" y="437" width="192" height="74" rx="7" class="freeze"/><text x="231" y="464" class="bold">Frozen CLAP audio</text><text x="231" y="491" class="math">Teacher  t = C<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">(s)</tspan></text>
+<path class="train" d="M411 474H435"/>
+<text x="444" y="453" class="bold">Cue alignment &amp; selectivity</text>
+<text x="444" y="479">Align audio- and text-cued z with t (InfoNCE).</text>
+<text x="444" y="504">Push mismatched audio-cued code away from t.</text>
+<text x="40" y="542">Audio cue: different instrument, same category. Only LoRA (qkv, fc1, fc2) and CGSP are updated.</text>
+<path d="M820 435V518M1100 432V546" stroke="#d2bd97"/>
+<text x="839" y="453" class="bold">Mixture invariance</text><text x="839" y="479">Align global codes g<tspan dy="-5" font-size="11">A</tspan><tspan dy="5"> and g</tspan><tspan dy="-5" font-size="11">B</tspan></text><text x="839" y="502">from paired mixture views</text><text x="839" y="525">with the same instruments.</text>
+<text x="1119" y="453" class="bold">Separate synthesizer training · extractor frozen</text>
+<text x="1119" y="479" class="math">y<tspan dy="4" font-size="12">u</tspan><tspan dy="-4"> = (1 − u)ε + uy,    u ∼ U[0, 1]</tspan></text>
+<text x="1119" y="506">Given intermediate latent, time and condition,</text>
+<text x="1119" y="530">train the DiT to predict path velocity y − ε.</text>
+</svg>

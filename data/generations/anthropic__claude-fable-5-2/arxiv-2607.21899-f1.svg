@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="622" viewBox="0 0 1600 622">
+<defs>
+<marker id="mk" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#374151"/></marker>
+<marker id="mo" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c2410c"/></marker>
+<marker id="mb" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+<marker id="mg" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#15803d"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111827}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.o{fill:#c2410c}.bl{fill:#1d4ed8}.g{fill:#15803d}
+.lk{stroke:#374151;stroke-width:2;fill:none}
+.lo{stroke:#c2410c;stroke-width:2.5;fill:none}
+.lb{stroke:#1d4ed8;stroke-width:2.5;fill:none}
+.lg{stroke:#15803d;stroke-width:2.5;fill:none}
+</style>
+</defs>
+<rect width="1600" height="622" fill="#ffffff"/>
+<text x="800" y="30" class="b c" style="font-size:20px">CODA architecture overview</text>
+
+<!-- audio stream -->
+<rect x="20" y="60" width="260" height="110" rx="8" fill="#fff4e6" stroke="#9a3412" stroke-width="2"/>
+<text x="150" y="84" class="b c">Streaming audio</text>
+<text x="150" y="108" class="c">22,050 Hz, STFT 2048, hop 1102</text>
+<text x="150" y="130" class="c">78-bin log-filterbank</text>
+<text x="150" y="152" class="c">60 Hz–6 kHz, ≈20 frames/s</text>
+<path d="M280 115 H318" class="lk" marker-end="url(#mk)"/>
+<rect x="320" y="60" width="260" height="110" rx="8" fill="#fff4e6" stroke="#9a3412" stroke-width="2"/>
+<text x="450" y="84" class="b c">Causal Mamba audio encoder</text>
+<text x="450" y="108" class="c">2 layers, hidden dim 64</text>
+<text x="450" y="130" class="c">state dim 16, conv width 4</text>
+<text x="450" y="152" class="c">expansion factor 2</text>
+
+<!-- H_t bus -->
+<text x="600" y="68" class="o"><tspan class="b">H<tspan dy="4" font-size="12">t</tspan></tspan><tspan dy="-4"> — recent audio buffer: sliding window of the last L = 64 per-frame outputs</tspan></text>
+<text x="600" y="90" class="o">key / value source for cross-attention with candidate visual regions</text>
+<path d="M580 100 H1160 V183 a7 7 0 0 1 0 14 V223" class="lo" marker-end="url(#mo)"/>
+<path d="M900 100 V183 a7 7 0 0 1 0 14 V223" class="lo" marker-end="url(#mo)"/>
+<circle cx="900" cy="100" r="4.5" fill="#c2410c"/>
+<text x="908" y="150" class="b o">H<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1168" y="150" class="b o">H<tspan dy="4" font-size="12">t</tspan></text>
+
+<!-- z_t bus -->
+<path d="M450 170 V468" class="lb" marker-end="url(#mb)"/>
+<path d="M450 190 H1465 V223" class="lb" marker-end="url(#mb)"/>
+<path d="M990 190 V223" class="lb" marker-end="url(#mb)"/>
+<path d="M1250 190 V223" class="lb" marker-end="url(#mb)"/>
+<circle cx="450" cy="190" r="4.5" fill="#1d4ed8"/>
+<circle cx="990" cy="190" r="4.5" fill="#1d4ed8"/>
+<circle cx="1250" cy="190" r="4.5" fill="#1d4ed8"/>
+<text x="465" y="211" class="bl"><tspan class="b">z<tspan dy="4" font-size="12">t</tspan></tspan><tspan dy="-4"> — global audio vector (128-d, full audio history)</tspan></text>
+<text x="998" y="213" class="b bl">z<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1258" y="213" class="b bl">z<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1473" y="213" class="b bl">z<tspan dy="4" font-size="12">t</tspan></text>
+<text x="462" y="335" class="bl"><tspan class="b">z<tspan dy="4" font-size="12">t</tspan></tspan><tspan dy="-4"> → FiLM conditioning</tspan></text>
+
+<!-- legend -->
+<rect x="20" y="222" width="260" height="190" rx="6" fill="#fafafa" stroke="#9ca3af" stroke-width="1"/>
+<text x="35" y="247" class="b">Legend</text>
+<path d="M35 270 H75" class="lo"/><text x="85" y="275">H<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> recent audio buffer</tspan></text>
+<path d="M35 298 H75" class="lb"/><text x="85" y="303">z<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> global audio vector</tspan></text>
+<path d="M35 326 H75" class="lg"/><text x="85" y="331">F visual feature map</text>
+<path d="M35 354 H75" class="lk"/><text x="85" y="359">data / predictions</text>
+<path d="M35 384 H48 a7 7 0 0 1 14 0 H75" class="lk"/><text x="85" y="389">arc: lines not joined</text>
+
+<!-- visual stream -->
+<rect x="20" y="470" width="260" height="110" rx="8" fill="#e8f5e9" stroke="#166534" stroke-width="2"/>
+<text x="150" y="500" class="b c">Score page image</text>
+<text x="150" y="528" class="c">converted to grayscale,</text>
+<text x="150" y="552" class="c">scaled to width 416 px</text>
+<path d="M280 525 H318" class="lk" marker-end="url(#mk)"/>
+<rect x="320" y="470" width="260" height="110" rx="8" fill="#e8f5e9" stroke="#166534" stroke-width="2"/>
+<text x="450" y="500" class="b c">Shared CNN visual backbone</text>
+<text x="450" y="528" class="c">FiLM-conditioned by z<tspan dy="4" font-size="12">t</tspan></text>
+<text x="450" y="552" class="c">at deeper stages</text>
+<path d="M580 525 H618" class="lk" marker-end="url(#mk)"/>
+<rect x="620" y="470" width="160" height="110" rx="8" fill="#e8f5e9" stroke="#166534" stroke-width="2"/>
+<text x="700" y="500" class="b c">FPN</text>
+<text x="700" y="528" class="c">Feature Pyramid</text>
+<text x="700" y="552" class="c">Network</text>
+
+<!-- F bus -->
+<path d="M780 525 H805 V400 H1410 V357" class="lg" marker-end="url(#mg)"/>
+<path d="M885 400 V357" class="lg" marker-end="url(#mg)"/>
+<path d="M1145 400 V357" class="lg" marker-end="url(#mg)"/>
+<circle cx="885" cy="400" r="4.5" fill="#15803d"/>
+<circle cx="1145" cy="400" r="4.5" fill="#15803d"/>
+<text x="795" y="405" text-anchor="end" class="b g">feature map F</text>
+<text x="795" y="427" text-anchor="end" class="g">stride 8 (1/8 resolution)</text>
+<text x="795" y="449" text-anchor="end" class="g">shared by all 3 stages</text>
+<text x="893" y="384" class="b g">F</text>
+<text x="1153" y="384" class="b g">F</text>
+<text x="1418" y="384" class="b g">F</text>
+
+<!-- stages -->
+<rect x="830" y="225" width="230" height="130" rx="8" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+<text x="945" y="250" class="b c">Stage 1: System selection</text>
+<text x="945" y="278" class="c">selects the active system</text>
+<text x="945" y="302" class="c">cross-attention, 4 heads,</text>
+<text x="945" y="326" class="c">over audio buffer H<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M1060 290 H1088" class="lk" marker-end="url(#mk)"/>
+<rect x="1090" y="225" width="230" height="130" rx="8" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+<text x="1205" y="250" class="b c">Stage 2: Bar selection</text>
+<text x="1205" y="278" class="c">active bar within system</text>
+<text x="1205" y="302" class="c">cross-attention, 4 heads,</text>
+<text x="1205" y="326" class="c">over audio buffer H<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M1320 290 H1348" class="lk" marker-end="url(#mk)"/>
+<rect x="1350" y="225" width="230" height="130" rx="8" fill="#eef2ff" stroke="#3730a3" stroke-width="2"/>
+<text x="1465" y="250" class="b c">Stage 3: Note localization</text>
+<text x="1465" y="278" class="c">active note within bar</text>
+<text x="1465" y="302" class="c">conditioned on z<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> only</tspan></text>
+<text x="1465" y="326" class="c">(no audio buffer)</text>
+
+<!-- outputs -->
+<path d="M1000 355 V393 a7 7 0 0 1 0 14 V448" class="lk" marker-end="url(#mk)"/>
+<text x="1010" y="434">system scores</text>
+<path d="M1260 355 V393 a7 7 0 0 1 0 14 V448" class="lk" marker-end="url(#mk)"/>
+<text x="1270" y="434">bar scores</text>
+<path d="M1500 355 V448" class="lk" marker-end="url(#mk)"/>
+<text x="1490" y="434" text-anchor="end">note coordinates</text>
+
+<rect x="830" y="450" width="460" height="130" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<text x="1060" y="478" class="b c">Beam search over time</text>
+<text x="1060" y="505" class="c">ranks system and bar scores jointly</text>
+<text x="1060" y="530" class="c">with learned temporal priors</text>
+<text x="1060" y="555" class="c">keeps k = 3 systems, m = 3 bars per frame</text>
+<path d="M1290 515 H1398" class="lk" marker-end="url(#mk)"/>
+<text x="1344" y="505" class="c">winning bar</text>
+<rect x="1400" y="450" width="180" height="130" rx="8" fill="#fef9c3" stroke="#854d0e" stroke-width="2"/>
+<text x="1490" y="490" class="b c">Predicted position</text>
+<text x="1490" y="520" class="c">note coordinates</text>
+<text x="1490" y="544" class="c">of the winning bar</text>
+</svg>

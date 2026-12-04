@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="997" viewBox="0 0 1600 997">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#334155"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2563eb"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#15803d"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172033}
+    .title{font-size:27px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .mono{font-family:monospace;font-size:16px}
+    .box{stroke-width:2;rx:14}
+    .line{fill:none;stroke:#334155;stroke-width:2.5;marker-end:url(#arrow)}
+  </style>
+</defs>
+<rect width="1600" height="997" fill="#fff"/>
+<text x="800" y="43" text-anchor="middle" class="title">HeRZ system architecture</text>
+<text x="800" y="71" text-anchor="middle" class="label">Decider proof generation at the secure edge; only verification and state settlement execute on-chain</text>
+
+<!-- Level 0 -->
+<rect x="35" y="106" width="1530" height="194" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="58" y="137" class="head">Level 0 · Event authentication — Sensor / secure element</text>
+<text x="58" y="164" class="small">Several edge devices produce atomic event instances</text>
+
+<g>
+  <rect x="68" y="184" width="210" height="85" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <text x="173" y="211" text-anchor="middle" class="label">Sensor / device 1</text>
+  <text x="173" y="239" text-anchor="middle" class="small">raw signal → Eₜ</text>
+  <rect x="315" y="184" width="210" height="85" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <text x="420" y="211" text-anchor="middle" class="label">Sensor / device 2</text>
+  <text x="420" y="239" text-anchor="middle" class="small">raw signal → Eₜ</text>
+  <rect x="562" y="184" width="210" height="85" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+  <text x="667" y="211" text-anchor="middle" class="label">Sensor / device …</text>
+  <text x="667" y="239" text-anchor="middle" class="small">raw signal → Eₜ</text>
+  <path d="M278 227 H315 M525 227 H562" class="line"/>
+</g>
+<rect x="825" y="177" width="700" height="104" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+<text x="1175" y="202" text-anchor="middle" class="head">Secure element: event-context authentication</text>
+<text x="1175" y="229" text-anchor="middle" class="mono">pₖᵈᵉᵛ = Hₚ(sₖᵈᵉᵛ)</text>
+<text x="1175" y="254" text-anchor="middle" class="mono">σ̂ₜ = Hₚ(dₐᵤₜₕ, sₖᵈᵉᵛ, pₖᵈᵉᵛ, qₜ₊₁, Δₜ, Vₜ, ηₜ, τₜ, rₜ)</text>
+<text x="1175" y="276" text-anchor="middle" class="small">digitized, tagged, encrypted event Eₜ</text>
+<path d="M772 227 H825" class="line"/>
+
+<!-- Level 1 boundary -->
+<rect x="35" y="320" width="1015" height="470" rx="18" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+<text x="58" y="353" class="head">Level 1 · Secure edge prover — per-asset gateway</text>
+<text x="58" y="379" class="small">Protected proving boundary · only folded/public state is released outside</text>
+<path d="M1175 281 V337 H916 V406" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blueArrow)"/>
+
+<!-- aggregator -->
+<rect x="65" y="408" width="240" height="100" rx="14" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+<text x="185" y="438" text-anchor="middle" class="head">Edge aggregator</text>
+<text x="185" y="466" text-anchor="middle" class="small">gathers many atomic</text>
+<text x="185" y="489" text-anchor="middle" class="small">instances for folding</text>
+<path d="M916 406 H305" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blueArrow)"/>
+<text x="580" y="398" class="small" fill="#1d4ed8">authenticated Eₜ</text>
+
+<!-- circuit -->
+<rect x="350" y="408" width="310" height="180" rx="14" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+<text x="505" y="438" text-anchor="middle" class="head">Step circuit Cₛₜₑₚ</text>
+<rect x="383" y="456" width="244" height="48" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.7"/>
+<text x="505" y="486" text-anchor="middle" class="label">Poseidon hashing</text>
+<rect x="383" y="520" width="244" height="48" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.7"/>
+<text x="505" y="550" text-anchor="middle" class="label">tag validation: σ̂ₜ = σₜ</text>
+<path d="M505 504 V520" class="line"/>
+<path d="M627 545 C685 545 685 472 627 472" fill="none" stroke="#0891b2" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="654" y="511" class="small">loop</text>
+<text x="505" y="579" text-anchor="middle" class="small">shared event fields feed guards, update, history</text>
+<path d="M305 458 H350" class="line"/>
+
+<!-- instance and folding -->
+<rect x="700" y="408" width="300" height="180" rx="14" fill="#fff" stroke="#16a34a" stroke-width="2"/>
+<text x="850" y="438" text-anchor="middle" class="head">Step evaluation</text>
+<text x="850" y="468" text-anchor="middle" class="small">physical guards + deterministic update</text>
+<text x="850" y="497" text-anchor="middle" class="mono">Iₜ = (uₜ, wₜ)</text>
+<text x="850" y="523" text-anchor="middle" class="small">constraint witness ωₜ</text>
+<text x="850" y="553" text-anchor="middle" class="small">satisfiable step instance</text>
+<path d="M660 492 H700" class="line"/>
+<path d="M850 588 V623" class="line"/>
+
+<rect x="535" y="623" width="465" height="140" rx="16" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
+<text x="767" y="654" text-anchor="middle" class="head">Continuous instance folding · Nova / Sonobe</text>
+<text x="767" y="683" text-anchor="middle" class="mono">(Uₜ, Wₜ) = Foldρₜ((Uₜ₋₁, Wₜ₋₁), Iₜ)</text>
+<text x="767" y="710" text-anchor="middle" class="small">running accumulator + incoming instance</text>
+<text x="767" y="739" text-anchor="middle" class="small">fixed-width incremental proof state</text>
+<path d="M850 588 V623" class="line"/>
+<path d="M535 692 H470 V458 H350" fill="none" stroke="#15803d" stroke-width="2.3" marker-end="url(#greenArrow)"/>
+<text x="378" y="672" class="small">next step</text>
+
+<!-- curves -->
+<rect x="65" y="623" width="205" height="140" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="167" y="653" text-anchor="middle" class="head">Primary curve</text>
+<text x="167" y="683" text-anchor="middle" class="label">BN254 G₁</text>
+<text x="167" y="710" text-anchor="middle" class="small">native field Fₚ</text>
+<text x="167" y="738" text-anchor="middle" class="small">step circuit Cₛₜₑₚ</text>
+<rect x="300" y="623" width="205" height="140" rx="14" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+<text x="402" y="653" text-anchor="middle" class="head">Secondary curve</text>
+<text x="402" y="683" text-anchor="middle" class="label">Grumpkin</text>
+<text x="402" y="710" text-anchor="middle" class="small">base field = BN254</text>
+<text x="402" y="738" text-anchor="middle" class="small">CycleFold checks</text>
+<path d="M535 647 H505" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="520" y="615" text-anchor="middle" class="small">non-native scalar multiplications</text>
+<path d="M402 623 V600 H535 V648" fill="none" stroke="#7c3aed" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="435" y="598" class="small">result returns to fold</text>
+
+<!-- edge to chain -->
+<path d="M1000 692 H1090" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="1043" y="677" text-anchor="middle" class="small">folded state</text>
+
+<rect x="1085" y="320" width="480" height="470" rx="18" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+<text x="1110" y="353" class="head">Level 2 · Edge / chain</text>
+<rect x="1112" y="383" width="426" height="252" rx="14" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="1325" y="414" text-anchor="middle" class="head">Off-chain Decider · secure edge</text>
+<text x="1325" y="445" text-anchor="middle" class="small">boundary-to-boundary proof generation</text>
+<rect x="1140" y="465" width="370" height="57" rx="10" fill="#fff" stroke="#fb923c" stroke-width="1.7"/>
+<text x="1325" y="489" text-anchor="middle" class="label">KZG commitments and openings</text>
+<text x="1325" y="512" text-anchor="middle" class="small">πWᴷᶻᴳ, vW · πEᴷᶻᴳ, vE · T̄, ρ, χW, χE</text>
+<path d="M1325 522 V537" class="line"/>
+<rect x="1140" y="537" width="370" height="57" rx="10" fill="#fff" stroke="#fb923c" stroke-width="1.7"/>
+<text x="1325" y="561" text-anchor="middle" class="label">Groth16 Decider circuit Cdec</text>
+<text x="1325" y="584" text-anchor="middle" class="small">Nova fold + CycleFold checks → πHeRZ</text>
+<text x="1325" y="619" text-anchor="middle" class="small">succinct proof; proving remains off-chain</text>
+<path d="M1090 692 H1080 V493 H1112" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+<!-- public boundary/state -->
+<rect x="1112" y="654" width="426" height="115" rx="12" fill="#fff" stroke="#c2410c" stroke-width="1.7"/>
+<text x="1325" y="680" text-anchor="middle" class="label">Proof attests interval boundaries and N</text>
+<text x="1325" y="707" text-anchor="middle" class="mono">z₀ = (acc₀, H₀, pkdev, q₀, τ̄₀)</text>
+<text x="1325" y="734" text-anchor="middle" class="mono">zN = (accN, HN, pkdev, q₀+N, τ̄N)</text>
+<text x="1325" y="759" text-anchor="middle" class="small">device identity remains unchanged</text>
+<path d="M1325 635 V654" class="line"/>
+
+<!-- proof to chain -->
+<path d="M1325 769 V816" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#blueArrow)"/>
+<text x="1360" y="800" class="small" fill="#1d4ed8">final proof only</text>
+
+<!-- chain area -->
+<rect x="35" y="817" width="1530" height="150" rx="18" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+<text x="58" y="850" class="head">Blockchain · verification and state settlement</text>
+<rect x="78" y="872" width="300" height="72" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="228" y="901" text-anchor="middle" class="head">Smart contract</text>
+<text x="228" y="929" text-anchor="middle" class="small">verify final proof</text>
+<path d="M1325 816 V908 H378" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#blueArrow)"/>
+<rect x="480" y="872" width="485" height="72" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="722" y="900" text-anchor="middle" class="label">State-advancing invocation</text>
+<text x="722" y="928" text-anchor="middle" class="small">atomically replace canonical five-field state</text>
+<rect x="1028" y="872" width="485" height="72" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="1270" y="900" text-anchor="middle" class="label">Read-only audit invocation</text>
+<text x="1270" y="928" text-anchor="middle" class="small">validate interval between anchored checkpoints</text>
+<path d="M378 908 H480 M378 908 H1028" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+<g fill="#e2e8f0" stroke="#475569" stroke-width="2">
+  <rect x="78" y="951" width="130" height="1" rx="3"/>
+  <rect x="112" y="951" width="1" height="1"/>
+</g>
+<text x="58" y="967" class="small">Chain of blocks · canonical state and historical checkpoints</text>
+</svg>

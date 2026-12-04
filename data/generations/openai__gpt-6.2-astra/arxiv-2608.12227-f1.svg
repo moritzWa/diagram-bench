@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#435c70"/></marker>
+ <style>
+ text{font-family:sans-serif;fill:#173448;font-size:17px}.title{font-size:31px;font-weight:bold}.head{font-size:20px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.note{fill:#435c70}.wire{fill:none;stroke:#435c70;stroke-width:2;marker-end:url(#arrow)}.stem{fill:#edf5fa;stroke:#8cabbf}.stage{fill:#e7f5f2;stroke:#79aaa1}.gate{fill:#f3eff9;stroke:#ad9bc3}.ff{fill:#fff4e4;stroke:#cbaa74}
+ </style>
+</defs>
+<rect width="1600" height="639" fill="white"/>
+<text x="30" y="43" class="title">SGNet <tspan fill="#78919e">/</tspan> Hyperspectral fish freshness classification</text>
+<text x="31" y="82" class="tag">INPUT &amp; EMBEDDING</text>
+<text x="684" y="82" class="tag">HIERARCHICAL ENCODER</text>
+<text x="1286" y="82" class="tag">CLASSIFICATION HEAD</text>
+<g stroke-width="1.5">
+<rect x="30" y="99" width="177" height="132" rx="9" class="stem"/>
+<rect x="231" y="99" width="218" height="132" rx="9" class="stem"/>
+<rect x="473" y="99" width="185" height="132" rx="9" class="stem"/>
+<rect x="684" y="99" width="171" height="132" rx="9" class="stage"/>
+<rect x="885" y="99" width="171" height="132" rx="9" class="stage"/>
+<rect x="1086" y="99" width="171" height="132" rx="9" class="stage"/>
+<rect x="1286" y="99" width="284" height="132" rx="9" fill="#f2f5f7" stroke="#95a7b3"/>
+</g>
+<g class="wire"><path d="M207 165h22"/><path d="M449 165h22"/><path d="M658 165h24"/><path d="M855 165h28"/><path d="M1056 165h28"/><path d="M1257 165h27"/></g>
+<g text-anchor="middle">
+<text x="118" y="131" class="head">Salmon HSI cube</text>
+<text x="118" y="159">X : C × H × W</text><text x="118" y="186">462 spectral bands</text><text x="118" y="212">Visible–near infrared</text>
+<text x="340" y="131" class="head">Spectral projection</text><text x="340" y="159">1 × 1 convolution</text><text x="340" y="185">Channel-wise layer norm</text><text x="340" y="212">64 × H × W</text>
+<text x="565" y="131" class="head">Patch embedding</text><text x="565" y="161">Strided convolution</text><text x="565" y="185">Stride 4</text><text x="565" y="212">64 × (H/4) × (W/4)</text>
+<text x="769" y="135" class="head">Stage 1</text><text x="769" y="170">SGNet block × 3</text><text x="769" y="204">64 × 56 × 56</text>
+<text x="970" y="135" class="head">Stage 2</text><text x="970" y="170">SGNet block × 3</text><text x="970" y="204">128 × 28 × 28</text>
+<text x="1171" y="135" class="head">Stage 3</text><text x="1171" y="170">SGNet block × 4</text><text x="1171" y="204">256 × 14 × 14</text>
+<text x="1428" y="129" class="head">Global average pooling</text><path d="M1428 136v15" class="wire"/><text x="1428" y="172">Fully connected layer</text><path d="M1428 179v14" class="wire"/><text x="1428" y="217" font-weight="bold">16 classes · one per storage day</text>
+</g>
+<path d="M870 179v66h201v-66" fill="none" stroke="#879da8" stroke-dasharray="4 4"/>
+<text x="970" y="269" text-anchor="middle" class="note">Between stages: layer-normalised strided convolution</text>
+<rect x="30" y="290" width="1540" height="255" rx="12" fill="#f9fbfc" stroke="#bdcbd2"/>
+<text x="51" y="322" class="tag">SHARED SGNET BLOCK</text><text x="285" y="322" class="note">Two independent mixing paths remain separate until attention gating.</text>
+<rect x="154" y="339" width="440" height="86" rx="8" class="stem"/>
+<rect x="154" y="441" width="440" height="86" rx="8" class="stage"/>
+<text x="171" y="364" class="head">1   Spectral mixing</text><text x="171" y="390">Grouped 1 × 1 convolution (8 groups) → GELU</text><text x="171" y="414">Two-layer MLP · expansion ×2</text>
+<text x="171" y="467" class="head">2   Spatial mixing</text><text x="171" y="493">7 × 7 depthwise convolution, per channel</text><text x="171" y="517">1 × 1 pointwise projection</text>
+<text x="49" y="419">Block input</text>
+<path d="M53 433h63v-51h36" class="wire"/><path d="M116 433v51h36" class="wire"/>
+<path d="M594 382h66" class="wire"/><path d="M594 484h66" class="wire"/>
+<rect x="662" y="339" width="535" height="188" rx="8" class="gate"/>
+<text x="682" y="368" class="head">3   Dual attention gating</text>
+<text x="682" y="399" font-weight="bold">Channel weights · squeeze-and-excitation</text>
+<text x="682" y="423">Global average pooling → bottleneck (r = 4, ReLU) → weights</text>
+<text x="682" y="455" font-weight="bold">Spatial weights · spatial gate</text>
+<text x="682" y="479">1 × 1 convolution: D channels → 1 spatial attention map</text>
+<text x="682" y="512">Gated features = features ⊙ channel weights ⊙ spatial weights</text>
+<path d="M1197 433h36" class="wire"/>
+<rect x="1235" y="339" width="313" height="188" rx="8" class="ff"/>
+<text x="1253" y="368" class="head">4   Feed-forward network</text>
+<text x="1253" y="402">1 × 1 convolution · expansion ×4</text>
+<text x="1253" y="432">GELU</text><text x="1253" y="462">1 × 1 convolution · project to D</text>
+<path d="M1253 480h272" stroke="#d8c7a8"/>
+<text x="1253" y="510">Residual output: Z + FFN(Z)</text>
+<path d="M30 567h1540" stroke="#b7c7cf"/>
+<text x="31" y="605" class="tag">PREDICTION ASSESSMENT</text>
+<text x="292" y="605">Accuracy · macro-F1 · QWK</text>
+<path d="M533 584v30m307-30v30m352-30v30" stroke="#c2cdd2"/>
+<text x="560" y="605">Ordinal error: MAE, RMSE (days)</text>
+<text x="870" y="605">Day-by-day MAE across storage</text>
+<text x="1222" y="605">Component ablation comparison</text>
+</svg>

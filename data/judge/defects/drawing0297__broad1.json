@@ -1,0 +1,780 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "(a) Overall framework",
+        "bbox": [
+          12,
+          15,
+          141,
+          36
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "Transmitter (identical world model, shared history)",
+        "bbox": [
+          19,
+          84,
+          260,
+          105
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "LiDAR X\n→ Encoder E",
+        "bbox": [
+          25,
+          125,
+          85,
+          167
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "Observed F\nH×W×D",
+        "bbox": [
+          119,
+          125,
+          172,
+          167
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "Score ‖F[p]−F̃[p]‖₂\nselect top S",
+        "bbox": [
+          212,
+          123,
+          294,
+          169
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "History H (4)\nreconstructed",
+        "bbox": [
+          25,
+          210,
+          86,
+          252
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "World model W\n→ prediction F̃",
+        "bbox": [
+          119,
+          210,
+          187,
+          255
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "RVQ encode S\n+ decode, update",
+        "bbox": [
+          212,
+          210,
+          291,
+          255
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "Feature update:",
+        "bbox": [
+          337,
+          81,
+          413,
+          100
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "F̂ = m ⊙ U + (1−m) ⊙ F̃",
+        "bbox": [
+          337,
+          106,
+          441,
+          130
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "Both ends get identical F̂; appended to history, oldest frame dropped.",
+        "bbox": [
+          337,
+          141,
+          510,
+          193
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "No update sent: F̂ = F̃.",
+        "bbox": [
+          337,
+          202,
+          438,
+          226
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "Init: all positions for 4 frames.",
+        "bbox": [
+          337,
+          239,
+          468,
+          260
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "Σ link budgets ≤ C",
+        "bbox": [
+          337,
+          273,
+          410,
+          294
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "message: positions + indices",
+        "bbox": [
+          262,
+          300,
+          391,
+          322
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Receiver",
+        "bbox": [
+          19,
+          327,
+          61,
+          346
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "History H (4)\nreconstructed",
+        "bbox": [
+          25,
+          368,
+          86,
+          411
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "World model W\n→ prediction F̃",
+        "bbox": [
+          125,
+          368,
+          194,
+          413
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "RVQ decode U,\nupdate F̂",
+        "bbox": [
+          219,
+          368,
+          290,
+          413
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "Own LiDAR → F_rx",
+        "bbox": [
+          25,
+          450,
+          113,
+          471
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "Fusion of F̂ with\nown local features",
+        "bbox": [
+          344,
+          373,
+          425,
+          419
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "Own observation used only at fusion",
+        "bbox": [
+          337,
+          436,
+          499,
+          459
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "Task head",
+        "bbox": [
+          494,
+          385,
+          540,
+          405
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "(b) World model W",
+        "bbox": [
+          662,
+          15,
+          774,
+          39
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "Aligned history F̂ (4 frames) + masks\n+ elapsed times → embedding",
+        "bbox": [
+          675,
+          80,
+          839,
+          128
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "Stage 1: 2 ST blocks, H×W → Z⁽¹⁾ (local SA)\nhalve resolution, keep 4 steps",
+        "bbox": [
+          675,
+          167,
+          871,
+          214
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "Stage 2: 2 ST blocks, H/2×W/2 → Z⁽²⁾ (local SA)",
+        "bbox": [
+          675,
+          252,
+          888,
+          275
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "Stage 3: 2 ST blocks, H/4×W/4 → Z⁽³⁾ (global SA)",
+        "bbox": [
+          675,
+          337,
+          894,
+          360
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "Decoder f_d: last step Z₄ of each scale, upsample + skips → ΔF\nF̃ = aligned F̂(t−1) + ΔF",
+        "bbox": [
+          675,
+          422,
+          957,
+          476
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "ST block: Z → PE (depthwise conv) → LN → SA → LN → causal TA (mask B) → LN → FFN → Z_out (residuals)",
+        "bbox": [
+          12,
+          527,
+          664,
+          553
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "Causal mask B: each step attends only to itself and earlier steps.",
+        "bbox": [
+          12,
+          565,
+          300,
+          587
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "(c) Four-stage RVQ message encoding",
+        "bbox": [
+          12,
+          611,
+          243,
+          639
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "r₀ = F_t[p]",
+        "bbox": [
+          25,
+          725,
+          69,
+          751
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "Stage 1, codebook C₁",
+        "bbox": [
+          150,
+          695,
+          247,
+          720
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "k₁ → r₁ = r₀ − c₁,k₁",
+        "bbox": [
+          150,
+          728,
+          227,
+          753
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "Stage 2, codebook C₂",
+        "bbox": [
+          306,
+          695,
+          403,
+          720
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "k₂ → r₂ = r₁ − c₂,k₂",
+        "bbox": [
+          306,
+          728,
+          384,
+          753
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "Stage 3, codebook C₃",
+        "bbox": [
+          462,
+          695,
+          559,
+          720
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "k₃ → r₃ = r₂ − c₃,k₃",
+        "bbox": [
+          462,
+          728,
+          540,
+          753
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "Stage 4, codebook C₄",
+        "bbox": [
+          619,
+          695,
+          716,
+          720
+        ]
+      },
+      {
+        "id": "L41",
+        "text": "k₄ → r₄ = r₃ − c₄,k₄",
+        "bbox": [
+          619,
+          728,
+          696,
+          753
+        ]
+      },
+      {
+        "id": "L42",
+        "text": "Send indices k₁..k₄ + position\ndecode: Σ c_ℓ,k_ℓ",
+        "bbox": [
+          775,
+          716,
+          903,
+          762
+        ]
+      },
+      {
+        "id": "L43",
+        "text": "K codewords per stage: K⁴ combinations, 4K stored. Identical preinstalled codebooks at both ends.",
+        "bbox": [
+          19,
+          834,
+          455,
+          857
+        ]
+      },
+      {
+        "id": "L44",
+        "text": "Packet: b_h + b_r·|S_t| ≤ C_link. Unselected positions are zero in U_t.",
+        "bbox": [
+          19,
+          871,
+          330,
+          894
+        ]
+      },
+      {
+        "id": "L45",
+        "text": "Straight-through estimator; codewords detached for residuals.",
+        "bbox": [
+          19,
+          908,
+          292,
+          931
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "L3",
+        "target": "L4",
+        "bbox": [
+          100,
+          144,
+          113,
+          148
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "L4",
+        "target": "L5",
+        "bbox": [
+          193,
+          144,
+          207,
+          148
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "L6",
+        "target": "L7",
+        "bbox": [
+          100,
+          229,
+          113,
+          233
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "L7",
+        "target": "uncertain: gap between L5 and L8",
+        "bbox": [
+          193,
+          192,
+          208,
+          233
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "L8",
+        "target": "L19",
+        "bbox": [
+          250,
+          260,
+          263,
+          362
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "L17",
+        "target": "L18",
+        "bbox": [
+          106,
+          388,
+          119,
+          391
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "L18",
+        "target": "L19",
+        "bbox": [
+          199,
+          377,
+          214,
+          402
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "L19",
+        "target": "L21",
+        "bbox": [
+          306,
+          377,
+          339,
+          402
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "L20",
+        "target": "L21",
+        "bbox": [
+          112,
+          422,
+          407,
+          462
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "L21",
+        "target": "L23",
+        "bbox": [
+          462,
+          383,
+          489,
+          408
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "L25",
+        "target": "L26",
+        "bbox": [
+          824,
+          133,
+          826,
+          159
+        ]
+      },
+      {
+        "id": "C12",
+        "source": "L26",
+        "target": "L27",
+        "bbox": [
+          824,
+          218,
+          826,
+          244
+        ]
+      },
+      {
+        "id": "C13",
+        "source": "L27",
+        "target": "L28",
+        "bbox": [
+          824,
+          303,
+          826,
+          330
+        ]
+      },
+      {
+        "id": "C14",
+        "source": "L28",
+        "target": "L29",
+        "bbox": [
+          818,
+          388,
+          832,
+          416
+        ]
+      },
+      {
+        "id": "C15",
+        "source": "L33",
+        "target": "Stage 1 (L34–L35)",
+        "bbox": [
+          112,
+          734,
+          144,
+          738
+        ]
+      },
+      {
+        "id": "C16",
+        "source": "Stage 1 (L34–L35)",
+        "target": "Stage 2 (L36–L37)",
+        "bbox": [
+          268,
+          734,
+          301,
+          738
+        ]
+      },
+      {
+        "id": "C17",
+        "source": "Stage 2 (L36–L37)",
+        "target": "Stage 3 (L38–L39)",
+        "bbox": [
+          424,
+          734,
+          457,
+          738
+        ]
+      },
+      {
+        "id": "C18",
+        "source": "Stage 3 (L38–L39)",
+        "target": "Stage 4 (L40–L41)",
+        "bbox": [
+          581,
+          723,
+          614,
+          750
+        ]
+      },
+      {
+        "id": "C19",
+        "source": "Stage 4 (L40–L41)",
+        "target": "L42",
+        "bbox": [
+          737,
+          723,
+          770,
+          750
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": true,
+  "inventory_note": "C4 is a visible branch, but its receiving box is not clear. For plain box-to-box strokes, source and target record the apparent processing order, not a visible arrowhead. In (c) each stage heading is separated from its equation; the two closely stacked lines in the send/decode box are treated as one label.",
+  "defects": [
+    {
+      "id": "D1",
+      "kind": "unclear connector endpoint",
+      "severity": "major",
+      "affected_ids": [
+        "C4",
+        "L5",
+        "L7",
+        "L8"
+      ],
+      "bbox": [
+        193,
+        174,
+        209,
+        233
+      ],
+      "location": "Transmitter, diagonal out of World model W",
+      "evidence": "The diagonal rises toward the score box, but its tip stops in the white strip below that box. The side of the triangle is next to the upper-left corner of RVQ encode S instead. The tip does not land on a clear receiving border.",
+      "uncertain": false
+    },
+    {
+      "id": "D2",
+      "kind": "text crossing container border",
+      "severity": "minor",
+      "affected_ids": [
+        "L15",
+        "C5"
+      ],
+      "bbox": [
+        262,
+        301,
+        313,
+        320
+      ],
+      "location": "Message annotation at the receiver's top edge",
+      "evidence": "The receiver's horizontal top rule runs through the bottom of 'message: positions' before turning down at the corner. The rest of the annotation continues to the right without the rule.",
+      "uncertain": false
+    },
+    {
+      "id": "D3",
+      "kind": "label clearance",
+      "severity": "minor",
+      "affected_ids": [
+        "L20",
+        "C9"
+      ],
+      "bbox": [
+        98,
+        448,
+        115,
+        472
+      ],
+      "location": "Right end of the Own LiDAR box",
+      "evidence": "The final x in F_rx reaches the right-hand outline at the same height as the outgoing line. There is no visible inner margin separating the text from the connection.",
+      "uncertain": false
+    },
+    {
+      "id": "D4",
+      "kind": "connector passing through annotation",
+      "severity": "minor",
+      "affected_ids": [
+        "L22",
+        "C9"
+      ],
+      "bbox": [
+        393,
+        425,
+        407,
+        460
+      ],
+      "location": "Immediately below Fusion",
+      "evidence": "The upward leg passes through 'observation'; the filled triangular head covers upper parts of letters in that word. The sentence and the destination are still recognizable.",
+      "uncertain": false
+    },
+    {
+      "id": "D5",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C7"
+      ],
+      "bbox": [
+        199,
+        376,
+        214,
+        403
+      ],
+      "location": "Receiver, World model W to RVQ decode U",
+      "evidence": "The triangle fills essentially the entire inter-box gap: its base is almost flush with the world-model border, leaving barely a sliver of shaft. The adjacent input to Fusion has a distinct shaft before its head. This may be a deliberately compact arrow.",
+      "uncertain": true
+    },
+    {
+      "id": "D6",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C14"
+      ],
+      "bbox": [
+        818,
+        388,
+        832,
+        417
+      ],
+      "location": "World model panel, Stage 3 to Decoder",
+      "evidence": "Almost the whole vertical interval is occupied by the downward triangle, with its flat base just below the Stage 3 rule and no readily distinguishable stem above it. Direction is clear; a head-sized connector may be intentional here.",
+      "uncertain": true
+    }
+  ],
+  "clarity_observations": []
+}

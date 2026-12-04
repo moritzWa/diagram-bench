@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="753" viewBox="0 0 1600 753">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="753" fill="#ffffff"/>
+<text x="800" y="44" font-family="sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">Round-token transformer (RTT) decoder</text>
+
+<!-- Panel a frame -->
+<rect x="40" y="68" width="1520" height="350" fill="none" stroke="#999" stroke-width="1.5"/>
+<text x="60" y="90" font-family="sans-serif" font-size="20" font-weight="bold" fill="#111">(a) Overall pipeline: syndrome extraction to logit</text>
+
+<!-- Row a1 -->
+<rect x="150" y="100" width="280" height="110" rx="8" fill="#dbeafe" stroke="#333" stroke-width="2"/>
+<text x="290" y="135" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Syndromes</text>
+<text x="290" y="162" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">extracted at round r</text>
+<text x="290" y="186" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(X and Z detectors, flags)</text>
+
+<rect x="490" y="100" width="280" height="110" rx="8" fill="#dbeafe" stroke="#333" stroke-width="2"/>
+<text x="630" y="135" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">MLP encoder</text>
+<text x="630" y="162" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">W<tspan dy="4" font-size="13">1</tspan><tspan dy="-4">=(512,20), W</tspan><tspan dy="4" font-size="13">2</tspan><tspan dy="-4">=(384,512)</tspan></text>
+<text x="630" y="186" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(or optional graph)</text>
+
+<rect x="830" y="100" width="280" height="110" rx="8" fill="#dbeafe" stroke="#333" stroke-width="2"/>
+<text x="970" y="135" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">+ learned start embedding</text>
+<text x="970" y="162" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">temporal distance from start,</text>
+<text x="970" y="186" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">clipped to 4</text>
+
+<rect x="1170" y="100" width="280" height="110" rx="8" fill="#dbeafe" stroke="#333" stroke-width="2"/>
+<text x="1310" y="135" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Token t<tspan dy="4" font-size="13">r</tspan></text>
+<text x="1310" y="162" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">one token per round</text>
+
+<line x1="430" y1="155" x2="488" y2="155" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="770" y1="155" x2="828" y2="155" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1110" y1="155" x2="1168" y2="155" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1330" y1="210" x2="1330" y2="253" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row a2 (flows right to left) -->
+<rect x="1300" y="255" width="200" height="145" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1400" y="300" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Causal transformer</text>
+<text x="1400" y="326" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">blocks, stacked ×L</text>
+<text x="1400" y="350" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(detail in panel b)</text>
+
+<rect x="1060" y="255" width="200" height="145" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1160" y="300" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Gating layer</text>
+<text x="1160" y="326" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">gate g<tspan dy="4" font-size="13">j</tspan><tspan dy="-4"> ∈ (0, 1)</tspan></text>
+<text x="1160" y="350" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">per token</text>
+
+<rect x="820" y="255" width="200" height="145" rx="8" fill="#fde68a" stroke="#333" stroke-width="2"/>
+<text x="920" y="282" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Running</text>
+<text x="920" y="304" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">accumulators</text>
+<text x="920" y="328" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">G = Σ g<tspan dy="4" font-size="13">j</tspan></text>
+<text x="920" y="350" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">A = Σ g<tspan dy="4" font-size="13">j</tspan><tspan dy="-4">h</tspan><tspan dy="4" font-size="13">j</tspan></text>
+<text x="920" y="372" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">M = Σ h<tspan dy="4" font-size="13">j</tspan><tspan dy="-4">; count n</tspan></text>
+
+<rect x="580" y="255" width="200" height="145" rx="8" fill="#fde68a" stroke="#333" stroke-width="2"/>
+<text x="680" y="300" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Summary vector</text>
+<text x="680" y="324" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">concatenation of</text>
+<text x="680" y="348" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">gated mean A/G</text>
+<text x="680" y="372" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">and plain mean M/n</text>
+
+<rect x="340" y="255" width="200" height="145" rx="8" fill="#dcfce7" stroke="#333" stroke-width="2"/>
+<text x="440" y="300" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Output head</text>
+<text x="440" y="324" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">small MLP</text>
+<text x="440" y="348" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">→ logit</text>
+
+<rect x="100" y="255" width="200" height="145" rx="8" fill="#dcfce7" stroke="#333" stroke-width="2"/>
+<text x="200" y="300" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Flip probability</text>
+<text x="200" y="324" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">of logical observable</text>
+<text x="200" y="348" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(normalized)</text>
+
+<line x1="1300" y1="327" x2="1262" y2="327" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1060" y1="327" x2="1022" y2="327" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="820" y1="327" x2="782" y2="327" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="580" y1="327" x2="542" y2="327" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="340" y1="327" x2="302" y2="327" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Panel b frame -->
+<rect x="40" y="420" width="1520" height="325" fill="none" stroke="#999" stroke-width="1.5"/>
+<text x="60" y="442" font-family="sans-serif" font-size="20" font-weight="bold" fill="#111">(b) Causal transformer block (applied to each round token)</text>
+
+<!-- Row b1 (left to right) -->
+<rect x="80" y="450" width="240" height="110" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="200" y="480" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Input token</text>
+<text x="200" y="505" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">round token t<tspan dy="4" font-size="13">r</tspan></text>
+<text x="200" y="530" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">from previous block</text>
+
+<rect x="380" y="450" width="240" height="110" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="500" y="480" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Layer normalization</text>
+<text x="500" y="505" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">normalized inputs</text>
+
+<rect x="680" y="450" width="240" height="110" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="800" y="480" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Queries, keys, values</text>
+<text x="800" y="505" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Q, K, V; Q and K normalized</text>
+
+<rect x="980" y="450" width="240" height="110" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1100" y="480" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">KV cache</text>
+<text x="1100" y="505" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">store current K, V;</text>
+<text x="1100" y="530" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">reuse earlier K, V</text>
+
+<rect x="1280" y="450" width="240" height="110" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1400" y="480" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Causal attention</text>
+<text x="1400" y="505" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">multi-head, over cached</text>
+<text x="1400" y="530" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">K, V; + time bias β<tspan dy="4" font-size="13">h</tspan><tspan dy="-4">(j−t)</tspan></text>
+
+<line x1="322" y1="505" x2="378" y2="505" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="622" y1="505" x2="678" y2="505" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="922" y1="505" x2="978" y2="505" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1222" y1="505" x2="1278" y2="505" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1400" y1="562" x2="1400" y2="608" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Row b2 (right to left) -->
+<rect x="1280" y="610" width="240" height="100" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1400" y="650" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Concatenate heads</text>
+<text x="1400" y="675" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">output projection</text>
+
+<rect x="980" y="610" width="240" height="100" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="1100" y="650" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Attention residual</text>
+<text x="1100" y="675" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">then layer normalization</text>
+
+<rect x="680" y="610" width="240" height="100" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="800" y="650" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Narrow MLP</text>
+<text x="800" y="675" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">two residual connections</text>
+
+<rect x="380" y="610" width="240" height="100" rx="8" fill="#e0e7ff" stroke="#333" stroke-width="2"/>
+<text x="500" y="650" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Layer normalization</text>
+<text x="500" y="675" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">normalized token</text>
+
+<rect x="80" y="610" width="240" height="100" rx="8" fill="#fde68a" stroke="#333" stroke-width="2"/>
+<text x="200" y="650" font-family="sans-serif" font-size="18" font-weight="bold" text-anchor="middle" fill="#111">Gating layer</text>
+<text x="200" y="675" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">gate g ∈ (0, 1)</text>
+
+<line x1="1280" y1="660" x2="1222" y2="660" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="980" y1="660" x2="922" y2="660" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="680" y1="660" x2="622" y2="660" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="380" y1="660" x2="322" y2="660" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<line x1="200" y1="710" x2="200" y2="724" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="220" y="732" font-family="sans-serif" font-size="16" fill="#111">gate g<tspan dy="4" font-size="13">j</tspan><tspan dy="-4"> and token h</tspan><tspan dy="4" font-size="13">j</tspan><tspan dy="-4"> feed the running accumulators in (a)</tspan></text>
+</svg>

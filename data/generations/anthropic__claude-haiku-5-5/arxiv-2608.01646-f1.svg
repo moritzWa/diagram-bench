@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.h{font-size:18px;font-weight:bold}
+.c{text-anchor:middle}
+.s{font-size:13px}
+.b{fill:#eef4fb;stroke:#345;stroke-width:1.5}
+.g{fill:#e9f6ea;stroke:#3a6;stroke-width:1.5}
+.m{fill:#fdf1e3;stroke:#b70;stroke-width:1.5}
+.w{fill:#ffffff;stroke:#555;stroke-width:1.5}
+.p{fill:#f7f7f7;stroke:#777;stroke-width:1.5}
+.grp{fill:none;stroke:#777;stroke-width:1.5;stroke-dasharray:6 4}
+.ln{fill:none;stroke:#333;stroke-width:2;marker-end:url(#ar)}
+</style>
+</defs>
+<rect width="1600" height="921" fill="#ffffff"/>
+
+<text x="800" y="40" class="c" style="font-size:28px;font-weight:bold">Spike-HTR architecture</text>
+<text x="800" y="70" class="c" style="font-size:18px">Static line image → InkCoder gates over T spiking steps → spiking 2D encoder → width-sequence 1D mixer → CTC</text>
+
+<!-- Input and stem -->
+<rect x="30" y="150" width="140" height="110" rx="8" class="b"/>
+<text x="100" y="188" class="c">Line image</text>
+<text x="100" y="232" class="c" style="font-size:24px">X</text>
+<line x1="170" y1="205" x2="200" y2="205" class="ln"/>
+
+<rect x="200" y="150" width="130" height="110" rx="8" class="b"/>
+<text x="265" y="186" class="c h">Stem</text>
+<text x="265" y="210" class="c">non-spiking</text>
+<text x="265" y="234" class="c">shared map S</text>
+<line x1="330" y1="205" x2="360" y2="205" class="ln"/>
+
+<!-- Gated drive -->
+<rect x="360" y="150" width="240" height="110" rx="8" class="b"/>
+<text x="480" y="184" class="c h">Gated drive</text>
+<text x="480" y="210" class="c">X<tspan dy="5" class="s">t</tspan><tspan dy="-5">, t = 1…T</tspan></text>
+<text x="480" y="236" class="c">baseline β ∈ (0,1)</text>
+<line x1="600" y1="190" x2="665" y2="190" class="ln"/>
+
+<!-- InkCoder -->
+<line x1="480" y1="300" x2="480" y2="262" class="ln"/>
+<text x="492" y="286">gates g<tspan dy="5" class="s">t</tspan></text>
+<rect x="360" y="300" width="270" height="105" rx="8" class="grp"/>
+<text x="375" y="324" class="h">InkCoder</text>
+<rect x="375" y="336" width="55" height="32" class="w"/>
+<text x="402.5" y="358" class="c">g<tspan dy="5" class="s">1</tspan></text>
+<rect x="438" y="336" width="55" height="32" class="w"/>
+<text x="465.5" y="358" class="c">g<tspan dy="5" class="s">2</tspan></text>
+<rect x="501" y="336" width="55" height="32" class="w"/>
+<text x="528.5" y="358" class="c">…</text>
+<rect x="564" y="336" width="55" height="32" class="w"/>
+<text x="591.5" y="358" class="c">g<tspan dy="5" class="s">T</tspan></text>
+<text x="495" y="393" class="c">coarse → fine</text>
+
+<!-- Spiking 2D encoder -->
+<rect x="640" y="85" width="650" height="260" rx="8" class="grp"/>
+<text x="655" y="338" class="h">Spiking 2D encoder</text>
+
+<rect x="665" y="125" width="160" height="130" rx="8" class="g"/>
+<text x="745" y="152" class="c h">Stage 1</text>
+<text x="745" y="178" class="c">spiking conv ×n</text>
+<text x="745" y="202" class="c">C channels</text>
+
+<rect x="875" y="125" width="160" height="130" rx="8" class="g"/>
+<text x="955" y="152" class="c h">Stage 2</text>
+<text x="955" y="178" class="c">spiking conv ×n</text>
+<text x="955" y="202" class="c">2C channels</text>
+<text x="955" y="226" class="c">F<tspan dy="-6" class="s">(2)</tspan><tspan dy="10" class="s">t</tspan><tspan dy="-4">, ½ res.</tspan></text>
+
+<rect x="1085" y="125" width="160" height="130" rx="8" class="g"/>
+<text x="1165" y="152" class="c h">Stage 3</text>
+<text x="1165" y="178" class="c">spiking conv ×n</text>
+<text x="1165" y="202" class="c">4C channels</text>
+<text x="1165" y="226" class="c">F<tspan dy="-6" class="s">(3)</tspan><tspan dy="10" class="s">t</tspan><tspan dy="-4">, ¼ res.</tspan></text>
+
+<line x1="825" y1="190" x2="875" y2="190" class="ln"/>
+<line x1="1035" y1="190" x2="1085" y2="190" class="ln"/>
+<text x="850" y="112" class="c">stride 2</text>
+<text x="1060" y="112" class="c">stride 2</text>
+
+<path d="M955,255 V300 H1165 V258" class="ln"/>
+<text x="1065" y="322" class="c">dual-resolution fusion: 1×1 Proj + gate</text>
+
+<!-- Encoder output to pooling -->
+<path d="M1245,190 H1298 V430 H115 V466" class="ln"/>
+<text x="760" y="424" class="c">F<tspan dy="-6" class="s">(3)</tspan><tspan dy="10" class="s">t</tspan><tspan dy="-4"> per step</tspan></text>
+
+<!-- Spiking conv block detail -->
+<rect x="1315" y="85" width="260" height="285" rx="8" class="p"/>
+<text x="1445" y="112" class="c h">Spiking conv block</text>
+<text x="1445" y="136" class="c">repeated ×n per stage</text>
+<rect x="1340" y="150" width="210" height="55" rx="6" class="b"/>
+<text x="1445" y="173" class="c">Depthwise conv</text>
+<text x="1445" y="195" class="c">GroupNorm + spiking</text>
+<line x1="1445" y1="205" x2="1445" y2="225" class="ln"/>
+<rect x="1340" y="225" width="210" height="55" rx="6" class="b"/>
+<text x="1445" y="248" class="c">Pointwise conv</text>
+<text x="1445" y="270" class="c">GroupNorm + spiking</text>
+<line x1="1445" y1="280" x2="1445" y2="300" class="ln"/>
+<rect x="1340" y="300" width="210" height="55" rx="6" class="b"/>
+<text x="1445" y="323" class="c">Pointwise conv</text>
+<text x="1445" y="345" class="c">GroupNorm + spiking</text>
+
+<!-- 1D mixer row -->
+<rect x="30" y="470" width="180" height="110" rx="8" class="b"/>
+<text x="120" y="500" class="c">Height pooling</text>
+<text x="120" y="524" class="c">attention ω, gate r</text>
+<text x="120" y="548" class="c">→ width tokens</text>
+<line x1="210" y1="525" x2="235" y2="525" class="ln"/>
+
+<rect x="235" y="470" width="135" height="110" rx="8" class="b"/>
+<text x="302.5" y="512" class="c">Positional</text>
+<text x="302.5" y="536" class="c">encoding</text>
+<line x1="370" y1="525" x2="415" y2="525" class="ln"/>
+
+<rect x="400" y="445" width="630" height="175" rx="8" class="grp"/>
+<text x="415" y="468" class="h" style="font-size:16px">1D sequence mixer (per step t)</text>
+
+<rect x="415" y="485" width="130" height="110" rx="8" class="m"/>
+<text x="480" y="530" class="c">Linear</text>
+<text x="480" y="552" class="c">attention</text>
+<line x1="545" y1="540" x2="570" y2="540" class="ln"/>
+
+<rect x="570" y="485" width="130" height="110" rx="8" class="m"/>
+<text x="635" y="530" class="c">QK attention</text>
+<text x="635" y="552" class="c">+ channel gate</text>
+<text x="635" y="574" class="c">×2</text>
+<line x1="700" y1="540" x2="725" y2="540" class="ln"/>
+
+<rect x="725" y="485" width="130" height="110" rx="8" class="m"/>
+<text x="790" y="530" class="c">Spiking LK</text>
+<text x="790" y="552" class="c">block</text>
+<text x="790" y="574" class="c">×2</text>
+<line x1="855" y1="540" x2="880" y2="540" class="ln"/>
+
+<rect x="880" y="485" width="130" height="110" rx="8" class="m"/>
+<text x="945" y="530" class="c">Linear</text>
+<text x="945" y="552" class="c">attention</text>
+<line x1="1010" y1="540" x2="1060" y2="540" class="ln"/>
+
+<rect x="1060" y="485" width="160" height="110" rx="8" class="b"/>
+<text x="1140" y="515" class="c">Temporal fusion</text>
+<text x="1140" y="538" class="c">learned convex</text>
+<text x="1140" y="561" class="c">T steps → 1</text>
+<line x1="1220" y1="540" x2="1250" y2="540" class="ln"/>
+
+<rect x="1250" y="485" width="130" height="110" rx="8" class="b"/>
+<text x="1315" y="520" class="c">LayerNorm</text>
+<text x="1315" y="542" class="c">+ linear</text>
+<text x="1315" y="564" class="c">classifier</text>
+<line x1="1380" y1="540" x2="1410" y2="540" class="ln"/>
+
+<rect x="1410" y="485" width="150" height="110" rx="8" class="b"/>
+<text x="1485" y="518" class="c h">CTC</text>
+<text x="1485" y="541" class="c">classifier</text>
+<text x="1485" y="564" class="c">(logits O)</text>
+
+<!-- Detail: QK attention -->
+<rect x="30" y="670" width="730" height="225" rx="8" class="p"/>
+<text x="50" y="698" class="h">QK-style attention with channel gating</text>
+<rect x="55" y="725" width="115" height="110" rx="6" class="w"/>
+<text x="112.5" y="760" class="c">Spiking</text>
+<text x="112.5" y="782" class="c">Q, K</text>
+<line x1="172" y1="780" x2="198" y2="780" class="ln"/>
+<rect x="198" y="725" width="115" height="110" rx="6" class="w"/>
+<text x="255.5" y="760" class="c">Q × K</text>
+<text x="255.5" y="782" class="c">elementwise</text>
+<line x1="315" y1="780" x2="341" y2="780" class="ln"/>
+<rect x="341" y="725" width="115" height="110" rx="6" class="w"/>
+<text x="398.5" y="752" class="c">Σ, scale,</text>
+<text x="398.5" y="774" class="c">softmax</text>
+<text x="398.5" y="796" class="c">over width</text>
+<line x1="458" y1="780" x2="484" y2="780" class="ln"/>
+<rect x="484" y="725" width="115" height="110" rx="6" class="w"/>
+<text x="541.5" y="752" class="c">weight values</text>
+<text x="541.5" y="774" class="c">collapse to</text>
+<text x="541.5" y="796" class="c">one vector</text>
+<line x1="601" y1="780" x2="627" y2="780" class="ln"/>
+<rect x="627" y="725" width="115" height="110" rx="6" class="w"/>
+<text x="684.5" y="785" class="c">Projection</text>
+<text x="395" y="870" class="c">Detail of the QK blocks in the 1D mixer</text>
+
+<!-- Detail: spiking LK block -->
+<rect x="785" y="670" width="785" height="225" rx="8" class="p"/>
+<text x="805" y="698" class="h">Spiking LK block</text>
+<rect x="810" y="745" width="110" height="60" rx="6" class="w"/>
+<text x="865" y="781" class="c">Input</text>
+<path d="M865,745 V710 H1060" class="ln"/>
+<rect x="1060" y="690" width="120" height="40" rx="6" class="w"/>
+<text x="1120" y="715" class="c">sigmoid</text>
+<line x1="1120" y1="730" x2="1120" y2="758" class="ln"/>
+<line x1="920" y1="775" x2="950" y2="775" class="ln"/>
+<rect x="950" y="745" width="130" height="60" rx="6" class="w"/>
+<text x="1015" y="770" class="c">Depthwise</text>
+<text x="1015" y="792" class="c">conv + SiLU</text>
+<line x1="1080" y1="775" x2="1104" y2="775" class="ln"/>
+<circle cx="1120" cy="775" r="16" class="w"/>
+<text x="1120" y="782" class="c" style="font-size:20px">×</text>
+<line x1="1136" y1="775" x2="1165" y2="775" class="ln"/>
+<rect x="1165" y="745" width="100" height="60" rx="6" class="w"/>
+<text x="1215" y="781" class="c">Conv</text>
+<line x1="1265" y1="775" x2="1290" y2="775" class="ln"/>
+<rect x="1290" y="745" width="130" height="60" rx="6" class="w"/>
+<text x="1355" y="770" class="c">Spiking</text>
+<text x="1355" y="792" class="c">neuron</text>
+<line x1="1420" y1="775" x2="1450" y2="775" class="ln"/>
+<rect x="1450" y="745" width="100" height="60" rx="6" class="w"/>
+<text x="1500" y="781" class="c">Output</text>
+<text x="1190" y="862" class="c">sigmoid of the input gates the conv branch</text>
+</svg>

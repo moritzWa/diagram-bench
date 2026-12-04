@@ -1,0 +1,271 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1561" viewBox="0 0 1600 1561">
+<defs>
+<marker id="ak" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c62828"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e7d32"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#111}
+.b{font-weight:bold}
+.m{font-family:serif;font-size:19px;font-style:italic}
+.s{font-size:16px}
+.ln{stroke:#222;stroke-width:2;fill:none}
+.gr{stroke:#c62828;stroke-width:2;fill:none;stroke-dasharray:7 5}
+.cl{stroke:#2e7d32;stroke-width:2;fill:none}
+</style>
+</defs>
+<rect width="1600" height="1561" fill="#fff"/>
+
+<!-- ================= PANEL A ================= -->
+<text x="20" y="40" class="b" style="font-size:22px">(a) FrOGS model architecture</text>
+<rect x="15" y="58" width="1570" height="645" fill="none" stroke="#999" stroke-width="1.5" rx="8"/>
+
+<!-- condition -->
+<rect x="30" y="270" width="180" height="80" rx="8" fill="#e3f3e3" stroke="#2e7d32" stroke-width="2"/>
+<text x="120" y="303" text-anchor="middle" class="b">Condition</text>
+<text x="120" y="330" text-anchor="middle" class="m">c = (Δμ, T)</text>
+
+<!-- c -> AR -->
+<path d="M210,310 L270,310" class="cl" marker-end="url(#ag)"/>
+<text x="238" y="300" text-anchor="middle" class="s" fill="#2e7d32">FiLM</text>
+<!-- c -> transport -->
+<path d="M120,270 L120,100 L970,100 L970,150" class="cl" marker-end="url(#ag)"/>
+<text x="545" y="91" text-anchor="middle" class="s">FiLM conditioning on c</text>
+<!-- c -> free energy -->
+<path d="M120,350 L120,585 L270,585" class="cl" marker-end="url(#ag)"/>
+<text x="132" y="576" class="s">Δμ, T as inputs</text>
+
+<!-- AR network -->
+<rect x="270" y="200" width="330" height="220" rx="10" fill="#ead9f7" stroke="#6a1b9a" stroke-width="2.5"/>
+<circle cx="600" cy="200" r="9" fill="#e02020"/>
+<text x="435" y="232" text-anchor="middle" class="b" style="font-size:19px">Autoregressive network</text>
+<text x="435" y="255" text-anchor="middle">(learned prior, weights ψ)</text>
+<text x="435" y="295" text-anchor="middle" class="m">ρ<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">(σ | c) = ∏</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> p(σ</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> | σ</tspan><tspan dy="5" font-size="12">&lt;i</tspan><tspan dy="-5">, c)</tspan></text>
+<text x="435" y="330" text-anchor="middle" class="s">PixelCNN-style causal-masked</text>
+<text x="435" y="351" text-anchor="middle" class="s">3D-convolutional network</text>
+<text x="435" y="393" text-anchor="middle" class="b">Z<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> = 1 exactly (normalized)</tspan></text>
+
+<!-- AR -> transport -->
+<path d="M600,310 L700,310" class="ln" marker-end="url(#ak)"/>
+<text x="648" y="300" text-anchor="middle" class="m" style="font-size:17px">X<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> ~ ρ</tspan><tspan dy="5" font-size="12">0</tspan></text>
+<text x="648" y="334" text-anchor="middle" class="s">start of</text>
+<text x="648" y="354" text-anchor="middle" class="s">CTMC</text>
+
+<!-- CTMC transport -->
+<rect x="700" y="150" width="540" height="290" rx="10" fill="#dbe9fb" stroke="#1565c0" stroke-width="2.5"/>
+<text x="970" y="180" text-anchor="middle" class="b" style="font-size:19px">CTMC transport (based on LEAPS)</text>
+<text x="970" y="208" text-anchor="middle" class="s">X<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">, t ∈ [0, 1], k = 125 steps · single-site moves σ → Swap(σ, i, τ)</tspan></text>
+<text x="970" y="238" text-anchor="middle" class="s">annealing path ρ<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = e</tspan><tspan dy="-7" font-size="12">−U</tspan><tspan dy="3" font-size="11">t</tspan><tspan dy="4"> / Z</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> :  prior ρ</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">  →  target ρ</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = p</tspan><tspan dy="5" font-size="12">c</tspan></text>
+
+<rect x="720" y="260" width="270" height="160" rx="8" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+<circle cx="990" cy="260" r="9" fill="#e02020"/>
+<text x="855" y="295" text-anchor="middle" class="b">Rate matrix network</text>
+<text x="855" y="330" text-anchor="middle" class="m">Q<tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5">(τ, i | σ)</tspan></text>
+<text x="855" y="365" text-anchor="middle" class="s">locally equivariant U-net</text>
+<text x="855" y="388" text-anchor="middle" class="s">(architecture in panel b)</text>
+
+<path d="M990,340 L1020,340" class="ln" marker-end="url(#ak)"/>
+<rect x="1020" y="260" width="200" height="160" rx="8" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+<text x="1120" y="305" text-anchor="middle" class="b">Log-weights A<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1120" y="340" text-anchor="middle" class="s">importance weights,</text>
+<text x="1120" y="362" text-anchor="middle" class="s">one per sample,</text>
+<text x="1120" y="384" text-anchor="middle" class="s">along its trajectory</text>
+
+<!-- transport -> output -->
+<path d="M1240,295 L1300,295" class="ln" marker-end="url(#ak)"/>
+<rect x="1300" y="150" width="272" height="290" rx="10" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="1436" y="182" text-anchor="middle" class="b" style="font-size:19px">Output at ρ<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = p</tspan><tspan dy="5" font-size="12">c</tspan></text>
+<text x="1436" y="216" text-anchor="middle" class="s">i.i.d. configurations X<tspan dy="5" font-size="12">1</tspan></text>
+<text x="1436" y="240" text-anchor="middle" class="s">with log-weights A<tspan dy="5" font-size="12">1</tspan></text>
+<text x="1436" y="282" text-anchor="middle" class="s">Unbiased estimate of the</text>
+<text x="1436" y="304" text-anchor="middle" class="s">partition function Z<tspan dy="5" font-size="12">1</tspan></text>
+<text x="1436" y="328" text-anchor="middle" class="s">(estimable because Z<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> = 1)</tspan></text>
+<text x="1436" y="370" text-anchor="middle" class="s">Consistent observables:</text>
+<text x="1436" y="402" text-anchor="middle" class="m" style="font-size:17px">⟨O⟩ = E[e<tspan dy="-7" font-size="12">A</tspan><tspan dy="7">O(X)] / E[e</tspan><tspan dy="-7" font-size="12">A</tspan><tspan dy="7">]</tspan></text>
+
+<!-- free-energy network -->
+<rect x="270" y="520" width="330" height="125" rx="10" fill="#fff3d6" stroke="#b26a00" stroke-width="2.5"/>
+<circle cx="600" cy="520" r="9" fill="#e02020"/>
+<text x="435" y="552" text-anchor="middle" class="b" style="font-size:19px">Free-energy network</text>
+<text x="435" y="585" text-anchor="middle" class="m">F<tspan dy="-7" font-size="12">φ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5"> (t, Δμ, T)</tspan></text>
+<text x="435" y="620" text-anchor="middle" class="s">training-time device only</text>
+
+<!-- loss -->
+<rect x="700" y="520" width="540" height="125" rx="10" fill="#fde4e4" stroke="#c62828" stroke-width="2.5"/>
+<text x="970" y="547" text-anchor="middle" class="b" style="font-size:19px">Single shared loss (physics-informed residual)</text>
+<text x="970" y="577" text-anchor="middle" class="s"><tspan class="m" style="font-size:17px">K</tspan><tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5"> ρ</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">(σ) + ∂</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">F</tspan><tspan dy="-7" font-size="12">φ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5">  → 0   (transport vs. free-energy network)</tspan></text>
+<text x="970" y="604" text-anchor="middle" class="s">+ λ·L<tspan dy="5" font-size="12">sym</tspan><tspan dy="-5">, λ = 0.1 (symmetry penalty, acts on the prior only)</tspan></text>
+<text x="970" y="631" text-anchor="middle" class="s">one backward pass → gradients for (θ, φ, ψ)</text>
+
+<!-- forward into loss -->
+<path d="M830,440 L830,520" class="ln" marker-end="url(#ak)"/>
+<text x="840" y="486" class="s"><tspan class="m" style="font-size:17px">K</tspan><tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5"> ρ</tspan><tspan dy="5" font-size="12">t</tspan></text>
+<path d="M600,560 L700,560" class="ln" marker-end="url(#ak)"/>
+<text x="650" y="551" text-anchor="middle" class="s">∂<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">F</tspan><tspan dy="-7" font-size="12">φ</tspan><tspan dy="12" font-size="12">t</tspan></text>
+
+<!-- gradients -->
+<path d="M960,520 L960,420" class="gr" marker-end="url(#ar)"/>
+<text x="972" y="486" class="s" fill="#c62828">∇θ</text>
+<path d="M700,615 L600,615" class="gr" marker-end="url(#ar)"/>
+<text x="650" y="638" text-anchor="middle" class="s" fill="#c62828">∇φ</text>
+<path d="M740,520 L740,478 L435,478 L435,420" class="gr" marker-end="url(#ar)"/>
+<text x="585" y="469" text-anchor="middle" class="s" fill="#c62828">∇ψ</text>
+
+<!-- legend a -->
+<circle cx="45" cy="678" r="9" fill="#e02020"/>
+<text x="62" y="684" class="s">neural-network-parametrized</text>
+<rect x="300" y="668" width="26" height="20" fill="#dbe9fb" stroke="#1565c0" stroke-width="2"/>
+<text x="334" y="684" class="s">CTMC transport</text>
+<rect x="475" y="668" width="26" height="20" fill="#ead9f7" stroke="#6a1b9a" stroke-width="2"/>
+<text x="509" y="684" class="s">autoregressive prior</text>
+<path d="M690,678 L740,678" class="ln" marker-end="url(#ak)"/>
+<text x="750" y="684" class="s">forward flow</text>
+<path d="M870,678 L920,678" class="cl" marker-end="url(#ag)"/>
+<text x="930" y="684" class="s">conditioning on c</text>
+<path d="M1085,678 L1135,678" class="gr" marker-end="url(#ar)"/>
+<text x="1145" y="684" class="s">gradients (single coupled backward pass)</text>
+
+<!-- ================= PANEL B ================= -->
+<text x="20" y="742" class="b" style="font-size:22px">(b) Rate matrix network for the CTMC transport: locally equivariant U-net pyramid</text>
+<rect x="15" y="758" width="1570" height="790" fill="none" stroke="#999" stroke-width="1.5" rx="8"/>
+<text x="60" y="785" class="s">3 encoders + 2 decoders, 16 channels</text>
+
+<!-- inputs column -->
+<rect x="60" y="800" width="240" height="80" rx="8" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="180" y="833" text-anchor="middle" class="b">Lattice σ = x<tspan dy="-7" font-size="12">(0)</tspan></text>
+<text x="180" y="860" text-anchor="middle" class="s">level 0 (finest)</text>
+<rect x="60" y="950" width="240" height="80" rx="8" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="180" y="983" text-anchor="middle" class="b">Pooled lattice x<tspan dy="-7" font-size="12">(1)</tspan></text>
+<text x="180" y="1010" text-anchor="middle" class="s">level 1</text>
+<rect x="60" y="1100" width="240" height="80" rx="8" fill="#f4f4f4" stroke="#444" stroke-width="2"/>
+<text x="180" y="1133" text-anchor="middle" class="b">Pooled lattice x<tspan dy="-7" font-size="12">(2)</tspan></text>
+<text x="180" y="1160" text-anchor="middle" class="s">level 2 (coarsest)</text>
+<path d="M180,880 L180,950" class="ln" marker-end="url(#ak)"/>
+<text x="192" y="921" class="s">average pool</text>
+<path d="M180,1030 L180,1100" class="ln" marker-end="url(#ak)"/>
+<text x="192" y="1071" class="s">average pool</text>
+
+<!-- encoders -->
+<g>
+<rect x="400" y="800" width="240" height="80" rx="8" fill="#dbe9fb" stroke="#1565c0" stroke-width="2.5"/>
+<text x="520" y="828" text-anchor="middle" class="b">Encoder (level 0)</text>
+<rect x="425" y="842" width="85" height="27" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="467" y="861" text-anchor="middle" class="s">FiLM(c)</text>
+<rect x="525" y="842" width="90" height="27" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="570" y="861" text-anchor="middle" class="s">conv(t)</text>
+</g>
+<g>
+<rect x="400" y="950" width="240" height="80" rx="8" fill="#dbe9fb" stroke="#1565c0" stroke-width="2.5"/>
+<text x="520" y="978" text-anchor="middle" class="b">Encoder (level 1)</text>
+<rect x="425" y="992" width="85" height="27" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="467" y="1011" text-anchor="middle" class="s">FiLM(c)</text>
+<rect x="525" y="992" width="90" height="27" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="570" y="1011" text-anchor="middle" class="s">conv(t)</text>
+</g>
+<g>
+<rect x="400" y="1100" width="240" height="80" rx="8" fill="#dbe9fb" stroke="#1565c0" stroke-width="2.5"/>
+<text x="520" y="1128" text-anchor="middle" class="b">Encoder (level 2)</text>
+<rect x="425" y="1142" width="85" height="27" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="467" y="1161" text-anchor="middle" class="s">FiLM(c)</text>
+<rect x="525" y="1142" width="90" height="27" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="570" y="1161" text-anchor="middle" class="s">conv(t)</text>
+</g>
+<path d="M300,840 L400,840" class="ln" marker-end="url(#ak)"/>
+<path d="M300,990 L400,990" class="ln" marker-end="url(#ak)"/>
+<path d="M300,1140 L400,1140" class="ln" marker-end="url(#ak)"/>
+
+<!-- decoders -->
+<g>
+<rect x="950" y="800" width="240" height="80" rx="8" fill="#c9f0ee" stroke="#00796b" stroke-width="2.5"/>
+<text x="1070" y="828" text-anchor="middle" class="b">Decoder / refine (level 0)</text>
+<rect x="975" y="842" width="85" height="27" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="1017" y="861" text-anchor="middle" class="s">FiLM(c)</text>
+<rect x="1075" y="842" width="90" height="27" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="1120" y="861" text-anchor="middle" class="s">conv(t)</text>
+</g>
+<g>
+<rect x="950" y="950" width="240" height="80" rx="8" fill="#c9f0ee" stroke="#00796b" stroke-width="2.5"/>
+<text x="1070" y="978" text-anchor="middle" class="b">Decoder / refine (level 1)</text>
+<rect x="975" y="992" width="85" height="27" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="1017" y="1011" text-anchor="middle" class="s">FiLM(c)</text>
+<rect x="1075" y="992" width="90" height="27" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="1120" y="1011" text-anchor="middle" class="s">conv(t)</text>
+</g>
+
+<!-- skips -->
+<path d="M640,840 L950,840" class="ln" stroke-dasharray="2 0" marker-end="url(#ak)"/>
+<text x="795" y="830" text-anchor="middle" class="s">skip connection (level 0)</text>
+<path d="M640,990 L950,990" class="ln" marker-end="url(#ak)"/>
+<text x="795" y="980" text-anchor="middle" class="s">skip connection (level 1)</text>
+<!-- coarse up path -->
+<path d="M640,1140 L1070,1140 L1070,1030" class="ln" marker-end="url(#ak)"/>
+<text x="850" y="1130" text-anchor="middle" class="s">nearest-neighbor upsample</text>
+<text x="1084" y="1068" class="s">decoders run</text>
+<text x="1084" y="1089" class="s">coarsest → finest</text>
+<path d="M1070,950 L1070,880" class="ln" marker-end="url(#ak)"/>
+<text x="1082" y="921" class="s">upsample</text>
+
+<!-- head column -->
+<path d="M1190,840 L1290,840" class="ln" marker-end="url(#ak)"/>
+<text x="1240" y="830" text-anchor="middle" class="s">f<tspan dy="-7" font-size="12">(0)</tspan></text>
+<rect x="1290" y="790" width="282" height="100" rx="8" fill="#fff" stroke="#1565c0" stroke-width="2.5"/>
+<text x="1431" y="820" text-anchor="middle" class="b">Output head</text>
+<text x="1431" y="846" text-anchor="middle" class="s">finest-level features f<tspan dy="-7" font-size="12">(0)</tspan></text>
+<text x="1431" y="872" text-anchor="middle" class="s">→ per-site flux</text>
+<path d="M1431,890 L1431,930" class="ln" marker-end="url(#ak)"/>
+<rect x="1290" y="930" width="282" height="115" rx="8" fill="#fff" stroke="#1565c0" stroke-width="2.5"/>
+<text x="1431" y="958" text-anchor="middle" class="b">Per-site flux G<tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5">(τ, i | σ)</tspan></text>
+<text x="1431" y="990" text-anchor="middle" class="m" style="font-size:18px">= (w<tspan dy="5" font-size="12">τ</tspan><tspan dy="-5"> − w</tspan><tspan dy="5" font-size="12">σi</tspan><tspan dy="-5">)</tspan><tspan dy="-7" font-size="12">⊤</tspan><tspan dy="7"> f</tspan><tspan dy="-7" font-size="12">(0)</tspan><tspan dy="12" font-size="12">i</tspan></text>
+<text x="1431" y="1014" text-anchor="middle" class="s">token-projector difference ×</text>
+<text x="1431" y="1035" text-anchor="middle" class="s">head H independent of σ<tspan dy="5" font-size="12">i</tspan></text>
+<path d="M1431,1045 L1431,1085" class="ln" marker-end="url(#ak)"/>
+<rect x="1290" y="1085" width="282" height="100" rx="8" fill="#dbe9fb" stroke="#1565c0" stroke-width="2.5"/>
+<text x="1431" y="1114" text-anchor="middle" class="b">Rate matrix Q<tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5">(τ, i | σ)</tspan></text>
+<text x="1431" y="1142" text-anchor="middle" class="s">[G<tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan><tspan dy="-5">]</tspan><tspan dy="5" font-size="12">+</tspan><tspan dy="-5"> rescaled by Metropolis</tspan></text>
+<text x="1431" y="1166" text-anchor="middle" class="s">acceptance factor M<tspan dy="5" font-size="12">t</tspan></text>
+
+<!-- encoder block detail -->
+<rect x="40" y="1215" width="1520" height="105" rx="8" fill="#f3f8fe" stroke="#1565c0" stroke-width="1.5"/>
+<text x="60" y="1243" class="b">Inside an encoder block (locally equivariant convolutional construction of LEAPS, FiLM after each convolution)</text>
+<text x="60" y="1293" class="s">x<tspan dy="-7" font-size="12">(ℓ)</tspan></text>
+<path d="M95,1287 L170,1287" class="ln" marker-end="url(#ak)"/>
+<rect x="170" y="1265" width="230" height="44" rx="6" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+<text x="285" y="1293" text-anchor="middle" class="s">fixed center-masked conv</text>
+<path d="M400,1287 L430,1287" class="ln" marker-end="url(#ak)"/>
+<rect x="430" y="1265" width="90" height="44" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="2"/>
+<text x="475" y="1293" text-anchor="middle" class="s">FiLM(c)</text>
+<path d="M520,1287 L550,1287" class="ln" marker-end="url(#ak)"/>
+<rect x="550" y="1265" width="250" height="44" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="2"/>
+<text x="675" y="1293" text-anchor="middle" class="s">state-dependent conv (t)</text>
+<path d="M800,1287 L830,1287" class="ln" marker-end="url(#ak)"/>
+<rect x="830" y="1265" width="90" height="44" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="2"/>
+<text x="875" y="1293" text-anchor="middle" class="s">FiLM(c)</text>
+<path d="M920,1287 L980,1287" class="ln" marker-end="url(#ak)"/>
+<text x="990" y="1293" class="s">encoder feature u<tspan dy="-7" font-size="12">(ℓ)</tspan><tspan dy="7">  (to skip connection / upsampling)</tspan></text>
+
+<!-- decoder block detail -->
+<rect x="40" y="1332" width="1520" height="105" rx="8" fill="#effaf9" stroke="#00796b" stroke-width="1.5"/>
+<text x="60" y="1360" class="b">Inside a decoder (refine) block: identical to an encoder block except at the input</text>
+<rect x="60" y="1382" width="400" height="44" rx="6" fill="#fff" stroke="#00796b" stroke-width="2"/>
+<text x="260" y="1410" text-anchor="middle" class="s">concat [ upsampled coarse feature, encoder skip ]</text>
+<path d="M460,1404 L490,1404" class="ln" marker-end="url(#ak)"/>
+<rect x="490" y="1382" width="240" height="44" rx="6" fill="#fff" stroke="#00796b" stroke-width="2"/>
+<text x="610" y="1410" text-anchor="middle" class="s">1×1×1 conv → 16 channels</text>
+<path d="M730,1404 L760,1404" class="ln" marker-end="url(#ak)"/>
+<rect x="760" y="1382" width="90" height="44" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="2"/>
+<text x="805" y="1410" text-anchor="middle" class="s">FiLM(c)</text>
+<path d="M850,1404 L880,1404" class="ln" marker-end="url(#ak)"/>
+<rect x="880" y="1382" width="250" height="44" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="2"/>
+<text x="1005" y="1410" text-anchor="middle" class="s">state-dependent conv (t)</text>
+<path d="M1130,1404 L1160,1404" class="ln" marker-end="url(#ak)"/>
+<rect x="1160" y="1382" width="90" height="44" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="2"/>
+<text x="1205" y="1410" text-anchor="middle" class="s">FiLM(c)</text>
+<path d="M1250,1404 L1310,1404" class="ln" marker-end="url(#ak)"/>
+<text x="1320" y="1410" class="s">decoder feature f<tspan dy="-7" font-size="12">(ℓ)</tspan></text>
+
+<!-- key -->
+<rect x="60" y="1458" width="60" height="24" rx="6" fill="#d6f0d6" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="132" y="1476" class="s">Condition c = (Δμ, T) enters every encoder and decoder block through FiLM.</text>
+<rect x="60" y="1492" width="60" height="24" rx="6" fill="#ffe3c2" stroke="#c05a00" stroke-width="1.5"/>
+<text x="132" y="1510" class="s">Anneal time t enters every encoder and decoder block through state-dependent convolutions.</text>
+<text x="60" y="1538" class="s">Every feature at site i is independent of that site's own occupation σ<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> (cell-blind), which gives local equivariance.</tspan></text>
+</svg>

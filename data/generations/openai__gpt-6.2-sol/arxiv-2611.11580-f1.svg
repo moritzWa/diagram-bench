@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2244" viewBox="0 0 1600 2244">
+<defs>
+  <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#245678"/></marker>
+  <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#925316"/></marker>
+  <marker id="c" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#536179"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172b40;font-size:22px}
+    .title{font-size:53px;font-weight:700}.sub{font-size:24px;fill:#486175}
+    .section{font-size:21px;font-weight:700;letter-spacing:2px}
+    .head{font-size:25px;font-weight:700}.small{font-size:19px}.tiny{font-size:17px}
+    .muted{fill:#486175}.warm{fill:#814810}.white{fill:#fff}
+    .box{fill:#fff;stroke:#9bb7c8;stroke-width:2}.audit{fill:#fffaf1;stroke:#c99c65;stroke-width:2}
+    .flow,.test,.ref{fill:none;stroke-width:2.8;stroke-linejoin:round}
+    .flow{stroke:#245678;marker-end:url(#a)}.test{stroke:#925316;stroke-dasharray:8 6;marker-end:url(#b)}
+    .ref{stroke:#536179;stroke-dasharray:3 6;marker-end:url(#c)}
+  </style>
+</defs>
+<rect width="1600" height="2244" fill="#fff"/>
+<text x="66" y="56" class="section muted">FIG. 1  /  QUBIT-TO-MOTION</text>
+<text x="64" y="117" class="title">Decision-to-contact traceability</text>
+<text x="66" y="158" class="sub">Probe the logged decision, seal the validated route, then replay prescribed placements.</text>
+
+<!-- Decision and intervention regions -->
+<rect x="55" y="193" width="965" height="835" rx="20" fill="#edf5f9" stroke="#c8dbe6" stroke-width="2"/>
+<rect x="1040" y="193" width="505" height="835" rx="20" fill="#fdf4e6" stroke="#ead1ae" stroke-width="2"/>
+<text x="78" y="231" class="section">01 / SUPPORT-CONSTRAINED PLANNING</text>
+<text x="1064" y="231" class="section warm">FIXED-STATE AUDIT</text>
+
+<!-- Planning nodes -->
+<rect class="box" x="80" y="256" width="915" height="107" rx="12"/>
+<text x="101" y="287" class="head">Logged state at planning step k</text>
+<text x="101" y="318" class="small">s<tspan dy="4" font-size="13">k</tspan><tspan dy="-4"> = (P</tspan><tspan dy="4" font-size="13">k</tspan><tspan dy="-4">, C</tspan><tspan dy="4" font-size="13">k</tspan><tspan dy="-4">, Ξ)   ·   committed prefix, selected set, fixed scene</tspan></text>
+<text x="101" y="345" class="small muted">30 objects with prescribed poses, dimensions, grasp offsets and support predecessors</text>
+
+<rect class="box" x="80" y="391" width="600" height="131" rx="12"/>
+<text x="101" y="422" class="head">Observation → classical encoder</text>
+<text x="101" y="451" class="small">750 features: 30×12 object, 30×8 placement/support,</text>
+<text x="101" y="475" class="small">14×10 committed-height map and 10 global features</text>
+<text x="101" y="501" class="small">750–96–4 encoder · angles α = (π/2)e</text>
+
+<rect class="box" x="706" y="391" width="289" height="131" rx="12"/>
+<text x="725" y="422" class="head">Support mask</text>
+<text x="725" y="451" class="small">DAG G = (V, E)</text>
+<text x="725" y="476" class="tiny">i admissible ⇔ i ∉ C<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> and</tspan></text>
+<text x="725" y="501" class="small">pred(i) ⊆ C<tspan dy="4" font-size="13">k</tspan></text>
+
+<rect class="box" x="80" y="548" width="600" height="133" rx="12"/>
+<text x="101" y="579" class="head">Two-layer, four-qubit VQC</text>
+<text x="101" y="606" class="small">Analytic state-vector simulation · data R<tspan dy="4" font-size="13">y</tspan><tspan dy="-4"> rotations</tspan></text>
+<text x="101" y="631" class="small">Trainable R<tspan dy="4" font-size="13">x</tspan><tspan dy="-4"> R</tspan><tspan dy="4" font-size="13">y</tspan><tspan dy="-4"> R</tspan><tspan dy="4" font-size="13">z</tspan><tspan dy="-4"> · CNOT ring: 0→1→2→3→0</tspan></text>
+<text x="101" y="657" class="small">Pauli-Z readouts: z<tspan dy="4" font-size="13">k,q</tspan><tspan dy="-4"> = Tr(ρ</tspan><tspan dy="4" font-size="13">k</tspan><tspan dy="-4">Z</tspan><tspan dy="4" font-size="13">q</tspan><tspan dy="-4">), q = 0, …, 3</tspan></text>
+
+<rect class="box" x="80" y="722" width="233" height="90" rx="12"/>
+<text x="100" y="755" class="head">Critic 4–64–1</text>
+<text x="100" y="785" class="small">Value → ledger only</text>
+<rect class="box" x="339" y="722" width="341" height="90" rx="12"/>
+<text x="359" y="755" class="head">Actor 4–64–30</text>
+<text x="359" y="785" class="small">ℓ<tspan dy="4" font-size="13">k</tspan><tspan dy="-4"> = g</tspan><tspan dy="4" font-size="13">φ</tspan><tspan dy="-4">(z</tspan><tspan dy="4" font-size="13">k</tspan><tspan dy="-4">)  ·  object logits</tspan></text>
+<rect class="box" x="706" y="717" width="289" height="137" rx="12"/>
+<text x="725" y="748" class="head">Masked selection</text>
+<text x="725" y="775" class="tiny">Invalid logits → negative sentinel</text>
+<text x="725" y="799" class="tiny">Masked softmax; admissible argmax</text>
+<text x="725" y="824" class="tiny">Exact tie → smallest object index</text>
+
+<rect class="box" x="80" y="884" width="915" height="119" rx="12"/>
+<text x="101" y="916" class="head">Decision ledger + committed route entry</text>
+<text x="101" y="946" class="small">Record the original state, four readouts, mask, selected object a<tspan dy="4" font-size="13">k</tspan><tspan dy="-4"> and critic value.</tspan></text>
+<text x="101" y="975" class="small">Commit a<tspan dy="4" font-size="13">k</tspan><tspan dy="-4"> to the prefix; repeat on the updated state until all 30 objects are selected.</tspan></text>
+
+<!-- Audit nodes -->
+<rect class="audit" x="1064" y="256" width="457" height="129" rx="12"/>
+<text x="1085" y="288" class="head warm">Reuse the original logged state</text>
+<text x="1085" y="320" class="small">Fix observation, admissible mask,</text>
+<text x="1085" y="346" class="small">actor parameters and tie-breaking rule.</text>
+<rect class="audit" x="1064" y="414" width="457" height="134" rx="12"/>
+<text x="1085" y="446" class="head warm">Substitute only the readout</text>
+<text x="1085" y="477" class="small">z′ = ι(z): all zeros; zero one component</text>
+<text x="1085" y="502" class="small">at a time; reverse order; negate the vector.</text>
+<rect class="audit" x="1064" y="583" width="457" height="125" rx="12"/>
+<text x="1085" y="615" class="head warm">Recompute the masked action</text>
+<text x="1085" y="646" class="small">Same actor → same mask on logits → a′</text>
+<text x="1085" y="675" class="small">One admissible choice forces the action.</text>
+<rect class="audit" x="1064" y="867" width="457" height="136" rx="12"/>
+<text x="1085" y="899" class="head warm">Compare with recorded action</text>
+<text x="1085" y="925" class="tiny">Action-change rate and Δ = ∑<tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> |π′(i) − π(i)|</tspan></text>
+<text x="1085" y="949" class="tiny">All decisions / multiple-admissible decisions</text>
+<text x="1085" y="978" class="small warm" font-weight="700">AUDIT ONLY · a′ is never executed</text>
+
+<!-- Planning and audit connections -->
+<path class="flow" d="M380 363V391"/>
+<path class="flow" d="M851 363V391"/>
+<path class="flow" d="M380 522V548"/>
+<path class="flow" d="M196 681V722"/>
+<path class="flow" d="M509 681V722"/>
+<text x="231" y="707" class="tiny muted">Sole learned input to both heads</text>
+<path class="flow" d="M851 522V717"/>
+<path class="flow" d="M680 770H706"/>
+<path class="flow" d="M196 812V884"/>
+<path class="flow" d="M851 854V884"/>
+<path class="flow" d="M80 967H67V307H80"/>
+<path class="test" d="M995 316H1064"/>
+<path class="test" d="M1293 385V414"/>
+<path class="test" d="M1293 548V583"/>
+<path class="test" d="M1293 708V867"/>
+<path class="test" d="M995 936H1064"/>
+
+<!-- Seal / handoff -->
+<path class="flow" d="M540 1003V1054"/>
+<rect x="55" y="1054" width="1490" height="139" rx="17" fill="#173c55"/>
+<text x="82" y="1090" class="section white">02 / VALIDATE &amp; SEAL THE ROUTE</text>
+<text x="82" y="1126" class="white">Validate the complete support-admissible order and seal the serialized route with a SHA-256 fingerprint.</text>
+<text x="82" y="1160" class="white" font-weight="700">Policy stops here. Simulation consumes only the sealed route, not the policy or audit actions.</text>
+
+<!-- Execution -->
+<rect x="55" y="1220" width="1490" height="542" rx="20" fill="#eef6f4" stroke="#c4dcd5" stroke-width="2"/>
+<text x="79" y="1258" class="section">03 / DETERMINISTIC MOTION &amp; CONTACT REPLAY</text>
+<path class="flow" d="M320 1193V1229H68V1350H80"/>
+<rect class="box" x="80" y="1283" width="1102" height="170" rx="12"/>
+<text x="102" y="1316" class="head">Expand the sealed route entry into seven Cartesian keys</text>
+<g fill="#e8f1f6" stroke="#aac1cf">
+<rect x="102" y="1340" width="119" height="39" rx="7"/><rect x="255" y="1340" width="119" height="39" rx="7"/>
+<rect x="408" y="1340" width="119" height="39" rx="7"/><rect x="561" y="1340" width="119" height="39" rx="7"/>
+<rect x="714" y="1340" width="119" height="39" rx="7"/><rect x="867" y="1340" width="119" height="39" rx="7"/>
+<rect x="1020" y="1340" width="119" height="39" rx="7"/>
+</g>
+<g class="small" text-anchor="middle">
+<text x="161" y="1366">Home</text><text x="314" y="1366">Pregrasp</text><text x="467" y="1366">Grasp</text><text x="620" y="1366">Lift</text><text x="773" y="1366">Preplace</text><text x="926" y="1366">Place</text><text x="1079" y="1366">Retreat</text>
+</g>
+<path class="flow" d="M221 1360H255"/><path class="flow" d="M374 1360H408"/><path class="flow" d="M527 1360H561"/><path class="flow" d="M680 1360H714"/><path class="flow" d="M833 1360H867"/><path class="flow" d="M986 1360H1020"/>
+<text x="102" y="1409" class="small">Damped position IK → seven Panda joint coordinates per key; enforce joint limits.</text>
+<text x="102" y="1435" class="small muted">210 Cartesian / IK waypoint records per 30-object route</text>
+
+<rect class="box" x="80" y="1488" width="529" height="245" rx="12"/>
+<text x="102" y="1523" class="head">Prescribed Panda motion</text>
+<text x="102" y="1555" class="small">Kinematic motion between joint keys.</text>
+<text x="102" y="1584" class="small">Quintic scaling: 10τ<tspan dy="-7" font-size="13">3</tspan><tspan dy="7"> − 15τ</tspan><tspan dy="-7" font-size="13">4</tspan><tspan dy="7"> + 6τ</tspan><tspan dy="-7" font-size="13">5</tspan></text>
+<text x="102" y="1612" class="small muted">τ = normalized segment time</text>
+<text x="102" y="1648" class="small">Attach the selected object during transport;</text>
+<text x="102" y="1676" class="small">disable robot collision geometries and</text>
+<text x="102" y="1704" class="small">selected-object contacts during that phase.</text>
+
+<rect class="box" x="651" y="1488" width="531" height="245" rx="12"/>
+<text x="675" y="1523" class="head">Release &amp; free-body settling</text>
+<text x="675" y="1555" class="small">Detach 1.5 mm above the prescribed target;</text>
+<text x="675" y="1582" class="small">restore object contacts in MuJoCo 3.11.0.</text>
+<text x="675" y="1621" class="small">Stop after 60 consecutive quiet samples</text>
+<text x="675" y="1648" class="small">or at most 500 simulation steps.</text>
+<text x="675" y="1682" class="small">Quiet: linear speed &lt; 5 mm/s and</text>
+<text x="675" y="1709" class="small">angular speed &lt; 0.05 rad/s.</text>
+<path class="flow" d="M345 1453V1488"/>
+<path class="flow" d="M609 1612H651"/>
+
+<!-- Identifier spine -->
+<rect x="1232" y="1283" width="289" height="450" rx="12" fill="#e4edf2" stroke="#a6b9c8" stroke-width="2"/>
+<text x="1254" y="1320" class="section">SHARED TRACE KEY</text>
+<text x="1254" y="1360" class="head">(k, object ID)</text>
+<text x="1254" y="1390" class="small">Planning step and</text>
+<text x="1254" y="1415" class="small">selected object identity</text>
+<path d="M1254 1437H1499" stroke="#a6b9c8" stroke-width="2"/>
+<text x="1254" y="1473" class="small">Ledger ↔ sealed route</text>
+<text x="1254" y="1503" class="small">↔ Cartesian / IK keys</text>
+<text x="1254" y="1533" class="small">↔ motion and settling</text>
+<text x="1254" y="1563" class="small">↔ execution records</text>
+<path d="M1254 1586H1499" stroke="#a6b9c8" stroke-width="2"/>
+<text x="1254" y="1621" class="small">Manifest references and</text>
+<text x="1254" y="1648" class="small">file-specific SHA-256</text>
+<text x="1254" y="1675" class="small">checks support forward</text>
+<text x="1254" y="1702" class="small">and reverse trace queries.</text>
+<path class="ref" d="M1376 1193V1283"/>
+<path class="ref" d="M1232 1380H1182"/>
+<path class="ref" d="M1232 1612H1182"/>
+
+<!-- Records -->
+<rect x="55" y="1792" width="1490" height="327" rx="20" fill="#edf5f9" stroke="#c8dbe6" stroke-width="2"/>
+<text x="80" y="1831" class="section">04 / LINKED EXECUTION RECORDS</text>
+<path class="flow" d="M895 1733V1855"/>
+<path class="ref" d="M1376 1733V1855"/>
+
+<rect class="box" x="80" y="1855" width="579" height="237" rx="12"/>
+<text x="102" y="1892" class="head">Placement record &amp; gates</text>
+<text x="102" y="1925" class="small">Require bin containment, prescribed support contact,</text>
+<text x="102" y="1951" class="small">position error &lt; 5 mm and final linear speed &lt; 8 mm/s.</text>
+<text x="102" y="1988" class="tiny">Record support identity, containment and gate status;</text>
+<text x="102" y="2014" class="tiny">settling time, position and yaw error, final linear and</text>
+<text x="102" y="2040" class="tiny">angular speed, contact samples, peak normal force and</text>
+<text x="102" y="2066" class="tiny">penetration from negative contact distance.</text>
+
+<rect class="box" x="706" y="1855" width="354" height="237" rx="12"/>
+<text x="729" y="1892" class="head">Saved state histories</text>
+<text x="729" y="1925" class="small">Simulator states from replay,</text>
+<text x="729" y="1951" class="small">linked to placement records.</text>
+<text x="729" y="1988" class="small">EGL rendering: 640 × 360 px</text>
+<text x="729" y="2032" class="tiny muted">Video retains state-history</text>
+<text x="729" y="2057" class="tiny muted">and model references.</text>
+
+<rect class="box" x="1110" y="1855" width="411" height="237" rx="12"/>
+<text x="1133" y="1892" class="head">Replay visualization</text>
+<text x="1133" y="1925" class="small">Lanczos resampling</text>
+<text x="1133" y="1951" class="small">1920 × 1080 H.264 · 30 frames/s</text>
+<text x="1133" y="1988" class="small">Manifest links video to its</text>
+<text x="1133" y="2014" class="small">state history and model.</text>
+<path class="flow" d="M1060 1970H1110"/>
+<path class="flow" d="M969 1733V1777H370V1855"/>
+
+<!-- Legend -->
+<path d="M56 2152H1544" stroke="#c9d6df" stroke-width="2"/>
+<path class="flow" d="M83 2190H152"/>
+<text x="170" y="2197" class="small">Planning or execution flow</text>
+<path class="test" d="M542 2190H611"/>
+<text x="629" y="2197" class="small">Audit data and comparison only</text>
+<path class="ref" d="M1102 2190H1171"/>
+<text x="1189" y="2197" class="small">Identifier / artifact linkage</text>
+</svg>

@@ -1,0 +1,139 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In legged robot state estimation without foot-contact measurements, nominal gait phase does not directly indicate the instantaneous validity of foot–ground kinematic constraints, while residual errors in state propagation and kinematic pseudo-measurements can further bias the state estimate. A contact-reliability-aware neural residual Kalman filtering framework is developed while retaining the physics-based state-space model and Kalman recursion. A multi-task temporal estimator infers gait-phase-constrained continuous contact reliability together with dynamic and observation residuals from proprioceptive history sequences. The estimated reliability regulates contact-related process and measurement covariances to adjust the confidence assigned to foot–ground kinematic constraints. The dynamic residual compensates base-velocity prediction errors, and the observation residual corrects predictable errors in foot kinematic pseudo-measurements through the measurement innovation. Simulation results show lower base-state and foot-position errors than the Binary Contact Kalman filter across multiple motion commands. Physical walking and turning experiments show improved horizontal base trajectory estimation and lower terminal drift within the prescribed onboard update period. Keywords: legged robot state estimation, proprioceptive sensing, contact-aided state estimation, continuous contact reliability, Kalman filtering, neural residual learning
+
+## Caption of the target figure
+
+Overall architecture of the proposed contact-reliability-aware neural residual Kalman filtering framework. Black, blue, green, and orange arrows denote the main information flow, dynamic residual flow, observation residual flow, and contact-reliability-driven covariance regulation flow, respectively.
+
+## S3: 2.1. Overview of the Proposed Framework
+
+The proposed contact-reliability-aware neural residual Kalman filtering framework consists of three main components: a proprioceptive sequence construction module, a multi-task temporal estimator, and a contact-reliability-aware neural residual Kalman filter, as shown in Figure 1 . The proprioceptive history sequence is encoded by the temporal estimator to generate contact-related latent variables, dynamic residuals, and observation residuals. The contact-related latent variables are combined with the nominal gait phase to generate continuous contact reliability for process and measurement covariance regulation, while the dynamic and observation residuals correct the prior base velocity and measurement innovation, respectively.
+
+## S4: 2.2. Multi-Task Temporal Estimator
+
+At time step t , the input vector is defined as
+
+where d o = 2 n j + 11 is the input dimension, and n j denotes the number of actuated joints. The vectors a m , t B , ω m , t B ∈ R 3 denote the IMU specific-force and angular-velocity measurements, respectively, while q t , q ˙ t ∈ R n j denote the joint-position and joint-velocity measurements from the encoders. The motion command vector u t cmd = [ v x , t cmd , v y , t cmd , ω z , t cmd ] T ∈ R 3 contains the commanded forward and lateral velocities and yaw angular velocity. The gait phase vector ϕ t = [ ϕ L , t , ϕ R , t ] T ∈ R 2 contains the nominal gait phases of the left and right feet defined by the reference gait of the reinforcement-learning locomotion policy.
+
+An input history of length T is constructed as O t − T + 1 : t = [ o t − T + 1 , … , o t ] T ∈ R T × d o and normalized feature-wise to obtain O ¯ t − T + 1 : t . A fast Fourier transform (FFT) is then applied along the temporal dimension, from which the magnitude feature M t = FFT T ( O ¯ t − T + 1 : t ) and phase feature ψ t = ∠ FFT T ( O ¯ t − T + 1 : t ) are extracted. The normalized time-domain sequence, magnitude spectrum, and phase spectrum are concatenated along the feature dimension to form [ O ¯ t − T + 1 : t , M t , ψ t ] ∈ R T × 3 d o . The time-domain sequence serves as the primary temporal representation, while the Fourier magnitude and phase provide auxiliary descriptors of gait periodicity and contact transitions [ 33 ].
+
+The concatenated representation is mapped to the hidden space through an input embedding layer and combined with positional encoding. The resulting sequence is processed by stacked Transformer encoder blocks with multi-head self-attention, feed-forward networks, residual connections, and layer normalization [ 34 ]. The encoded sequence is mean-pooled along the sequence dimension to obtain a shared temporal feature, which is then passed to three task-specific multilayer perceptron (MLP) heads, yielding
+
+where f θ ( · ) denotes the multi-task temporal estimator parameterized by θ , comprising input normalization, auxiliary Fourier descriptor construction, Transformer encoding, temporal mean pooling, and three task-specific MLP heads. The output z t c ∈ R 8 denotes the contact-related latent representation of the two feet, r t dyn ∈ R 3 denotes the dynamic residual in the base velocity space, and r t obs ∈ R 14 denotes the observation residual in the pseudo-measurement space.
+
+## S5: 2.3. Gait-Phase-Constrained Continuous Contact Reliability Generation
+
+The nominal gait phase is combined with the contact-related representation from the multi-task temporal estimator to generate continuous contact reliability. For foot i ∈ { L , R } , the corresponding contact-related latent vector is defined as
+
+Here, z i , t φ adjusts the contact phase correction, z i , t α adjusts the swing phase ratio, and z i , t u and z i , t d adjust the touchdown and liftoff transition widths, respectively. The latent vectors of the two feet are concatenated as z t c = [ ( z L , t c ) T , ( z R , t c ) T ] T ∈ R 8 . The reliability generation process is illustrated in Figure 2 .
+
+Based on the contact-related latent vector of each foot, the phase correction, corrected phase, swing phase ratio, and touchdown and liftoff transition widths are defined as
+
+Here, Δ φ i 0 and Δ φ max > 0 denote the fixed phase bias and the maximum learned adjustment, respectively. ϕ i , t ∈ [ 0 , 1 ) and ϕ ˜ i , t ∈ [ 0 , 1 ) denote the nominal and corrected gait phases of foot i , respectively. α i 0 and Δ α max > 0 denote the nominal swing phase ratio and its maximum adjustment, while α min and α max specify the admissible range of α i , t . The tanh ( · ) function maps z i , t φ and z i , t α to signed bounded factors for adjusting the phase correction and swing phase ratio, respectively, limiting excessive phase drift and swing-ratio variation. The corresponding stance phase ratio is ρ i , t = 1 − α i , t . ϵ min > 0 and ϵ range > 0 define the initial lower bound and adjustable range of the touchdown and liftoff transition widths, while σ ( · ) denotes the sigmoid function and bounds the corresponding width adjustments to ( 0 , 1 ) . The resulting ϵ i , t u and ϵ i , t d determine the durations of the touchdown and liftoff transition intervals, respectively. To prevent excessively broad transitions, the widths are further constrained as ϵ i , t u ← min { ϵ i , t u , β ρ i , t } and ϵ i , t d ← min { ϵ i , t d , β ρ i , t , β ( 1 − ρ i , t ) } , where 0 < β ≤ 2 / 3 is a fixed transition-width constraint coefficient. These constraints prevent overlap between the touchdown and liftoff transition intervals and preserve the temporal ordering of touchdown, stable stance, liftoff, and swing. The operators clip ( · ) and mod ( · , 1 ) enforce the admissible range of the swing phase ratio and gait phase periodicity, respectively.
+
+Based on the corrected phase ϕ ˜ i , t , the stance phase ratio ρ i , t , and the transition widths ϵ i , t u and ϵ i , t d , the touchdown rising term and liftoff falling term are defined as
+
+The corrected phase is referenced such that ϕ ˜ i , t = 0 marks the onset of the touchdown transition. The term s i , t u increases smoothly during the touchdown transition, whereas s i , t d decreases smoothly during the liftoff transition. The fixed coefficient γ > 0 controls the transition steepness.
+
+The continuous contact reliability of foot i is defined as
+
+The multiplicative form yields high reliability after the touchdown transition and before the liftoff transition. Accordingly, c i , t remains close to one during stable stance, approaches zero during swing, and varies smoothly during contact transitions. The resulting c i , t represents the continuous reliability of the corresponding foot–ground kinematic constraint rather than a calibrated probability of physical contact.
+
+Before covariance regulation, c i , t is clipped to [ c min , c max ] to avoid assigning complete trust or complete rejection to the corresponding foot–ground kinematic constraint, where c min and c max denote the lower and upper reliability bounds, respectively. For simplicity, c i , t denotes the clipped reliability in the subsequent filtering equations. The reliabilities of the two feet are then collected as c t = [ c L , t , c R , t ] T ∈ R 2 .
+
+## S7: 2.4.1. State-Space Model and Contact-Aided Measurement Model
+
+Let { B } and { W } denote the robot body frame and inertial world frame, respectively. The base orientation R B , t W ∈ SO ( 3 ) maps vectors from { B } to { W } and is provided by an IMU-based attitude estimator. The filter state is defined as
+
+where p b , t W and v b , t W are the base position and linear velocity, p L , t W and p R , t W are the left and right foot positions, and b a , t is an auxiliary acceleration compensation state accounting for slowly varying acceleration-related propagation errors. All components belong to R 3 and are expressed in { W } .
+
+The translational acceleration used for propagation is a b , t − 1 W = R B , t − 1 W a m , t − 1 B + g W , where a m , t − 1 B is the accelerometer specific-force measurement in { B } , and g W is the gravitational acceleration in { W } . Using first-order discretization, the state model is
+
+Here, I 3 and 0 3 denote the 3 × 3 identity and zero matrices, respectively, and Δ t is the filter sampling period. w t − 1 ∈ R 15 denotes the zero-mean process disturbance with covariance Q t − 1 ∈ R 15 × 15 . The left and right foot positions and the acceleration compensation state follow random-walk models.
+
+For foot i ∈ { L , R } , the foot position and velocity relative to the base, expressed in { B } , are obtained as p i , t B = FK i ( q t ) and v i , t B = J i ( q t ) q ˙ t , where FK i ( · ) and J i ( · ) are the forward kinematics and translational Jacobian, respectively, while q t and q ˙ t are the joint positions and velocities. The corresponding foot position and velocity in { W } satisfy p i , t W = p b , t W + R B , t W p i , t B and v i , t W = v b , t W + R B , t W ( ω t B × p i , t B + v i , t B ) , where ω t B is the filtered base angular velocity obtained from the IMU.
+
+Using these kinematic relations, the stationary contact condition v i , t W ≈ 0 , and the local ground height h i , t g , the pseudo-measurements are constructed as
+
+The complete measurement vector is
+
+Accordingly, the corresponding measurement model is written as
+
+Here, ν t ∈ R 14 denotes the pseudo-measurement error, and e z = [ 0 , 0 , 1 ] T is the vertical unit vector. The position pseudo-measurement represents p b , t W − p i , t W , the velocity pseudo-measurement represents − v b , t W under the stationary contact assumption, and the height pseudo-measurement constrains e z T p i , t W to h i , t g . At filter initialization, h i , t g is computed from the current base position estimate and foot forward kinematics. When the foot enters a stable stance phase, the reference height is reset using the latest available estimate and is subsequently held constant throughout the corresponding stance interval.
+
+Although the kinematic and coordinate transformations involve nonlinear operations, the measured joint states, angular velocity, and base orientation are not included in the filter state and are available before the Kalman recursion. The IMU specific force is also transformed into the world frame before state propagation. Therefore, ( 8 ) and ( 11 ) form a linear state-space model with respect to the selected filter state, providing the basis for the linear Kalman filter recursion used in the proposed estimator.
+
+## S8: 2.4.2. Reliability-Aware Covariance Regulation
+
+The continuous contact reliability c i , t of foot i ∈ { L , R } , defined in Section 2.3 , regulates the corresponding process and measurement uncertainties. Specifically, c i , t − 1 modulates the process uncertainty of the corresponding foot position during prediction, whereas c i , t modulates the confidence assigned to the associated pseudo-measurements during the measurement update. Consistent with the state ordering in ( 7 ), the process covariance is defined as
+
+Here, blkdiag ( · ) denotes block-diagonal matrix construction, and Q t − 1 ∈ R 15 × 15 is the process covariance. The matrices Q p , Q v , Q b a , and Q a are all in R 3 × 3 and specify the base position, base velocity, acceleration-compensation, and acceleration-input covariances, respectively. Q i , 0 f ∈ R 3 × 3 is the reference foot position process covariance, and T R > 1 is the covariance amplification factor. Thus, a lower c i , t − 1 increases the process uncertainty of the corresponding foot position.
+
+Following the pseudo-measurement ordering in ( 10 ), the contact-reliability matrix is defined as
+
+Here, Γ t ∈ R 14 × 14 . The six diagonal blocks correspond sequentially to the position pseudo-measurements of the left and right feet, the velocity pseudo-measurements of the left and right feet, and the height pseudo-measurements of the left and right feet. The measurement covariance is then regulated as
+
+where I 14 is the 14 × 14 identity matrix, and R t , R min , and R max are diagonal positive-definite covariance matrices in R 14 × 14 . The nominal covariance under reliable contact conditions is defined as R 0 = blkdiag ( R p , L 0 , R p , R 0 , R v , L 0 , R v , R 0 , R h , L 0 , R h , R 0 ) , where R p , i 0 , R v , i 0 ∈ R 3 × 3 are the diagonal reference position and velocity pseudo-measurement covariances of foot i , respectively, and R h , i 0 > 0 is the corresponding nominal height variance. The covariance bounds are set as R min = R 0 and R max = T R R 0 . Consequently, the covariance blocks associated with each foot are continuously interpolated between the corresponding bounds, with lower contact reliability yielding larger measurement uncertainty. Since the same amplification factor T R is used in both the foot-position process covariance and the measurement covariance, their sensitivities to T R are ∂ Q i , t − 1 f / ∂ T R = ( 1 − c i , t − 1 ) Q i , 0 f and ∂ R t / ∂ T R = ( I 14 − Γ t ) R 0 , respectively. Thus, the effect of T R becomes stronger as the corresponding contact reliability decreases.
+
+## S9: 2.4.3. Dynamic Residual Correction in Prediction
+
+The dynamic residual compensates for time-varying base velocity prediction errors that remain after nominal state propagation and are not fully captured by the acceleration compensation state b a , t and the nominal process model.
+
+Let S x = 0 3 I 3 0 3 0 3 0 3 T ∈ R 15 × 3 denote the velocity embedding matrix that maps the three-dimensional dynamic residual into the corresponding base velocity components of the filter state. The nominal and residual-corrected prior states are then given by
+
+Here, r t dyn ∈ R 3 is the dynamic residual in the base velocity space expressed in { W } . The terms x ^ t − 1 + , x ^ t − , 0 , and x ^ t − denote the previous posterior estimate, nominal prior estimate, and residual-corrected prior estimate, respectively.
+
+For covariance propagation, the residual-corrected prediction error is modeled as x t − x ^ t − = A ( x t − 1 − x ^ t − 1 + ) + w t − 1 + e t res , where e t res ∈ R 15 denotes the remaining prediction error associated with the dynamic residual correction and is restricted to the base velocity components. This error is modeled as zero-mean with uncorrelated base velocity components. To account for the uncertainty associated with the learned correction, the variance of each affected component is modeled as proportional to the squared magnitude of the corresponding correction. Its covariance Q t res ∈ R 15 × 15 is modeled as
+
+where diag ( · ) constructs a diagonal matrix from its vector argument, κ res > 0 is the residual-uncertainty scaling coefficient, and ( · ) ∘ 2 denotes elementwise squaring. For fixed dynamic residuals, the sensitivity to κ res is ∂ Q t res / ∂ κ res = diag [ ( S x r t dyn ) ∘ 2 ] . Thus, the sensitivity of each affected variance component is determined by the squared magnitude of the corresponding dynamic-residual component. For each nonzero component, the corresponding residual-related variance changes proportionally with κ res .
+
+Assuming that e t res is uncorrelated with the previous posterior estimation error and the nominal process disturbance, the associated cross-covariance terms are neglected. The prediction covariance is therefore given by
+
+Here, P t − and P t − 1 + denote the prior and previous posterior estimation-error covariances, respectively. Since S x embeds the dynamic residual only into the base velocity components, Q t res affects only the corresponding base velocity covariance entries.
+
+## S10: 2.4.4. Observation Residual Correction in Measurement Update
+
+The observation residual is used to compensate for predictable pseudo-measurement errors that remain in the nominal kinematic observation model. Unlike the dynamic residual, which directly corrects the prior base velocity, the observation residual is defined in the measurement space and contributes to the state update by correcting the innovation. The residual-corrected innovation is defined as
+
+Here, r t obs ∈ R 14 denotes the observation residual used in the measurement update and represents the predictable additive error omitted from the nominal measurement model in ( 11 ).
+
+Conditioned on the current input history, r t obs is treated as a deterministic estimate of the predictable component of the pseudo-measurement error. For the residual-corrected measurement update, the pseudo-measurement error is modeled as the sum of this predictable component and a remaining stochastic component, giving y t = C x t + r t obs + e t obs , where e t obs ∈ R 14 denotes the remaining measurement error after observation residual correction. This error is modeled as zero-mean with covariance R t , where R t is the reliability-regulated covariance of the remaining pseudo-measurement error. Using the residual-corrected measurement model, the innovation becomes m t = C ( x t − x ^ t − ) + e t obs . Assuming that the prior estimation error and e t obs are uncorrelated, the innovation covariance is C P t − C T + R t .
+
+The uncertainty remaining after the observation residual correction is represented by e t obs and its reliability-regulated covariance R t . Therefore, no additional residual-induced measurement covariance is introduced. The Kalman gain and posterior state estimate are therefore computed as
+
+For numerical robustness, the posterior covariance is updated in Joseph form as
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The filter is recursive: each step's updated state estimate feeds the next step's prediction, and the reliability-set covariances from the previous step also enter the prediction.
+- The filter outputs base position, base velocity, and left and right foot positions in the world frame.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="848" viewBox="0 0 1600 848">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 848 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

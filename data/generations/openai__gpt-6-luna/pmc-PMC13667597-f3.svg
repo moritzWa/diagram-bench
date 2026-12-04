@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="727" viewBox="0 0 1600 727">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4d6174"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203040; }
+      .title { font-size: 28px; font-weight: 700; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .panel { stroke-width: 2; rx: 14; }
+      .line { fill: none; stroke: #4d6174; stroke-width: 2.5; marker-end: url(#arrow); }
+      .plainline { fill: none; stroke: #4d6174; stroke-width: 2.5; }
+      .muted { fill: #536779; }
+    </style>
+  </defs>
+  <rect width="1600" height="727" fill="#ffffff"/>
+  <text x="800" y="44" text-anchor="middle" class="title">LateAvg framework for fish iris annotatability assessment</text>
+
+  <!-- Input and region selection -->
+  <rect x="35" y="100" width="255" height="205" rx="14" fill="#f4f7fa" stroke="#9aaaba" class="panel"/>
+  <text x="162" y="132" text-anchor="middle" class="heading">Underwater fish image</text>
+  <rect x="75" y="153" width="175" height="96" rx="8" fill="#e5edf2" stroke="#9aaaba" stroke-width="1.5"/>
+  <path d="M91 207 Q124 168 174 184 Q203 194 231 178 Q220 225 181 230 Q136 237 91 207Z" fill="#91aebc" stroke="#526d7a" stroke-width="2"/>
+  <circle cx="168" cy="200" r="18" fill="#d7c69f" stroke="#654f3e" stroke-width="2"/>
+  <circle cx="168" cy="200" r="10" fill="#344755" stroke="#ffffff" stroke-width="2"/>
+  <circle cx="168" cy="200" r="4" fill="#111820"/>
+  <text x="162" y="275" text-anchor="middle" class="body">Accepted eye-region ROI if available;</text>
+  <text x="162" y="297" text-anchor="middle" class="body">otherwise retain complete image</text>
+
+  <path d="M290 202 H330" class="line"/>
+  <rect x="335" y="138" width="190" height="128" rx="14" fill="#f4f7fa" stroke="#9aaaba" class="panel"/>
+  <text x="430" y="174" text-anchor="middle" class="heading">Selected region</text>
+  <text x="430" y="204" text-anchor="middle" class="body">Same region feeds</text>
+  <text x="430" y="228" text-anchor="middle" class="body">both representations</text>
+
+  <!-- Fan-out -->
+  <path d="M525 202 H550 V174 H575" class="line"/>
+  <path d="M550 202 V417 H575" class="line"/>
+
+  <!-- Representation panels -->
+  <rect x="580" y="83" width="315" height="191" rx="14" fill="#eaf4fb" stroke="#5590b5" class="panel"/>
+  <text x="737" y="116" text-anchor="middle" class="heading">Handcrafted quality descriptors</text>
+  <text x="737" y="148" text-anchor="middle" class="body">HQD: q̄ᵢ ∈ ℝ⁵³</text>
+  <text x="603" y="180" class="body">Intensity · HSV illumination</text>
+  <text x="603" y="205" class="body">Sharpness / edge · noise</text>
+  <text x="603" y="230" class="body">GLCM texture · Gabor direction</text>
+  <text x="603" y="255" class="body muted">Standardized with training-fold statistics</text>
+
+  <rect x="580" y="326" width="315" height="191" rx="14" fill="#f1edfa" stroke="#806bb2" class="panel"/>
+  <text x="737" y="359" text-anchor="middle" class="heading">Deep quality embedding</text>
+  <text x="737" y="391" text-anchor="middle" class="body">DQE: dᵢ ∈ ℝ³⁸⁴</text>
+  <text x="603" y="423" class="body">Frozen pretrained MANIQA backbone</text>
+  <text x="603" y="448" class="body">784 spatial tokens averaged</text>
+  <text x="603" y="473" class="body">Token representation before quality heads</text>
+  <text x="603" y="498" class="body muted">Extracted offline; no label-based adaptation</text>
+
+  <!-- Classifier branches -->
+  <path d="M895 178 H925" class="line"/>
+  <path d="M895 421 H925" class="line"/>
+  <rect x="930" y="105" width="250" height="146" rx="14" fill="#edf6fb" stroke="#5590b5" class="panel"/>
+  <text x="1055" y="137" text-anchor="middle" class="heading">Independent HQD branch</text>
+  <text x="1055" y="169" text-anchor="middle" class="body">53 → 128 hidden units → 3 logits</text>
+  <text x="1055" y="197" text-anchor="middle" class="body">zᵢᴴQᴰ = fᴴQᴰ(q̄ᵢ)</text>
+  <text x="1055" y="226" text-anchor="middle" class="body">pᵢᴴQᴰ = Softmax(zᵢᴴQᴰ)</text>
+
+  <rect x="930" y="348" width="250" height="146" rx="14" fill="#f3effa" stroke="#806bb2" class="panel"/>
+  <text x="1055" y="380" text-anchor="middle" class="heading">Independent DQE branch</text>
+  <text x="1055" y="412" text-anchor="middle" class="body">384 → 128 hidden units → 3 logits</text>
+  <text x="1055" y="440" text-anchor="middle" class="body">zᵢᴰQᴱ = fᴰQᴱ(dᵢ)</text>
+  <text x="1055" y="469" text-anchor="middle" class="body">pᵢᴰQᴱ = Softmax(zᵢᴰQᴱ)</text>
+
+  <path d="M1180 178 H1225 V267 H1250" class="line"/>
+  <path d="M1180 421 H1225 V323 H1250" class="line"/>
+
+  <!-- Fusion -->
+  <rect x="1255" y="210" width="295" height="172" rx="16" fill="#fff5df" stroke="#d59a32" stroke-width="2.5"/>
+  <text x="1402" y="244" text-anchor="middle" class="heading">Decision-level LateAvg</text>
+  <text x="1402" y="280" text-anchor="middle" class="body">pᵢᴸᵃᵗᵉᴬᵛᵍ = ½(pᵢᴴQᴰ + pᵢᴰQᴱ)</text>
+  <text x="1402" y="312" text-anchor="middle" class="body">Equal-weight posterior average</text>
+  <text x="1402" y="342" text-anchor="middle" class="body">Parameter-free; no post-fusion Softmax</text>
+  <text x="1402" y="367" text-anchor="middle" class="body muted">Independent branch decisions preserved</text>
+
+  <!-- Output -->
+  <path d="M1402 382 V431" class="line"/>
+  <rect x="1245" y="438" width="315" height="142" rx="14" fill="#edf7ee" stroke="#5a9a67" class="panel"/>
+  <text x="1402" y="472" text-anchor="middle" class="heading">Final prediction</text>
+  <text x="1402" y="506" text-anchor="middle" class="body">ŷᵢ = argmax₍c∈C₎ pᵢ,₍c₎ᴸᵃᵗᵉᴬᵛᵍ</text>
+  <text x="1402" y="539" text-anchor="middle" class="body">C = {High, Medium, Low}</text>
+  <text x="1402" y="564" text-anchor="middle" class="body">Annotatability class</text>
+
+  <!-- Explanatory strip -->
+  <rect x="80" y="608" width="1440" height="78" rx="12" fill="#f6f8fa" stroke="#c5cfd7" stroke-width="1.5"/>
+  <text x="800" y="638" text-anchor="middle" class="heading">Two independently trained predictors</text>
+  <text x="800" y="666" text-anchor="middle" class="body">No shared parameters, intermediate representations, or checkpoints; no feature concatenation, shared latent space, logit averaging, or trainable fusion.</text>
+</svg>

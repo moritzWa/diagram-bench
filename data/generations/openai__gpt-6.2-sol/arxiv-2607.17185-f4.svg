@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="634" viewBox="0 0 1600 634">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#435b72"/></marker>
+  <style>
+    text{font-family:sans-serif;font-size:16px;fill:#182c40}
+    .title{font-size:27px;font-weight:700}
+    .head{font-size:18px;font-weight:700;fill:#fff}
+    .bold{font-weight:700}
+    .panel{fill:#f5f8fb;stroke:#c1d0dd}
+    .rule{stroke:#c1d0dd}
+    .flow{fill:none;stroke:#435b72;stroke-width:2;marker-end:url(#arrow)}
+    .small{font-size:11px}
+  </style>
+</defs>
+<rect width="1600" height="634" fill="#fff"/>
+<text x="20" y="33" class="title">Data Processing and Analysis Pipeline for PPD Risk Screening</text>
+<rect x="20" y="48" width="1560" height="37" rx="7" fill="#e9f2f6"/>
+<text x="34" y="72"><tspan class="bold">Inputs</tspan><tspan>   ·   Passive mobile sensing (PMS): smartphone GPS, activity recognition, pedometer and phone events   |   Self-report: daily EMA and baseline social-demographic survey</tspan></text>
+<path class="flow" d="M171 85V101"/>
+<rect class="panel" x="20" y="102" width="302" height="343" rx="8"/>
+<rect class="panel" x="344" y="102" width="473" height="343" rx="8"/>
+<rect class="panel" x="839" y="102" width="323" height="343" rx="8"/>
+<rect class="panel" x="1184" y="102" width="396" height="343" rx="8"/>
+<rect x="20" y="102" width="302" height="36" rx="7" fill="#1b596b"/>
+<rect x="344" y="102" width="473" height="36" rx="7" fill="#1b596b"/>
+<rect x="839" y="102" width="323" height="36" rx="7" fill="#3b507b"/>
+<rect x="1184" y="102" width="396" height="36" rx="7" fill="#3b507b"/>
+<text class="head" x="33" y="126">A   Data preprocessing</text>
+<text class="head" x="357" y="126">B   Maternal digital biomarker extraction</text>
+<text class="head" x="852" y="126">C   Domain-informed selection</text>
+<text class="head" x="1197" y="126">D   Participant-wise classification</text>
+<path class="flow" d="M323 120H341"/>
+<path class="flow" d="M818 120H836"/>
+<path class="flow" d="M1163 120H1181"/>
+
+<text x="33" y="159" class="bold">1   Denoise continuous streams</text>
+<text x="33" y="179">GPS, activity and pedometer only</text>
+<text x="33" y="198">GPS accuracy filter removes drift</text>
+<text x="33" y="217">Time-limited linear interpolation</text>
+<path class="rule" d="M33 228H309"/>
+<text x="33" y="248" class="bold">2   Filter and impute features</text>
+<text x="33" y="267">Drop if missingness &gt;0.30 globally</text>
+<text x="33" y="286">or &gt;0.50 for a user</text>
+<text x="33" y="305">Fill: user median → global median</text>
+<path class="rule" d="M33 316H309"/>
+<text x="33" y="336" class="bold">3   Segment by time and day type</text>
+<text x="33" y="355">Four 6-hour windows (JST)</text>
+<text x="33" y="374">00–06 Late Night  ·  06–12 Morning</text>
+<text x="33" y="393">12–18 Afternoon  ·  18–24 Evening</text>
+<text x="33" y="412">Workday vs. Off-day</text>
+<text x="33" y="431">Japanese holiday-aware calendar</text>
+
+<text x="357" y="158" class="bold">PMS · Mobility, phone usage, physical activity</text>
+<text x="357" y="177">Map to withdrawal, fatigue and psychomotor slowing</text>
+<text x="357" y="196">Mobility: DBSCAN on relative GPS; home = most</text>
+<text x="357" y="215">frequent Late Night cluster. Life Space Breadth</text>
+<text x="357" y="234">(daily cluster count), Exploration Rate (day-to-day</text>
+<text x="357" y="253">Jaccard dissimilarity), Location Distance (Haversine sum)</text>
+<text x="357" y="272">Active Movement: steps + API states + GPS displacement</text>
+<text x="357" y="291">Automotive Ratio: share of vehicular travel per segment</text>
+<path class="rule" d="M357 301H804"/>
+<text x="357" y="320"><tspan class="bold">EMA</tspan> · Sleep (night awakenings), Emotion (valence)</text>
+<text x="357" y="340"><tspan class="bold">Social-demographic</tspan> · Maternal/infant age, job, income</text>
+<path class="rule" d="M357 350H804"/>
+<text x="357" y="370"><tspan class="bold">Contextual aggregation</tspan> · Time window × day type</text>
+<text x="357" y="389"><tspan class="bold">Hourly rhythms</tspan> · IS (stability), IV (fragmentation),</text>
+<text x="357" y="408">M10/L5 (peak/trough); e.g., steps, time at home,</text>
+<text x="357" y="427">spatial entropy and screen duration</text>
+
+<text x="852" y="159" class="bold">364 candidates · Global z-scores</text>
+<text x="852" y="179">↓ Remove low variance; LassoCV</text>
+<text x="852" y="199" class="bold">104 candidates</text>
+<text x="852" y="219">↓ Prune correlated pairs (Pearson)</text>
+<text x="852" y="239">Keep lower univariate LMM p-value</text>
+<text x="852" y="259">EPDS label; participant random intercept</text>
+<text x="852" y="279">↓ Benjamini–Hochberg FDR</text>
+<text x="852" y="299">↓ Add perinatal literature priors</text>
+<text x="852" y="319">Retain some below significance threshold</text>
+<path class="rule" d="M852 331H1149"/>
+<text x="852" y="352" class="bold">17 features per source configuration</text>
+<text x="852" y="375">Re-select from available source subset;</text>
+<text x="852" y="395">selection on full cohort before CV,</text>
+<text x="852" y="415">not re-fitted within folds</text>
+
+<text x="1197" y="158" class="bold">Binary task · 227 weekly EPDS records</text>
+<text x="1197" y="180">y<tspan class="small" dy="4">i</tspan><tspan dy="-4"> = 𝟙[s</tspan><tspan class="small" dy="4">i</tspan><tspan dy="-4"> ≥ 9], where s</tspan><tspan class="small" dy="4">i</tspan><tspan dy="-4"> is the weekly EPDS total</tspan></text>
+<text x="1197" y="200">Primary: Japanese cutoff 9; sensitivity: ≥13</text>
+<text x="1197" y="223"><tspan class="bold">Models</tspan> · XGBoost, Random Forest, SVM,</text>
+<text x="1197" y="243">and Logistic Regression (LR)</text>
+<path class="rule" d="M1197 254H1567"/>
+<text x="1197" y="274" class="bold">Leave-Five-Participants-Out (L5PO)</text>
+<text x="1197" y="294">Train and held-out participants never overlap</text>
+<text x="1197" y="314">Fit imputation, scaling, class reweighting and</text>
+<text x="1197" y="334">hyperparameter selection on training folds only;</text>
+<text x="1197" y="354">apply fitted pipeline to held-out participants</text>
+<path class="rule" d="M1197 365H1567"/>
+<text x="1197" y="388"><tspan class="bold">Primary</tspan> · AUC and sensitivity</text>
+<text x="1197" y="410"><tspan class="bold">Supplementary</tspan> · Specificity and F1-score</text>
+
+<path class="flow" d="M1382 445V460"/>
+<rect class="panel" x="20" y="460" width="1560" height="157" rx="8"/>
+<rect x="20" y="460" width="1560" height="32" rx="7" fill="#315b52"/>
+<text x="33" y="482" class="head">E   Source contribution and biomarker analyses</text>
+<path class="rule" d="M747 501V606"/>
+<text x="33" y="513" class="bold">RQ1   Source contributions · PMS / EMA / Social-demographic</text>
+<text x="33" y="533">Re-train top estimator: 1 full baseline + 3 drop-one + 3 single-source configurations</text>
+<text x="33" y="553">Same L5PO, fold-internal preprocessing and class weighting</text>
+<text x="33" y="573">AUC and sensitivity; ΔAUC and Δsensitivity vs. full baseline</text>
+<text x="33" y="593">Assess PMS alone and incremental gains from supplementary sources</text>
+<text x="764" y="513" class="bold">RQ2   Biomarker evidence and maternal context</text>
+<text x="764" y="533">Univariate LMM association with EPDS label + multivariate predictive importance</text>
+<text x="764" y="553">XGBoost: mean |SHAP|; SVM and LR: AUC-loss permutation importance</text>
+<text x="764" y="573">Average ordinal ranks across models; nominate only when both lines of evidence agree</text>
+<text x="764" y="593">Assess maternal context interactions (e.g., infant developmental stage, employment)</text>
+</svg>

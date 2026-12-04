@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="618" viewBox="0 0 1600 618">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172033; }
+      .title { font-size: 24px; font-weight: 700; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .box { stroke-width: 2; rx: 12; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+      .blueArrow { fill: none; stroke: #2563eb; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="618" fill="#ffffff"/>
+  <text x="800" y="38" text-anchor="middle" class="title">FTC: Sequential attention compression</text>
+
+  <rect x="35" y="74" width="1530" height="310" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="57" y="105" class="head">Layer l — representations from the current compressed student</text>
+
+  <rect x="58" y="142" width="218" height="104" class="box" fill="#eaf2ff" stroke="#5b8def"/>
+  <text x="167" y="172" text-anchor="middle" class="head">Student stream</text>
+  <text x="167" y="201" text-anchor="middle" class="body">Xₗˢ ∈ ℝᴺˣᵈᵐᵒᵈᵉˡ</text>
+  <text x="167" y="226" text-anchor="middle" class="body">current layer activations</text>
+
+  <path d="M276 194 H320" class="blueArrow"/>
+  <rect x="324" y="130" width="280" height="128" class="box" fill="#fff7e6" stroke="#e9a23b"/>
+  <text x="464" y="160" text-anchor="middle" class="head">Activation-induced metric</text>
+  <text x="464" y="190" text-anchor="middle" class="body">Cₛ,ₗ = empirical second moment</text>
+  <text x="464" y="217" text-anchor="middle" class="body">Hε,ₗ = Cₛ,ₗ + εₗ t̄ₗ I</text>
+  <text x="464" y="243" text-anchor="middle" class="body">t̄ₗ: mean diagonal value</text>
+
+  <path d="M604 194 H638" class="arrow"/>
+  <rect x="642" y="121" width="320" height="146" class="box" fill="#e9f7f2" stroke="#48a889"/>
+  <text x="802" y="151" text-anchor="middle" class="head">Joint Q / K / V tensor</text>
+  <text x="802" y="180" text-anchor="middle" class="body">Wₗ ∈ ℝᵈᵐᵒᵈᵉˡˣᵈʰᵉᵃᵈˣᵐₗ</text>
+  <text x="802" y="207" text-anchor="middle" class="body">native Q, K and V head slices</text>
+  <text x="802" y="234" text-anchor="middle" class="body">shared K/V heads included once</text>
+  <text x="802" y="259" text-anchor="middle" class="body">GQA / MQA head organization</text>
+
+  <path d="M962 194 H994" class="arrow"/>
+  <rect x="998" y="112" width="345" height="164" class="box" fill="#f1ecff" stroke="#9274d8"/>
+  <text x="1170" y="143" text-anchor="middle" class="head">Metric whitening + shared Tucker</text>
+  <text x="1170" y="172" text-anchor="middle" class="body">Hε,ₗ = LₗᵀLₗ; W̃ₗ = Wₗ ×₁ Lₗ</text>
+  <text x="1170" y="199" text-anchor="middle" class="body">Ŵₗ = Gₗ ×₁ U₁,ₗ ×₂ U₂,ₗ</text>
+  <text x="1170" y="226" text-anchor="middle" class="body">shared U₁,ₗ and U₂,ₗ; third mode intact</text>
+  <text x="1170" y="253" text-anchor="middle" class="body">slice-balanced reconstruction</text>
+
+  <path d="M1343 194 H1372" class="arrow"/>
+  <rect x="1376" y="129" width="165" height="130" class="box" fill="#fff1f1" stroke="#de7777"/>
+  <text x="1458" y="159" text-anchor="middle" class="head">Budget</text>
+  <text x="1458" y="188" text-anchor="middle" class="body">Bₗ</text>
+  <text x="1458" y="215" text-anchor="middle" class="body">ranks + core</text>
+  <text x="1458" y="241" text-anchor="middle" class="body">+ support metadata</text>
+
+  <path d="M1170 276 V299" class="arrow"/>
+  <rect x="998" y="302" width="543" height="62" class="box" fill="#fff7e6" stroke="#e9a23b"/>
+  <text x="1269" y="328" text-anchor="middle" class="head">Joint rank–sparsity allocation under Bₗ</text>
+  <text x="1269" y="352" text-anchor="middle" class="body">choose Tucker ranks and retained sparse-core capacity</text>
+
+  <rect x="642" y="294" width="320" height="76" class="box" fill="#f1ecff" stroke="#9274d8"/>
+  <text x="802" y="323" text-anchor="middle" class="head">Progressive prune–refit</text>
+  <text x="802" y="350" text-anchor="middle" class="body">reduce support; refit factors and core</text>
+  <path d="M998 333 H967" class="arrow"/>
+  <path d="M642 333 H615 V270 H802" fill="none" stroke="#9274d8" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="617" y="310" class="body" text-anchor="end">refined Q/K/V</text>
+
+  <rect x="35" y="416" width="741" height="163" rx="16" fill="#f0f7ff" stroke="#78a6df" stroke-width="2"/>
+  <text x="57" y="447" class="head">Updated student attention branch</text>
+  <text x="57" y="478" class="body">Compressed Q/K/V are inserted into the student before output projection compression.</text>
+  <rect x="61" y="500" width="266" height="55" class="box" fill="#eaf2ff" stroke="#5b8def"/>
+  <text x="194" y="535" text-anchor="middle" class="body">updated attention input Zₗˢ</text>
+  <path d="M327 527 H378" class="arrowBlue"/>
+  <rect x="382" y="500" width="160" height="55" class="box" fill="#e9f7f2" stroke="#48a889"/>
+  <text x="462" y="535" text-anchor="middle" class="body">Wₒ,ₗ</text>
+  <path d="M542 527 H590" class="arrow"/>
+  <rect x="594" y="500" width="154" height="55" class="box" fill="#eaf2ff" stroke="#5b8def"/>
+  <text x="671" y="535" text-anchor="middle" class="body">next student layer</text>
+
+  <rect x="808" y="416" width="757" height="163" rx="16" fill="#fff8eb" stroke="#e5b35d" stroke-width="2"/>
+  <text x="832" y="447" class="head">Separate output-projection calibration and compression</text>
+  <text x="832" y="477" class="body">Use updated student attention input Zₗˢ and teacher counterpart Zₗᵀ.</text>
+  <text x="832" y="505" class="body">Calibrated target: W̄ₒ,ₗ = (Zₗˢᵀ Zₗˢ + μₒ I)⁻¹ (Zₗˢᵀ Zₗᵀ Wₒ,ₗ + μₒ Wₒ,ₗ)</text>
+  <text x="832" y="533" class="body">Student/teacher-anchored Gram for Wₒ only (a = 0.5); damp and whiten, then low-rank compress.</text>
+  <text x="832" y="560" class="body">Independent output-projection geometry; updated student representations pass to layer l + 1.</text>
+
+  <path d="M671 500 V391 H167 V250" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="420" y="407" text-anchor="middle" class="body" fill="#2563eb">updated student model generates representations sequentially</text>
+  <path d="M802 370 V396 H1170 V416" fill="none" stroke="#334155" stroke-width="2.2" marker-end="url(#arrow)"/>
+</svg>

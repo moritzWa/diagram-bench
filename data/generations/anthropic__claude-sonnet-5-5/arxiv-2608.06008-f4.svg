@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.s{font-size:16px}rect{stroke:#333;stroke-width:2}</style>
+<rect x="0" y="0" width="1600" height="1066" fill="#fff" stroke="none"/>
+<text x="800" y="40" text-anchor="middle" class="b" style="font-size:26px">Adaptive-WAM: quality-aware multi-exit planner on Wan2.2-TI2V-5B</text>
+
+<rect x="30" y="100" width="230" height="130" rx="8" fill="#eef"/>
+<text x="145" y="130" text-anchor="middle" class="b">Observation o</text>
+<text x="145" y="160" text-anchor="middle" class="s">front image I</text>
+<text x="145" y="184" text-anchor="middle" class="s">ego states S_ego</text>
+<text x="145" y="208" text-anchor="middle" class="s">navigation command L_nav</text>
+
+<rect x="30" y="270" width="230" height="80" rx="8" fill="#eef"/>
+<text x="145" y="300" text-anchor="middle" class="b">Description d(o)</text>
+<text x="145" y="326" text-anchor="middle" class="s">(text, deployment-available)</text>
+
+<rect x="330" y="90" width="270" height="290" rx="8" fill="#ffe9c9"/>
+<text x="465" y="125" text-anchor="middle" class="b">Wan2.2 backbone</text>
+<text x="465" y="152" text-anchor="middle" class="s">conditional forward, fixed</text>
+<text x="465" y="176" text-anchor="middle" class="s">video-noise index s*=17 (of 40)</text>
+<text x="465" y="210" text-anchor="middle" class="s">30 DiT blocks, LoRA adapted</text>
+<text x="465" y="234" text-anchor="middle" class="s">h_ℓ = F_1:ℓ(o, d(o); s*)</text>
+<text x="465" y="268" text-anchor="middle" class="s">no CFG loop, no VAE decoding</text>
+<text x="465" y="292" text-anchor="middle" class="s">at deployment</text>
+<path d="M260 165H330M260 310L300 310L300 260L330 260" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<rect x="330" y="430" width="270" height="110" rx="8" fill="#e6f5e6" stroke-dasharray="8 5"/>
+<text x="465" y="462" text-anchor="middle" class="b">Future-scene branch</text>
+<text x="465" y="488" text-anchor="middle" class="s">video supervision L_vid</text>
+<text x="465" y="512" text-anchor="middle" class="s">(training only, not deployed)</text>
+<path d="M465 380V430" stroke="#333" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#a)"/>
+
+<rect x="650" y="90" width="330" height="560" rx="8" fill="#f7f7f7"/>
+<text x="815" y="120" text-anchor="middle" class="b">Exits ℰ = {5, 9, 15, 18, 22, 30}</text>
+<g id="x">
+<rect x="670" y="140" width="290" height="70" rx="6" fill="#fff"/>
+<text x="815" y="168" text-anchor="middle" class="s">Block 5: projection P₅ →</text>
+<text x="815" y="192" text-anchor="middle" class="s">diffusion head G₅ (5 DDIM steps)</text></g>
+<rect x="670" y="230" width="290" height="70" rx="6" fill="#fff"/><text x="815" y="258" text-anchor="middle" class="s">Block 9: P₉ → G₉</text><text x="815" y="282" text-anchor="middle" class="s">one trajectory</text>
+<rect x="670" y="320" width="290" height="70" rx="6" fill="#fff"/><text x="815" y="348" text-anchor="middle" class="s">Block 15: P₁₅ → G₁₅</text><text x="815" y="372" text-anchor="middle" class="s">one trajectory</text>
+<rect x="670" y="410" width="290" height="70" rx="6" fill="#fff"/><text x="815" y="438" text-anchor="middle" class="s">Block 18: P₁₈ → G₁₈</text><text x="815" y="462" text-anchor="middle" class="s">one trajectory</text>
+<rect x="670" y="500" width="290" height="70" rx="6" fill="#fff"/><text x="815" y="528" text-anchor="middle" class="s">Block 22: P₂₂ → G₂₂</text><text x="815" y="552" text-anchor="middle" class="s">one trajectory</text>
+<rect x="670" y="580" width="290" height="60" rx="6" fill="#fff"/><text x="815" y="605" text-anchor="middle" class="s">Block 30: P₃₀ → G₃₀</text><text x="815" y="629" text-anchor="middle" class="s">independent heads</text>
+<path d="M600 235H650" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="625" y="225" text-anchor="middle" class="s">h_ℓ</text>
+
+<rect x="1040" y="140" width="260" height="170" rx="8" fill="#fde"/>
+<text x="1170" y="170" text-anchor="middle" class="b">Quality scorer</text>
+<text x="1170" y="196" text-anchor="middle" class="s">DINOv2-Small image encoder</text>
+<text x="1170" y="220" text-anchor="middle" class="s">+ MLP trajectory embedding</text>
+<text x="1170" y="244" text-anchor="middle" class="s">6 MLP heads: NC, DAC, DDC,</text>
+<text x="1170" y="268" text-anchor="middle" class="s">TTC, EP, Comf → q̂ (PDMS)</text>
+<path d="M960 175H1040" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="1000" y="165" text-anchor="middle" class="s">τ</text>
+
+<rect x="1040" y="370" width="260" height="110" rx="8" fill="#fff"/>
+<text x="1170" y="400" text-anchor="middle" class="b">Controller: q̂_j ≥ η ?</text>
+<text x="1170" y="428" text-anchor="middle" class="s">η chosen on validation set</text>
+<path d="M1170 310V370" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<rect x="1350" y="360" width="220" height="130" rx="8" fill="#dff0df"/>
+<text x="1460" y="395" text-anchor="middle" class="b">Yes: terminate</text>
+<text x="1460" y="422" text-anchor="middle" class="s">return best trajectory</text>
+<text x="1460" y="446" text-anchor="middle" class="s">accumulated so far</text>
+<path d="M1300 425H1350" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<rect x="1040" y="560" width="400" height="110" rx="8" fill="#fff3d0"/>
+<text x="1240" y="590" text-anchor="middle" class="b">No: continue</text>
+<text x="1240" y="618" text-anchor="middle" class="s">run only unevaluated blocks from cached</text>
+<text x="1240" y="642" text-anchor="middle" class="s">hidden state → next exit; reuse scores</text>
+<path d="M1170 480V560" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1040 615H985L985 620" stroke="none" fill="none"/>
+<path d="M1040 640H1000V400H980" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="1020" y="545" class="s" transform="rotate(-90 1020 545)">next exit</text>
+<text x="1330" y="520" class="s">last exit: best of all 6</text>
+
+<rect x="30" y="720" width="1540" height="300" rx="8" fill="#fafafa"/>
+<text x="50" y="755" class="b">Notes</text>
+<text x="50" y="790">• Training: Wan adapted with LoRA; projections and heads fully optimized. Objective combines L_vid and trajectory losses.</text>
+<text x="50" y="820">• Future frames supervise only the video objective; deployment uses the current frame only.</text>
+<text x="50" y="850">• Adaptive inference is single-trajectory: each attempted exit decodes one new trajectory τ = {(x_t, y_t, θ_t)}, t=1..8.</text>
+<text x="50" y="880">• Heads are ReCogDrive-style, independent, same architecture; each uses 5 DDIM steps.</text>
+<text x="50" y="910">• Candidate set 𝒜_j holds j trajectories (j ≤ 6); the scorer acts as an exit-quality verifier.</text>
+<text x="50" y="940">• Repeated heads and LoRA locations are schematic; the future-scene branch is training supervision, not the default deployed path.</text>
+<text x="50" y="970">• Deployed path avoids iterative classifier-free denoising and VAE decoding.</text>
+</svg>

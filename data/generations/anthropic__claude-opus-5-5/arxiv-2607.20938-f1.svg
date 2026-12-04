@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="576" viewBox="0 0 1600 576">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:19px;font-weight:bold}.s{font-size:16px;fill:#333}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="28" text-anchor="middle" class="t">CCBR pipeline: Controllable and Content-Based Recommendations</text>
+<rect x="15" y="45" width="470" height="300" rx="10" fill="#eef5ff" stroke="#4a7bd0"/>
+<text x="30" y="70" class="t">1) Verbalization &amp; profile</text>
+<rect x="30" y="85" width="140" height="80" rx="6" fill="#fff" stroke="#666"/>
+<text x="100" y="110" text-anchor="middle">Item content</text><text x="100" y="132" text-anchor="middle" class="s">images, audio,</text><text x="100" y="152" text-anchor="middle" class="s">or video</text>
+<rect x="210" y="85" width="260" height="80" rx="6" fill="#fff" stroke="#666"/>
+<text x="340" y="112" text-anchor="middle">Multimodal language model</text><text x="340" y="138" text-anchor="middle" class="s">→ natural-language item</text><text x="340" y="156" text-anchor="middle" class="s">descriptions</text>
+<line x1="170" y1="125" x2="208" y2="125"/>
+<rect x="210" y="195" width="260" height="70" rx="6" fill="#fff" stroke="#666"/>
+<text x="340" y="222" text-anchor="middle">Language model</text><text x="340" y="246" text-anchor="middle" class="s">aggregates user's items</text>
+<line x1="340" y1="165" x2="340" y2="193"/>
+<rect x="30" y="195" width="150" height="130" rx="6" fill="#fffbe6" stroke="#c9a400"/>
+<text x="105" y="222" text-anchor="middle">Textual user</text><text x="105" y="244" text-anchor="middle">profile</text><text x="105" y="272" text-anchor="middle" class="s">human-readable,</text><text x="105" y="292" text-anchor="middle" class="s">editable</text><text x="105" y="312" text-anchor="middle" class="s">(interventions)</text>
+<line x1="210" y1="230" x2="182" y2="230"/>
+<rect x="500" y="45" width="520" height="300" rx="10" fill="#eefaf0" stroke="#3a9a50"/>
+<text x="515" y="70" class="t">2) Text encoding (tag-supervised)</text>
+<rect x="515" y="85" width="190" height="80" rx="6" fill="#fff" stroke="#3a9a50"/>
+<text x="610" y="110" text-anchor="middle">Text encoder BGE-M3</text><text x="610" y="132" text-anchor="middle" class="s">(trainable)</text><text x="610" y="155" text-anchor="middle">z<tspan dy="4" font-size="12">text</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">1024</tspan></text>
+<path class="c" d="M180,240 Q480,330 513,140"/>
+<rect x="745" y="85" width="260" height="80" rx="6" fill="#fff" stroke="#3a9a50"/>
+<text x="875" y="112" text-anchor="middle">Linear tag head</text><text x="875" y="138" text-anchor="middle">p̂<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4"> (predicted tags)</tspan></text>
+<line x1="705" y1="115" x2="743" y2="115"/>
+<text x="600" y="190" class="s">[CLS] embedding  or (p = 0.5)</text>
+<rect x="515" y="200" width="250" height="55" rx="6" fill="#f3f3f3" stroke="#666" stroke-dasharray="5,3"/>
+<text x="640" y="223" text-anchor="middle">Frozen MF: user's item</text><text x="640" y="244" text-anchor="middle">embedding average</text>
+<path class="c" d="M765,215 Q800,200 810,167"/>
+<text x="785" y="205" class="s">stochastic substitution</text>
+<text x="785" y="230" font-size="16">L<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4"> = H²(p̂</tspan><tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">, p</tspan><tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">)</tspan></text>
+<text x="785" y="252" class="s">p<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">: user's aggregated item tags</tspan></text>
+<rect x="515" y="270" width="250" height="60" rx="6" fill="#fff" stroke="#3a9a50"/>
+<text x="640" y="295" text-anchor="middle">Linear projection head</text><text x="640" y="318" text-anchor="middle">→ z′<tspan dy="4" font-size="12">text</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">d</tspan></text>
+<path class="c" d="M560,165 L560,198"/><path class="c" d="M530,165 Q505,220 530,268"/>
+<text x="785" y="290" class="s">Stage 1: L = L<tspan dy="4" font-size="12">tag</tspan></text>
+<text x="785" y="315" class="s">Stage 2: L<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">/10 + α₂L</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4"> + α₃L</tspan><tspan dy="4" font-size="12">rec</tspan></text>
+<rect x="1040" y="45" width="545" height="515" rx="10" fill="#fff3ee" stroke="#d0603a"/>
+<text x="1055" y="70" class="t">3) CF alignment &amp; scoring</text>
+<rect x="1060" y="90" width="230" height="80" rx="6" fill="#fff" stroke="#d0603a"/>
+<text x="1175" y="115" text-anchor="middle">CF decoder (copy,</text><text x="1175" y="137" text-anchor="middle">finetuned, text branch)</text><text x="1175" y="160" text-anchor="middle">→ x̂ logits</text>
+<path class="c" d="M765,300 Q1000,300 1060,150"/>
+<rect x="1320" y="90" width="250" height="80" rx="6" fill="#fff" stroke="#d0603a"/>
+<text x="1445" y="118" text-anchor="middle">Recommendations</text><text x="1445" y="142" text-anchor="middle" class="s">scored candidate items</text>
+<line x1="1290" y1="130" x2="1318" y2="130"/>
+<rect x="1060" y="205" width="510" height="100" rx="6" fill="#fff" stroke="#666"/>
+<text x="1075" y="230">L<tspan dy="4" font-size="12">align</tspan><tspan dy="-4">: InfoNCE (temp. τ) between z′</tspan><tspan dy="4" font-size="12">text</tspan><tspan dy="-4"> and z</tspan><tspan dy="4" font-size="12">collab</tspan></text>
+<text x="1075" y="254" class="s">positive: same user; negatives: other users in batch</text>
+<text x="1075" y="276" class="s">ℓ₂-normalized (non-VAE); VAE: + Smooth-L1 norm match</text>
+<text x="1075" y="298" class="s">L<tspan dy="4" font-size="12">rec</tspan><tspan dy="-4">(x̂, x): nMSE (EASE, EDLAE) / multinomial</tspan></text>
+<rect x="1060" y="340" width="230" height="80" rx="6" fill="#e8e8e8" stroke="#666"/>
+<text x="1175" y="368" text-anchor="middle">Frozen CF encoder</text><text x="1175" y="392" text-anchor="middle">→ z<tspan dy="4" font-size="12">collab</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">d</tspan></text>
+<line x1="1175" y1="340" x2="1175" y2="307"/>
+<path class="c" d="M765,310 Q900,280 1058,260"/>
+<rect x="1320" y="340" width="250" height="80" rx="6" fill="#fff" stroke="#666"/>
+<text x="1445" y="368" text-anchor="middle">User–item interactions</text><text x="1445" y="392" text-anchor="middle">x ∈ {0,1}<tspan dy="-7" font-size="12">|I|</tspan></text>
+<line x1="1320" y1="380" x2="1292" y2="380"/>
+<path class="c" d="M1530,340 L1530,307"/><text x="1538" y="330" class="s">target</text>
+<text x="1060" y="450" class="s">Backbones: EASE, EDLAE-FR, EDLAE-LR, Linear-DAE,</text>
+<text x="1060" y="472" class="s">Multi-DAE, Multi-VAE, MacridVAE</text>
+<text x="1060" y="494" class="s">(item-item models factorized by SVD → encoder/decoder)</text>
+<rect x="15" y="370" width="1005" height="190" rx="10" fill="#fafafa" stroke="#bbb"/>
+<text x="30" y="398" class="t">Inference modes (shared tag head)</text>
+<text x="30" y="428">• Known interaction history: use MF-derived embedding to exploit collaborative signals.</text>
+<text x="30" y="456">• Cold-start user, edited summary, or text-only query: decode from the [CLS] embedding</text>
+<text x="48" y="480">of the textual profile (fully content-grounded).</text>
+<text x="30" y="512">• Editing the text profile steers recommendations toward preferred directions.</text>
+<text x="30" y="540" class="s">Legend: grey = frozen; green = trainable text side; orange = CF alignment and scoring.</text>
+</svg>

@@ -1,0 +1,87 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract A robot’s effective “mind” need not reside in a single policy. It can emerge when specialized components perceive, reason, predict, act, verify, and remember within a shared orchestration process. EMERGE-Policy turns this perspective into a graph-structured agentic framework that coordinates both capability invocation and information exchange. A Main Agent retains task-level state within an active context window, while role-specific Sub Agents process perception, execution monitoring, verification, and memory consolidation in isolated contexts and return structured, task-relevant evidence. Role-specific contexts control information load by exposing only decision-relevant evidence to the Main Agent, while the functional Skill interface composes heterogeneous backends as Operational, Imagination, and Evaluation Skills. Criterion-grounded verification, textual failure diagnosis, and Branch Stack recovery provide localized correction, with token-aware external memory preserving task-relevant state. Together, their closed-loop interaction realizes the system-level policy captured by the name EMERGE-Policy. Without additional fine-tuning, we achieved outstanding performance on several public benchmark that have had a wide-reaching impact, and conducted a series of real robot experiments. These system-level results suggest that through the division of different functional sub-tasks among multiple agents and their concurrent collaboration, as well as the technical paradigm where the model is regarded as a skill and called within the framework, EMERGE-Policy can extend the robust robot policies beyond isolated runs.
+
+## Caption of the target figure
+
+Figure 1 : EMERGE-Policy workflow from instruction to verified execution. The Main Agent maintains active task context and coordinates role-specific Sub Agents with Operational, Imagination, and Evaluation Skills. Structured evidence and Skill outcomes update task state after each interaction: verified successes advance the plan, while failures enter localized Branch Stack recovery before global replanning. Episode memory preserves relevant task state throughout execution.
+
+## S3: Overview.
+
+As shown in Figure 1 , given a language instruction \mathcal{T} and the current observation \mathcal{O}_{t} , EMERGE-Policy organizes robot manipulation as closed-loop coordination among a Main Agent, role-specific Sub Agents, and a unified Skill library. The Main Agent maintains an active task context \mathcal{C}_{t} , decomposes the instruction into subgoals with explicit completion criteria, and determines which Sub Agent or Skill to invoke next.
+
+Sub Agents process task-specific evidence for perception, execution monitoring, verification, and memory consolidation in isolated contexts, returning concise structured results to the Main Agent. The Skill library organizes heterogeneous capabilities by their roles in the decision loop: Operational Skills execute robot actions, Imagination Skills predict candidate outcomes, and Evaluation Skills assess feasibility, progress, or completion. Because Skills share this functional interface, heterogeneous backends can participate in the same orchestration protocol without assuming identical internal architectures. Following each physical execution, the observed outcome is evaluated against the active subgoal criterion. Successful verification advances the plan, whereas failure introduces a localized recovery subgoal into the Branch Stack. If local recovery remains unsuccessful, the Main Agent revises the high-level plan. External memory preserves task state and relevant evidence throughout this closed-loop process. Within this graph, role-specific contexts regulate information flow, the Skill interface composes heterogeneous backends, and criterion-based verification with the Branch Stack supplies localized correction. The system-level policy emerges from their closed-loop interaction, which determines how each module’s action or evidence shapes the next decision.
+
+## S4: 2.1 Main Agent: Planning, Recovery, and Memory
+
+The Main Agent coordinates task-level planning, capability invocation, outcome verification, and failure recovery. Given the instruction \mathcal{T} and evidence derived from the current observation \mathcal{O}_{t} , it maintains an active task context \mathcal{C}_{t} . The Main Agent implements an LLM-based orchestration policy \pi_{\mathrm{M}} over a decision space \mathcal{D} . At interaction step t , the orchestration decision is given by
+
+Here, \mathcal{D} comprises decisions to delegate evidence processing to a Sub Agent, invoke a Skill, update the task state, initiate recovery, revise the plan, or terminate execution. See the Figure 2 for details.
+
+## S5: 2.1.1 Hierarchical Context Engineering
+
+The active context \mathcal{C}_{t} contains the task instruction, current subgoal, plan status, top Branch Stack entry, task-relevant memory, recent structured results, and compact signatures of the available Skills. Raw multimodal observations and complete execution traces are kept outside this context unless required for the current decision. EMERGE-Policy controls context growth in three ways. First, stable constraints and embodiment configurations are separated from dynamic task state and inserted only when relevant. Second, the Main Agent initially receives only compact Skill signatures; complete parameter schemas are retrieved when a Skill is selected for invocation. Third, evidence-intensive perception, monitoring, verification, and memory operations are delegated to Sub Agents operating in isolated contexts. Each Sub Agent receives a task-specific request and returns a structured result rather than its complete processing history.
+
+## S6: 2.1.2 Hierarchical Task Planner and Branch Recovery
+
+The Main Agent decomposes the instruction \mathcal{T} into an ordered sequence of executable subgoals. Let g_{i} denote the i -th subgoal in this sequence:
+
+where \mathrm{Target}_{i} identifies the relevant entity, \mathrm{Change}_{i} describes the intended state transition, and \mathrm{Criterion}_{i} specifies the condition for verifying completion. The resulting subgoal sequence and its execution status are maintained in PLAN.md .
+
+After a subgoal is executed, itsexecuting a subgoal, the observed outcome is assessevaluated against theits completion criterion. If the criterion is satisfied, the Main Agent marks the subgoal as complete and proceeds to the next one. Otherwise, isubgoal is marked as complete and execution advances. When verification detects a failure, the Main Agent generates a textual diagnosis of the observed discrepancy, inspired by the verbal-reflection mechanism of Reflexion 43 . Based on this diagnosis, the Main Agent formulateit constructs a localized recovery subgoal and pushes it onto the Branch Stack. The stack-top recovery subgoal is executaddressed first; upon success, it is removed from the stackonce it is completed, the branch is removed and execution resumes from the interrupted plan. If a recovery subgoal continues to fail after a preset number of attempts ( e.g. , two)fails , the Main Agent formulates an alternativea few times ( e.g. , twice) in a row, then recovery subgoal and pushes it onto the Branch Stack. the Main Agent revises the high-level plan.
+
+## S17: Operational Skills.
+
+Operational Skills produce actions that are executed by the robot or simulation environment. They may be implemented by analytical motion primitives, trajectory controllers, VLA policies, or WAM-based control policies. Given a subgoal and the required spatial parameters, an Operational Skill produces an executable command or action sequence and returns its execution status.
+
+## S18: Imagination Skills.
+
+Imagination Skills predict possible outcomes without directly changing the environment. They may use world models or action-conditioned prediction models to estimate future observations, compare candidate actions, or identify potential execution failures before physical commitment. Their predictions are returned as structured evidence for subsequent decision-making.
+
+## S21: Main Agent Execution and Workspace APIs.
+
+The Agent Mode API switches the system between planning and physical execution. In execution mode, the Embodied Action API interfaces with the robot backend to invoke rule-based motion primitives or end-to-end VLA policies. The File System API provides access to structured JSON and YAML files, as well as the planning and memory files maintained during execution. The Shell API supports system operations and hardware diagnostic checks, including robot-connectivity checks. The Message API communicates execution status and results to the user interface.
+
+## S29: 3.1 Experimental Setup
+
+We evaluate EMERGE-Policy on four benchmarks: LIBERO, LIBERO-Plus, and LIBERO-Pro for tabletop manipulation, and RoboDojo for bimanual manipulation.
+
+## S33: 3.3 Real-Robot Deployment
+
+In this section, we mainly conducted a real-device experiment called "Multi-layered Cup Stacking" . The task of the experiment was to remove the paper cups from their designated positions, then place the cups upside down at specific locations so that the cups were close to each other in the same layer. After all the cups in the same layer were placed, more cups were stacked on top of them to form 1, 2, and 3 layers with 3, 2, and 1 cups respectively.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Only operational skills act on the world: their actions pass through an execution runtime to a robot or simulator, whose new observation feeds back.
+- Sub-agents return structured evidence, imagination skills predicted outcomes and evaluation skills assessments; all flow back into the Main Agent's context without acting on the world.
+- Plan, history and memory live as persistent files outside the active context, which the Main Agent reads and writes.
+- Memory integration runs only when triggered, reading history and memory, and reconstructs the next context; recovery or replanning pushes to and pops from the branch stack.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="779" viewBox="0 0 1600 779">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 779 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

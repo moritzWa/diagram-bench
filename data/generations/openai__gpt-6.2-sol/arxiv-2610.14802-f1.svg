@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="616" viewBox="0 0 1600 616">
+<defs>
+ <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#34495e"/></marker>
+ <marker id="p" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#7645a0"/></marker>
+ <style>
+ text{font-family:sans-serif;font-size:16px;fill:#172b42}
+ .title{font-size:25px;font-weight:bold}.head{font-size:18px;font-weight:bold}.bold{font-weight:bold}
+ .panel{fill:#f7f9fc;stroke:#cbd6e2}.card{fill:white;stroke:#a6b9cc}
+ .blue{fill:#eaf4ff;stroke:#7da8cf}.purple{fill:#f5edff;stroke:#b497d1}.green{fill:#eaf7f1;stroke:#81b6a4}
+ .wire,.stylewire{fill:none;stroke:#34495e;stroke-width:1.7;marker-end:url(#a)}
+ .stylewire{stroke:#7645a0;marker-end:url(#p)}
+ .sub{font-size:11px}.muted{fill:#425970}
+ </style>
+</defs>
+<rect width="1600" height="616" fill="white"/>
+<text class="title" x="24" y="32">Style-controllable VLA trajectory planner</text>
+
+<rect class="panel" x="20" y="49" width="706" height="329" rx="12"/>
+<rect class="panel" x="20" y="391" width="706" height="205" rx="12"/>
+<rect class="panel" x="751" y="49" width="437" height="547" rx="12"/>
+<rect class="panel" x="1213" y="49" width="367" height="547" rx="12"/>
+<text class="head" x="36" y="77">1 · Scene encoding and persona distillation</text>
+<text class="head" x="36" y="420">2 · Continuous style control</text>
+<text class="head" x="768" y="77">3 · Flow-matching trajectory decoder</text>
+<text class="head" x="1230" y="77">4 · Feasible candidates and selection</text>
+
+<rect class="card" x="38" y="104" width="190" height="123" rx="8"/>
+<text class="bold" x="51" y="128">Planning inputs</text>
+<text x="51" y="152">Multi-view images I</text>
+<text x="51" y="174">Ego state e</text>
+<text x="51" y="195">Language instructions</text>
+<text x="51" y="216">Navigation command g</text>
+<rect class="blue" x="252" y="104" width="218" height="123" rx="8"/>
+<text class="bold" x="265" y="128">Frozen base VLA</text>
+<text x="265" y="151">Qwen2.5-VL-3B + DiT</text>
+<text x="265" y="174">Visual and text tokens</text>
+<text x="265" y="201">x = (I, e, g)</text>
+<path class="wire" d="M228 164H252"/>
+<rect class="blue" x="494" y="104" width="214" height="123" rx="8"/>
+<text class="bold" x="507" y="128">Base content tokens</text>
+<text x="507" y="157">h<tspan class="sub" dy="4">0</tspan><tspan dy="-4">(x) = f</tspan><tspan class="sub" dy="4">θ₀</tspan><tspan dy="-4">(x) ∈ ℝ</tspan><tspan class="sub" dy="-7">L×d</tspan></text>
+<text x="507" y="184">Scene and navigation</text>
+<text x="507" y="205">content</text>
+<path class="wire" d="M470 164H494"/>
+
+<rect class="purple" x="38" y="256" width="269" height="105" rx="8"/>
+<text class="bold" x="51" y="279">Teacher pool · offline distillation</text>
+<text x="51" y="301">GTRS · Hydra-MDP · WoTe</text>
+<text x="51" y="322">TransFuser · GoalFlow</text>
+<text x="51" y="343">DiffusionDriveV2</text>
+<rect class="purple" x="331" y="256" width="377" height="105" rx="8"/>
+<text class="bold" x="344" y="279">One LoRA update ΔW<tspan class="sub" dy="4">p</tspan><tspan dy="-4"> per persona</tspan></text>
+<text x="344" y="301">Same base VLA; backbone and decoder frozen</text>
+<text x="344" y="323">h<tspan class="sub" dy="4">p</tspan><tspan dy="-4">(x) = f</tspan><tspan class="sub" dy="4">θ₀ + ΔWₚ</tspan><tspan dy="-4">(x)</tspan></text>
+<text x="344" y="345">Δh<tspan class="sub" dy="4">p</tspan><tspan dy="-4">(x) = h</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4">(x) − h</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4">(x)</tspan></text>
+<path class="stylewire" d="M307 308H331"/>
+<path class="wire" d="M361 227V256"/>
+<path class="wire" d="M601 227V256"/>
+
+<rect class="purple" x="38" y="444" width="355" height="136" rx="8"/>
+<text class="bold" x="51" y="467">Task-vector interpolation</text>
+<text x="51" y="491">ΔW = ∑<tspan class="sub" dy="4">p</tspan><tspan dy="-4"> β</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4"> ΔW</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4">,   ∑</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4"> β</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4"> = 1</tspan></text>
+<text x="51" y="516">Δh<tspan class="sub" dy="4">blend</tspan><tspan dy="-4">(x) = f</tspan><tspan class="sub" dy="4">θ₀ + ΔW</tspan><tspan dy="-4">(x) − h</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4">(x)</tspan></text>
+<text x="51" y="542">β: relative persona weights</text>
+<text x="51" y="565">α: independent strength; no retraining</text>
+<rect class="blue" x="415" y="444" width="293" height="74" rx="8"/>
+<text class="bold" x="428" y="467">Style-conditioned content</text>
+<text x="428" y="491">c(x) = h<tspan class="sub" dy="4">0</tspan><tspan dy="-4">(x) + α Δh</tspan><tspan class="sub" dy="4">blend</tspan><tspan dy="-4">(x)</tspan></text>
+<rect class="purple" x="415" y="531" width="293" height="49" rx="8"/>
+<text x="428" y="552">α = 0: base only</text>
+<text x="428" y="573">α = 1: full style condition</text>
+<path class="stylewire" d="M490 361V397H215V444"/>
+<path class="wire" d="M393 479H415"/>
+<path class="wire" d="M708 191H731V422H551V444"/>
+
+<rect class="blue" x="768" y="99" width="402" height="140" rx="8"/>
+<text class="bold" x="781" y="122">DiT / AdaLN head</text>
+<rect class="card" x="781" y="135" width="164" height="39" rx="6"/>
+<text x="797" y="160">Cross-attention</text>
+<rect class="purple" x="781" y="187" width="62" height="36" rx="6"/>
+<text x="795" y="211">MLP</text>
+<rect class="purple" x="982" y="187" width="172" height="36" rx="6"/>
+<text x="993" y="211">AdaLN normalization</text>
+<path class="stylewire" d="M843 205H982"/>
+<text x="865" y="197">scale + shift</text>
+<path class="wire" d="M708 472H740V154H781"/>
+<path class="stylewire" d="M393 521H411V587H747V205H781"/>
+<text x="765" y="579" class="muted">Weighted style vector: α Δh<tspan class="sub" dy="4">blend</tspan></text>
+
+<rect class="card" x="768" y="253" width="402" height="191" rx="8"/>
+<text class="bold" x="781" y="277">Training · rectified flow in control space</text>
+<text x="781" y="300">Inverse unicycle → standardized target z<tspan class="sub" dy="4">1</tspan></text>
+<text x="781" y="322">Human (base) / teacher (distillation) trajectories</text>
+<text x="781" y="345">z<tspan class="sub" dy="4">0</tspan><tspan dy="-4"> ∼ 𝒩(0, I),  z</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = (1 − t)z</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4"> + tz</tspan><tspan class="sub" dy="4">1</tspan></text>
+<text x="781" y="369">ℒ<tspan class="sub" dy="4">FM</tspan><tspan dy="-4"> = 𝔼 ‖v</tspan><tspan class="sub" dy="4">φ</tspan><tspan dy="-4">(z</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">, t; c) − (z</tspan><tspan class="sub" dy="4">1</tspan><tspan dy="-4"> − z</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4">)‖</tspan><tspan class="sub" dy="-7">2</tspan></text>
+<text x="781" y="396">Control-jerk penalty on estimated clean controls</text>
+<text x="781" y="421">λ<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> = 0.01, weighted by t for t &gt; 0.5</tspan></text>
+<rect class="card" x="768" y="457" width="402" height="99" rx="8"/>
+<text class="bold" x="781" y="480">Inference · N = 16 independent noise draws</text>
+<text x="781" y="503">100 Euler steps of ż<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = v</tspan><tspan class="sub" dy="4">φ</tspan><tspan dy="-4">(z</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">, t; c)</tspan></text>
+<text x="781" y="532">z = (u<tspan class="sub" dy="4">1</tspan><tspan dy="-4">, …, u</tspan><tspan class="sub" dy="4">T</tspan><tspan dy="-4">) ∈ ℝ</tspan><tspan class="sub" dy="-7">T×2</tspan><tspan dy="7">,  u</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4"> = (a</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">, ω</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">)</tspan></text>
+<path class="wire" d="M1170 503H1200V122H1230"/>
+<path class="wire" d="M1154 232H1179V478H1170"/>
+
+<rect class="green" x="1230" y="99" width="333" height="170" rx="8"/>
+<text class="bold" x="1243" y="123">Denormalize and roll out controls</text>
+<text x="1243" y="147">Clip acceleration a and yaw rate ω</text>
+<text x="1243" y="170">ā = clip(a, −5, 5) m/s²</text>
+<text x="1243" y="193">ω̄ = clip(ω, −1, 1) rad/s</text>
+<text x="1243" y="218">Unicycle model · speed cap 25 m/s</text>
+<text x="1243" y="244">Start: ego v<tspan class="sub" dy="4">0</tspan><tspan dy="-4">, ψ</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4"> = 0, p</tspan><tspan class="sub" dy="4">0</tspan><tspan dy="-4"> = (0, 0)</tspan></text>
+<path class="wire" d="M1396 269V289"/>
+<rect class="green" x="1230" y="289" width="333" height="77" rx="8"/>
+<text class="bold" x="1243" y="313">16 feasible trajectory candidates</text>
+<text x="1243" y="342">Rollout states (v<tspan class="sub" dy="4">k</tspan><tspan dy="-4">, ψ</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">, p</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">)</tspan></text>
+<g fill="none" stroke="#29836d" stroke-width="2" stroke-linecap="round">
+<path d="M1476 348Q1510 342 1548 321" opacity=".52"/>
+<path d="M1476 348Q1512 354 1548 343"/>
+<path d="M1476 348Q1513 350 1548 359" opacity=".52"/>
+</g>
+<path class="wire" d="M1396 366V385"/>
+<rect class="card" x="1230" y="385" width="333" height="96" rx="8"/>
+<text class="bold" x="1243" y="410">Prediction-based PDM selector</text>
+<text x="1243" y="434">Ranks candidates using scene, map,</text>
+<text x="1243" y="457">and constant-velocity agent forecasts</text>
+<path class="wire" d="M1396 481V501"/>
+<rect class="green" x="1230" y="501" width="333" height="79" rx="8"/>
+<text class="bold" x="1243" y="524">One selected trajectory</text>
+<text x="1243" y="547">τ = ((x<tspan class="sub" dy="4">k</tspan><tspan dy="-4">, y</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">, ψ</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">))</tspan><tspan class="sub" dy="4">k=1</tspan><tspan class="sub" dy="-12">T</tspan></text>
+<text x="1243" y="569">T = 10 poses · Δt = 0.5 s</text>
+</svg>

@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="898" viewBox="0 0 1600 898">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1558b0"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.t{font-weight:bold;font-size:20px}
+.s{font-size:12px}
+.m{text-anchor:middle}
+.e{text-anchor:end}
+.bx{fill:#fff;stroke:#333;stroke-width:1.5}
+.ln{fill:none;stroke:#222;stroke-width:1.6}
+.fz{fill:#e3efff;stroke:#1558b0;stroke-width:1.5}
+</style>
+</defs>
+
+<text x="800" y="32" class="m t">SI-TokCom framework: offline codebook pretraining and online joint optimization</text>
+
+<!-- ================= STAGE 1 ================= -->
+<rect x="12" y="50" width="440" height="836" rx="8" fill="#f1f8ee" stroke="#4d8a3c" stroke-width="2"/>
+<text x="26" y="78" class="b" font-size="19" style="font-size:19px">Stage 1 · Offline codebook pretraining</text>
+
+<rect x="28" y="94" width="408" height="72" rx="6" class="bx"/>
+<text x="232" y="116" class="m b">Expert dataset D<tspan class="s" dy="4">E</tspan></text>
+<text x="232" y="137" class="m">paired samples from the same environment states</text>
+<text x="232" y="158" class="m">½ centralized-policy, ½ local-policy episodes</text>
+
+<path d="M130,166 V190" class="ln" marker-end="url(#ar)"/>
+<path d="M334,166 V190" class="ln" marker-end="url(#ar)"/>
+
+<rect x="34" y="190" width="192" height="56" rx="6" class="bx"/>
+<text x="130" y="212" class="m b">State encoder</text>
+<text x="130" y="234" class="m">z<tspan class="s" dy="4">k,S,l</tspan><tspan dy="-4">[t]</tspan></text>
+<rect x="238" y="190" width="192" height="56" rx="6" class="bx"/>
+<text x="334" y="212" class="m b">Intent encoder</text>
+<text x="334" y="234" class="m">z<tspan class="s" dy="4">k,I,l</tspan><tspan dy="-4">[t]</tspan></text>
+
+<rect x="26" y="262" width="412" height="190" rx="6" fill="none" stroke="#1558b0" stroke-width="2" stroke-dasharray="7 4"/>
+<path d="M130,246 V276" class="ln" marker-end="url(#ar)"/>
+<path d="M334,246 V276" class="ln" marker-end="url(#ar)"/>
+
+<rect x="34" y="276" width="192" height="70" rx="6" class="fz"/>
+<text x="130" y="296" class="m b">S-Token codebook ℰ<tspan class="s" dy="4">S</tspan></text>
+<text x="130" y="317" class="m">VQ: nearest codeword</text>
+<text x="130" y="337" class="m">z̄<tspan class="s" dy="4">k,S,l</tspan><tspan dy="-4">[t] = e</tspan><tspan class="s" dy="4">S,m</tspan></text>
+<rect x="238" y="276" width="192" height="70" rx="6" class="fz"/>
+<text x="334" y="296" class="m b">I-Token codebook ℰ<tspan class="s" dy="4">I</tspan></text>
+<text x="334" y="317" class="m">VQ: nearest codeword</text>
+<text x="334" y="337" class="m">z̄<tspan class="s" dy="4">k,I,l</tspan><tspan dy="-4">[t] = e</tspan><tspan class="s" dy="4">I,m</tspan></text>
+
+<path d="M130,346 V366" class="ln" marker-end="url(#ar)"/>
+<path d="M334,346 V366" class="ln" marker-end="url(#ar)"/>
+
+<rect x="34" y="366" width="192" height="54" rx="6" class="fz"/>
+<text x="130" y="387" class="m b">State decoder 𝒟<tspan class="s" dy="4">S</tspan></text>
+<text x="130" y="409" class="m">χ̂<tspan class="s" dy="4">k,S</tspan><tspan dy="-4">[t] = 𝒟</tspan><tspan class="s" dy="4">S</tspan><tspan dy="-4">(m</tspan><tspan class="s" dy="4">k,S</tspan><tspan dy="-4">[t])</tspan></text>
+<rect x="238" y="366" width="192" height="54" rx="6" class="fz"/>
+<text x="334" y="387" class="m b">Intent decoder 𝒟<tspan class="s" dy="4">I</tspan></text>
+<text x="334" y="409" class="m">χ̂<tspan class="s" dy="4">k,I</tspan><tspan dy="-4">[t] = 𝒟</tspan><tspan class="s" dy="4">I</tspan><tspan dy="-4">(m</tspan><tspan class="s" dy="4">k,I</tspan><tspan dy="-4">[t])</tspan></text>
+
+<text x="232" y="442" class="m b" fill="#1558b0" style="fill:#1558b0">frozen, reused online</text>
+
+<path d="M130,420 V470" class="ln" marker-end="url(#ar)"/>
+<path d="M334,420 V470" class="ln" marker-end="url(#ar)"/>
+
+<rect x="34" y="470" width="396" height="56" rx="6" class="bx"/>
+<text x="232" y="492" class="m b">Auxiliary predictor ℋ<tspan class="s" dy="4">ψ</tspan></text>
+<text x="232" y="514" class="m">decoded state + intent → expert action a<tspan class="s" dy="-6">★</tspan><tspan class="s" dy="10">k</tspan><tspan dy="-4">[t]</tspan></text>
+
+<path d="M232,526 V550" class="ln" marker-end="url(#ar)"/>
+
+<rect x="28" y="550" width="408" height="280" rx="6" class="bx"/>
+<text x="232" y="574" class="m b">Overall offline training loss (g ∈ {S, I})</text>
+<text x="42" y="606">• Semantic reconstruction loss:</text>
+<text x="58" y="628">χ̂<tspan class="s" dy="4">k,g</tspan><tspan dy="-4">[t] vs. target χ</tspan><tspan class="s" dy="4">k,g</tspan><tspan dy="-4">[t] from D</tspan><tspan class="s" dy="4">E</tspan></text>
+<text x="42" y="660">• Action-consistency loss, weight λ<tspan class="s" dy="4">act</tspan><tspan dy="-4">:</tspan></text>
+<text x="58" y="682">ℓ<tspan class="s" dy="4">act</tspan><tspan dy="-4">: classification + regression</tspan></text>
+<text x="42" y="714">• VQ loss, weight λ<tspan class="s" dy="4">VQ</tspan><tspan dy="-4">,</tspan></text>
+<text x="58" y="736">commitment coefficient β<tspan class="s" dy="4">g</tspan></text>
+<text x="42" y="768">• Codeword-usage regularization, λ<tspan class="s" dy="4">use</tspan><tspan dy="-4">:</tspan></text>
+<text x="58" y="790">usage p̄<tspan class="s" dy="4">g</tspan><tspan dy="-4"> vs. uniform u</tspan><tspan class="s" dy="4">g</tspan></text>
+<text x="58" y="814">(prevents codebook collapse)</text>
+
+<!-- ================= STAGE 2 ================= -->
+<rect x="470" y="50" width="1118" height="836" rx="8" fill="#f3f6fb" stroke="#35619b" stroke-width="2"/>
+<text x="486" y="76" class="t">Stage 2 · Online joint optimization</text>
+<text x="840" y="76">P<tspan class="s" dy="4">1</tspan><tspan dy="-4"> (min E</tspan><tspan class="s" dy="-6">fly</tspan><tspan dy="6">) in two blocks: policies (tokens, V, A, B, P; W fixed) ↔ beamforming W</tspan></text>
+
+<!-- execution subpanel -->
+<rect x="482" y="92" width="1096" height="390" rx="6" fill="#ffffff" stroke="#7a94b8" stroke-width="1.5"/>
+<text x="494" y="113" class="b">Online execution</text>
+
+<rect x="494" y="130" width="568" height="344" rx="6" fill="#eef4ff" stroke="#35619b" stroke-width="1.5"/>
+<text x="1050" y="150" class="e b">Embodied UAV agent k</text>
+
+<!-- obs feed -->
+<path d="M1464,158 V124 H593 V158" class="ln" marker-end="url(#ar)"/>
+<text x="1452" y="117" class="e">local observation o<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]</tspan></text>
+
+<!-- row 1 -->
+<rect x="506" y="158" width="174" height="60" rx="6" class="bx"/>
+<text x="593" y="182" class="m b">Local observation</text>
+<text x="593" y="204" class="m">o<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]</tspan></text>
+<rect x="706" y="158" width="150" height="60" rx="6" class="bx" style="fill:#fff3e0"/>
+<text x="781" y="182" class="m b">Token actor</text>
+<text x="781" y="204" class="m">select &amp; compose</text>
+<rect x="884" y="158" width="166" height="60" rx="6" class="bx"/>
+<text x="967" y="182" class="m b">State + intent</text>
+<text x="967" y="204" class="m">token IDs m<tspan class="s" dy="4">k,g,l</tspan><tspan dy="-4">[t]</tspan></text>
+<path d="M680,188 H706" class="ln" marker-end="url(#ar)"/>
+<path d="M856,188 H884" class="ln" marker-end="url(#ar)"/>
+<path d="M1050,188 H1110" class="ln" marker-end="url(#ar)"/>
+
+<!-- peers -->
+<rect x="1110" y="158" width="220" height="152" rx="6" class="bx" style="fill:#f4f4f4"/>
+<text x="1220" y="198" class="m b">Peer UAVs ℓ ≠ k</text>
+<text x="1220" y="232" class="m">Only token indices</text>
+<text x="1220" y="253" class="m">travel between UAVs</text>
+<path d="M1110,280 H1050" class="ln" marker-end="url(#ar)"/>
+
+<!-- row 2 -->
+<rect x="906" y="250" width="144" height="60" rx="6" class="fz"/>
+<text x="978" y="274" class="m b">Frozen decoders</text>
+<text x="978" y="296" class="m">𝒟<tspan class="s" dy="4">S</tspan><tspan dy="-4">(·), 𝒟</tspan><tspan class="s" dy="4">I</tspan><tspan dy="-4">(·)</tspan></text>
+<rect x="728" y="250" width="152" height="60" rx="6" class="bx"/>
+<text x="804" y="274" class="m b">Semantic vector</text>
+<text x="804" y="296" class="m">c<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]</tspan></text>
+<rect x="506" y="250" width="194" height="60" rx="6" class="bx"/>
+<text x="603" y="274" class="m b">Agent state</text>
+<text x="603" y="296" class="m">õ<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t] = [o</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t], c</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]]</tspan></text>
+<path d="M906,280 H880" class="ln" marker-end="url(#ar)"/>
+<path d="M728,280 H700" class="ln" marker-end="url(#ar)"/>
+<path d="M593,218 V250" class="ln" marker-end="url(#ar)"/>
+
+<!-- row 3 -->
+<path d="M603,310 V346" class="ln" marker-end="url(#ar)"/>
+<rect x="506" y="346" width="194" height="64" rx="6" class="bx" style="fill:#fff3e0"/>
+<text x="603" y="372" class="m b">Physical actor</text>
+<text x="603" y="394" class="m">(physical policy)</text>
+<path d="M700,378 H740" class="ln" marker-end="url(#ar)"/>
+<rect x="740" y="346" width="310" height="64" rx="6" class="bx"/>
+<text x="895" y="372" class="m b">Physical actions</text>
+<text x="895" y="394" class="m">v<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t], α</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t], b</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t], p</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]  (V, A, B, P)</tspan></text>
+<path d="M1050,378 H1110" class="ln" marker-end="url(#ar)"/>
+
+<!-- beamforming -->
+<rect x="1110" y="340" width="220" height="100" rx="6" class="bx" style="fill:#f3e9fb"/>
+<text x="1220" y="366" class="m b">Beamforming W</text>
+<text x="1220" y="390" class="m">FP + KKT closed-form</text>
+<text x="1220" y="412" class="m">updates (V, A, B, P fixed)</text>
+<path d="M1330,390 H1360" class="ln" marker-end="url(#ar)"/>
+<path d="M1220,440 V460 H694 V410" class="ln" marker-end="url(#ar)"/>
+<text x="710" y="452">updated W fed back for next iteration</text>
+
+<!-- frozen feed -->
+<path d="M438,430 H494" fill="none" stroke="#1558b0" stroke-width="2.4" marker-end="url(#arb)"/>
+<text x="506" y="436" class="b" style="fill:#1558b0">frozen ℰ<tspan class="s" dy="4">S</tspan><tspan dy="-4">, ℰ</tspan><tspan class="s" dy="4">I</tspan><tspan dy="-4">, 𝒟</tspan><tspan class="s" dy="4">S</tspan><tspan dy="-4">, 𝒟</tspan><tspan class="s" dy="4">I</tspan></text>
+
+<!-- environment -->
+<rect x="1360" y="158" width="208" height="282" rx="6" class="bx" style="fill:#eef7ee"/>
+<text x="1464" y="192" class="m b">ISAC environment</text>
+<text x="1464" y="216" class="m">CUs and STs</text>
+<text x="1464" y="282" class="m">executes</text>
+<text x="1464" y="304" class="m">V, A, B, P, W</text>
+<text x="1464" y="420" class="m">returns rewards r<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]</tspan></text>
+
+<!-- rollout buffer -->
+<path d="M1464,440 V498" class="ln" marker-end="url(#ar)"/>
+<text x="1452" y="470" class="e">executed actions, rewards</text>
+<rect x="1300" y="498" width="268" height="48" rx="6" class="bx" style="fill:#fff8d6"/>
+<text x="1434" y="528" class="m b">Rollout buffer</text>
+<path d="M1434,546 V606" class="ln" marker-end="url(#ar)"/>
+<text x="1446" y="586">rollout data</text>
+<path d="M1300,522 H1070 V606" class="ln" marker-end="url(#ar)"/>
+<text x="1290" y="514" class="e">rewards: r̄[t] = K<tspan class="s" dy="-6">−1</tspan><tspan dy="6"> Σ</tspan><tspan class="s" dy="4">ℓ</tspan><tspan dy="-4"> r</tspan><tspan class="s" dy="4">ℓ</tspan><tspan dy="-4">[t]</tspan></text>
+
+<!-- training subpanel -->
+<rect x="482" y="566" width="1096" height="312" rx="6" fill="#fffaf2" stroke="#c98a2b" stroke-width="1.5"/>
+<text x="590" y="590" class="b">Training (centralized critic: training only)</text>
+
+<rect x="520" y="606" width="320" height="94" rx="6" class="bx" style="fill:#fff3e0"/>
+<text x="680" y="632" class="m b">Token actor update (PPO)</text>
+<text x="680" y="656" class="m">per-slot clipped surrogate (clip ε)</text>
+<text x="680" y="680" class="m">+ entropy ℋ<tspan class="s" dy="4">tok</tspan><tspan dy="-4">, coefficient λ</tspan><tspan class="s" dy="4">H</tspan></text>
+
+<rect x="520" y="740" width="320" height="70" rx="6" class="bx" style="fill:#fff3e0"/>
+<text x="680" y="766" class="m b">Physical actor update</text>
+<text x="680" y="790" class="m">standard clipped MAPPO loss</text>
+
+<rect x="880" y="606" width="380" height="164" rx="6" class="bx"/>
+<text x="1070" y="630" class="m b">Counterfactual token credit</text>
+<text x="1070" y="656" class="m">r̄[t]: team reward with all tokens</text>
+<text x="1070" y="682" class="m">r̄<tspan class="s" dy="-6">(−k,g,l)</tspan><tspan dy="6">[t]: reward with one token masked</tspan></text>
+<text x="1070" y="706" class="m">(actions and beamforming recomputed)</text>
+<text x="1070" y="746" class="m b">Â<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t] + λ</tspan><tspan class="s" dy="4">CF</tspan><tspan dy="-4"> ( r̄[t] − r̄</tspan><tspan class="s" dy="-6">(−k,g,l)</tspan><tspan dy="6">[t] )</tspan></text>
+
+<rect x="1300" y="606" width="268" height="94" rx="6" class="bx" style="fill:#fff3e0"/>
+<text x="1434" y="632" class="m b">Centralized critic V<tspan class="s" dy="4">φ,k</tspan><tspan dy="-4">(s</tspan><tspan class="s" dy="4">t</tspan><tspan dy="-4">)</tspan></text>
+<text x="1434" y="656" class="m">global state s<tspan class="s" dy="4">t</tspan></text>
+<text x="1434" y="680" class="m">GAE: Â<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t], target V̂</tspan><tspan class="s" dy="4">k</tspan><tspan dy="-4">[t]</tspan></text>
+
+<path d="M1300,650 H1260" class="ln" marker-end="url(#ar)"/>
+<path d="M880,653 H840" class="ln" marker-end="url(#ar)"/>
+<path d="M1434,700 V792 H840" class="ln" marker-end="url(#ar)"/>
+<text x="1070" y="816" class="m">advantage Â<tspan class="s" dy="4">k</tspan><tspan dy="-4">[t] (GAE)</tspan></text>
+
+<!-- return bus -->
+<path d="M520,653 H504" class="ln"/>
+<path d="M520,775 H504 V474" class="ln" marker-end="url(#ar)"/>
+<text x="516" y="516">updated token actor, physical actor, critic</text>
+<text x="516" y="538">return to online execution</text>
+</svg>

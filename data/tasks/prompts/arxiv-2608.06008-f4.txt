@@ -1,0 +1,86 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large video diffusion models provide rich spatiotemporal priors for autonomous driving, but existing world-action models often inherit the cost of iterative future-video generation even though deployment only requires an ego trajectory. We ask a more basic question: how much of a video diffusion model must be executed to make a reliable driving decision? Through a controlled study of video denoising timesteps and Diffusion Transformer (DiT) depth, we find that planning performance is largely insensitive to the tested video-noise levels, whereas strong trajectories can already be decoded from intermediate layers. Based on this observation, we introduce Adaptive-WAM, a quality-aware multi-exit planner built on a Wan2.2-5B backbone. Trajectory diffusion heads are attached to selected DiT blocks, and a lightweight trajectory-quality scorer terminates inference once the best trajectory decoded so far satisfies a quality threshold; otherwise, computation continues from the cached hidden state to a deeper exit. The deployed planner therefore avoids the iterative classifier-free denoising loop and VAE decoding required for future-video synthesis, while dynamically allocating backbone depth according to trajectory quality. On NAVSIM, the adaptive single-trajectory planner achieves 90.8 PDMS; a separate fixed-exit variant reaches 92.6 PDMS with 64 proposals. It further obtains 89.9 EPDMS on NAVSIM v2, yielding the best reported results among the compared front-view video world-model planners. Without target-domain fine-tuning, Adaptive-WAM transfers to nuScenes with 0.88 m average L2 error and a 0.08% collision rate. On an A100, adaptive routing improves PDMS from 90.62 to 90.79 while averaging 170 ms end-to-end planning latency, approximately 10% below the 190 ms fixed block-15 planner and 47% below the 320 ms fixed full-depth planner. Code will be released.
+
+## Caption of the target figure
+
+Figure 4: Overview of Adaptive-WAM. Wan2.2 retains video supervision while six intermediate blocks feed independent ReCogDrive-style trajectory heads. At inference, one trajectory is decoded per attempted exit; the lightweight DINOv2-Small scorer either returns the best accumulated trajectory or continues from the cached hidden state. Repeated heads and LoRA locations are schematic, and the future-scene branch denotes training supervision rather than the default deployed path.
+
+## S13: Problem and Backbone
+
+Let o=(I,S_{\mathrm{ego}},L_{\mathrm{nav}}) contain the current front-camera image, deployment-available current and historical ego states, and navigation command. The planner predicts a four-second ego trajectory \tau=\{(x_{t},y_{t},\theta_{t})\}_{t=1}^{8} at 0.5-second intervals. Adaptive inference is single-trajectory: every attempted exit contributes one new trajectory.
+
+We initialize the visual dynamics backbone from Wan2.2-TI2V-5B, a latent video DiT in the Wan family ( Wan et al. 2025 ; Peebles and Xie 2023 ) . Let d(o) be the deployment-available text description derived from the observation. The conditional Wan branch directly processes the current image–description pair at fixed video-noise index s^{\star}=17 of the 40-step schedule. It does not consume a ground-truth or encoded future video at deployment. For DiT block \ell , the hidden representation is
+
+where F_{1:\ell} denotes the conditional backbone prefix. This operation is a single video-feature forward ; it is separate from the five DDIM ( Song et al. 2020 ) steps used by each trajectory head.
+
+## S14: Multi-Exit Trajectory Decoding
+
+We select exits \mathcal{E}=\{5,9,15,18,22,30\} . At exit \ell , a projection P_{\ell} converts h_{\ell} into trajectory-conditioning tokens, and an independent diffusion head G_{\ell} generates one trajectory
+
+All heads have the same architecture, optimization budget, batch size, and number of epochs. They use five action-denoising steps, matching ReCogDrive. The exit heads have independent parameters and do not exchange features or predictions. This makes differences across exits attributable to backbone depth rather than to head capacity.
+
+Each single-trajectory head uses the same logged-trajectory diffusion objective and five-step training protocol as ReCogDrive.
+
+## S15: Quality-Guided Adaptive Inference
+
+The scorer fine-tunes a DINOv2-Small image encoder and embeds the flattened eight-pose trajectory with an MLP. The image and trajectory features are concatenated and passed to six independent two-layer MLP heads. The scorer does not receive ego state or navigation command. For component set \mathcal{R}=\{\mathrm{NC,DAC,DDC,TTC,EP,Comf}\} , it produces
+
+The normalized PDMS composition \Gamma(\cdot)\in[0,1] is expressed on the reported 100-point scale as
+
+Let
+
+denote the one trajectory decoded at each of the first j attempted exits; hence |\mathcal{A}_{j}|=j\leq 6 . We cache the component predictions and maintain
+
+Given \eta\in[0,100] , the controller terminates at the first exit satisfying \hat{q}_{j}\geq\eta . If no earlier exit satisfies the threshold, the final exit returns the highest-scoring trajectory accumulated across all six exits. Because planning scores are highly saturated and frequently tied, the scorer predicts metric components and primarily acts as an exit-quality verifier rather than enforcing a strict total ordering over trajectories.
+
+After a rejected exit, only the previously unevaluated backbone blocks are executed, while hidden states and trajectory scores are reused. Let p_{j} be the probability of terminating at exit \ell_{j} , c^{\mathrm{bb}}_{\ell_{j}} the cumulative conditional-backbone cost up to that exit, and c^{G}_{\ell_{m}} and c^{S}_{\ell_{m}} the single-trajectory generation and scoring costs at exit \ell_{m} . The expected inference cost is
+
+The threshold \eta is selected on the validation set to determine the desired quality–computation operating point.
+
+## S17: Video-domain adaptation.
+
+Each NAVSIM training sample contains the current front-camera frame and the next eight frames sampled at 2 Hz, forming a nine-frame clip over four seconds. The original 1600{\times}900 images are resized to the Wan landscape resolution of 1280{\times}704 . The text condition is generated from deployment-available structured attributes, including map metadata, discretized ego speed, an observed-ego-motion-history-derived maneuver, and traffic density. The maneuver uses only past and current ego poses and kinematics, never a future-trajectory label. Samples without all eight temporally aligned future frames are discarded. Future frames supervise only the video objective during training; deployment uses the current frame and does not decode future images. The caption templates and preprocessing details are provided in Appendix C , especially Sections C.2 and C.3 .
+
+During imitation learning, the Wan backbone is adapted using LoRA ( Hu et al. 2022a ) , while the trajectory projections and heads are optimized in full. The actor objective is
+
+where \mathcal{L}_{\mathrm{vid}} is the native Wan video-diffusion objective. Both video supervision and trajectory decoding use the same fixed video-noise index s^{\star}=17 and the same conditional Wan forward during joint adaptation; no second backbone forward is required. Video prediction is retained as representation supervision rather than a required deployment output.
+
+## S45: D.1 Fixed Video-Noise Index and Multi-Exit Readout
+
+Wan2.2-TI2V-5B ( Wan et al. 2025 ) contains 30 video-DiT blocks. The native video sampler has 40 noise steps, but the deployed planner executes one conditional Wan forward at fixed sampling index s^{\star}=17 . The future part of the latent is initialized from scheduler noise at that index; the current image provides the conditioned latent slice. No observed future latent, unconditional classifier-free-guidance branch, or video VAE decoding is used by the planning path.
+
+Hidden states are read after blocks
+
+Each readout has its own projection and trajectory head. The six heads have independent parameters and do not exchange features or predictions, while their trajectory losses all backpropagate through the shared Wan LoRA during imitation learning. When routing continues from one exit to the next, the previously evaluated DiT prefix and its hidden state are reused.
+
+## S65: Full video generation.
+
+Full Wan synthesis follows a different computation graph: 40 denoising steps, a conditional and unconditional Wan forward at every step, classifier-free guidance, scheduler updates, and video VAE decoding. The profiling run uses one anchor plus eight future frames, giving nine frames, latent shape [48,3,30,52] , and sequence length 1170. The prompt vocabulary is finite and fixed, so its T5 embeddings are cached for both training and inference. The deployment-comparable video path therefore includes denoising and both VAE operations, but not online T5 encoding or file saving.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1066 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

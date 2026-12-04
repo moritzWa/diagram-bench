@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#182e40;font-size:17px}.title{font-size:30px;font-weight:bold}.section{font-size:17px;font-weight:bold;letter-spacing:1px;fill:#456277}.head{font-size:21px;font-weight:bold}.small{font-size:16px}.teal{fill:#096c65}.arrow{fill:none;stroke:#587584;stroke-width:2;marker-end:url(#a)}.wire{fill:none;stroke:#587584;stroke-width:2}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#587584"/></marker>
+</defs>
+<rect width="1600" height="658" fill="white"/>
+<text x="28" y="43" class="title">Semantic refinement of a shared audio encoder</text>
+<text x="1568" y="41" text-anchor="end" class="section">MATCHED TRAINING → FROZEN EVALUATION</text>
+<path d="M28 60H1572" stroke="#aac0ca"/>
+<text x="28" y="91" class="section">01   DOMAIN SUPERVISION</text>
+<text x="346" y="91" class="section">02   SHARED FOUNDATION</text>
+<text x="720" y="91" class="section">03   THREE TRAJECTORIES PER SEED</text>
+<text x="1194" y="91" class="section">04   READ OUT EACH ENDPOINT</text>
+
+<g fill="#f2f6f8" stroke="#bacbd4">
+<rect x="28" y="112" width="267" height="90" rx="8"/>
+<rect x="28" y="221" width="267" height="90" rx="8"/>
+<rect x="28" y="330" width="267" height="90" rx="8"/>
+</g>
+<text x="45" y="140" class="head">Speech</text>
+<text x="45" y="165">Transcripts → CTC</text>
+<text x="45" y="188">No descriptions; tests transfer</text>
+<text x="45" y="250" class="head">Music</text>
+<text x="45" y="275">Lyrics → CTC</text>
+<text x="45" y="298">Clip descriptions → alignment</text>
+<text x="45" y="359" class="head">Sound</text>
+<text x="45" y="384">No CTC targets</text>
+<text x="45" y="407">Clip descriptions → alignment</text>
+<path d="M295 157H317V375H295M295 266H317" class="wire"/>
+<path d="M317 266H342" class="arrow"/>
+
+<rect x="346" y="112" width="324" height="308" rx="9" fill="#edf4fa" stroke="#adc4d6"/>
+<text x="365" y="144" class="head">BEST-RQ–Conformer</text>
+<text x="365" y="171">Shared pretrained initialization</text>
+<path d="M365 185H650" stroke="#b7cbd8"/>
+<text x="365" y="211">24-kHz audio → 128-bin mel</text>
+<text x="365" y="238">2 ConvNeXt blocks → 25 Hz</text>
+<text x="365" y="265">1024-dimensional Conformer</text>
+<text x="365" y="292">12 of 24 pretrained blocks</text>
+<path d="M365 307H650" stroke="#b7cbd8"/>
+<text x="365" y="336" font-weight="bold">Control objectives in every arm</text>
+<text x="365" y="363">Masked BEST-RQ prediction</text>
+<text x="365" y="387">Mel + chroma reconstruction</text>
+<text x="365" y="410">CTC on available transcripts or lyrics</text>
+
+<path d="M670 266H693M693 155V370" class="wire"/>
+<path d="M693 155H717M693 261H717M693 370H717" class="arrow"/>
+<rect x="720" y="112" width="410" height="86" rx="8" fill="#f0f3f6" stroke="#b9c8d0"/>
+<rect x="720" y="211" width="410" height="98" rx="8" fill="#fff5e6" stroke="#d5b580"/>
+<rect x="720" y="322" width="410" height="98" rx="8" fill="#e8f6f1" stroke="#92c6ba"/>
+<text x="739" y="144" class="head">Control</text>
+<text x="739" y="174">Acoustic + CTC only; no description loss</text>
+<text x="739" y="240" class="head">Shuffled descriptions</text>
+<text x="739" y="267">Add alignment; permute caption bundles within</text>
+<text x="739" y="292">domain and length strata. No self-assignment.</text>
+<text x="739" y="352" class="head teal">Correctly aligned descriptions</text>
+<text x="739" y="380">Add the same alignment loss; pair each clip</text>
+<text x="739" y="405">with its own recording’s description views.</text>
+
+<path d="M1130 155H1158V370H1130M1130 261H1158" class="wire"/>
+<path d="M1158 261H1190" class="arrow"/>
+<rect x="1194" y="112" width="378" height="308" rx="9" fill="#f5f3fa" stroke="#c3bbd4"/>
+<text x="1213" y="143" class="head">Freeze each encoder</text>
+<path d="M1213 157H1553" stroke="#cac2d9"/>
+<text x="1213" y="183" font-weight="bold">Temporal-mean linear probe</text>
+<text x="1213" y="208">Mean of valid states → dataset classifier</text>
+<text x="1213" y="233">6,250 steps · classification</text>
+<path d="M1213 250H1553" stroke="#cac2d9"/>
+<text x="1213" y="279" font-weight="bold">Sequence-aware LLM</text>
+<text x="1213" y="305">Full state sequence → learned projector</text>
+<text x="1213" y="330">→ Qwen3-0.6B with rank-8 LoRA</text>
+<text x="1213" y="360">400k downstream examples</text>
+<text x="1213" y="386">Classification, ASR and captioning</text>
+
+<rect x="28" y="446" width="566" height="182" rx="8" fill="#f4f7f9"/>
+<text x="46" y="477" class="section">MATCHING ACROSS THREE PAIRED SEEDS</text>
+<text x="46" y="508">Within each seed: same encoder start, accepted audio and order,</text>
+<text x="46" y="532">control objectives and optimizer schedule.</text>
+<text x="46" y="565">Aligned and shuffled arms also match text-side initialization,</text>
+<text x="46" y="589">caption counts and contrastive weight. Only pairing changes.</text>
+
+<rect x="608" y="446" width="526" height="182" rx="8" fill="#f0f7f5"/>
+<text x="626" y="477" class="section">CLIP ALIGNMENT  ·  MUSIC AND SOUND</text>
+<text x="626" y="508">Audio: masked temporal mean → projection → normalization</text>
+<text x="626" y="535">Text: frozen multilingual-BERT token embeddings</text>
+<text x="626" y="559">→ two-layer Transformer → normalized embedding</text>
+<text x="626" y="587">Symmetric multi-positive InfoNCE: all description views</text>
+<text x="626" y="611">of a recording, including duplicates, are positives.</text>
+
+<rect x="1148" y="446" width="424" height="182" rx="8" fill="#f5f3fa"/>
+<text x="1166" y="477" class="section">FIXED X-ARES-STYLE PROTOCOLS</text>
+<text x="1166" y="508">Shared splits, labels, exposure sequences</text>
+<text x="1166" y="532">and representation seeds; fixed readout start</text>
+<text x="1166" y="556">and data order within protocol.</text>
+<text x="1166" y="587">Classification: 14 datasets, averaged within</text>
+<text x="1166" y="611">domain, then equally across domains.</text>
+</svg>

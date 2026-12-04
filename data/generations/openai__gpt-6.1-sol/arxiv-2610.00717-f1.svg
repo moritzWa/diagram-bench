@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="618" viewBox="0 0 1600 618">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#40566b"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203348;font-size:17px}
+.heading{font-size:20px;font-weight:700}
+.small{font-size:16px}
+.math{font-family:serif;font-size:19px}
+.box{stroke:#b8c8d6;stroke-width:1.5;fill:#f5f8fb}
+.flow{fill:none;stroke:#40566b;stroke-width:2;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="618" fill="white"/>
+<text x="24" y="34" font-size="27" font-weight="700">FTC: sequential, function-driven attention compression</text>
+<text x="24" y="64" fill="#526779">Current student activations determine the approximation geometry at each layer; no fine-tuning or gradient-based recovery.</text>
+
+<rect x="163" y="91" width="978" height="454" rx="14" fill="#fbfcfe" stroke="#d6e0e8"/>
+<text x="181" y="117" class="small" font-weight="700">LAYER l · JOINT Q/K/V COMPRESSION</text>
+
+<rect x="18" y="180" width="125" height="133" rx="10" class="box"/>
+<text x="33" y="211" font-weight="700">Student</text>
+<text x="33" y="236">activations</text>
+<text x="54" y="273" class="math">X<tspan dy="5" font-size="12">l</tspan><tspan dy="-13" font-size="12">S</tspan></text>
+<text x="23" y="342" class="small">Earlier layers</text>
+<text x="23" y="364" class="small">compressed</text>
+<path d="M143 246H180" class="flow"/>
+
+<rect x="181" y="135" width="250" height="286" rx="9" class="box"/>
+<text x="198" y="165" class="heading">1  Activation metric</text>
+<text x="198" y="199" class="math">C<tspan dy="5" font-size="12">s,l</tspan><tspan dy="-5"> = (X</tspan><tspan dy="-7" font-size="12">S</tspan><tspan dy="7">)ᵀX</tspan><tspan dy="-7" font-size="12">S</tspan><tspan dy="7"> / N</tspan></text>
+<text x="198" y="234" class="math">H<tspan dy="5" font-size="12">ε,l</tspan><tspan dy="-5"> = C</tspan><tspan dy="5" font-size="12">s,l</tspan><tspan dy="-5"> + ε t̄</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> I</tspan></text>
+<text x="198" y="265" class="small">t̄: mean diagonal of C</text>
+<text x="198" y="299" class="math">H<tspan dy="5" font-size="12">ε,l</tspan><tspan dy="-5"> = L</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">ᵀL</tspan><tspan dy="5" font-size="12">l</tspan></text>
+<text x="198" y="333" class="math">W̃ = W ×₁ L<tspan dy="5" font-size="12">l</tspan></text>
+<text x="198" y="368" class="small">Exact metric whitening</text>
+<text x="198" y="394" class="small">Student only; no anchoring</text>
+<path d="M431 246H451" class="flow"/>
+
+<rect x="451" y="135" width="337" height="286" rx="9" fill="#eff7f7" stroke="#9dbfbe" stroke-width="1.5"/>
+<text x="469" y="165" class="heading">2  Shared Tucker model</text>
+<text x="469" y="197" class="small">Stack native Q, K, V head slices</text>
+<text x="469" y="225" class="math">W ∈ ℝ<tspan dy="-7" font-size="12">d_model × d_head × m</tspan></text>
+<text x="469" y="254" class="math">m = h<tspan dy="5" font-size="12">q,l</tspan><tspan dy="-5"> + 2h</tspan><tspan dy="5" font-size="12">kv,l</tspan></text>
+<text x="469" y="282" class="small">Shared K/V heads included once</text>
+<text x="469" y="314" class="math">Ŵ = G ×₁ U₁ ×₂ U₂</text>
+<text x="469" y="343" class="small">Shared factors; head mode intact</text>
+<text x="469" y="373" class="math">w<tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> = ‖W̃</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">‖</tspan><tspan dy="-7" font-size="12">−2</tspan><tspan dy="7"> ; W̄</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> = √w</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> W̃</tspan><tspan dy="5" font-size="12">j</tspan></text>
+<text x="469" y="402" class="small">Balance relative head-slice errors</text>
+<path d="M788 246H808" class="flow"/>
+
+<rect x="808" y="135" width="314" height="286" rx="9" fill="#fcf7ed" stroke="#d4bc89" stroke-width="1.5"/>
+<text x="825" y="165" class="heading">3  Rank–sparsity budget</text>
+<text x="825" y="198" class="small">Choose ranks (R₁, R₂) and K</text>
+<text x="825" y="230" class="small">Storage ≤ layer budget B<tspan dy="4" font-size="11">l</tspan></text>
+<text x="825" y="261" class="small">Shared factors + K core values</text>
+<text x="825" y="287" class="small">+ 1-bit mask per core location</text>
+<text x="825" y="323" class="math">min [D<tspan dy="5" font-size="12">sub</tspan><tspan dy="-5"> + βD</tspan><tspan dy="5" font-size="12">sp</tspan><tspan dy="-5">]</tspan></text>
+<text x="825" y="353" class="small">For each rank pair: maximal K</text>
+<text x="825" y="379" class="small">Higher ranks ↔ less core capacity</text>
+<text x="825" y="405" class="small">β discounts one-step pruning cost</text>
+
+<path d="M963 421V445" class="flow"/>
+<rect x="451" y="445" width="671" height="83" rx="9" fill="#eff7f7" stroke="#9dbfbe" stroke-width="1.5"/>
+<text x="469" y="472" class="heading">4  Progressive sparse-core refinement</text>
+<text x="469" y="499" class="small">Reduce support → refit factors + supported core → repeat to K*</text>
+<text x="181" y="454" class="small">Recover original coordinates:</text>
+<text x="198" y="485" class="math">U₁ = L<tspan dy="5" font-size="12">l</tspan><tspan dy="-12" font-size="12">−1</tspan><tspan dy="7"> Ũ₁</tspan></text>
+<text x="181" y="516" class="small">Insert compressed Q/K/V</text>
+
+<path d="M1122 485H1159" class="flow"/>
+<rect x="1160" y="91" width="420" height="454" rx="12" fill="#f5f1fa" stroke="#b5a3c9" stroke-width="1.5"/>
+<text x="1178" y="122" class="heading">5  Separate output projection W<tspan dy="5" font-size="13">O,l</tspan></text>
+<text x="1178" y="154" class="small">Updated attention → student input Z<tspan dy="5" font-size="11">l</tspan><tspan dy="-12" font-size="11">S</tspan></text>
+<text x="1178" y="184" class="small">Teacher branch supplies Z<tspan dy="5" font-size="11">l</tspan><tspan dy="-12" font-size="11">T</tspan><tspan dy="7"> and W</tspan><tspan dy="5" font-size="11">O,l</tspan></text>
+<text x="1178" y="221" font-weight="700">Calibrate for the representation shift</text>
+<text x="1178" y="252" class="math">W* = argmin<tspan dy="5" font-size="12">W</tspan><tspan dy="-5"> ‖Z</tspan><tspan dy="-7" font-size="12">S</tspan><tspan dy="7">W − Z</tspan><tspan dy="-7" font-size="12">T</tspan><tspan dy="7">W</tspan><tspan dy="5" font-size="12">O,l</tspan><tspan dy="-5">‖²</tspan></text>
+<text x="1255" y="280" class="math">+ μ<tspan dy="5" font-size="12">O</tspan><tspan dy="-5"> ‖W − W</tspan><tspan dy="5" font-size="12">O,l</tspan><tspan dy="-5">‖²</tspan></text>
+<text x="1178" y="311" class="small">Regularized linear solve; no gradients</text>
+<text x="1178" y="347" font-weight="700">Own activation metric + teacher anchor</text>
+<text x="1178" y="377" class="math">C<tspan dy="5" font-size="12">anchor</tspan><tspan dy="-5"> = 0.5 C</tspan><tspan dy="5" font-size="12">student</tspan><tspan dy="-5"> + 0.5 C</tspan><tspan dy="5" font-size="12">teacher</tspan></text>
+<text x="1178" y="407" class="small">Damp with ε → whiten target W*</text>
+<text x="1178" y="438" class="small">Truncated SVD under separate budget</text>
+<text x="1178" y="469" class="small">Map back → replace W<tspan dy="5" font-size="11">O,l</tspan></text>
+<text x="1178" y="513" class="small">Uses updated student attention, not X<tspan dy="5" font-size="11">l</tspan><tspan dy="-12" font-size="11">S</tspan></text>
+
+<path d="M1370 545V574H1105" class="flow"/>
+<text x="703" y="581" font-weight="700">Updated student representation X<tspan dy="5" font-size="12">l+1</tspan><tspan dy="-13" font-size="12">S</tspan><tspan dy="8"> → next layer</tspan></text>
+<text x="24" y="595" class="small" fill="#526779">Sequential metric updates follow the compressed student stream.</text>
+</svg>

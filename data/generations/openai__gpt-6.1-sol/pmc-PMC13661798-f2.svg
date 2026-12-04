@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="886" viewBox="0 0 1600 886">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#182a3b} .title{font-size:25px;font-weight:bold}.head{font-size:19px;font-weight:bold}.small{font-size:16px}.box{stroke:#92a4b4;stroke-width:1.3;fill:#fff;rx:7}.cnn{fill:#e6f2fa;stroke:#5590b5}.vit{fill:#eeeafa;stroke:#9481bc}.merge{fill:#e5f4ed;stroke:#65a58a}.line{fill:none;stroke:#475569;stroke-width:1.6;marker-end:url(#a)}.panel{fill:#f8fafc;stroke:#c5d0da;rx:12}.eq{font-family:serif;font-size:18px}
+</style>
+</defs>
+<rect width="1600" height="886" fill="white"/>
+<text x="28" y="34" class="title">Dual-path encoding and attention-enhanced fusion</text>
+<text x="28" y="60">Parallel local–global feature pyramids • four scales • spatial-to-channel refinement</text>
+
+<rect x="24" y="78" width="804" height="278" class="panel"/>
+<text x="40" y="103" class="head">A  Multi-scale encoder and decoder connections</text>
+<rect x="40" y="174" width="90" height="64" class="box"/>
+<text x="85" y="199" text-anchor="middle">Input X</text>
+<text x="85" y="221" text-anchor="middle" class="eq">H × W × C</text>
+<path d="M130 192H146V146H174 M146 192V259H174" class="line"/>
+<text x="174" y="125">CNN: ImageNet-pretrained ResNet-50 · local detail</text>
+<text x="174" y="311">MaxViT · window–grid global context</text>
+<g text-anchor="middle">
+<rect x="174" y="132" width="104" height="36" class="box cnn"/><text x="226" y="156">Stage 1</text>
+<rect x="314" y="132" width="104" height="36" class="box cnn"/><text x="366" y="156">Stage 2</text>
+<rect x="454" y="132" width="104" height="36" class="box cnn"/><text x="506" y="156">Stage 3</text>
+<rect x="594" y="132" width="104" height="36" class="box cnn"/><text x="646" y="156">Stage 4</text>
+<rect x="174" y="242" width="104" height="36" class="box vit"/><text x="226" y="266">Stage 1</text>
+<rect x="314" y="242" width="104" height="36" class="box vit"/><text x="366" y="266">Stage 2</text>
+<rect x="454" y="242" width="104" height="36" class="box vit"/><text x="506" y="266">Stage 3</text>
+<rect x="594" y="242" width="104" height="36" class="box vit"/><text x="646" y="266">Stage 4</text>
+<rect x="174" y="188" width="104" height="34" class="box merge"/><text x="226" y="211">Merge 1</text>
+<rect x="314" y="188" width="104" height="34" class="box merge"/><text x="366" y="211">Merge 2</text>
+<rect x="454" y="188" width="104" height="34" class="box merge"/><text x="506" y="211">Merge 3</text>
+<rect x="594" y="188" width="104" height="34" class="box merge"/><text x="646" y="211">Merge 4</text>
+</g>
+<path d="M278 150H314 M418 150H454 M558 150H594 M278 260H314 M418 260H454 M558 260H594 M226 168V188 M366 168V188 M506 168V188 M646 168V188 M226 242V222 M366 242V222 M506 242V222 M646 242V222" class="line"/>
+<path d="M278 205H296V324 M418 205H436V324 M558 205H576V324 M698 205H746" class="line"/>
+<text x="204" y="345">To decoder levels 1, 2, 3 (enhanced skips)</text>
+<rect x="746" y="184" width="64" height="43" class="box"/>
+<text x="778" y="211" text-anchor="middle">BRA</text>
+<text x="711" y="251">Deepest</text>
+<text x="711" y="273">bottleneck</text>
+
+<rect x="844" y="78" width="732" height="278" class="panel"/>
+<text x="860" y="103" class="head">B  Encoder stage designs</text>
+<text x="860" y="132">CNN stage and Merge Conv Block share:</text>
+<rect x="860" y="144" width="690" height="35" class="box cnn"/>
+<text x="1205" y="168" text-anchor="middle">Convolution → Batch normalization → ReLU</text>
+<text x="860" y="205">Each MaxViT stage:</text>
+<g text-anchor="middle">
+<rect x="860" y="223" width="152" height="64" class="box vit"/><text x="936" y="249">Convolution</text><text x="936" y="272">+ squeeze-excitation</text>
+<rect x="1040" y="223" width="230" height="64" class="box vit"/><text x="1155" y="249">Local block attention</text><text x="1155" y="272">→ feed-forward network</text>
+<rect x="1298" y="223" width="252" height="64" class="box vit"/><text x="1424" y="249">Grid attention</text><text x="1424" y="272">→ feed-forward network</text>
+</g>
+<path d="M1012 255H1040 M1270 255H1298" class="line"/>
+<text x="1041" y="316">Residual connections around attention and FFN</text>
+<text x="860" y="340">Both streams retain a four-level hierarchy before fusion.</text>
+
+<rect x="24" y="370" width="1552" height="139" class="panel"/>
+<text x="40" y="395" class="head">C  Merge Block at every scale l = 1, …, 4</text>
+<text x="40" y="425" class="eq">F<tspan dy="5" font-size="12">l</tspan><tspan dy="-5">: H/2</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> × W/2</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> × C</tspan><tspan dy="5" font-size="12">l</tspan></text>
+<text x="40" y="467" class="eq">f<tspan dy="5" font-size="12">l</tspan><tspan dy="-5">: H/2</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> × W/2</tspan><tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> × D</tspan><tspan dy="5" font-size="12">l</tspan></text>
+<rect x="262" y="406" width="153" height="31" class="box cnn"/><text x="338" y="428" text-anchor="middle">1 × 1 projection</text>
+<rect x="262" y="448" width="153" height="31" class="box vit"/><text x="338" y="470" text-anchor="middle">1 × 1 projection</text>
+<path d="M229 421H262 M229 463H262 M415 421H445V441H470 M415 463H445V441" class="line"/>
+<rect x="470" y="416" width="180" height="53" class="box merge"/><text x="560" y="438" text-anchor="middle">Concatenate channels</text><text x="560" y="460" text-anchor="middle" class="eq">F<tspan dy="4" font-size="12">cat</tspan><tspan dy="-4">: h × w × 2C</tspan></text>
+<path d="M650 442H691 M875 442H916 M1100 442H1141 M1325 442H1366" class="line"/>
+<rect x="691" y="416" width="184" height="53" class="box merge"/><text x="783" y="448" text-anchor="middle">Coordinate Attention</text>
+<rect x="916" y="416" width="184" height="53" class="box cnn"/><text x="1008" y="448" text-anchor="middle">Conv Block</text>
+<rect x="1141" y="416" width="184" height="53" class="box merge"/><text x="1233" y="448" text-anchor="middle">SENetV2</text>
+<text x="1378" y="435">Enhanced feature</text>
+<text x="1378" y="461" class="eq">F<tspan dy="-7" font-size="12">enh</tspan><tspan dy="12" font-size="12">l</tspan></text>
+<text x="263" y="499">Shared projection width C = 512 (default); spatial resolution h × w is unchanged.</text>
+
+<rect x="24" y="523" width="860" height="338" class="panel"/>
+<text x="40" y="549" class="head">D  Coordinate Attention: directional spatial modulation</text>
+<rect x="40" y="568" width="80" height="38" class="box"/><text x="80" y="593" text-anchor="middle">Input</text>
+<rect x="153" y="568" width="151" height="38" class="box merge"/><text x="228" y="593" text-anchor="middle">Residual block</text>
+<path d="M120 587H153 M304 587H352 M505 587H548 M748 587H789" class="line"/>
+<rect x="352" y="568" width="153" height="38" class="box merge"/><text x="428" y="593" text-anchor="middle">Direction weights</text>
+<rect x="548" y="568" width="200" height="38" class="box merge"/><text x="648" y="593" text-anchor="middle">⊙ aʰ ⊙ aʷ (broadcast)</text>
+<path d="M326 587V618H648V606" class="line"/>
+<text x="790" y="593">To Conv</text>
+<text x="40" y="648" class="eq">Residual input U ∈ ℝ<tspan dy="-7" font-size="12">h × w × K</tspan><tspan dy="7">; K = 2C at the concatenation</tspan></text>
+<text x="40" y="678" class="eq">z<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">(i,c) = (1/w) Σ</tspan><tspan dy="5" font-size="12">j=1…w</tspan><tspan dy="-5"> U(i,j,c) ∈ ℝ</tspan><tspan dy="-7" font-size="12">h × 1 × K</tspan></text>
+<text x="40" y="708" class="eq">z<tspan dy="5" font-size="12">w</tspan><tspan dy="-5">(j,c) = (1/h) Σ</tspan><tspan dy="5" font-size="12">i=1…h</tspan><tspan dy="-5"> U(i,j,c) ∈ ℝ</tspan><tspan dy="-7" font-size="12">1 × w × K</tspan></text>
+<text x="40" y="738" class="eq">f = δ([z<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">; z</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">]W₁),   [f</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">; f</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">] = Split(f)    (spatial concatenation)</tspan></text>
+<text x="40" y="768" class="eq">a<tspan dy="5" font-size="12">h</tspan><tspan dy="-5"> = σ(f</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">),   a</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5"> = σ(f</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">);   U</tspan><tspan dy="5" font-size="12">out</tspan><tspan dy="-5"> = U ⊙ Expand(a</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">) ⊙ Expand(a</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">)</tspan></text>
+<text x="40" y="798" class="eq">W₁: K × (K/r);   W<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">, W</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">: (K/r) × K;   r: reduction ratio</tspan></text>
+<text x="40" y="833">δ = ReLU; σ = sigmoid; ⊙ = element-wise product; Expand = broadcasting.</text>
+
+<rect x="900" y="523" width="676" height="338" class="panel"/>
+<text x="916" y="549" class="head">E  SENetV2: multi-branch channel recalibration</text>
+<text x="916" y="580" class="eq">V ∈ ℝ<tspan dy="-7" font-size="12">h × w × C</tspan><tspan dy="7"> → global average pooling → descriptor s</tspan></text>
+<text x="916" y="611" class="eq">s(c) = (1/hw) Σ<tspan dy="5" font-size="12">i=1…h</tspan><tspan dy="-5"> Σ</tspan><tspan dy="5" font-size="12">j=1…w</tspan><tspan dy="-5"> V(i,j,c)</tspan></text>
+<rect x="916" y="631" width="638" height="44" class="box merge"/>
+<text x="1235" y="658" text-anchor="middle">Split s into B subsets → independent FC + ReLU per subset</text>
+<path d="M1235 675V696" class="line"/>
+<rect x="916" y="696" width="638" height="40" class="box merge"/>
+<text x="1235" y="722" text-anchor="middle">Concatenate branch outputs → final FC → sigmoid → e</text>
+<text x="916" y="765" class="eq">h<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = δ(s</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + b</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">),   i = 1, …, B</tspan></text>
+<text x="916" y="794" class="eq">e = σ([h₁; …; h<tspan dy="5" font-size="12">B</tspan><tspan dy="-5">]W</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5"> + b</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5">) ∈ ℝ</tspan><tspan dy="-7" font-size="12">C</tspan></text>
+<text x="916" y="825" class="eq">V<tspan dy="5" font-size="12">out</tspan><tspan dy="-5"> = V ⊙ Expand(e)</tspan></text>
+<text x="1195" y="825">FC transforms act on channels.</text>
+</svg>

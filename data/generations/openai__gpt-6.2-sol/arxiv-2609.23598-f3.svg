@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#36516a"/></marker>
+  <marker id="maskArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#9b561c"/></marker>
+  <pattern id="grid" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#fff" stroke-width="1"/></pattern>
+  <style>
+    text{font-family:sans-serif;fill:#182e43;font-size:16px}
+    .title{font-size:34px;font-weight:bold}.head{font-size:19px;font-weight:bold}
+    .label{font-weight:bold;fill:#315c7b}.muted{fill:#425b70}.warm{fill:#824613}
+    .box{stroke:#aabfd0;stroke-width:1.3;fill:#f5f9fc}
+    .fusion{stroke:#9cb7d2;fill:#eef5fc}.agg{stroke:#9bbeb5;fill:#eef8f5}
+    .mask{stroke:#d5ad82;fill:#fff7ee}.headbox{stroke:#b8afd4;fill:#f6f3fc}
+    .wire,.gate,.shared{fill:none;stroke:#36516a;stroke-width:2;stroke-linejoin:round}
+    .wire{marker-end:url(#arrow)}.gate{stroke:#9b561c;marker-end:url(#maskArrow)}
+    .shared{stroke:#617d98;stroke-dasharray:5 5}
+    .math{font-family:serif;font-size:19px}.sub,.sup{font-size:12px}
+  </style>
+  <g id="matrix"><rect width="48" height="40" fill="#e7ddd3"/></g>
+  <g id="lattice"><rect width="48" height="40" fill="url(#grid)" stroke="#cbb8a6"/></g>
+</defs>
+<rect width="1600" height="782" fill="white"/>
+<text x="30" y="47" class="title">OrderFusion+</text>
+<text x="31" y="75" class="muted">Two-pass architecture for probabilistic intraday buy–sell price trajectories</text>
+<path d="M30 91H1570" stroke="#d4dfe7"/>
+<text x="30" y="118" class="label">INPUT EMBEDDINGS</text>
+<text x="410" y="118" class="label">PASS 1 · OBSERVED POSITIONS</text>
+<text x="941" y="118" class="label">MARKET-CONDITIONED MASK SELECTION</text>
+
+<!-- Routes to both passes, including the direct embedding bypass -->
+<path class="wire" d="M341 196H410"/>
+<path class="wire" d="M341 298H410"/>
+<path class="wire" d="M365 196V543H410"/>
+<path class="wire" d="M354 298V568H410"/>
+<path class="wire" d="M341 466H381V418H916V301H887"/>
+<path class="wire" d="M381 466V727H780V645H792"/>
+<path class="wire" d="M747 231H792"/>
+<path class="wire" d="M747 622H792"/>
+<path class="wire" d="M887 231H941"/>
+<path class="gate" d="M941 452H765V548H747"/>
+<path class="wire" d="M1102 624H1134"/>
+<path class="shared" d="M575 391V508"/>
+<rect x="492" y="443" width="167" height="26" rx="5" fill="white"/>
+<text x="575" y="462" text-anchor="middle" class="muted">Shared attention weights</text>
+
+<!-- Embeddings -->
+<rect x="30" y="135" width="311" height="107" rx="9" class="box"/>
+<text x="48" y="161" class="head">(a) Buy orderbook embedding</text>
+<text x="48" y="192" class="math">X<tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">(buy)</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan class="sup" dy="-7">T × P × Fₒ</tspan></text>
+<text x="48" y="222">1 × 1 2D convolution → T × P × H</text>
+
+<rect x="30" y="249" width="311" height="107" rx="9" class="box"/>
+<text x="48" y="275" class="head">(b) Sell orderbook embedding</text>
+<text x="48" y="303" class="math">X<tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">(sell)</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan class="sup" dy="-7">T × P × Fₒ</tspan></text>
+<text x="48" y="336">1 × 1 2D convolution → T × P × H</text>
+
+<rect x="30" y="371" width="311" height="165" rx="9" class="box"/>
+<text x="48" y="398" class="head">(c) Calendar embedding</text>
+<text x="48" y="426">Quarter-hour q: 0–95 · weekday d: 0–6</text>
+<text x="48" y="450">Month m: 0–11 · holiday indicator h</text>
+<text x="48" y="474" class="math">ψ(x,r) = [sin(2πx/r), cos(2πx/r)]</text>
+<text x="48" y="499" class="math">X<tspan class="sup" dy="-7">c</tspan><tspan dy="7"> = [ψ(q,96), ψ(d,7), ψ(m,12), h]</tspan></text>
+<text x="48" y="522">Dense: F<tspan class="sub" dy="4">c</tspan><tspan dy="-4"> → H</tspan></text>
+
+<rect x="30" y="552" width="311" height="148" rx="9" class="box"/>
+<text x="48" y="579" class="head">Orderbook axes &amp; features</text>
+<text x="48" y="607">T: historical timesteps</text>
+<text x="48" y="631">P: target and neighboring products</text>
+<text x="48" y="655">F<tspan class="sub" dy="4">o</tspan><tspan dy="-4">: price, traded volume, time position</tspan></text>
+<text x="48" y="679">and product position</text>
+
+<!-- First fusion -->
+<rect x="410" y="135" width="337" height="256" rx="9" class="box fusion"/>
+<text x="429" y="163" class="head">(d) Buy–sell cross-attention</text>
+<text x="429" y="191">Buy queries ← sell keys and values</text>
+<text x="429" y="215">Sell queries ← buy keys and values</text>
+<text x="429" y="243" class="math">A<tspan class="sub" dy="5">s</tspan><tspan dy="-5"> = softmax(Q</tspan><tspan class="sub" dy="5">s</tspan><tspan dy="-5"> K</tspan><tspan class="sub" dy="5">s̄</tspan><tspan class="sup" dy="-12">⊤</tspan><tspan dy="7"> / √d) V</tspan><tspan class="sub" dy="5">s̄</tspan></text>
+<text x="429" y="267">Heads of size d attend across T × P.</text>
+<text x="429" y="291">Masked key scores: −∞ before softmax;</text>
+<text x="429" y="315">masked query outputs: zero.</text>
+<path d="M429 328H728" stroke="#c3d5e5"/>
+<text x="429" y="352" class="math">M<tspan class="sub" dy="5">s</tspan><tspan dy="-5"> = B</tspan><tspan class="sub" dy="5">s</tspan><tspan dy="-5"> ∈ {0,1}</tspan><tspan class="sup" dy="-7">T × P</tspan></text>
+<text x="429" y="375">B: 1 = observed, 0 = no trade</text>
+
+<rect x="792" y="135" width="95" height="200" rx="9" class="box agg"/>
+<text x="840" y="164" text-anchor="middle" class="head">(f)</text>
+<text x="840" y="193" text-anchor="middle">Aggregate</text>
+<text x="840" y="216" text-anchor="middle">with B</text>
+<text x="840" y="258" text-anchor="middle" class="math">Z<tspan class="sub" dy="5">i</tspan></text>
+<text x="840" y="306" text-anchor="middle">calendar</text>
+
+<!-- Mask sampling -->
+<rect x="941" y="135" width="629" height="340" rx="9" class="box mask"/>
+<text x="960" y="163" class="head">(e) Dynamic mask sampling</text>
+<text x="960" y="190">Separate buy and sell dense layers score the same bank:</text>
+<text x="960" y="217" class="math">π<tspan class="sub" dy="5">s</tspan><tspan dy="-5"> = softmax(Dense</tspan><tspan class="sub" dy="5">s</tspan><tspan dy="-5">(Z</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">))</tspan></text>
+<text x="1200" y="217">Training: draw using π<tspan class="sub" dy="4">s</tspan><tspan dy="-4"> · prediction: argmax</tspan></text>
+<text x="960" y="245">Windows W = {15, 30, 60, 120, 180} min</text>
+<text x="960" y="269">Neighbor counts N = {0, 1, 2, 4, 8, 12} (in addition to target)</text>
+<text x="960" y="294" class="math">W × N → K = 30 binary masks of shape T × P</text>
+<text x="960" y="321" class="muted">Rows: newest first · columns: target first, then nearer to farther</text>
+<g transform="translate(976 334)"><use href="#matrix"/><rect width="8" height="8" fill="#ad6229"/><use href="#lattice"/></g>
+<g transform="translate(1077 334)"><use href="#matrix"/><rect width="48" height="8" fill="#ad6229"/><use href="#lattice"/></g>
+<g transform="translate(1178 334)"><use href="#matrix"/><rect width="16" height="40" fill="#ad6229"/><use href="#lattice"/></g>
+<g transform="translate(1279 334)"><use href="#matrix"/><rect width="48" height="40" fill="#ad6229"/><use href="#lattice"/></g>
+<g transform="translate(1380 334)"><use href="#matrix"/><rect y="8" width="48" height="8" fill="#ad6229"/><use href="#lattice"/></g>
+<g transform="translate(1481 334)"><use href="#matrix"/><rect x="8" width="8" height="40" fill="#ad6229"/><use href="#lattice"/></g>
+<g text-anchor="middle">
+<text x="1000" y="395">15 min</text><text x="1000" y="415">0 neighbors</text>
+<text x="1101" y="395">15 min</text><text x="1101" y="415">12 neighbors</text>
+<text x="1202" y="395">180 min</text><text x="1202" y="415">1 neighbor</text>
+<text x="1303" y="395">180 min</text><text x="1303" y="415">12 neighbors</text>
+<text x="1404" y="395" class="warm">Invalid</text><text x="1404" y="415">skips newest</text>
+<text x="1505" y="395" class="warm">Invalid</text><text x="1505" y="415">skips target</text>
+</g>
+<rect x="961" y="441" width="13" height="13" fill="#ad6229"/><text x="982" y="453">Retained position</text>
+<text x="1160" y="453" class="warm">Select D<tspan class="sub" dy="4">buy</tspan><tspan dy="-4"> and D</tspan><tspan class="sub" dy="4">sell</tspan><tspan dy="-4"> independently by side</tspan></text>
+
+<!-- Second pass and output -->
+<text x="410" y="496" class="label">PASS 2 · RECOMPUTE WITH DYNAMIC MASKS</text>
+<rect x="410" y="508" width="337" height="192" rx="9" class="box fusion"/>
+<text x="429" y="539" class="head">(d) Buy–sell cross-attention</text>
+<text x="429" y="568">Reuse original buy and sell embeddings.</text>
+<text x="429" y="594">Same queries, keys and values as pass 1.</text>
+<text x="429" y="623" class="math">M<tspan class="sub" dy="5">s</tspan><tspan dy="-5"> = B</tspan><tspan class="sub" dy="5">s</tspan><tspan dy="-5"> ⊙ D</tspan><tspan class="sub" dy="5">s</tspan></text>
+<text x="429" y="651">Masks broadcast over hidden dimension H.</text>
+<text x="429" y="677">No additional cross-attention parameters.</text>
+
+<rect x="792" y="508" width="310" height="192" rx="9" class="box agg"/>
+<text x="811" y="539" class="head">(f) Mask-normalized aggregation</text>
+<text x="811" y="564">Same operation in both passes:</text>
+<text x="811" y="595" class="math">u<tspan class="sub" dy="5">s</tspan><tspan dy="-5"> = </tspan></text>
+<text x="950" y="582" text-anchor="middle" class="math">Σ<tspan class="sub" dy="5">t,p</tspan><tspan dy="-5"> M</tspan><tspan class="sub" dy="5">s,t,p</tspan><tspan dy="-5"> A</tspan><tspan class="sub" dy="5">s,t,p</tspan></text>
+<path d="M851 593H1058" stroke="#36516a"/>
+<text x="950" y="615" text-anchor="middle" class="math">max(1, Σ<tspan class="sub" dy="5">t,p</tspan><tspan dy="-5"> M</tspan><tspan class="sub" dy="5">s,t,p</tspan><tspan dy="-5">)</tspan></text>
+<text x="811" y="651">Concatenate with calendar embedding c:</text>
+<text x="811" y="677" class="math">Z<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = [u</tspan><tspan class="sub" dy="5">buy</tspan><tspan dy="-5"> ‖ u</tspan><tspan class="sub" dy="5">sell</tspan><tspan dy="-5"> ‖ c]</tspan></text>
+
+<rect x="1134" y="508" width="436" height="192" rx="9" class="box headbox"/>
+<text x="1153" y="539" class="head">(g) Probabilistic trajectory head</text>
+<text x="1153" y="564">Two dense layers: one per side</text>
+<text x="1153" y="597" class="math">Ŷ<tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">(s)</tspan><tspan dy="7"> = Dense</tspan><tspan class="sub" dy="5">s</tspan><tspan dy="-5">(Z</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">) ∈ ℝ</tspan><tspan class="sup" dy="-7">L × Q</tspan></text>
+<text x="1153" y="628">Buy and sell price quantiles at each forecast step</text>
+<text x="1153" y="653">L: forecast length · Q: number of quantiles</text>
+<text x="1153" y="678">Quantile levels: {0.1, 0.5, 0.9}</text>
+
+<text x="581" y="753" text-anchor="middle" class="muted">Calendar embedding reused in both passes</text>
+</svg>

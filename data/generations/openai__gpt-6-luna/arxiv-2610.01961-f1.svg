@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#40566c"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2878a8"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172b3b; }
+      .title { font-size: 24px; font-weight: 700; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .muted { fill: #40566c; }
+      .panel { fill: #f7f9fb; stroke: #9eafbd; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #6c8395; stroke-width: 1.5; }
+      .blue { fill: #e8f3f9; stroke: #2878a8; stroke-width: 1.8; }
+      .gold { fill: #fff4d8; stroke: #bf8a20; stroke-width: 1.8; }
+      .green { fill: #e9f5ec; stroke: #4a8960; stroke-width: 1.8; }
+      .arrow { fill: none; stroke: #40566c; stroke-width: 2; marker-end: url(#arrow); }
+      .arrowBlue { fill: none; stroke: #2878a8; stroke-width: 2; marker-end: url(#arrowBlue); }
+      .dash { fill: none; stroke: #7b8e9c; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+  <rect width="1600" height="533" fill="#ffffff"/>
+  <text x="800" y="34" text-anchor="middle" class="title">Multi-sample synthetic supervision and accent conversion</text>
+
+  <!-- Initial reference-conditioned supervision -->
+  <rect x="24" y="55" width="330" height="180" rx="12" class="panel"/>
+  <text x="189" y="82" text-anchor="middle" class="head">1 · Initialize candidate generator</text>
+  <rect x="38" y="99" width="126" height="52" rx="8" class="box"/>
+  <text x="101" y="121" text-anchor="middle" class="body">Source transcript</text>
+  <text x="101" y="142" text-anchor="middle" class="body">t</text>
+  <rect x="38" y="165" width="126" height="52" rx="8" class="box"/>
+  <text x="101" y="187" text-anchor="middle" class="body">Target reference</text>
+  <text x="101" y="208" text-anchor="middle" class="body">(rₐ, tₐʳ)</text>
+  <rect x="190" y="112" width="146" height="58" rx="8" class="blue"/>
+  <text x="263" y="136" text-anchor="middle" class="body">Reference-conditioned</text>
+  <text x="263" y="157" text-anchor="middle" class="body">generation</text>
+  <path d="M164 125 H190" class="arrow"/>
+  <path d="M164 191 H177 V158 H190" class="arrow"/>
+  <text x="189" y="202" text-anchor="middle" class="small muted">selected token targets</text>
+  <path d="M263 170 V219 H379 V172" class="arrow"/>
+
+  <!-- Candidate construction -->
+  <rect x="372" y="55" width="680" height="355" rx="12" class="panel"/>
+  <text x="712" y="82" text-anchor="middle" class="head">2 · Multi-sample candidate construction</text>
+  <rect x="392" y="105" width="154" height="62" rx="8" class="box"/>
+  <text x="469" y="130" text-anchor="middle" class="body">Source transcript</text>
+  <text x="469" y="152" text-anchor="middle" class="body">t</text>
+  <rect x="392" y="190" width="154" height="62" rx="8" class="box"/>
+  <text x="469" y="215" text-anchor="middle" class="body">Target accent</text>
+  <text x="469" y="237" text-anchor="middle" class="body">label a</text>
+  <rect x="392" y="314" width="154" height="62" rx="8" class="box"/>
+  <text x="469" y="339" text-anchor="middle" class="body">Source waveform</text>
+  <text x="469" y="361" text-anchor="middle" class="body">x</text>
+
+  <rect x="579" y="133" width="205" height="92" rx="10" class="blue"/>
+  <text x="681" y="161" text-anchor="middle" class="head">Fixed Gϕ</text>
+  <text x="681" y="186" text-anchor="middle" class="body">categorical, autoregressive</text>
+  <text x="681" y="208" text-anchor="middle" class="body">samples N = 8 sequences</text>
+  <path d="M546 135 H579" class="arrow"/>
+  <path d="M546 221 H563 V193 H579" class="arrow"/>
+
+  <rect x="825" y="98" width="205" height="72" rx="8" class="gold"/>
+  <text x="927" y="123" text-anchor="middle" class="body">Token candidates</text>
+  <text x="927" y="147" text-anchor="middle" class="body">zᵢ · content, prosody, style</text>
+  <path d="M784 166 H825" class="arrow"/>
+  <rect x="825" y="207" width="205" height="72" rx="8" class="blue"/>
+  <text x="927" y="232" text-anchor="middle" class="body">Frozen Flow Matching</text>
+  <text x="927" y="256" text-anchor="middle" class="body">+ Vocos synthesis</text>
+  <path d="M784 196 H802 V243 H825" class="arrow"/>
+  <path d="M546 345 H805 V262 H825" class="arrow"/>
+  <rect x="842" y="300" width="171" height="54" rx="8" class="gold"/>
+  <text x="927" y="323" text-anchor="middle" class="body">Candidate waveforms</text>
+  <text x="927" y="344" text-anchor="middle" class="body">x̃ᵢ</text>
+  <path d="M927 279 V300" class="arrow"/>
+  <path d="M927 170 V284 H1013 V300" class="dash"/>
+  <text x="699" y="384" text-anchor="middle" class="small muted">Each paired realization (x̃ᵢ, zᵢ); source x supplies synthesis timbre</text>
+  <text x="712" y="407" text-anchor="middle" class="small muted">Gϕ uses only (t, a) after reference-conditioned target construction</text>
+
+  <!-- Assessment and selection -->
+  <rect x="1070" y="55" width="250" height="355" rx="12" class="panel"/>
+  <text x="1195" y="82" text-anchor="middle" class="head">3 · Assess &amp; select</text>
+  <rect x="1087" y="100" width="216" height="186" rx="9" class="box"/>
+  <text x="1195" y="126" text-anchor="middle" class="body">Waveform-level assessment</text>
+  <text x="1101" y="154" class="body">Accent: pᵢ = q(a | x̃ᵢ)</text>
+  <text x="1101" y="179" class="body">Δpᵢ = pᵢ − q(a | x)</text>
+  <text x="1101" y="204" class="body">WER: wᵢ · speaker: sᵢ</text>
+  <text x="1101" y="229" class="body">accent hit: hᵢ</text>
+  <text x="1101" y="258" class="small muted">Feasibility: content, speaker</text>
+  <text x="1101" y="278" class="small muted">and duration constraints</text>
+  <path d="M1013 327 H1050 V193 H1087" class="arrow"/>
+  <path d="M1013 134 H1055 V171 H1087" class="arrow"/>
+  <rect x="1087" y="307" width="216" height="82" rx="9" class="green"/>
+  <text x="1195" y="332" text-anchor="middle" class="body">Highest-ranked feasible pair</text>
+  <text x="1195" y="355" text-anchor="middle" class="small">↓ pᵢ, Δpᵢ, hᵢ, sᵢ; ↑ wᵢ</text>
+  <text x="1195" y="378" text-anchor="middle" class="body">retain paired z* (no feasible → exclude)</text>
+  <path d="M1195 286 V307" class="arrow"/>
+
+  <!-- Final converter training -->
+  <rect x="1338" y="55" width="238" height="355" rx="12" class="panel"/>
+  <text x="1457" y="82" text-anchor="middle" class="head">4 · Train converter</text>
+  <rect x="1353" y="108" width="208" height="56" rx="8" class="box"/>
+  <text x="1457" y="132" text-anchor="middle" class="body">Training example</text>
+  <text x="1457" y="154" text-anchor="middle" class="body">(t, a, z*)</text>
+  <path d="M1303 348 H1325 V136 H1353" class="arrow"/>
+  <rect x="1353" y="188" width="208" height="88" rx="9" class="blue"/>
+  <text x="1457" y="215" text-anchor="middle" class="head">Converter pθ</text>
+  <text x="1457" y="239" text-anchor="middle" class="body">learns pθ(z | t, a)</text>
+  <text x="1457" y="263" text-anchor="middle" class="small">autoregressive token adaptation</text>
+  <path d="M1457 164 V188" class="arrow"/>
+  <text x="1457" y="307" text-anchor="middle" class="small muted">source waveform x is not</text>
+  <text x="1457" y="328" text-anchor="middle" class="small muted">a token-predictor input</text>
+
+  <!-- Inference strip -->
+  <rect x="24" y="430" width="1552" height="84" rx="12" fill="#f2f7fa" stroke="#9eafbd" stroke-width="1.5"/>
+  <text x="45" y="461" class="head">Inference</text>
+  <rect x="190" y="444" width="196" height="56" rx="8" class="box"/>
+  <text x="288" y="468" text-anchor="middle" class="body">Inputs: t, a</text>
+  <text x="288" y="490" text-anchor="middle" class="small muted">and source waveform x</text>
+  <path d="M386 472 H432" class="arrowBlue"/>
+  <rect x="432" y="444" width="275" height="56" rx="8" class="blue"/>
+  <text x="569" y="468" text-anchor="middle" class="body">pθ generates one sequence</text>
+  <text x="569" y="490" text-anchor="middle" class="body">ẑ ∼ pθ(z | t, a)</text>
+  <path d="M707 472 H754" class="arrowBlue"/>
+  <rect x="754" y="444" width="346" height="56" rx="8" class="blue"/>
+  <text x="927" y="468" text-anchor="middle" class="body">Frozen Flow Matching + Vocos</text>
+  <text x="927" y="490" text-anchor="middle" class="body">synthesize from ẑ and x (timbre reference)</text>
+  <path d="M1100 472 H1147" class="arrowBlue"/>
+  <rect x="1147" y="444" width="191" height="56" rx="8" class="green"/>
+  <text x="1242" y="479" text-anchor="middle" class="body">Converted waveform x̂</text>
+  <text x="1360" y="461" class="small muted">No target-accent reference speech</text>
+  <text x="1360" y="484" class="small muted">No candidates or selection</text>
+</svg>

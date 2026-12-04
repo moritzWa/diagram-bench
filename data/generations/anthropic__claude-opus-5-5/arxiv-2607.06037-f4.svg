@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="882" viewBox="0 0 1600 882">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2166ac"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#222}.t{font-size:22px;font-weight:bold}.s{font-size:16px}</style>
+<rect width="1600" height="882" fill="#fff"/>
+<text x="800" y="34" text-anchor="middle" class="t" style="font-size:26px">REAN: Reconstruction-aware ECG Anonymizer</text>
+
+<!-- Step 1 -->
+<rect x="30" y="55" width="490" height="290" rx="12" fill="#f4f8fc" stroke="#2166ac" stroke-width="2"/>
+<text x="50" y="88" class="t">(1) Gradient geometry on clean ECG</text>
+<line x1="170" y1="300" x2="400" y2="300" stroke="#2166ac" stroke-width="4" marker-end="url(#b)"/>
+<line x1="170" y1="300" x2="170" y2="125" stroke="#c0392b" stroke-width="4" marker-end="url(#r)"/>
+<path d="M170,270 h30 v30" fill="none" stroke="#333" stroke-width="2"/>
+<text x="210" y="265">≈ 90°</text>
+<text x="300" y="330" fill="#2166ac">∇ℒ<tspan dy="5" font-size="13">util</tspan></text>
+<text x="185" y="140" fill="#c0392b">∇ℒ<tspan dy="5" font-size="13">priv</tspan></text>
+<text x="290" y="190" class="s">nearly orthogonal</text>
+<text x="290" y="212" class="s">(measured ≈ 93.8°)</text>
+
+<!-- Step 2 -->
+<rect x="555" y="55" width="490" height="290" rx="12" fill="#fbf7ef" stroke="#b07d12" stroke-width="2"/>
+<text x="575" y="88" class="t">(2) Orthogonality-aware objective</text>
+<text x="800" y="160" text-anchor="middle" style="font-size:30px" font-family="serif">ℒ = ℒ<tspan dy="7" font-size="18">util</tspan><tspan dy="-7"> − ℒ</tspan><tspan dy="7" font-size="18">priv</tspan><tspan dy="-7"> + 𝒟</tspan></text>
+<text x="580" y="215">ℒ<tspan dy="5" font-size="13">util</tspan><tspan dy="-5">: preserve diagnosis</tspan></text>
+<text x="580" y="250">− ℒ<tspan dy="5" font-size="13">priv</tspan><tspan dy="-5">: suppress biometric leakage</tspan></text>
+<text x="580" y="285">𝒟: limit distortion</text>
+<text x="580" y="322" class="s">Motivated by the geometry in (1)</text>
+
+<!-- Step 3 -->
+<rect x="1080" y="55" width="490" height="290" rx="12" fill="#f3faf3" stroke="#2e7d32" stroke-width="2"/>
+<text x="1100" y="88" class="t">(3) 1-D U-Net residual reconstruction</text>
+<text x="1325" y="135" text-anchor="middle" style="font-size:24px" font-family="serif">x̂ = x + ε<tspan dy="6" font-size="15">max</tspan><tspan dy="-6"> · tanh(δ</tspan><tspan dy="6" font-size="15">θ</tspan><tspan dy="-6">(x))</tspan></text>
+<text x="1325" y="160" text-anchor="middle" class="s">(Eq. 3) bounded, input-conditioned residual</text>
+<text x="1100" y="195" class="s">δ<tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">: U-Net encoder–decoder, strided convs,</tspan></text>
+<text x="1100" y="217" class="s">skip connections, base width C = 32, 4 levels</text>
+<text x="1100" y="245" class="s">Residual ∈ [−ε<tspan dy="4" font-size="12">max</tspan><tspan dy="-4">, ε</tspan><tspan dy="4" font-size="12">max</tspan><tspan dy="-4">], ε</tspan><tspan dy="4" font-size="12">max</tspan><tspan dy="-4"> = 0.08</tspan></text>
+<text x="1100" y="273" class="s">Follows the privacy direction, not blind noise</text>
+<text x="1100" y="301" class="s">x ∈ ℝ<tspan dy="-6" font-size="12">L</tspan><tspan dy="6">: raw ECG window → x̂: anonymized ECG</tspan></text>
+
+<line x1="520" y1="200" x2="553" y2="200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="1045" y1="200" x2="1078" y2="200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<!-- Training -->
+<rect x="30" y="370" width="1540" height="330" rx="12" fill="#fafafa" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="402" class="t">Training (only the U-Net is updated)</text>
+<rect x="60" y="500" width="170" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="145" y="535" text-anchor="middle">Raw ECG</text><text x="145" y="560" text-anchor="middle" class="s">window x</text>
+<path d="M75,470 l20,0 l8,-20 l8,35 l8,-15 l20,0 l8,-5 l8,5 l40,0" fill="none" stroke="#c0392b" stroke-width="2"/>
+<rect x="300" y="480" width="220" height="120" rx="8" fill="#e6f4e6" stroke="#2e7d32" stroke-width="2"/>
+<text x="410" y="525" text-anchor="middle" font-weight="bold">REAN 1-D U-Net</text>
+<text x="410" y="552" text-anchor="middle" class="s">trainable 🔥 (θ)</text>
+<text x="410" y="578" text-anchor="middle" class="s">x + ε<tspan dy="4" font-size="12">max</tspan><tspan dy="-4">·tanh(δ</tspan><tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">(x))</tspan></text>
+<rect x="590" y="500" width="180" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="680" y="535" text-anchor="middle">Anonymized</text><text x="680" y="560" text-anchor="middle">ECG x̂</text>
+<line x1="230" y1="540" x2="298" y2="540" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="520" y1="540" x2="588" y2="540" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<g stroke="#333" stroke-width="2" fill="none">
+<path d="M770,540 H800 V440 H848" marker-end="url(#a)"/>
+<path d="M800,540 V520 H848" marker-end="url(#a)"/>
+<path d="M800,540 V585 H848" marker-end="url(#a)"/>
+<path d="M800,540 V650 H848" marker-end="url(#a)"/>
+</g>
+<rect x="850" y="415" width="330" height="50" rx="6" fill="#ddeaf7" stroke="#2166ac"/>
+<text x="1015" y="446" text-anchor="middle">Frozen utility: arrhythmia (1-D ResNet)</text>
+<rect x="850" y="495" width="330" height="50" rx="6" fill="#f8e1de" stroke="#c0392b"/>
+<text x="1015" y="526" text-anchor="middle">Frozen privacy: identity (ECGViT)</text>
+<rect x="850" y="560" width="330" height="50" rx="6" fill="#f8e1de" stroke="#c0392b"/>
+<text x="1015" y="591" text-anchor="middle">Frozen privacy: gender (ECGViT)</text>
+<rect x="850" y="625" width="330" height="50" rx="6" fill="#f8e1de" stroke="#c0392b"/>
+<text x="1015" y="656" text-anchor="middle">Frozen privacy: age (ECGViT)</text>
+<rect x="1240" y="470" width="300" height="150" rx="8" fill="#fbf7ef" stroke="#b07d12" stroke-width="2"/>
+<text x="1390" y="505" text-anchor="middle" font-family="serif" style="font-size:22px">ℒ = ℒ<tspan dy="5" font-size="15">util</tspan><tspan dy="-5"> − ℒ</tspan><tspan dy="5" font-size="15">priv</tspan><tspan dy="-5"> + 𝒟</tspan></text>
+<text x="1255" y="540" class="s">AdamW (lr 10<tspan dy="-6" font-size="12">−3</tspan><tspan dy="6">, wd 10</tspan><tspan dy="-6" font-size="12">−4</tspan><tspan dy="6">)</tspan></text>
+<text x="1255" y="563" class="s">cosine annealing, batch 64</text>
+<text x="1255" y="586" class="s">100 epochs, balanced 30,000</text>
+<text x="1255" y="607" class="s">-window subsample</text>
+<g stroke="#333" stroke-width="2" fill="none">
+<path d="M1180,440 H1210 V545 H1238" marker-end="url(#a)"/>
+<path d="M1180,520 H1210"/><path d="M1180,585 H1210"/><path d="M1180,650 H1210 V545"/>
+<path d="M1390,620 V685 H410 V602" stroke="#2e7d32" stroke-dasharray="7 4" marker-end="url(#a)"/>
+</g>
+<text x="560" y="678" fill="#2e7d32" class="s">gradient update → U-Net only (classifiers frozen ❄)</text>
+
+<!-- Inference -->
+<rect x="30" y="720" width="1540" height="145" rx="12" fill="#f4f8fc" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="50" y="752" class="t">Inference</text>
+<rect x="260" y="765" width="220" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="370" y="806" text-anchor="middle">Raw ECG window x</text>
+<rect x="600" y="765" width="280" height="70" rx="8" fill="#e6f4e6" stroke="#2e7d32" stroke-width="2"/>
+<text x="740" y="796" text-anchor="middle" font-weight="bold">Trained REAN U-Net</text>
+<text x="740" y="820" text-anchor="middle" class="s">single forward pass</text>
+<rect x="1000" y="765" width="240" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="1120" y="806" text-anchor="middle">Anonymized ECG x̂</text>
+<line x1="480" y1="800" x2="598" y2="800" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="880" y1="800" x2="998" y2="800" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1270" y="795" class="s">No per-signal detection,</text>
+<text x="1270" y="818" class="s">no recalibration</text>
+</svg>

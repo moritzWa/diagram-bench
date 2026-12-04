@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="824" viewBox="0 0 1600 824">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.m{font-family:monospace}
+.t{font-size:24px;font-weight:bold}
+.sub{font-size:12px}
+path{fill:none;stroke:#333;stroke-width:2}
+</style>
+<rect x="0" y="0" width="1600" height="824" fill="#ffffff"/>
+
+<text x="30" y="48" class="t">IntentLens inference pipeline</text>
+
+<!-- Stage 1 group -->
+<rect x="270" y="90" width="740" height="435" rx="10" fill="#f3f7fc" stroke="#7d98bb" stroke-width="2"/>
+<text x="285" y="116" class="b">Stage 1 · ground: MLLM policy π<tspan class="sub" dy="4">θ</tspan><tspan dy="-4"> with tools</tspan></text>
+
+<!-- Stage 2 group -->
+<rect x="1090" y="90" width="480" height="700" rx="10" fill="#fdf6ee" stroke="#c08a55" stroke-width="2"/>
+<text x="1105" y="116" class="b">Stage 2 · rank: dual-encoder ranker</text>
+
+<!-- Query input -->
+<rect x="30" y="290" width="190" height="110" rx="6" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="45" y="318" class="b">User input</text>
+<text x="45" y="345">reference image</text>
+<text x="45" y="370">fuzzy text query</text>
+
+<!-- Round 1 -->
+<rect x="290" y="140" width="193" height="110" rx="6" fill="#dbe9f8" stroke="#2f5d8c" stroke-width="2"/>
+<text x="302" y="168" class="b">Round 1</text>
+<text x="302" y="190">predicts ordered</text>
+<text x="302" y="212">tool plan A<tspan class="sub" dy="4">user</tspan></text>
+
+<!-- Tool environment -->
+<rect x="543" y="140" width="193" height="110" rx="6" fill="#eeeeee" stroke="#666" stroke-width="2"/>
+<text x="553" y="168">External tool env</text>
+<text x="553" y="190">executes A<tspan class="sub" dy="4">user</tspan></text>
+<text x="553" y="212">→ observations O<tspan class="sub" dy="4">q</tspan></text>
+
+<!-- Round 2 -->
+<rect x="796" y="140" width="194" height="110" rx="6" fill="#dbe9f8" stroke="#2f5d8c" stroke-width="2"/>
+<text x="806" y="165" class="b">Round 2</text>
+<text x="806" y="187">grounded query q̂</text>
+<text x="806" y="209">from O<tspan class="sub" dy="4">q</tspan></text>
+<text x="806" y="231">(no candidate set C)</text>
+
+<!-- Item-side plan -->
+<rect x="290" y="290" width="193" height="110" rx="6" fill="#dbe9f8" stroke="#2f5d8c" stroke-width="2"/>
+<text x="302" y="312" class="b">Item-side plan</text>
+<text x="302" y="334">T<tspan class="sub" dy="4">item</tspan><tspan dy="-4"> ⊆ T</tspan><tspan class="sub" dy="4">all</tspan></text>
+<text x="302" y="356">from image + query</text>
+<text x="302" y="378">in parallel (no O<tspan class="sub" dy="4">q</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- User-side tools container -->
+<rect x="530" y="280" width="465" height="212" rx="8" fill="#e9f6ea" stroke="#3c7a40" stroke-width="2"/>
+<text x="545" y="304" class="b">User-side tools: T<tspan class="sub" dy="4">user</tspan><tspan dy="-4"> = {T</tspan><tspan class="sub" dy="4">vis</tspan><tspan dy="-4">, T</tspan><tspan class="sub" dy="4">hist</tspan><tspan dy="-4">}</tspan></text>
+
+<rect x="545" y="316" width="200" height="162" rx="4" fill="#ffffff" stroke="#3c7a40" stroke-width="1.5"/>
+<text x="555" y="338">T<tspan class="sub" dy="4">vis</tspan><tspan dy="-4"> · query image</tspan></text>
+<text class="m" x="557" y="360">dominant_color</text>
+<text class="m" x="557" y="382">color_temperature</text>
+<text class="m" x="557" y="404">color_histogram</text>
+<text class="m" x="557" y="426">crop_region</text>
+<text class="m" x="557" y="448">zoom_in</text>
+
+<rect x="760" y="316" width="225" height="162" rx="4" fill="#ffffff" stroke="#3c7a40" stroke-width="1.5"/>
+<text x="770" y="338">T<tspan class="sub" dy="4">hist</tspan><tspan dy="-4"> · history H</tspan><tspan class="sub" dy="4">u</tspan></text>
+<text class="m" x="772" y="360">GetUserProfileSummary</text>
+<text class="m" x="772" y="382">RetrieveUserMemory</text>
+<text class="m" x="772" y="404">GetMemoryNoteDetails</text>
+
+<!-- Decoupled item-side enrichment -->
+<text x="510" y="548" class="b">Decoupled item enrichment (no online MLLM calls)</text>
+<rect x="510" y="560" width="360" height="180" rx="8" fill="#e9f6ea" stroke="#3c7a40" stroke-width="2"/>
+<text x="525" y="586" class="b">Item-side tools T<tspan class="sub" dy="4">item</tspan></text>
+<text x="525" y="608">deterministic, no MLLM call</text>
+<text x="525" y="630">reads attribute cache + BM25 index</text>
+<text class="m" x="525" y="664">GetReviewInsights</text>
+<text class="m" x="525" y="686">GetRating</text>
+<text class="m" x="525" y="708">GetPrice</text>
+<text class="m" x="703" y="664">GetHours</text>
+<text class="m" x="703" y="686">SearchByCondition</text>
+<text class="m" x="703" y="708">GetItemProfile</text>
+
+<!-- Candidate pool -->
+<rect x="890" y="560" width="170" height="130" rx="6" fill="#f4f4f4" stroke="#777" stroke-width="2"/>
+<text x="900" y="583" class="b">Candidate pool C</text>
+<text x="900" y="605">base description</text>
+<text x="900" y="627">&amp; attributes</text>
+<text x="900" y="649">+ color features</text>
+<text x="900" y="671">(from T<tspan class="sub" dy="4">vis</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- Render_item -->
+<rect x="890" y="720" width="170" height="70" rx="6" fill="#f4f4f4" stroke="#555" stroke-width="2"/>
+<text x="900" y="745" class="b">Render<tspan class="sub" dy="4">item</tspan></text>
+<text x="900" y="767" dy="-4">assembles fields</text>
+
+<!-- Candidate description -->
+<rect x="1110" y="700" width="220" height="90" rx="6" fill="#ffffff" stroke="#a65d1b" stroke-width="2"/>
+<text x="1125" y="727" class="b">Candidate description d</text>
+<text x="1125" y="749">location, amenities,</text>
+<text x="1125" y="771">price, ratings, reviews</text>
+
+<!-- Shared encoder -->
+<rect x="1110" y="300" width="220" height="80" rx="6" fill="#fbe3c8" stroke="#a65d1b" stroke-width="2"/>
+<text x="1125" y="325" class="b">Shared BGE-M3 encoder</text>
+<text x="1125" y="347">Enc<tspan class="sub" dy="4">φ</tspan><tspan dy="-4"> · CLS pooling,</tspan></text>
+<text x="1125" y="369">L2 normalization</text>
+
+<!-- Grounded query -->
+<rect x="1110" y="155" width="200" height="80" rx="6" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="1125" y="200" class="b">Grounded query q̂</text>
+
+<!-- Score and ranked output -->
+<rect x="1360" y="300" width="190" height="80" rx="6" fill="#ffffff" stroke="#a65d1b" stroke-width="2"/>
+<text x="1375" y="330">score = q · c</text>
+<text x="1375" y="352">(inner product)</text>
+<rect x="1360" y="420" width="190" height="60" rx="6" fill="#ffffff" stroke="#a65d1b" stroke-width="2"/>
+<text x="1375" y="456" class="b">Ranked candidates</text>
+
+<!-- Labels on stage 2 arrows -->
+<text x="1222" y="272">q = Enc<tspan class="sub" dy="4">φ</tspan><tspan dy="-4">(q̂)</tspan></text>
+<text x="1232" y="560">c = Enc<tspan class="sub" dy="4">φ</tspan><tspan dy="-4">(d)</tspan></text>
+<text x="1232" y="582">item encoder only</text>
+
+<!-- Legend -->
+<text x="30" y="590" class="b">Legend</text>
+<rect x="30" y="604" width="26" height="18" fill="#dbe9f8" stroke="#2f5d8c" stroke-width="1.5"/>
+<text x="66" y="619">MLLM step</text>
+<rect x="30" y="632" width="26" height="18" fill="#e9f6ea" stroke="#3c7a40" stroke-width="1.5"/>
+<text x="66" y="647">deterministic tool</text>
+<rect x="30" y="660" width="26" height="18" fill="#fbe3c8" stroke="#a65d1b" stroke-width="1.5"/>
+<text x="66" y="675">dense encoder</text>
+<rect x="30" y="688" width="26" height="18" fill="#f4f4f4" stroke="#555" stroke-width="1.5"/>
+<text x="66" y="703">data / representation</text>
+<path d="M30 728 H56" marker-end="url(#ar)"/>
+<text x="66" y="733">data flow</text>
+
+<!-- Arrows -->
+<path d="M220 315 H250 V190 H290" marker-end="url(#ar)"/>
+<path d="M220 370 H290" marker-end="url(#ar)"/>
+<path d="M483 195 H543" marker-end="url(#ar)"/>
+<path d="M736 195 H796" marker-end="url(#ar)"/>
+<path d="M640 250 V280" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<path d="M990 195 H1110" marker-end="url(#ar)"/>
+<path d="M1210 235 V300" marker-end="url(#ar)"/>
+<path d="M1330 340 H1360" marker-end="url(#ar)"/>
+<path d="M1455 380 V420" marker-end="url(#ar)"/>
+<path d="M1220 700 V380" marker-end="url(#ar)"/>
+<path d="M975 690 V720" marker-end="url(#ar)"/>
+<path d="M870 740 H890" marker-end="url(#ar)"/>
+<path d="M1060 755 H1110" marker-end="url(#ar)"/>
+<path d="M400 400 V650 H510" marker-end="url(#ar)"/>
+</svg>

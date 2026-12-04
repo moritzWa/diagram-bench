@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1416" viewBox="0 0 1600 1416">
+  <title>Overview of Rose</title>
+  <desc>Rose wraps synchronous reinforcement learning code as a hierarchy, builds and profiles execution graphs, validates overlap transformations, and tunes process-level GPU quotas before supplying the final training plan.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 5 L0 10 Z" fill="#405570"/>
+    </marker>
+    <marker id="tealArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 5 L0 10 Z" fill="#00786e"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#172c46}
+      .title{font-size:40px;font-weight:bold}
+      .subtitle{font-size:20px;fill:#485c73}
+      .section{font-size:17px;font-weight:bold;letter-spacing:1.8px;fill:#405570}
+      .head{font-size:23px;font-weight:bold}
+      .label{font-size:18px;font-weight:bold}
+      .body{font-size:17px;fill:#324963}
+      .small{font-size:16px;fill:#324963}
+      .center{text-anchor:middle}
+      .panel{fill:#f5f8fc;stroke:#b5c5d7;stroke-width:1.5}
+      .card{fill:#fff;stroke:#9fb3ca;stroke-width:1.5}
+      .graph{fill:#eaf2ff;stroke:#a0b9df;stroke-width:1.5}
+      .measure{fill:#eaf7f4;stroke:#8abeb4;stroke-width:1.5}
+      .opt{fill:#f5f1fc;stroke:#b8a8d8;stroke-width:1.5}
+      .slot{fill:#fff;stroke:#bcacd8;stroke-width:1.25}
+      .flow{fill:none;stroke:#405570;stroke-width:2;marker-end:url(#arrow)}
+      .wire{fill:none;stroke:#405570;stroke-width:2}
+      .metric{fill:none;stroke:#00786e;stroke-width:2;marker-end:url(#tealArrow)}
+      .num{fill:#233f63}
+      .digit{fill:white;font-size:16px;font-weight:bold;text-anchor:middle;dominant-baseline:central}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1416" fill="#fff"/>
+  <text x="52" y="62" class="title">Overview of Rose</text>
+  <text x="54" y="96" class="subtitle">Fine-grained overlap and GPU resource management for synchronous embodied RL</text>
+
+  <!-- Exposing the original program as a hierarchy -->
+  <rect x="52" y="123" width="1496" height="268" rx="18" class="panel"/>
+  <text x="75" y="153" class="section">RL PROGRAM &amp; GRAPH CONSTRUCTION</text>
+
+  <rect x="75" y="179" width="273" height="187" rx="12" class="card"/>
+  <text x="211.5" y="204" class="label center">Original RL iteration</text>
+  <rect x="94" y="216" width="235" height="32" rx="6" class="graph"/>
+  <rect x="94" y="269" width="235" height="32" rx="6" class="graph"/>
+  <rect x="94" y="322" width="235" height="32" rx="6" class="graph"/>
+  <text x="211.5" y="238" class="small center">Policy inference</text>
+  <text x="211.5" y="291" class="small center">Simulation</text>
+  <text x="211.5" y="344" class="small center">Model training</text>
+  <path d="M212 248 V268 M212 301 V321" class="flow"/>
+
+  <path d="M348 273 H526" class="flow"/>
+  <circle cx="435" cy="209" r="13" class="num"/>
+  <text x="435" y="209" class="digit">1</text>
+  <text x="435" y="238" class="label center">Wrap code</text>
+  <text x="435" y="259" class="small center">Expose hierarchy</text>
+
+  <rect x="527" y="179" width="997" height="187" rx="12" class="graph"/>
+  <text x="546" y="206" class="label">RL iteration graph</text>
+  <text x="1504" y="206" class="small" text-anchor="end">Nested graphs exposed by ExecutionNode wrappers</text>
+
+  <rect x="546" y="219" width="290" height="128" rx="10" class="card"/>
+  <rect x="880" y="219" width="290" height="128" rx="10" class="card"/>
+  <rect x="1214" y="219" width="290" height="128" rx="10" class="card"/>
+  <text x="691" y="245" class="label center">Policy inference</text>
+  <text x="1025" y="245" class="label center">Simulation</text>
+  <text x="1359" y="245" class="label center">Model training</text>
+  <path d="M836 259 H879 M1170 259 H1213" class="flow"/>
+  <rect x="560" y="261" width="262" height="72" rx="8" class="graph"/>
+  <rect x="894" y="261" width="262" height="72" rx="8" class="graph"/>
+  <rect x="1228" y="261" width="262" height="72" rx="8" class="graph"/>
+  <text x="691" y="285" class="small center">Inference sub-graph</text>
+  <text x="1025" y="285" class="small center">Rollout epoch loop</text>
+  <text x="1359" y="285" class="small center">Training sub-graph</text>
+  <g class="card">
+    <rect x="569" y="295" width="99" height="29" rx="5"/><rect x="714" y="295" width="99" height="29" rx="5"/>
+    <rect x="902" y="295" width="104" height="29" rx="5"/><rect x="1041" y="295" width="107" height="29" rx="5"/>
+    <rect x="1237" y="295" width="99" height="29" rx="5"/><rect x="1382" y="295" width="99" height="29" rx="5"/>
+  </g>
+  <g class="small center">
+    <text x="618.5" y="315">Sub-step</text><text x="763.5" y="315">Sub-step</text>
+    <text x="954" y="315">Reset</text><text x="1094.5" y="315">Rollout work</text>
+    <text x="1286.5" y="315">Sub-step</text><text x="1431.5" y="315">Sub-step</text>
+  </g>
+  <path d="M668 310 H713 M1006 310 H1040 M1336 310 H1381" class="flow"/>
+
+  <!-- Runtime and profiling -->
+  <rect x="52" y="445" width="1496" height="292" rx="18" class="panel"/>
+  <text x="75" y="475" class="section">ROSE RUNTIME</text>
+  <path d="M630 366 V410 H219 V490" class="flow"/>
+  <circle cx="358" cy="410" r="13" class="num"/>
+  <text x="358" y="410" class="digit">2</text>
+  <text x="379" y="416" class="body">Register original execution graph</text>
+
+  <rect x="75" y="491" width="290" height="223" rx="12" class="card"/>
+  <text x="94" y="521" class="head">Graph table</text>
+  <text x="94" y="547" class="small">Registered execution graph versions</text>
+  <rect x="94" y="562" width="252" height="33" rx="6" class="graph"/>
+  <rect x="94" y="605" width="252" height="33" rx="6" class="graph"/>
+  <rect x="94" y="648" width="252" height="45" rx="6" class="graph"/>
+  <text x="107" y="584" class="body">Original (native) graph</text>
+  <text x="107" y="627" class="body">Transformed graph</text>
+  <text x="107" y="676" class="body">Other registered versions</text>
+
+  <rect x="416" y="491" width="500" height="223" rx="12" class="card"/>
+  <circle cx="440" cy="516" r="13" class="num"/>
+  <text x="440" y="516" class="digit">3</text>
+  <text x="461" y="523" class="head">Dispatch &amp; measure</text>
+  <rect x="437" y="544" width="458" height="62" rx="8" class="graph"/>
+  <text x="454" y="567" class="label">Invocation hook</text>
+  <text x="454" y="590" class="small">Select registered alternative or native callable, not both.</text>
+  <path d="M365 575 H436 M666 606 V628" class="flow"/>
+  <rect x="437" y="629" width="458" height="67" rx="8" class="card"/>
+  <text x="454" y="653" class="label">Driver → participating workers</text>
+  <text x="454" y="678" class="small">Dispatch via RLinf when inputs, state and schedule are ready.</text>
+
+  <rect x="968" y="491" width="556" height="223" rx="12" class="measure"/>
+  <text x="990" y="521" class="head">Data plane</text>
+  <text x="990" y="550" class="label">Dependencies from invocation traces</text>
+  <text x="990" y="573" class="small">Record node, parent and iteration; bind inputs and outputs.</text>
+  <text x="990" y="596" class="small">Track data readiness and state access (read, update, refresh).</text>
+  <text x="990" y="619" class="small">Derive per-iteration dependencies and loop independence.</text>
+  <line x1="990" y1="633" x2="1502" y2="633" stroke="#8abeb4"/>
+  <text x="990" y="658" class="label">Execution metrics</text>
+  <text x="990" y="681" class="small">Host-call and available device times; device-wide SM activity</text>
+  <text x="990" y="702" class="small">through the iteration for the GPU associated with each rank.</text>
+  <path d="M895 663 H967" class="metric"/>
+
+  <!-- Shared dependency and profiling feed -->
+  <path d="M1246 714 V786 H521 V830 M1246 786 V830" class="metric"/>
+  <circle cx="744" cy="765" r="13" class="num"/>
+  <text x="744" y="765" class="digit">4</text>
+  <text x="765" y="771" class="label" style="fill:#006d63">Collect dependencies &amp; execution metrics for both stages</text>
+
+  <!-- Two-stage optimization -->
+  <rect x="113" y="831" width="642" height="253" rx="15" class="opt"/>
+  <circle cx="139" cy="859" r="13" class="num"/>
+  <text x="139" y="859" class="digit">5</text>
+  <text x="161" y="866" class="head">Stage 1 · Window-guided graph optimizer</text>
+  <path d="M128 714 V829" class="flow"/>
+  <path d="M113 904 H71 V659 H74" class="flow"/>
+  <rect x="148" y="752" width="301" height="31" rx="5" fill="#fff"/>
+  <text x="158" y="774" class="body">Retrieve graphs from table</text>
+  <text x="138" y="911" class="body">Register transformed candidates back in the graph table.</text>
+
+  <rect x="138" y="928" width="592" height="100" rx="8" class="slot"/>
+  <text x="157" y="952" class="label">Find low-SM-activity windows and complementary work</text>
+  <text x="157" y="978" class="body">Transform graphs to overlap work across components and loop levels.</text>
+  <text x="157" y="1003" class="body">Preserve dependencies, output interfaces and state effects.</text>
+  <text x="138" y="1059" class="body">Profile locally, validate end to end, and repeat as needed.</text>
+
+  <rect x="795" y="831" width="753" height="253" rx="15" class="opt"/>
+  <circle cx="821" cy="859" r="13" class="num"/>
+  <text x="821" y="859" class="digit">6</text>
+  <text x="843" y="866" class="head">Stage 2 · Slack-aware resource manager</text>
+  <text x="818" y="898" class="body">Fix the best graph. Use branch synchronization slack to reduce interference</text>
+  <text x="818" y="920" class="body">on the critical path by tuning one selected process’s SM quota.</text>
+
+  <rect x="818" y="934" width="705" height="103" rx="8" class="slot"/>
+  <rect x="833" y="945" width="315" height="33" rx="6" class="graph"/>
+  <rect x="1193" y="945" width="315" height="33" rx="6" class="measure"/>
+  <text x="990.5" y="967" class="small center">Selected process · 50% quota (example)</text>
+  <text x="1350.5" y="967" class="small center">Other process · 100% quota</text>
+  <path d="M991 978 V995 M1351 978 V995" class="flow"/>
+  <rect x="833" y="996" width="675" height="30" rx="6" class="card"/>
+  <text x="1170.5" y="1017" class="small center">Shared GPU SMs · cross-process concurrency via NVIDIA MPS</text>
+  <text x="818" y="1063" class="body">Profile candidate quotas locally and validate end-to-end iteration time.</text>
+
+  <!-- Shared validated-plan store and final outputs -->
+  <path d="M384 1084 V1166" class="flow"/>
+  <text x="399" y="1127" class="small">Retain validated graphs</text>
+  <path d="M928 1167 V1085" class="flow"/>
+  <text x="945" y="1127" class="small">Retrieve best graph</text>
+  <path d="M1351 1084 V1166" class="flow"/>
+  <text x="1366" y="1127" class="small">Store best quota</text>
+
+  <rect x="113" y="1167" width="1435" height="109" rx="14" class="panel"/>
+  <text x="136" y="1201" class="head">Shared buffer</text>
+  <text x="136" y="1229" class="body">Validated graphs and quotas</text>
+  <rect x="437" y="1187" width="470" height="57" rx="8" class="graph"/>
+  <text x="672" y="1222" class="label center">Validated execution graphs</text>
+  <rect x="933" y="1187" width="589" height="57" rx="8" class="measure"/>
+  <text x="1227.5" y="1222" class="label center">Validated process SM quotas</text>
+
+  <path d="M672 1244 V1320 M1228 1244 V1320" class="flow"/>
+  <rect x="113" y="1321" width="1435" height="63" rx="12" fill="#233f63"/>
+  <circle cx="139" cy="1352" r="13" fill="#fff"/>
+  <text x="139" y="1352" class="digit" style="fill:#233f63">7</text>
+  <text x="161" y="1348" class="label" style="fill:#fff">Final training plan</text>
+  <text x="161" y="1370" class="small" style="fill:#e3ecf7">For subsequent synchronous RL iterations</text>
+  <text x="672" y="1359" class="label center" style="fill:#fff">Best execution graph</text>
+  <text x="1228" y="1359" class="label center" style="fill:#fff">Best SM quota</text>
+</svg>

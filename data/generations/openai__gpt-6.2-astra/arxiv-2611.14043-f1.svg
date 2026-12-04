@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="922" viewBox="0 0 1600 922">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#344b5b"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#203846}.title{font-size:28px;font-weight:bold}.head{font-size:20px;font-weight:bold}.b{font-weight:bold}.small{font-size:16px}.mid{text-anchor:middle}.wire,.train{fill:none;stroke:#344b5b;stroke-width:2.3;marker-end:url(#a)}.train{stroke-dasharray:7 5}.box{fill:#eef4f8;stroke:#7493a8;stroke-width:1.5}.sem{fill:#e5f5ef;stroke:#519c83;stroke-width:1.5}.cond{fill:#fff2db;stroke:#ba914b;stroke-width:1.5}.ssl{fill:#f4eff9;stroke:#9985af;stroke-width:1.5;stroke-dasharray:6 4}.op{fill:white;stroke:#344b5b;stroke-width:2}.sym{font-size:24px;text-anchor:middle}.panel{fill:#fff;stroke:#cbd7dc;stroke-width:1.5}
+</style></defs>
+<rect width="1600" height="922" fill="white"/>
+<rect x="14" y="12" width="1572" height="441" rx="16" class="panel"/>
+<text x="37" y="50" class="title">(a)  ESDCodec</text><text x="255" y="50" class="head">Encoding and dual-stream quantization</text>
+<rect x="381" y="147" width="646" height="198" rx="12" fill="#f6fbf8" stroke="#9fc6b8"/>
+<text x="397" y="173" class="head">Enhanced semantic quantizer</text>
+<!-- residual -->
+<path d="M352 280V101H1058" class="wire"/>
+<text x="413" y="91">Encoder latent Z ∈ ℝ<tspan dy="-7" font-size="12">T × D</tspan></text>
+<circle cx="1075" cy="101" r="16" class="op"/><text x="1075" y="109" class="sym">−</text>
+<path d="M1092 101H1140" class="wire"/>
+<rect x="1142" y="61" width="397" height="90" rx="9" class="box"/>
+<g class="mid"><text x="1340" y="87" class="head">Acoustic residual vector quantizer</text><text x="1340" y="113">11 RVQ layers  ·  1,024 entries per layer</text><text x="1340" y="137">Code dimension 8</text></g>
+<!-- waveform and encoder -->
+<rect x="34" y="244" width="114" height="72" rx="9" class="box"/>
+<g class="mid"><text x="91" y="274" class="b">Waveform</text><text x="91" y="298">24 kHz</text></g>
+<path d="M148 280H169" class="wire"/>
+<rect x="171" y="205" width="165" height="150" rx="9" class="box"/>
+<g class="mid"><text x="253" y="233" class="head">DAC encoder</text><text x="253" y="259">4 conv blocks</text><text x="253" y="282">Snake activation</text><text x="253" y="305">Strides 4, 5, 6, 8</text><text x="253" y="333" class="b">960× → 25 Hz</text></g>
+<path d="M336 280H395" class="wire"/><circle cx="352" cy="280" r="4" fill="#344b5b"/>
+<!-- codebook -->
+<rect x="396" y="184" width="242" height="59" rx="6" class="sem"/>
+<text x="517" y="207" class="mid b">Frozen random basis S</text><text x="517" y="230" class="mid">N × F = 16,384 × 1,024</text>
+<path d="M638 214H665" class="wire"/>
+<rect x="667" y="184" width="340" height="59" rx="6" class="sem"/>
+<text x="837" y="207" class="mid b">Learnable linear projector W</text><text x="837" y="230" class="mid">F × D = 1,024 × 1,024</text>
+<path d="M704 243V257" class="wire"/>
+<rect x="397" y="259" width="353" height="76" rx="6" class="sem"/>
+<g class="mid"><text x="573" y="281" class="b">Nearest neighbor in C = SW</text>
+<text x="573" y="303">q<tspan dy="4" font-size="12">0</tspan><tspan dy="-4">(t) = arg min</tspan><tspan dy="4" font-size="12">n</tspan><tspan dy="-4"> ‖z</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> − c</tspan><tspan dy="4" font-size="12">n</tspan><tspan dy="-4">‖</tspan><tspan dy="4" font-size="12">2</tspan></text>
+<text x="573" y="326" class="small">One semantic code per frame</text></g>
+<path d="M750 295H790" class="wire"/>
+<rect x="792" y="259" width="215" height="76" rx="6" class="sem"/>
+<g class="mid"><text x="899" y="283" class="b">4 × ConvNeXt</text><text x="899" y="305">Input 512</text><text x="899" y="326">Intermediate 1,536</text></g>
+<path d="M1007 295H1322" class="wire"/><path d="M1075 295V118" class="wire"/>
+<circle cx="1075" cy="295" r="4" fill="#344b5b"/><text x="1090" y="282">Semantic embedding</text>
+<path d="M1340 151V277" class="wire"/><text x="1352" y="201">De-quantized</text><text x="1352" y="224">acoustic codes</text>
+<circle cx="1340" cy="295" r="16" class="op"/><text x="1340" y="303" class="sym">+</text>
+<path d="M1340 312V345" class="wire"/>
+<rect x="1201" y="347" width="310" height="77" rx="9" class="box"/>
+<text x="1356" y="378" class="mid head">De-quantized feature</text><text x="1356" y="404" class="mid">To subband-aware decoder (b)</text>
+<!-- training -->
+<path d="M91 316V400H169" class="train"/>
+<rect x="171" y="373" width="287" height="54" rx="8" class="ssl"/><text x="314" y="406" class="mid b">Frozen w2v-BERT-2.0</text>
+<path d="M458 400H500" class="train"/><rect x="502" y="373" width="139" height="54" rx="8" class="ssl"/><text x="571" y="406" class="mid b">Pooling</text>
+<path d="M641 400H726" class="train"/><rect x="728" y="373" width="305" height="54" rx="8" class="ssl"/><text x="880" y="406" class="mid b">L2 SSL distillation loss</text>
+<path d="M1045 295V400H1035" class="train"/><circle cx="1045" cy="295" r="4" fill="#344b5b"/>
+<text x="108" y="445" class="small" fill="#705582">Dashed pathway: training only</text>
+<!-- decoder -->
+<rect x="14" y="464" width="1572" height="445" rx="16" class="panel"/>
+<text x="37" y="503" class="title">(b)  Subband-aware decoder</text>
+<text x="37" y="544" class="head">Waveform reconstruction</text>
+<rect x="35" y="568" width="176" height="74" rx="8" class="box"/><text x="123" y="598" class="mid b">De-quantized</text><text x="123" y="623" class="mid">feature from (a)</text>
+<path d="M211 605H265" class="wire"/>
+<g class="box"><rect x="267" y="569" width="173" height="72" rx="8"/><rect x="553" y="569" width="173" height="72" rx="8"/><rect x="839" y="569" width="173" height="72" rx="8"/><rect x="1125" y="569" width="173" height="72" rx="8"/></g>
+<g class="mid"><text x="353" y="598" class="b">Upsample ×8</text><text x="353" y="624">ResidualUnit</text><text x="639" y="598" class="b">Upsample ×6</text><text x="639" y="624">ResidualUnit</text><text x="925" y="598" class="b">Upsample ×5</text><text x="925" y="624">ResidualUnit</text><text x="1211" y="598" class="b">Upsample ×4</text><text x="1211" y="624">ResidualUnit</text></g>
+<path d="M440 605H477M513 605H551M726 605H763M799 605H837M1012 605H1049M1085 605H1123M1298 605H1344" class="wire"/>
+<g class="op"><circle cx="495" cy="605" r="17"/><circle cx="781" cy="605" r="17"/><circle cx="1067" cy="605" r="17"/></g><g class="sym"><text x="495" y="613" class="sym">+</text><text x="781" y="613" class="sym">+</text><text x="1067" y="613" class="sym">+</text></g>
+<rect x="1346" y="569" width="204" height="72" rx="8" class="box"/><text x="1448" y="598" class="mid b">Reconstructed</text><text x="1448" y="623" class="mid">24 kHz waveform</text>
+<rect x="249" y="675" width="1301" height="216" rx="12" fill="#fffbf3" stroke="#d0ad72"/>
+<text x="270" y="707" class="head">Subband condition network</text><text x="270" y="732">9.6M parameters</text>
+<g class="cond"><rect x="407" y="746" width="176" height="51" rx="7"/><rect x="693" y="746" width="176" height="51" rx="7"/><rect x="979" y="746" width="176" height="51" rx="7"/><rect x="1225" y="738" width="300" height="64" rx="7"/></g>
+<g class="mid"><text x="495" y="768" class="b">Downsample</text><text x="495" y="789">Conv · stride 4</text><text x="781" y="768" class="b">Downsample</text><text x="781" y="789">Conv · stride 5</text><text x="1067" y="768" class="b">Downsample</text><text x="1067" y="789">Conv · stride 1</text><text x="1375" y="765" class="b">Subband waveform</text><text x="1375" y="788">Quarter subband</text></g>
+<path d="M1225 771H1157M979 771H871M693 771H585" class="wire"/>
+<path d="M495 746V624M781 746V624M1067 746V624" class="wire"/>
+<path d="M123 642V851H269" class="wire"/>
+<rect x="271" y="817" width="302" height="67" rx="7" class="cond"/><text x="422" y="845" class="mid b">6 × ConvNeXt</text><text x="422" y="870" class="mid">Input 256 · intermediate 1,024</text>
+<path d="M573 851H632" class="wire"/><rect x="634" y="817" width="260" height="67" rx="7" class="cond"/><text x="764" y="845" class="mid b">Predict subband</text><text x="764" y="870" class="mid">magnitude and phase</text>
+<path d="M894 851H953" class="wire"/><rect x="955" y="817" width="372" height="67" rx="7" class="cond"/><text x="1141" y="845" class="mid b">Inverse STFT</text><text x="1141" y="870" class="mid">FFT 960 · window 960 · hop 240</text>
+<path d="M1327 851H1404V804" class="wire"/>
+</svg>

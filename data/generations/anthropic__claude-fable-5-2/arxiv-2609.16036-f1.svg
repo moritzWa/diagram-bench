@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs>
+<marker id="ak" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#222"/></marker>
+<marker id="ab" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1565c0"/></marker>
+<marker id="ap" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7b1fa2"/></marker>
+<marker id="ao" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#d35400"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.m{text-anchor:middle}
+.b{font-weight:bold}
+.s{font-size:12px}
+.g{fill:#f7f7f7;stroke:#555;stroke-width:1.5}
+.bx{fill:#fff;stroke:#333;stroke-width:1.3}
+.k{stroke:#222;stroke-width:1.8;fill:none}
+.sk{stroke:#1565c0;stroke-width:1.8;fill:none}
+.mm{stroke:#7b1fa2;stroke-width:2;fill:none;stroke-dasharray:7 4}
+.bo{stroke:#d35400;stroke-width:1.8;fill:none}
+.n{fill:#fffbe6;stroke:#999;stroke-width:1;stroke-dasharray:4 3}
+</style>
+</defs>
+<rect width="1600" height="817" fill="#fff"/>
+<text x="800" y="28" class="m b" style="font-size:20px">DAMM-Net++ architecture overview (2.5D sequence-to-sequence segmentation)</text>
+
+<!-- INPUT -->
+<rect x="10" y="44" width="155" height="262" rx="8" class="g"/>
+<text x="87" y="68" class="m b">Input</text>
+<g stroke="#fff" stroke-width="1.5" fill="#444">
+<rect x="64" y="104" width="80" height="80"/><rect x="55" y="113" width="80" height="80"/><rect x="46" y="122" width="80" height="80"/><rect x="37" y="131" width="80" height="80"/><rect x="28" y="140" width="80" height="80"/>
+</g>
+<ellipse cx="68" cy="180" rx="30" ry="22" fill="#bbb"/>
+<text x="87" y="246" class="m">T = 5 consecutive</text>
+<text x="87" y="268" class="m">axial CT slices I<tspan class="s" dy="5">t</tspan></text>
+<text x="87" y="292" class="m">B×T×3×512×512</text>
+<path d="M165,108 H197" class="k" marker-end="url(#ak)"/>
+
+<!-- ENCODER -->
+<rect x="185" y="44" width="300" height="368" rx="8" class="g" style="fill:#eaf2fb"/>
+<text x="335" y="64" class="m b">Weight-shared ConvNeXt encoder</text>
+<text x="335" y="85" class="m">per slice, no inter-slice mixing</text>
+<rect x="197" y="94" width="276" height="28" rx="5" class="bx"/>
+<text x="335" y="114" class="m">4×4 stem</text>
+<rect x="197" y="134" width="276" height="56" rx="5" class="bx"/>
+<text x="335" y="157" class="m">Stage 1 · 2 ConvNeXt blocks</text>
+<text x="335" y="180" class="m">F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(1)</tspan><tspan dy="7">: H/4, 48 ch</tspan></text>
+<rect x="197" y="204" width="276" height="56" rx="5" class="bx"/>
+<text x="335" y="227" class="m">Stage 2 · 2 ConvNeXt blocks</text>
+<text x="335" y="250" class="m">F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(2)</tspan><tspan dy="7">: H/8, 96 ch</tspan></text>
+<rect x="197" y="274" width="276" height="56" rx="5" class="bx"/>
+<text x="335" y="297" class="m">Stage 3 · 6 ConvNeXt blocks</text>
+<text x="335" y="320" class="m">F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(3)</tspan><tspan dy="7">: H/16, 192 ch</tspan></text>
+<rect x="197" y="344" width="276" height="56" rx="5" class="bx"/>
+<text x="335" y="367" class="m">Stage 4 · 2 ConvNeXt blocks</text>
+<text x="335" y="390" class="m">F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7">: H/32, 384 ch (bottleneck)</tspan></text>
+<path d="M335,122 V134" class="k" marker-end="url(#ak)"/>
+<path d="M335,190 V204" class="k" marker-end="url(#ak)"/>
+<path d="M335,260 V274" class="k" marker-end="url(#ak)"/>
+<path d="M335,330 V344" class="k" marker-end="url(#ak)"/>
+
+<!-- notes in middle band -->
+<rect x="500" y="48" width="485" height="88" rx="5" class="n"/>
+<text x="742" y="68" class="m">MGSA (Memory-Guided Skip Attention): M<tspan class="s" dy="5">t</tspan><tspan dy="-5"> generates</tspan></text>
+<text x="742" y="88" class="m">channel + spatial gates that filter skip features F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(l)</tspan><tspan dy="7">.</tspan></text>
+<text x="742" y="108" class="m">Boundary-aware refinement: learnable edge detector →</text>
+<text x="742" y="128" class="m">gradient magnitude amplifies near-boundary features.</text>
+
+<rect x="500" y="342" width="485" height="54" rx="5" class="n"/>
+<text x="742" y="364" class="m">ConvNeXt block: depthwise 7×7 conv, LayerNorm, inverted</text>
+<text x="742" y="386" class="m">bottleneck (GELU), stochastic depth</text>
+
+<!-- skips -->
+<path d="M473,162 H1010" class="sk" marker-end="url(#ab)"/>
+<path d="M473,232 H1010" class="sk" marker-end="url(#ab)"/>
+<path d="M473,302 H1010" class="sk" marker-end="url(#ab)"/>
+<text x="742" y="184" class="m" style="fill:#0d47a1">skip F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(1)</tspan><tspan dy="7"> · H/4, 48 ch</tspan></text>
+<text x="742" y="254" class="m" style="fill:#0d47a1">skip F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(2)</tspan><tspan dy="7"> · H/8, 96 ch</tspan></text>
+<text x="742" y="324" class="m" style="fill:#0d47a1">skip F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(3)</tspan><tspan dy="7"> · H/16, 192 ch</tspan></text>
+
+<!-- TRANSITION -->
+<rect x="15" y="452" width="445" height="348" rx="8" class="g" style="fill:#eef8ee"/>
+<text x="27" y="474" class="b">Multi-Scale Inter-Slice Transition branch</text>
+<rect x="45" y="484" width="405" height="50" rx="5" class="bx"/>
+<text x="247" y="505" class="m">Inter-slice difference ΔF<tspan class="s" dy="5">t</tspan></text>
+<text x="247" y="526" class="m">adjacent-slice bottleneck features; ΔF<tspan class="s" dy="5">0</tspan><tspan dy="-5"> = 0</tspan></text>
+<rect x="45" y="556" width="125" height="34" rx="5" class="bx"/><text x="107" y="578" class="m">native res.</text>
+<rect x="185" y="556" width="125" height="34" rx="5" class="bx"/><text x="247" y="578" class="m">half res.</text>
+<rect x="325" y="556" width="125" height="34" rx="5" class="bx"/><text x="387" y="578" class="m">quarter res.</text>
+<path d="M107,534 V556" class="k" marker-end="url(#ak)"/><path d="M247,534 V556" class="k" marker-end="url(#ak)"/><path d="M387,534 V556" class="k" marker-end="url(#ak)"/>
+<rect x="45" y="612" width="405" height="34" rx="5" class="bx"/><text x="247" y="634" class="m">multi-scale fusion</text>
+<path d="M107,590 V612" class="k" marker-end="url(#ak)"/><path d="M247,590 V612" class="k" marker-end="url(#ak)"/><path d="M387,590 V612" class="k" marker-end="url(#ak)"/>
+<rect x="45" y="670" width="405" height="38" rx="5" class="bx"/>
+<text x="247" y="694" class="m">channel + spatial attention → ΔE<tspan class="s" dy="5">t</tspan></text>
+<path d="M247,646 V670" class="k" marker-end="url(#ak)"/>
+<rect x="45" y="732" width="405" height="58" rx="5" class="bx"/>
+<text x="247" y="755" class="m">transition output: ΔF<tspan class="s" dy="5">t</tspan><tspan dy="-5"> + γ</tspan><tspan class="s" dy="5">m</tspan><tspan dy="-5">·ΔE</tspan><tspan class="s" dy="5">t</tspan></text>
+<text x="247" y="779" class="m">γ<tspan class="s" dy="5">m</tspan><tspan dy="-5"> learnable scalar, init 0</tspan></text>
+<path d="M247,708 V732" class="k" marker-end="url(#ak)"/>
+<path d="M45,509 H30 V761 H45" class="k" marker-end="url(#ak)"/>
+
+<!-- MEMORY -->
+<rect x="575" y="452" width="355" height="348" rx="8" class="g" style="fill:#f5ecfa"/>
+<text x="752" y="474" class="m b">Bidirectional Selective State-Space</text>
+<text x="752" y="495" class="m b">Memory (Mamba-style selective SSM)</text>
+<text x="752" y="520" class="m">X<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = F</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7"> + ΔE</tspan><tspan class="s" dy="5">t</tspan></text>
+<rect x="590" y="532" width="325" height="80" rx="5" class="bx"/>
+<text x="752" y="553" class="m">(Δ<tspan class="s" dy="5">t</tspan><tspan dy="-5">, B</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">, C</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">) ← X</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> (input-dependent)</tspan></text>
+<text x="752" y="577" class="m">s<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = Ā</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> s</tspan><tspan class="s" dy="5">t−1</tspan><tspan dy="-5"> + B̄</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> X</tspan><tspan class="s" dy="5">t</tspan></text>
+<text x="752" y="601" class="m">Y<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = C</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> s</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> + D X</tspan><tspan class="s" dy="5">t</tspan></text>
+<rect x="590" y="636" width="155" height="52" rx="5" class="bx"/>
+<text x="667" y="657" class="m">Forward SSM</text>
+<text x="667" y="680" class="m">→ M<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">fwd</tspan></text>
+<rect x="760" y="636" width="155" height="52" rx="5" class="bx"/>
+<text x="837" y="657" class="m">Backward SSM</text>
+<text x="837" y="680" class="m">→ M<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">bwd</tspan></text>
+<path d="M667,612 V636" class="k" marker-end="url(#ak)"/><path d="M837,612 V636" class="k" marker-end="url(#ak)"/>
+<rect x="590" y="712" width="325" height="56" rx="5" class="bx"/>
+<text x="752" y="734" class="m">Spatial gate (fusion)</text>
+<text x="752" y="758" class="m">M<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = Gate(M</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">fwd</tspan><tspan dy="7">, M</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">bwd</tspan><tspan dy="7">)</tspan></text>
+<path d="M667,688 V712" class="k" marker-end="url(#ak)"/><path d="M837,688 V712" class="k" marker-end="url(#ak)"/>
+
+<!-- DECODER -->
+<rect x="1000" y="44" width="340" height="368" rx="8" class="g" style="fill:#fdf1e6"/>
+<text x="1010" y="64" class="b">Memory-Guided Boundary-Aware</text>
+<text x="1010" y="85" class="b">Decoder</text>
+<rect x="1125" y="94" width="205" height="28" rx="5" class="bx"/>
+<text x="1227" y="114" class="m">4× upsample → Ŷ<tspan class="s" dy="5">t</tspan></text>
+<rect x="1125" y="134" width="205" height="56" rx="5" class="bx"/>
+<text x="1227" y="157" class="m">Level 1 → D<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(1)</tspan><tspan dy="7"> (H/4)</tspan></text>
+<text x="1227" y="180" class="m">boundary-aware refine</text>
+<rect x="1125" y="204" width="205" height="56" rx="5" class="bx"/>
+<text x="1227" y="227" class="m">Level 2 → D<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(2)</tspan><tspan dy="7"> (H/8)</tspan></text>
+<text x="1227" y="250" class="m">boundary-aware refine</text>
+<rect x="1125" y="274" width="205" height="56" rx="5" class="bx"/>
+<text x="1227" y="297" class="m">Level 3 → D<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(3)</tspan><tspan dy="7"> (H/16)</tspan></text>
+<text x="1227" y="320" class="m">boundary-aware refine</text>
+<rect x="1125" y="344" width="205" height="56" rx="5" class="bx"/>
+<text x="1227" y="367" class="m">D<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7"> = F̃</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan></text>
+<text x="1227" y="390" class="m">H/32</text>
+<path d="M1227,344 V330" class="k" marker-end="url(#ak)"/>
+<path d="M1227,274 V260" class="k" marker-end="url(#ak)"/>
+<path d="M1227,204 V190" class="k" marker-end="url(#ak)"/>
+<path d="M1227,134 V122" class="k" marker-end="url(#ak)"/>
+<rect x="1010" y="140" width="90" height="44" rx="5" class="bx" style="fill:#f3e5f5"/><text x="1055" y="168" class="m b">MGSA</text>
+<rect x="1010" y="210" width="90" height="44" rx="5" class="bx" style="fill:#f3e5f5"/><text x="1055" y="238" class="m b">MGSA</text>
+<rect x="1010" y="280" width="90" height="44" rx="5" class="bx" style="fill:#f3e5f5"/><text x="1055" y="308" class="m b">MGSA</text>
+<path d="M1100,162 H1125" class="k" marker-end="url(#ak)"/>
+<path d="M1100,232 H1125" class="k" marker-end="url(#ak)"/>
+<path d="M1100,302 H1125" class="k" marker-end="url(#ak)"/>
+
+<!-- M_t routing -->
+<path d="M915,740 H1055 V324" class="mm" marker-end="url(#ap)"/>
+<path d="M1055,280 V254" class="mm" marker-end="url(#ap)"/>
+<path d="M1055,210 V184" class="mm" marker-end="url(#ap)"/>
+<path d="M1055,548 H1090" class="mm" marker-end="url(#ap)"/>
+<circle cx="1055" cy="548" r="4" fill="#7b1fa2"/>
+<text x="940" y="730" style="fill:#6a1b9a">fused M<tspan class="s" dy="5">t</tspan></text>
+
+<!-- bottleneck bus -->
+<path d="M1045,432 H1065" stroke="#fff" stroke-width="9" fill="none"/>
+<path d="M440,400 V484" class="k" marker-end="url(#ak)"/>
+<path d="M440,432 H1130 V480" class="k" marker-end="url(#ak)"/>
+<path d="M510,432 V558" class="k" marker-end="url(#ak)"/>
+<circle cx="440" cy="432" r="4" fill="#222"/><circle cx="510" cy="432" r="4" fill="#222"/>
+<text x="742" y="424" class="m">bottleneck F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7"> (H/32, 384 ch)</tspan></text>
+
+<!-- adder -->
+<circle cx="510" cy="572" r="14" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<path d="M502,572 H518 M510,564 V580" class="k"/>
+<path d="M450,689 H510 V586" class="k" marker-end="url(#ak)"/>
+<text x="480" y="681" class="m">ΔE<tspan class="s" dy="5">t</tspan></text>
+<path d="M524,572 H590" class="k" marker-end="url(#ak)"/>
+<text x="550" y="562" class="m">X<tspan class="s" dy="5">t</tspan></text>
+
+<!-- CROSS ATTENTION -->
+<rect x="1090" y="480" width="255" height="114" rx="8" class="g" style="fill:#f5ecfa"/>
+<text x="1217" y="502" class="m b">Multi-head cross-attention Ψ</text>
+<text x="1217" y="526" class="m">Q = F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7">;  K, V = M</tspan><tspan class="s" dy="5">t</tspan></text>
+<text x="1217" y="554" class="m">F̃<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7"> = F</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan><tspan dy="7"> + γ</tspan><tspan class="s" dy="5">a</tspan><tspan dy="-5">·Ψ(Q, K, V)</tspan></text>
+<text x="1217" y="580" class="m">γ<tspan class="s" dy="5">a</tspan><tspan dy="-5"> learnable, init 0</tspan></text>
+<path d="M1260,480 V400" class="k" marker-end="url(#ak)"/>
+<path d="M1260,448 H1375" class="k" marker-end="url(#ak)"/>
+<circle cx="1260" cy="448" r="4" fill="#222"/>
+<text x="1252" y="470" text-anchor="end">F̃<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan></text>
+
+<!-- HEADS -->
+<rect x="1375" y="50" width="215" height="256" rx="8" class="g" style="fill:#fff3f3"/>
+<text x="1482" y="72" class="m b">Heads on Ŷ<tspan class="s" dy="5">t</tspan><tspan dy="-5"> (48 ch)</tspan></text>
+<rect x="1385" y="82" width="195" height="32" rx="5" class="bx"/>
+<text x="1482" y="103" class="m">Segmentation Ŝ<tspan class="s" dy="5">t</tspan></text>
+<rect x="1385" y="120" width="195" height="32" rx="5" class="bx"/>
+<text x="1482" y="141" class="m">Signed distance D̂<tspan class="s" dy="5">t</tspan></text>
+<text x="1482" y="172" class="m">3×3 conv → GN → GELU</text>
+<text x="1482" y="192" class="m">→ 1×1 conv (both heads)</text>
+<rect x="1385" y="204" width="195" height="94" rx="5" class="bx"/>
+<text x="1482" y="224" class="m">Uncertainty log σ̂<tspan class="s" dy="-7">2</tspan><tspan class="s" dy="12">t</tspan></text>
+<text x="1482" y="246" class="m">confidence Ĉ<tspan class="s" dy="5">t</tspan><tspan dy="-5">:  ĉ</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> =</tspan></text>
+<text x="1482" y="268" class="m">σ(−log σ̂<tspan class="s" dy="-7">2</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5">)</tspan></text>
+<text x="1482" y="290" class="m">= 1/(1 + σ̂<tspan class="s" dy="-7">2</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5">)</tspan></text>
+<path d="M1330,108 H1375" class="k" marker-end="url(#ak)"/>
+
+<rect x="1375" y="316" width="215" height="88" rx="8" class="g" style="fill:#fff3f3"/>
+<text x="1482" y="338" class="m b">Boundary (full res.)</text>
+<text x="1482" y="362" class="m">B̂<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = Fuse(B</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(1)</tspan><tspan dy="7">,</tspan></text>
+<text x="1482" y="388" class="m">B<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(2)</tspan><tspan dy="7">, B</tspan><tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(3)</tspan><tspan dy="7">)</tspan></text>
+<path d="M1330,162 H1357 V360 H1375" class="bo" marker-end="url(#ao)"/>
+<path d="M1330,232 H1357" class="bo"/><path d="M1330,302 H1357" class="bo"/>
+<circle cx="1357" cy="232" r="3.5" fill="#d35400"/><circle cx="1357" cy="302" r="3.5" fill="#d35400"/>
+
+<rect x="1375" y="418" width="215" height="82" rx="8" class="g" style="fill:#fff3f3"/>
+<text x="1482" y="440" class="m b">Presence head</text>
+<text x="1482" y="465" class="m">GAP + MLP on F̃<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(4)</tspan></text>
+<text x="1482" y="490" class="m">→ organ presence</text>
+
+<!-- LEGEND -->
+<rect x="1090" y="630" width="500" height="170" rx="8" fill="#fff" stroke="#888"/>
+<text x="1105" y="654" class="b">Legend</text>
+<path d="M1105,675 H1150" class="k" marker-end="url(#ak)"/><text x="1162" y="680">feature flow</text>
+<path d="M1105,701 H1150" class="sk" marker-end="url(#ab)"/><text x="1162" y="706">encoder skip features F<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(l)</tspan></text>
+<path d="M1105,727 H1150" class="mm" marker-end="url(#ap)"/><text x="1162" y="732">fused bidirectional memory M<tspan class="s" dy="5">t</tspan></text>
+<path d="M1105,753 H1150" class="bo" marker-end="url(#ao)"/><text x="1162" y="758">intermediate boundary maps B<tspan class="s" dy="5">t</tspan><tspan class="s" dy="-12">(l)</tspan><tspan dy="7"> (deep supervision)</tspan></text>
+<circle cx="1127" cy="779" r="9" fill="#fff" stroke="#222" stroke-width="1.5"/><path d="M1122,779 H1132 M1127,774 V784" class="k"/><text x="1162" y="784">addition</text>
+</svg>

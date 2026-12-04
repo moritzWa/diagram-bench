@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2878a8"/>
+    </marker>
+    <marker id="orangeArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c56a20"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #17212b; }
+      .head { font-size: 21px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 16px; }
+      .section { font-size: 22px; font-weight: 700; }
+      .box { stroke-width: 2; rx: 14; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+      .blue { fill: none; stroke: #2878a8; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .orange { fill: none; stroke: #c56a20; stroke-width: 2.5; marker-end: url(#orangeArrow); }
+      .dash { stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+  <rect width="1600" height="920" fill="#ffffff"/>
+  <text x="800" y="42" text-anchor="middle" class="section">GEMOR-GS · LiDAR–inertial–visual SLAM system overview</text>
+
+  <!-- sensor rig -->
+  <rect x="34" y="78" width="300" height="157" rx="16" fill="#f4f7fa" stroke="#8393a3" stroke-width="2"/>
+  <text x="184" y="108" text-anchor="middle" class="head">Sensor rig</text>
+  <rect x="54" y="126" width="80" height="76" rx="10" fill="#e3edf4" stroke="#64809a" stroke-width="1.5"/>
+  <text x="94" y="155" text-anchor="middle" class="small">3D LiDAR</text>
+  <text x="94" y="180" text-anchor="middle" class="small">metric clouds</text>
+  <rect x="144" y="126" width="80" height="76" rx="10" fill="#e8f3ec" stroke="#668d71" stroke-width="1.5"/>
+  <text x="184" y="155" text-anchor="middle" class="small">Color</text>
+  <text x="184" y="180" text-anchor="middle" class="small">camera</text>
+  <rect x="234" y="126" width="80" height="76" rx="10" fill="#f5eee3" stroke="#987b4a" stroke-width="1.5"/>
+  <text x="274" y="155" text-anchor="middle" class="small">Built-in</text>
+  <text x="274" y="180" text-anchor="middle" class="small">IMU</text>
+
+  <!-- calibration -->
+  <rect x="365" y="78" width="405" height="157" rx="16" fill="#fff4e7" stroke="#ca7b2b" stroke-width="2.5"/>
+  <text x="567" y="108" text-anchor="middle" class="head">③ Calibration refinement · independent</text>
+  <text x="567" y="140" text-anchor="middle" class="body">Dedicated calibration segments</text>
+  <text x="567" y="166" text-anchor="middle" class="body">Direct-method LiDAR–camera alignment</text>
+  <text x="567" y="192" text-anchor="middle" class="small">Minimize NID: LiDAR intensity projections ↔ image gradients</text>
+  <text x="567" y="218" text-anchor="middle" class="small">Tᶫ꜀ estimated once per sensor rig; held fixed · δt hand-measured</text>
+  <path d="M334 156 H365" class="arrow"/>
+  <text x="350" y="145" text-anchor="middle" class="small">rig</text>
+
+  <!-- calibrated extrinsic bus -->
+  <path d="M770 156 H803 V265 H820" class="orange"/>
+  <path d="M803 156 V465 H820" class="orange"/>
+  <path d="M803 156 V693 H820" class="orange"/>
+  <text x="814" y="136" text-anchor="middle" class="small" fill="#a45116">fixed Tᶫ꜀</text>
+
+  <!-- online track -->
+  <rect x="34" y="262" width="1030" height="300" rx="18" fill="#f0f7fb" stroke="#4384a8" stroke-width="2.5"/>
+  <text x="57" y="294" class="section" fill="#205f82">① Online track · causal, real time</text>
+  <rect x="63" y="324" width="200" height="111" rx="13" fill="#ffffff" stroke="#64809a" stroke-width="2"/>
+  <text x="163" y="354" text-anchor="middle" class="head">Sensor measurements</text>
+  <text x="163" y="383" text-anchor="middle" class="small">LiDAR · IMU · images</text>
+  <text x="163" y="410" text-anchor="middle" class="small">fixed extrinsic input</text>
+
+  <rect x="328" y="324" width="265" height="111" rx="13" fill="#e4f1f8" stroke="#4384a8" stroke-width="2"/>
+  <text x="460" y="354" text-anchor="middle" class="head">IESKF front end</text>
+  <text x="460" y="382" text-anchor="middle" class="small">IMU propagation; point-to-plane</text>
+  <text x="460" y="407" text-anchor="middle" class="small">and rendered photometric updates</text>
+
+  <rect x="654" y="324" width="190" height="111" rx="13" fill="#e8f3ec" stroke="#668d71" stroke-width="2"/>
+  <text x="749" y="354" text-anchor="middle" class="head">Online Gaussian map</text>
+  <text x="749" y="382" text-anchor="middle" class="small">LiDAR-initialized; colored</text>
+  <text x="749" y="407" text-anchor="middle" class="small">visible-FoV micro-optimization</text>
+
+  <rect x="872" y="324" width="164" height="111" rx="13" fill="#f4edf8" stroke="#88739b" stroke-width="2"/>
+  <text x="954" y="354" text-anchor="middle" class="head">Keyframe</text>
+  <text x="954" y="381" text-anchor="middle" class="head">schema</text>
+  <text x="954" y="409" text-anchor="middle" class="small">shared interface</text>
+
+  <path d="M263 379 H328" class="blue"/>
+  <path d="M593 379 H654" class="blue"/>
+  <path d="M844 379 H872" class="blue"/>
+  <path d="M749 324 V306 H460 V324" class="blue"/>
+  <text x="605" y="298" class="small" fill="#205f82">frozen Gaussian snapshots render photometric references to filter</text>
+  <path d="M460 435 V455 H749 V435" class="blue"/>
+  <text x="603" y="478" text-anchor="middle" class="small" fill="#205f82">filter poses → map</text>
+
+  <rect x="64" y="474" width="972" height="66" rx="11" fill="#ffffff" stroke="#a8b7c3" stroke-width="1.5"/>
+  <text x="550" y="501" text-anchor="middle" class="body">Five-channel keyframe contract · pose-change thresholds + time-interval floor</text>
+  <text x="550" y="527" text-anchor="middle" class="small">rectified image Iₖ · sparse depth Dₖ · dynamic mask Mₖ · rectified world cloud Pₖ · pose Tₖ</text>
+  <path d="M954 435 V474" class="arrow"/>
+
+  <!-- offline track -->
+  <rect x="34" y="585" width="1030" height="281" rx="18" fill="#f5f3fa" stroke="#8470a0" stroke-width="2.5"/>
+  <text x="57" y="617" class="section" fill="#624d7a">② Offline track · consumes shared keyframe schema</text>
+  <rect x="72" y="652" width="227" height="116" rx="13" fill="#ffffff" stroke="#88739b" stroke-width="2"/>
+  <text x="185" y="682" text-anchor="middle" class="head">Keyframe schema</text>
+  <text x="185" y="711" text-anchor="middle" class="small">five channels + fixed</text>
+  <text x="185" y="738" text-anchor="middle" class="small">calibrated extrinsic</text>
+  <path d="M550 540 V568 H185 V652" class="arrow"/>
+
+  <rect x="365" y="652" width="300" height="116" rx="13" fill="#eee9f5" stroke="#8470a0" stroke-width="2"/>
+  <text x="515" y="682" text-anchor="middle" class="head">Pose–map alternating refinement</text>
+  <text x="515" y="710" text-anchor="middle" class="small">fixed-pose Gaussian training ↔</text>
+  <text x="515" y="737" text-anchor="middle" class="small">pose refinement with map fixed</text>
+  <path d="M299 710 H365" class="arrow"/>
+  <text x="515" y="795" text-anchor="middle" class="small">rendering + map regularization; pose gates: valid pixels, opacity coverage, step size</text>
+  <text x="515" y="821" text-anchor="middle" class="small">refined poses Tₖ* archived; rejected frames archived without refinement</text>
+
+  <rect x="724" y="652" width="291" height="116" rx="13" fill="#e8f3ec" stroke="#668d71" stroke-width="2"/>
+  <text x="869" y="682" text-anchor="middle" class="head">Global reconstruction</text>
+  <text x="869" y="710" text-anchor="middle" class="small">re-initialize Gaussians from</text>
+  <text x="869" y="737" text-anchor="middle" class="small">refined schema; poses held fixed</text>
+  <path d="M665 710 H724" class="arrow"/>
+  <text x="868" y="795" text-anchor="middle" class="small">online constraints lifted: global densification, pruning, SH degree 0→3</text>
+  <text x="868" y="821" text-anchor="middle" class="small">photometric rendering + confidence-weighted sparse-depth supervision</text>
+  <path d="M803 693 H724" class="orange"/>
+
+  <!-- final map and relocalization database -->
+  <rect x="1112" y="254" width="444" height="139" rx="16" fill="#e8f3ec" stroke="#668d71" stroke-width="2.5"/>
+  <text x="1334" y="286" text-anchor="middle" class="head">Final 3DGS model</text>
+  <text x="1334" y="316" text-anchor="middle" class="body">globally reconstructed Gaussian map</text>
+  <text x="1334" y="346" text-anchor="middle" class="small">RGB-D reference renders for relocalization</text>
+  <text x="1334" y="374" text-anchor="middle" class="small">fixed calibrated extrinsic used for depth reprojection</text>
+  <path d="M1015 710 H1082 V326 H1112" class="arrow"/>
+  <path d="M803 265 H1112" class="orange"/>
+
+  <rect x="1112" y="435" width="444" height="132" rx="16" fill="#f4edf8" stroke="#88739b" stroke-width="2"/>
+  <text x="1334" y="468" text-anchor="middle" class="head">Relocalization database</text>
+  <text x="1334" y="497" text-anchor="middle" class="small">built once from archived keyframes</text>
+  <text x="1334" y="524" text-anchor="middle" class="small">XFeat descriptors fused on Gaussian-anchored</text>
+  <text x="1334" y="550" text-anchor="middle" class="small">landmarks; dynamic-mask filtered</text>
+  <path d="M1036 507 H1080 V500 H1112" class="arrow"/>
+  <text x="1074" y="489" text-anchor="middle" class="small">keyframe model</text>
+  <path d="M1334 393 V435" class="arrow"/>
+
+  <!-- bypass path -->
+  <rect x="1112" y="612" width="444" height="196" rx="16" fill="#fff4e7" stroke="#ca7b2b" stroke-width="2.5"/>
+  <text x="1334" y="644" text-anchor="middle" class="head">④ Bypass relocalization · on tracking loss</text>
+  <text x="1334" y="674" text-anchor="middle" class="small">query image descriptors ↔ database</text>
+  <text x="1334" y="702" text-anchor="middle" class="small">2D–3D matches → RANSAC-PnP</text>
+  <text x="1334" y="730" text-anchor="middle" class="small">coarse pose T_coarse → RGB-D warp refinement</text>
+  <text x="1334" y="758" text-anchor="middle" class="small">using final-map reference render → fine pose T_fine</text>
+  <text x="1334" y="786" text-anchor="middle" class="small">recovered pose output</text>
+  <path d="M1334 567 V612" class="arrow"/>
+  <path d="M1334 393 V612" class="blue"/>
+  <text x="1350" y="595" class="small" fill="#205f82">RGB-D reference</text>
+  <path d="M1112 690 H1082 V379 H1036" class="arrow dash"/>
+  <text x="1092" y="630" text-anchor="middle" class="small">tracking loss trigger</text>
+
+  <!-- pending feedback -->
+  <path d="M1112 773 H1076 V847 H460 V435" fill="none" stroke="#9b5a87" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <rect x="548" y="838" width="505" height="30" rx="8" fill="#ffffff"/>
+  <text x="800" y="860" text-anchor="middle" class="small" fill="#78456a">Possible pose feedback to reset online filter · pending end-to-end validation</text>
+</svg>

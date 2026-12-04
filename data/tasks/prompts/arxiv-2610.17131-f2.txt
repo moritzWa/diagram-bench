@@ -1,0 +1,116 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Dynamic spatial audio reasoning requires a model to associate changing acoustic observations with the correct source and recover its spatial state at a queried time or interval, a challenge intensified by overlapping speech and source motion. To study this problem, we introduce Sonic-Bench , comprising 2.8K first-order Ambisonics clips and 28.8K target-specific question–answer pairs across 480 simulated indoor scenes. The benchmark covers localization, distance estimation, and motion reasoning in single- and dual-source settings. We further propose SonicWorld , which integrates physical, learned acoustic, and semantic features into persistent source states through learned transitions and recurrent updates, and projects them into an Omni LLM for spatial reasoning. Compared with Spatial-Omni on the Sonic-Bench test split, SonicWorld improves direction accuracy from 31.98% to 34.69% and reduces azimuth error from 57.22^{\circ} to 48.01^{\circ} . In zero-shot transfer to Spatial LibriSpeech, SonicWorld retains strong localization performance, achieving 73.98% direction accuracy and 19.29^{\circ} azimuth error, compared with 27.14% and 70.74^{\circ} for Spatial-Omni.
+
+## Caption of the target figure
+
+Figure 2 : SonicWorld architecture. Physical, neural, and frozen-BEATs semantic evidence are concatenated before recurrent source binding. Smoothed states and decoded geometry are projected into spatial tokens, which join audio and question tokens at the language model.
+
+## S6: 3.1 Task Definition
+
+Given a ten-second FOA recording \mathbf{X} and a query q identifying a source and a timestamp or interval, the task is to infer its spatial state in a fixed receiver-centered frame, as shown in Figure 1 . We consider five query types: position direction (eight sectors), azimuth , elevation , and distance at time t , and movement direction (eight directions or Stationary ) based on horizontal net displacement over [t-1,t] . These queries span six source configurations: two single-source settings with a stationary or moving target, and four dual-source settings covering all target/interferer motion combinations.
+
+Each clip has one designated target and two query times selected using speech-activity annotations. At each query time, we instantiate five task-specific questions identifying the target voice and a timestamp or one-second interval, with answers derived from the target trajectory, yielding ten QA pairs per clip. QA construction details and examples appear in Appendix A , and evaluation metrics in Appendix D .
+
+## S10: 4 SonicWorld
+
+Given an FOA waveform X\in\mathbb{R}^{4\times N} in channel order [W,Y,Z,X] and a question q , SonicWorld answers spatial questions through persistent source-state inference (Figure 2 ). We combine physical spatial cues, learned waveform features, and a clip-level semantic summary from frozen BEATs [ 40 ] . A recurrent estimator associates these features with individual sources and updates their states over time. During training, we randomly mask temporal feature spans and supervise source-geometry recovery from surrounding context. A projector converts the state sequences into local temporal tokens and source summaries, which the language model reads alongside native audio tokens and the question. Architecture details are provided in Appendix B .
+
+## S12: Acoustic feature extraction.
+
+The physical branch combines channel log-magnitudes with active and reactive intensity and inter-channel coherence from short-time Fourier transforms of X . Intensity uses the real and imaginary parts of the cross-spectra between W and each directional channel, normalized by W -channel power; coherence measures channel-pair consistency. A fixed Mel filterbank and temporal resampling yield \Phi\in\mathbb{R}^{T\times M\times 13} , with T time steps and M Mel bands. A two-dimensional convolutional network f_{\mathrm{phys}} produces physical tokens:
+
+where d_{e} is the token feature dimension. These tokens carry normalized active-intensity directions and coherence-derived reliability for geometric aggregation.
+
+In parallel, a shared one-dimensional convolutional network encodes each channel c\in\{W,X,Y,Z\} into H_{c} . Following Neural IV [ 9 ] , we concatenate elementwise channel interactions along the feature dimension and map them to one neural token per step:
+
+Here, \odot denotes elementwise multiplication; g_{\mathrm{neural}} applies a two-layer MLP followed by linear interpolation to T steps.
+
+Frozen BEATs [ 40 ] extracts J patches of width d_{B} from W , forming F\in\mathbb{R}^{J\times d_{B}} . We normalize and project them to \widetilde{F}\in\mathbb{R}^{J\times d_{e}} . A learned query q_{c}\in\mathbb{R}^{1\times d_{e}} pools these patches through attention into a normalized semantic token C . At each step, we concatenate the M physical tokens, one neural token, and the shared semantic token:
+
+## S14: State refinement and geometric prediction.
+
+For each source, a bidirectional GRU aggregates earlier and later states in z_{1:T} . A linear projection f_{\mathrm{ctx}} maps its output at t to context c_{t}\in\mathbb{R}^{d_{s}} . A gate conditioned on z_{t} and c_{t} controls the context added to the recurrent state:
+
+Here, f_{\mathrm{gate}} is linear, \sigma is sigmoid, [\cdot]_{t} selects time t , and [\cdot;\cdot] concatenates features. Auxiliary heads predict unit direction \hat{u}_{t} , log-distance \hat{d}_{t} , source presence, and positional uncertainty from h_{t} for trajectory supervision. With \hat{r}_{t}=\exp(\hat{d}_{t}) , the receiver-centered position is
+
+## S18: Two-stage fine-tuning.
+
+As shown in Figure 2 , Stage I trains the projector and auxiliary alignment heads with the LLM fixed; Stage II jointly trains the projector and low-rank adaptation (LoRA) parameters in its attention layers. The source-state model, native audio encoder, and original LLM weights remain frozen. Both stages optimize
+
+where \mathcal{L}_{\mathrm{QA}} is cross-entropy over answer tokens. Algorithm 1 details the training procedure.
+
+## S42: Acoustic feature extraction.
+
+The physical branch applies a 400-point short-time Fourier transform with a 400-sample Hann window and a 160-sample hop. For directional channel d\in\{X,Y,Z\} , F_{d} and F_{W} denote its spectrum and the omnidirectional spectrum at the same time–frequency bin. The cross-spectrum and intensity components are
+
+Coherence uses averaging over seven adjacent analysis frames, denoted by \mathcal{A} :
+
+A fixed 64-band Mel filterbank maps four \log(1+|F_{c}|) spectra and three components each of active intensity, reactive intensity, and coherence to thirteen feature channels. Coherence is clipped to [0,1] before and after Mel projection; numerical normalizations use \epsilon=10^{-8} . Resampling to 121 steps and a convolutional network ( 13\to 96\to 192\to 192 ) produce 64 physical tokens of width d_{e}=192 per step. All kernels are 3\times 3 with unit stride and padding one; the first two layers use eight-group normalization and GELU.
+
+A shared 1D CNN separately encodes each waveform channel (Table B.1 ). Following Neural IV [ 9 ] , elementwise products of encoded W with each of X,Y,Z are concatenated into 576 features. A two-layer mapping ( 576\to 384\to 192 , with GELU) combines these interactions. Temporal interpolation and a learned branch embedding produce one neural token per step.
+
+A frozen BEATs encoder [ 40 ] extracts patch-level semantic features from the omnidirectional W channel. Layer normalization and a linear projection map them from 768 to 192 dimensions. A learned query pools the patches through four-head attention and output normalization to obtain one clip-level semantic token. At each step, this shared token joins the 64 physical tokens and one neural token to form E_{t}\in\mathbb{R}^{66\times 192} .
+
+## S43: Recurrent state estimation and refinement.
+
+Two source slots and one background slot maintain 256-dimensional states, starting from learned initial vectors. At each step, a shared MLP ( 256\to 512\to 256 , with GELU) predicts a state change. Residual addition and layer normalization produce the prior \bar{z}_{t} . Linear projections map priors to queries and acoustic tokens to keys and values, all of width 256. Following Slot Attention [ 43 ] , scaled dot-product scores undergo softmax across slots, followed by normalization over tokens within each slot. The weighted value average forms the observation o_{t} . A 256-dimensional GRU cell [ 44 ] combines o_{t} with \bar{z}_{t} , followed by layer normalization, to obtain z_{t} for the next step. The two source sequences continue to refinement.
+
+A shared one-layer bidirectional GRU processes each source sequence, with 256 hidden units per direction. Its forward and backward outputs are concatenated and projected to temporal context c_{t}\in\mathbb{R}^{256} . A linear layer and sigmoid compute a gate g_{t} from [z_{t};c_{t}] . The refined state is h_{t}=\operatorname{LayerNorm}(z_{t}+g_{t}\odot c_{t}) . Four linear heads predict unit direction \hat{u}_{t} , log-distance \hat{d}_{t} , source presence, and positional log-variance from h_{t} . Direction is unit-normalized, and log-distance is clipped to [\log 0.05,\log 20] before exponentiation. The receiver-centered position is \hat{p}_{t}=\exp(\hat{d}_{t})\hat{u}_{t} . Positional log-variance is clipped to [-6,4] .
+
+Shared prediction heads supervise refined trajectories and transition-prior geometry. For masked-state prediction, the recurrent module processes masked sequences in both temporal directions, and the heads decode the center states before bidirectional refinement. The objectives are defined in Appendix C .
+
+## S45: Spatial projector.
+
+For each source and time step, the projector concatenates the prior \bar{z}_{t} , observation o_{t} , recurrent state z_{t} , refined state h_{t} , and difference o_{t}-\bar{z}_{t} with the additional features in Table B.2 . The direction anchor pools active-intensity directions using the source-assignment weights. A frame MLP maps the 1,295-dimensional input to 512 dimensions. Adding a learned source-slot embedding and sinusoidal time encoding forms the frame sequence used by both aggregation branches.
+
+The local branch concatenates non-overlapping groups of four consecutive frame features and maps each group to one token, producing 31 local tokens per source. In parallel, the summary branch uses two learned queries, each augmented with the source-slot embedding, to attend to all 121 frame features through a two-layer, eight-head Transformer decoder with pre-layer normalization and a 2,048-dimensional feed-forward network using GELU. Its outputs are two source-summary tokens. The query parameters and decoder weights are shared across sources.
+
+Both branches produce 512-dimensional tokens. Their outputs are concatenated across the two sources, giving 66 spatial tokens. An output MLP maps these tokens to the language embedding width d_{\ell}=3584 . The language model reads them alongside native W -channel audio tokens and the question tokens. Table B.3 gives the MLP configurations.
+
+## S48: C.2 Masked State Prediction
+
+We generate V=4 masked feature sequences per clip. For each sequence, we sample an interval length uniformly from five to ten state steps and select its start with a six-step boundary margin. All tokens within the interval are replaced with a learned mask embedding.
+
+The shared recurrent filter processes each sequence v in both temporal directions, \delta\in\{\rightarrow,\leftarrow\} . At the masked interval’s center, shared heads predict direction, log-distance, and presence from the recurrent states before bidirectional refinement. These predictions are matched to the center annotations independently for each (v,\delta) . We average the resulting center-prediction losses \ell_{v,\delta} :
+
+## S49: C.3 Two-stage LLM Fine-Tuning
+
+After source-state pretraining, we train the spatial projector and its alignment heads in Stage I. In Stage II, we additionally train LoRA parameters in the LLM’s attention layers. The source-state model, native audio encoder, and original LLM weights remain frozen in both stages. Both stages optimize cross-entropy on answer tokens together with geometric alignment. Alignment heads predict direction, log-distance, and presence from projector frame features after source and time encoding and before temporal compression. Table C.2 lists the intermediate representations.
+
+P and * denote alignment-head predictions and geometric predictions from the frozen source-state model, respectively. We set w_{i}=\max(\hat{a}_{i}^{*},0.05) . The alignment loss is
+
+Here, i indexes clip, time-step, and source-slot combinations, and \hat{a}_{i}^{\ast} is the target source-presence probability. The overall objective is \mathcal{L}_{\mathrm{QA}}+\lambda_{P}\mathcal{L}_{\mathrm{align}} , with stage-specific weights in Table C.1 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The omnidirectional W channel is used twice: it supplies semantic context to the source-state model and also goes straight to the language model as native audio tokens.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 889 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

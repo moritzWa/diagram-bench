@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1005" viewBox="0 0 1600 1005">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:22px;font-weight:bold}.b{font-weight:bold}.c{text-anchor:middle}</style>
+</defs>
+<rect width="1600" height="1005" fill="#fff"/>
+<text x="800" y="36" class="t c">GRACE serving path</text>
+
+<rect x="20" y="60" width="1560" height="190" rx="10" fill="#f3f3f3" stroke="#888" stroke-dasharray="6"/>
+<text x="40" y="88" class="b">Offline (built periodically, asynchronously from the online flow)</text>
+<rect x="40" y="110" width="250" height="110" rx="8" fill="#fff3d6" stroke="#b80"/>
+<text x="165" y="170" class="c b">Ads source data</text>
+<rect x="400" y="100" width="380" height="60" rx="8" fill="#dff0ff" stroke="#27a"/>
+<text x="590" y="126" class="c b">GTM SID trie (GPU)</text>
+<text x="590" y="150" class="c">bitmask + Bloom matchers</text>
+<rect x="840" y="100" width="320" height="60" rx="8" fill="#e6f5e0" stroke="#4a4"/>
+<text x="1000" y="126" class="c b">SID-to-ad index (CPU)</text>
+<text x="1000" y="150" class="c">SID → ad ids</text>
+<rect x="1220" y="100" width="340" height="60" rx="8" fill="#f5e3f5" stroke="#a4a"/>
+<text x="1390" y="126" class="c b">Ads targeting index (CPU)</text>
+<text x="1390" y="150" class="c">ad-level target matcher</text>
+<path d="M290 150L400 135M290 165L840 130M290 180L1220 140" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+<rect x="20" y="270" width="1560" height="470" rx="10" fill="#fff" stroke="#888"/>
+<text x="40" y="298" class="b">Online serving (four-step beam search decoding)</text>
+<rect x="40" y="420" width="170" height="70" rx="8" fill="#fff3d6" stroke="#b80"/>
+<text x="125" y="450" class="c b">User features</text>
+<text x="125" y="474" class="c">(request side)</text>
+<rect x="260" y="420" width="150" height="70" rx="8" fill="#eee" stroke="#555"/>
+<text x="335" y="462" class="c b">Encoder</text>
+<path d="M210 455H260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="480" y="340" class="c b">Context tokens</text>
+<path d="M410 455L480 455L480 350" stroke="#333" stroke-width="2" fill="none"/>
+<path d="M480 350H1130" stroke="#333" stroke-width="2" fill="none"/>
+
+<g>
+<rect x="540" y="380" width="130" height="180" rx="8" fill="#e8eefc" stroke="#46a"/>
+<text x="605" y="420" class="c b">Decoder</text><text x="605" y="446" class="c">step 1</text>
+<rect x="710" y="380" width="130" height="180" rx="8" fill="#e8eefc" stroke="#46a"/>
+<text x="775" y="420" class="c b">Decoder</text><text x="775" y="446" class="c">step 2</text>
+<rect x="880" y="380" width="130" height="180" rx="8" fill="#e8eefc" stroke="#46a"/>
+<text x="945" y="420" class="c b">Decoder</text><text x="945" y="446" class="c">step 3</text>
+<rect x="1050" y="380" width="130" height="180" rx="8" fill="#e8eefc" stroke="#46a"/>
+<text x="1115" y="420" class="c b">Decoder</text><text x="1115" y="446" class="c">step 4</text>
+</g>
+<path d="M605 350V380M775 350V380M945 350V380M1115 350V380" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1200" y="345">context tokens at every step</text>
+
+<g text-anchor="middle">
+<text x="605" y="490">logits →</text><text x="775" y="490">logits →</text><text x="945" y="490">logits →</text><text x="1115" y="490">logits →</text>
+</g>
+<rect x="540" y="580" width="640" height="70" rx="8" fill="#dff0ff" stroke="#27a"/>
+<text x="860" y="608" class="c b">GTM constrained top-k (fused kernel, CD + GTM)</text>
+<text x="860" y="634" class="c">valid SID transitions + personalized target matching; then beam top-k</text>
+<path d="M605 560V580M775 560V580M945 560V580M1115 560V580" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M590 160V215H520V580" stroke="#27a" stroke-width="2" fill="none" stroke-dasharray="5"/>
+<text x="40" y="620">User-side targeting</text><text x="40" y="644">attributes (every step)</text>
+<path d="M230 650H540V625" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="40" y="680" width="420" height="50" rx="8" fill="#fff3d6" stroke="#b80"/>
+<text x="250" y="712" class="c">Targeting attributes from user features</text>
+<path d="M125 490V680" stroke="#b80" stroke-width="2" fill="none"/>
+<path d="M460 705H1280V650" stroke="#333" stroke-width="2" fill="none" stroke-dasharray="5"/>
+
+<text x="1380" y="400" class="c b">Decoded SID</text>
+<rect x="1260" y="420" width="240" height="60" rx="8" fill="#fff" stroke="#333"/>
+<text x="1380" y="458" class="c b">B · M · L</text>
+<path d="M1180 470H1260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="40" y="780" width="1520" height="190" rx="10" fill="#f3f3f3" stroke="#888"/>
+<text x="60" y="808" class="b">Post-processing (CPU)</text>
+<rect x="500" y="830" width="420" height="100" rx="8" fill="#e6f5e0" stroke="#4a4"/>
+<text x="710" y="868" class="c b">Expand SIDs to ads</text>
+<text x="710" y="896" class="c">via SID-to-ad index</text>
+<rect x="1000" y="830" width="340" height="100" rx="8" fill="#f5e3f5" stroke="#a4a"/>
+<text x="1170" y="868" class="c b">Exact ad-level</text>
+<text x="1170" y="896" class="c b">target filtering</text>
+<rect x="1400" y="850" width="150" height="60" rx="8" fill="#fff" stroke="#333"/>
+<text x="1475" y="875" class="c">Downstream</text><text x="1475" y="897" class="c">retrieval/ranking</text>
+<path d="M920 880H1000M1340 880H1400" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1380 480V760H710V830" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1000 160V190H850V830" stroke="#4a4" stroke-width="2" fill="none" stroke-dasharray="5" opacity="0"/>
+<path d="M1390 160V232H1170V830" stroke="#a4a" stroke-width="2" fill="none" stroke-dasharray="5"/>
+<path d="M1000 160V255H600V810H600" stroke="#4a4" stroke-width="0" fill="none"/>
+</svg>

@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Tree-based speculative decoding accelerates large language model inference by verifying multiple candidate branches in parallel. However, in practical serving scenarios, similar requests repeatedly induce overlapping candidate branches. While retrieval-based methods mitigate this by reusing historical drafts, the resulting candidate trees often contain many low-quality branches as the candidate tree grows, which reduces verification efficiency and wastes target-side computation. To address this, we propose ValuSpec, a plug-and-play candidate valuation mechanism that filters low-quality branches from a supplied candidate tree before expensive target-side verification. ValuSpec introduces transfer-based supervision to align filtering with the target model’s behavior. A filtering threshold is estimated from the target model’s greedy trajectories on a calibration split, without any parameter training. The target model then verifies the filtered tree under the output-identical greedy rule, so accepted tokens are guaranteed to match standard autoregressive decoding exactly. Experimental results on HumanEval, GSM8K, Dolly, and SpecBench show that, in our main evaluation, ValuSpec achieves up to 2.38 \times end-to-end speedup in retrieval-based tree settings. Furthermore, integrating ValuSpec into the EAGLE-3 dynamic tree framework yields up to 2.78 \times end-to-end speedup without modifying its tree construction strategy, demonstrating that ValuSpec serves as a generally applicable and plug-and-play candidate valuation module.
+
+## Caption of the target figure
+
+Figure 3: Overview of ValuSpec. ValuSpec decouples candidate supply from candidate valuation using two disjoint splits of the same database 𝒟 \mathcal{D} . A candidate tree T x T_{x} is supplied from 𝒟 eval \mathcal{D}_{\mathrm{eval}} , while a lightweight draft model q ϕ q_{\phi} is calibrated on target greedy trajectories from 𝒟 cal \mathcal{D}_{\mathrm{cal}} to filter low-quality branches before target-side verification. The target model p θ p_{\theta} then verifies the filtered subtree T x filtered T_{x}^{\mathrm{filtered}} with tree masking/attention and accepts the longest greedy-consistent prefix, producing the final output sequence Y Y under output-identical decoding.
+
+## S3: 3 ValuSpec: Plug-and-Play Candidate Valuation before Target Verification
+
+Problem formulation. Let \mathcal{V} be the vocabulary. Given a context x=\left(x^{1},\ldots,x^{t}\right)\in\mathcal{V}^{\otimes t} , the target language model p_{\theta} predicts the probability of the next word p_{\theta}(\cdot\mid x) , from which we sample the next token x^{t+1} . We focus on deterministic greedy decoding, where the target autoregressive decoder selects:
+
+At position i under prefix (x,y_{<i}) , the corresponding greedy decision is:
+
+Starting from the context x , greedy autoregressive decoding repeatedly applies Eq. ( 2 ) to generate the reference output sequence Y^{*}(x) . Our goal is to reduce end-to-end decoding time while preserving output identity. Formally, for every context x , ValuSpec guarantees to return the same output sequence as greedy autoregressive decoding under p_{\theta} , i.e., Y(x)=Y^{*}(x) , while improving runtime efficiency through candidate valuation before target-side verification. Therefore, any token accepted by ValuSpec must satisfy Eq. ( 2 ) under its corresponding prefix context. A comparison between the two representative SD paradigms and our ValuSpec is presented in Figure 2 .
+
+Overview. To reduce wasted target-side verification, ValuSpec decouples candidate supply from candidate valuation, as illustrated in Figure 3 . Given a candidate tree T_{x} for context x , ValuSpec introduces a plug-and-play candidate valuation model q_{\phi} to score each branch b\in T_{x} and filter low-quality branches before expensive target-side verification. We denote by s_{\phi}(b\mid x) the score assigned by the candidate valuation model q_{\phi} to a candidate branch b under context x . ValuSpec consists of three stages. First, a candidate tree T_{x} is supplied by an upstream tree supplier. In the primary setting studied in this paper, T_{x} is instantiated by a retrieval-based tree supplier built from an external database; in the dynamic-tree setting, T_{x} is supplied by EAGLE-3. Second, ValuSpec calibrates a lightweight draft model q_{\phi} using deterministic target greedy trajectories and derives a transfer threshold \tau_{\mathrm{tr}} . Third, at inference time the calibrated candidate valuation model is used to remove low-quality branches, yielding a compact subtree T_{x}^{\mathrm{filtered}} . Finally, the target model performs tree-MCSD verification on T_{x}^{\mathrm{filtered}} and accepts the longest prefix consistent with greedy decoding, advancing multiple tokens with a single forward pass. Throughout, we enforce output-identical decoding under deterministic autoregression, so ValuSpec’s final output exactly matches standard target-model decoding. See the pseudocode of ValuSpec in Appendix B .
+
+Candidate supply interface. Since ValuSpec operates as a plug-and-play module, it takes as input a candidate tree T_{x} that has already been materialized before target-side verification, regardless of how it was constructed. This design makes ValuSpec compatible with different upstream candidate suppliers. In the primary retrieval-based setting, T_{x} is instantiated from an external database or prefix trie under a fixed token budget. In the dynamic-tree setting, T_{x} is supplied by a dynamic tree construction method such as EAGLE-3. Once the candidate tree is available, ValuSpec applies the same filtering mechanism before target-side verification.
+
+Transfer-based supervision and threshold calibration. A key challenge in candidate valuation is determining which branches are likely to be accepted by the target model. Heuristic confidence scores such as entropy or top-1 probability for pruning are not directly tied to the target model’s behavior and therefore provide unreliable filtering signals. Instead, ValuSpec derives a filtering threshold directly from target-generated greedy trajectories on a calibration split \mathcal{D}_{\mathrm{cal}} , which represent the paths the target model would naturally follow.
+
+To achieve this, on a calibration split \mathcal{D}_{\mathrm{cal}} , we run the target model with greedy decoding to obtain trajectories b^{*}(x)=(y^{*}_{1},\ldots,y^{*}_{\ell}) for each context x , where y^{*}_{i}=\arg\max_{y}p_{\theta}(y\mid x,y^{*}_{<i}) . The candidate valuation model q_{\phi} is used as a fixed scoring model without any parameter updates. Given a candidate branch b=(y_{1},\ldots,y_{\ell}) under context x , we define a sequence-level score by the mean log-probability under the lightweight plug-and-play candidate valuation model:
+
+We compute s_{\phi}(b^{*}(x)\mid x) for all x\in\mathcal{D}_{\mathrm{cal}} and set the transfer threshold as a lower quantile of this score distribution:
+
+The threshold \tau_{\mathrm{tr}} is estimated from calibration data rather than manually tuned; the only hyperparameter is the quantile level \delta , which controls filtering conservativeness (A detailed analysis can be found in Appendix A.2 ). At inference time, ValuSpec uses \tau_{\mathrm{tr}} to filter branches whose scores are lower than \tau_{\mathrm{tr}} , yielding a target-aligned branch filtering rule for online tree-based speculative decoding. Note that we use \mathcal{D}_{\mathrm{cal}} only to (i) generate target greedy trajectories and (ii) estimate the transfer threshold \tau_{\mathrm{tr}} . All throughput and speedup results are measured on a separate evaluation split \mathcal{D}_{\mathrm{eval}}\subset\mathcal{D} with \mathcal{D}_{\mathrm{cal}}\cap\mathcal{D}_{\mathrm{eval}}=\emptyset .
+
+Candidate valuation and target verification. At inference time, given a candidate tree T_{x} supplied before target-side verification, we compute s_{\phi}(b\mid x) via Eq. ( 3 ) for each branch b\in T_{x} and retain only branches that meet the transfer threshold \tau_{\mathrm{tr}} :
+
+This filtering step concentrates target-side computation on branches in T_{x}^{\mathrm{filtered}} that are more consistent with the target model’s greedy behavior, reducing wasted verification. If T_{x}^{\mathrm{filtered}}=\emptyset , we fall back to one-step greedy autoregressive decoding with the target model. The filtered subtree T_{x}^{\mathrm{filtered}} is then verified in a single target forward pass using tree attention or masking, yielding p_{\theta}(\cdot\mid x,y_{<i}) for all nodes simultaneously. The output-identical greedy rule in Eq. ( 2 ) is applied along each branch and accepts the longest valid prefix \Delta . If \Delta\neq[\,] , we append accepted tokens to both the output and the context, i.e., Y\leftarrow Y\oplus\Delta and x\leftarrow x\oplus\Delta . If no token is accepted ( \Delta=[\,] ), we fall back to one-step greedy autoregressive decoding with the target model and set \hat{y} by Eq. ( 1 ). We then update Y\leftarrow Y\oplus\hat{y} and x\leftarrow x\oplus\hat{y} , and proceed to the next iteration until EOS, returning the final output Y .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Worked example: for the context "The cute cat", the database supplies the next-word candidates meows, plays and sleeps, and "plays" extends into a tree continuing with "with", "the ball".
+- In the example, the valuation model scores the branch "sleeps here" below the threshold and removes it, while "plays with" survives.
+- In the example the calibrated threshold is -0.6 and the surviving branch scores -0.37, above it; only the filtered tree goes to the target model.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="757" viewBox="0 0 1600 757">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 757 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

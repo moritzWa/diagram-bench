@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.h{font-weight:bold}
+.c{text-anchor:middle}
+.pan{fill:#f7f7f7;stroke:#c4c4c4;stroke-width:1}
+.fz{fill:#dbe9f6;stroke:#3a6ea5;stroke-width:1.5}
+.tr{fill:#fde3c8;stroke:#d9822b;stroke-width:1.5}
+.dt{fill:#eaf5e0;stroke:#5a8f3c;stroke-width:1.5}
+.nb{fill:#ffffff;stroke:#333;stroke-width:1.5}
+.a{stroke:#222;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+.s{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="533" fill="#ffffff"/>
+
+<!-- Panels -->
+<rect class="pan" x="8" y="8" width="310" height="364" rx="6"/>
+<rect class="pan" x="330" y="8" width="260" height="364" rx="6"/>
+<rect class="pan" x="602" y="8" width="316" height="364" rx="6"/>
+<rect class="pan" x="938" y="8" width="366" height="364" rx="6"/>
+<rect class="pan" x="1316" y="8" width="276" height="364" rx="6"/>
+<rect class="pan" x="8" y="384" width="1032" height="143" rx="6"/>
+<rect class="pan" x="1052" y="384" width="540" height="143" rx="6"/>
+
+<!-- P1 -->
+<text class="h" x="18" y="30">1. Reference-conditioned generation</text>
+<rect class="dt" x="30" y="44" width="40" height="28" rx="5"/><text class="c" x="50" y="63">t</text>
+<rect class="dt" x="100" y="44" width="120" height="28" rx="5"/><text class="c" x="160" y="63">(r<tspan dy="4" class="s">a</tspan><tspan dy="-4">, t</tspan><tspan dy="4" class="s">a</tspan><tspan dy="-11" class="s">r</tspan><tspan dy="7">)</tspan></text>
+<rect class="dt" x="274" y="44" width="34" height="28" rx="5"/><text class="c" x="291" y="63">x</text>
+<path class="a" d="M50,72 V98"/><path class="a" d="M160,72 V98"/>
+<rect class="fz" x="20" y="98" width="230" height="42" rx="5"/><text class="c h" x="135" y="124">Pretrained Vevo2</text>
+<path class="a" d="M100,140 V178"/><text x="112" y="164">content-style tokens</text>
+<rect class="fz" x="20" y="178" width="230" height="60" rx="5"/>
+<text class="c" x="135" y="202">Frozen acoustic synthesis</text>
+<text class="c" x="135" y="224">x: source-timbre cond.</text>
+<path class="a" d="M291,72 V208 H250"/>
+<path class="a" d="M100,238 V290"/>
+<rect class="dt" x="20" y="290" width="280" height="70" rx="5"/>
+<text class="c" x="160" y="310">Selected token sequences</text>
+<text class="c" x="160" y="330">retained as training</text>
+<text class="c" x="160" y="350">targets for G<tspan dy="4" class="s">φ</tspan></text>
+<path class="a" d="M300,325 H340"/>
+
+<!-- P2 -->
+<text class="h" x="340" y="30">2. Adapt generator G<tspan dy="4" class="s">φ</tspan></text>
+<rect class="nb" x="340" y="44" width="240" height="228" rx="5"/>
+<text class="c h" x="460" y="66">G<tspan dy="4" class="s">φ</tspan><tspan dy="-4"> : categorical accent-</tspan></text>
+<text class="c h" x="460" y="86">conditioned AR generator</text>
+<rect class="tr" x="348" y="96" width="224" height="90" rx="4"/>
+<text class="c" x="460" y="114">Trainable:</text>
+<text class="c" x="460" y="134">32 accent embeddings/accent</text>
+<text class="c" x="460" y="154">shared rank-32 LoRA</text>
+<text class="c" x="460" y="174">(query, key, value, output)</text>
+<rect class="fz" x="348" y="192" width="224" height="30" rx="4"/>
+<text class="c" x="460" y="213">AR backbone: frozen</text>
+<text class="c" x="460" y="244">fixed after dev-set</text>
+<text class="c" x="460" y="263">checkpoint selection</text>
+<rect class="nb" x="340" y="292" width="240" height="66" rx="5"/>
+<text class="c" x="460" y="312">Train: embeddings alone,</text>
+<text class="c" x="460" y="331">then embeddings + LoRA;</text>
+<text class="c" x="460" y="350">AR token cross-entropy</text>
+<path class="a" d="M460,292 V272"/>
+<path class="a" stroke-dasharray="5 4" d="M580,120 H618"/>
+
+<!-- P3 -->
+<text class="h" x="612" y="30">3. Multi-sample candidate generation</text>
+<rect class="dt" x="692" y="44" width="36" height="26" rx="5"/><text class="c" x="710" y="62">t</text>
+<rect class="dt" x="752" y="44" width="36" height="26" rx="5"/><text class="c" x="770" y="62">a</text>
+<path class="a" d="M710,70 V96"/><path class="a" d="M770,70 V96"/>
+<rect class="fz" x="618" y="96" width="222" height="48" rx="5"/>
+<text class="c h" x="729" y="125">Fixed generator G<tspan dy="4" class="s">φ</tspan></text>
+<path class="a" d="M640,144 V198"/>
+<text x="652" y="164">N = 8 token sequences z<tspan dy="4" class="s">i</tspan></text>
+<text x="652" y="186">top-k=25, top-p=0.8, temp. 1.0</text>
+<rect class="fz" x="618" y="198" width="222" height="64" rx="5"/>
+<text class="c" x="729" y="224">Frozen Flow Matching</text>
+<text class="c" x="729" y="246">+ Vocos (32 FM steps)</text>
+<rect class="dt" x="870" y="216" width="36" height="28" rx="5"/><text class="c" x="888" y="235">x</text>
+<path class="a" d="M870,230 H840"/>
+<text class="c" x="884" y="264">timbre</text>
+<path class="a" d="M640,262 V300"/>
+<text x="652" y="287">candidate waveforms x̃<tspan dy="4" class="s">i</tspan></text>
+<rect class="dt" x="618" y="300" width="288" height="58" rx="5"/>
+<text class="c" x="762" y="322">N waveform–token pairs</text>
+<text class="c" x="762" y="346">{(x̃<tspan dy="4" class="s">i</tspan><tspan dy="-4">, z</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">)},  i = 1…N</tspan></text>
+<path class="a" d="M906,329 H928 V115 H952"/>
+
+<!-- P4 -->
+<text class="h" x="948" y="30">4. Waveform-level assessment &amp; selection</text>
+<rect class="nb" x="952" y="44" width="338" height="142" rx="5"/>
+<text x="962" y="64"><tspan class="h">Assess each x̃</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">  (fixed accent scorer q)</tspan></text>
+<text x="962" y="86">p<tspan dy="4" class="s">i</tspan><tspan dy="-4"> = q(a | x̃</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">)    Δp</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> = p</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> − q(a | x)</tspan></text>
+<text x="962" y="108">h<tspan dy="4" class="s">i</tspan><tspan dy="-4"> = 1 if q predicts a for x̃</tspan><tspan dy="4" class="s">i</tspan></text>
+<text x="962" y="130">w<tspan dy="4" class="s">i</tspan><tspan dy="-4"> : candidate WER</tspan></text>
+<text x="962" y="152">s<tspan dy="4" class="s">i</tspan><tspan dy="-4"> : ECAPA-TDNN cosine sim. (x, x̃</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">)</tspan></text>
+<text x="962" y="174">ρ<tspan dy="4" class="s">i</tspan><tspan dy="-4"> : duration consistency</tspan></text>
+<path class="a" d="M1121,186 V206"/>
+<rect class="nb" x="952" y="206" width="338" height="72" rx="5"/>
+<text x="962" y="226"><tspan class="h">Feasibility:</tspan> τ<tspan dy="4" class="s">WER</tspan><tspan dy="-4"> = 0.08,  τ</tspan><tspan dy="4" class="s">SIM</tspan><tspan dy="-4"> = 0.60,</tspan></text>
+<text x="962" y="247">ρ ∈ [0.75, 1.45],  τ<tspan dy="4" class="s">Δ</tspan><tspan dy="-4"> = 0.02</tspan></text>
+<text x="962" y="268">no feasible candidate → excluded</text>
+<path class="a" d="M1121,278 V296"/>
+<rect class="nb" x="952" y="296" width="338" height="64" rx="5"/>
+<text x="962" y="318"><tspan class="h">Select</tspan> top feasible pair, lexicographic:</text>
+<text x="962" y="342">↓p<tspan dy="4" class="s">i</tspan><tspan dy="-4">, ↓Δp</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">, ↓h</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">, ↓s</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">, then ↑w</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4">   →  z*</tspan></text>
+<path class="a" d="M1290,329 H1330"/>
+
+<!-- P5 -->
+<text class="h" x="1326" y="30">5. Train final converter p<tspan dy="4" class="s">θ</tspan></text>
+<text x="1330" y="54">Warm-start from G<tspan dy="4" class="s">φ</tspan><tspan dy="-4"> (per seed)</tspan></text>
+<rect class="nb" x="1330" y="64" width="248" height="176" rx="5"/>
+<text class="c h" x="1454" y="86">Final converter p<tspan dy="4" class="s">θ</tspan><tspan dy="-4">(z | t, a)</tspan></text>
+<text class="c" x="1454" y="108">same architecture as G<tspan dy="4" class="s">φ</tspan></text>
+<rect class="tr" x="1338" y="118" width="232" height="52" rx="4"/>
+<text class="c" x="1454" y="138">Trainable: 32 accent emb.</text>
+<text class="c" x="1454" y="160">+ shared rank-32 LoRA</text>
+<rect class="fz" x="1338" y="176" width="232" height="28" rx="4"/>
+<text class="c" x="1454" y="196">AR backbone: frozen</text>
+<text class="c" x="1454" y="228">x is not an input to p<tspan dy="4" class="s">θ</tspan></text>
+<path class="a" d="M1360,296 V240"/>
+<text x="1372" y="266">causal token NLL on</text>
+<text x="1372" y="286">non-padding positions M<tspan dy="4" class="s">b</tspan></text>
+<rect class="dt" x="1330" y="296" width="248" height="66" rx="5"/>
+<text class="c" x="1454" y="318">Selected training example</text>
+<text class="c" x="1454" y="343">(t<tspan dy="4" class="s">b</tspan><tspan dy="-4">, a</tspan><tspan dy="4" class="s">b</tspan><tspan dy="-4">, z</tspan><tspan dy="-6" class="s">*</tspan><tspan dy="10" class="s">b</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- Inference -->
+<text x="20" y="404"><tspan class="h">Inference</tspan> — needs only (t, x, a): no target-accent reference speech, no multi-sample generation, no candidate selection</text>
+<rect class="dt" x="30" y="454" width="40" height="26" rx="5"/><text class="c" x="50" y="472">t</text>
+<rect class="dt" x="30" y="486" width="40" height="26" rx="5"/><text class="c" x="50" y="504">a</text>
+<path class="a" d="M70,467 H120"/><path class="a" d="M70,499 H120"/>
+<rect class="nb" x="120" y="454" width="280" height="60" rx="5"/>
+<text class="c h" x="260" y="478">Trained converter p<tspan dy="4" class="s">θ</tspan></text>
+<text class="c" x="260" y="502">ẑ ~ p<tspan dy="4" class="s">θ</tspan><tspan dy="-4">(z | t, a), one sequence</tspan></text>
+<path class="a" d="M400,484 H500"/><text class="c" x="448" y="474">ẑ</text>
+<rect class="dt" x="628" y="414" width="34" height="24" rx="5"/><text class="c" x="645" y="432">x</text>
+<path class="a" d="M645,438 V454"/>
+<rect class="fz" x="500" y="454" width="290" height="60" rx="5"/>
+<text class="c" x="645" y="478">Frozen Flow Matching + Vocos</text>
+<text class="c" x="645" y="502">x: source-timbre reference</text>
+<path class="a" d="M790,484 H850"/>
+<rect class="dt" x="850" y="470" width="36" height="28" rx="5"/><text class="c" x="868" y="489">x̂</text>
+<text x="894" y="489">converted waveform</text>
+
+<!-- Legend -->
+<text x="1064" y="408"><tspan class="h">t</tspan>  source transcript</text>
+<text x="1064" y="430"><tspan class="h">a</tspan>  target-accent label</text>
+<text x="1064" y="452"><tspan class="h">x</tspan>  source waveform</text>
+<rect class="tr" x="1064" y="461" width="26" height="16" rx="3"/><text x="1098" y="474">trainable</text>
+<rect class="fz" x="1064" y="483" width="26" height="16" rx="3"/><text x="1098" y="496">frozen / fixed</text>
+<rect class="dt" x="1064" y="505" width="26" height="16" rx="3"/><text x="1098" y="518">data</text>
+<text x="1270" y="408"><tspan class="h">(r<tspan dy="4" class="s">a</tspan><tspan dy="-4">, t</tspan><tspan dy="4" class="s">a</tspan><tspan dy="-11" class="s">r</tspan><tspan dy="7">)</tspan></tspan>  accent reference + transcript</text>
+<text x="1270" y="430"><tspan class="h">z<tspan dy="4" class="s">i</tspan><tspan dy="-4">, z*</tspan></tspan>  content-style token sequences</text>
+<text x="1270" y="452"><tspan class="h">x̃<tspan dy="4" class="s">i</tspan></tspan><tspan dy="-4">  candidate waveform</tspan></text>
+<text x="1270" y="474"><tspan class="h">x̂</tspan>  converted waveform</text>
+<path d="M1270,491 H1306" stroke="#222" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#ar)"/><text x="1316" y="496">fixed G<tspan dy="4" class="s">φ</tspan><tspan dy="-4"> reused</tspan></text>
+<text x="1270" y="518"><tspan class="h">AR</tspan>  autoregressive</text>
+</svg>

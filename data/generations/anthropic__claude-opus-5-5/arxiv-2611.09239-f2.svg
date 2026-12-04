@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="899" viewBox="0 0 1600 899">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#222}.t{font-size:24px;font-weight:bold}.h{font-size:20px;font-weight:bold}.s{font-size:16px}</style>
+<rect width="1600" height="899" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">Duet: dual-sparse inference for a generation block of B positions with prefix of length P</text>
+
+<rect x="20" y="60" width="760" height="820" rx="12" fill="#eef4fb" stroke="#4a78b0" stroke-width="2"/>
+<text x="40" y="92" class="h">(A) Block-level prefix selection (once per block, after dense step s=0)</text>
+
+<rect x="40" y="110" width="720" height="110" rx="8" fill="#fff" stroke="#888"/>
+<text x="55" y="136">Dense step s=0: all B block positions through layers 0…L−1</text>
+<text x="55" y="162">→ provides block queries q<tspan dy="6" font-size="12">h,i</tspan><tspan dy="-14" font-size="12">(l,0)</tspan><tspan dy="8"> and full historical keys k</tspan><tspan dy="6" font-size="12">g(h),j</tspan><tspan dy="-14" font-size="12">(l)</tspan></text>
+<text x="55" y="190">(no additional dense forward needed for selection)</text>
+<text x="55" y="212" class="s">Layers 0,…,l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> keep the full prefix KV states</tspan></text>
+<line x1="400" y1="220" x2="400" y2="245" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="40" y="248" width="720" height="200" rx="8" fill="#fff" stroke="#888"/>
+<text x="55" y="274" font-weight="bold">Per suffix layer l &gt; l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">: query–prefix similarity q·k (unscaled dot product)</tspan></text>
+<text x="55" y="302">1. Each of the BH<tspan dy="5" font-size="12">q</tspan><tspan dy="-5"> query-head rows picks top-m positions,</tspan></text>
+<text x="80" y="326">m = max(1, ⌈B<tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> / (BH</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">)⌉); candidates merged (union)</tspan></text>
+<text x="55" y="354">2. Score r<tspan dy="6" font-size="12">j</tspan><tspan dy="-14" font-size="12">(l)</tspan><tspan dy="8"> = max over block queries &amp; heads of q·k</tspan></text>
+<text x="55" y="380">3. Fill / trim union to K<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = |S</tspan><tspan dy="6" font-size="12">P</tspan><tspan dy="-14" font-size="12">(l)</tspan><tspan dy="8"> | = min(B</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">, P) by r</tspan><tspan dy="5" font-size="12">j</tspan></text>
+<text x="55" y="408">4. Gather: K̃<tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> = K</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">[S</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">],  Ṽ</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> = V</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">[S</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">]   (cost O(BPd</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">) per layer)</tspan></text>
+<text x="55" y="436" class="s">Shared across the block and all query heads</text>
+
+<text x="40" y="482" class="h">Independent subset per layer (full prefix of P tokens)</text>
+<g font-size="16">
+<text x="40" y="518">layer l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">+1</tspan></text>
+<text x="40" y="568">layer l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">+2</tspan></text>
+<text x="40" y="618">layer L−1</text>
+</g>
+<g stroke="#999">
+<g id="r1"><rect x="160" y="500" width="24" height="26" fill="#ddd"/><rect x="188" y="500" width="24" height="26" fill="#4a78b0"/><rect x="216" y="500" width="24" height="26" fill="#ddd"/><rect x="244" y="500" width="24" height="26" fill="#ddd"/><rect x="272" y="500" width="24" height="26" fill="#4a78b0"/><rect x="300" y="500" width="24" height="26" fill="#ddd"/><rect x="328" y="500" width="24" height="26" fill="#4a78b0"/><rect x="356" y="500" width="24" height="26" fill="#ddd"/><rect x="384" y="500" width="24" height="26" fill="#ddd"/><rect x="412" y="500" width="24" height="26" fill="#4a78b0"/></g>
+<rect x="160" y="550" width="24" height="26" fill="#4a78b0"/><rect x="188" y="550" width="24" height="26" fill="#ddd"/><rect x="216" y="550" width="24" height="26" fill="#ddd"/><rect x="244" y="550" width="24" height="26" fill="#4a78b0"/><rect x="272" y="550" width="24" height="26" fill="#ddd"/><rect x="300" y="550" width="24" height="26" fill="#4a78b0"/><rect x="328" y="550" width="24" height="26" fill="#ddd"/><rect x="356" y="550" width="24" height="26" fill="#ddd"/><rect x="384" y="550" width="24" height="26" fill="#4a78b0"/><rect x="412" y="550" width="24" height="26" fill="#ddd"/>
+<rect x="160" y="600" width="24" height="26" fill="#ddd"/><rect x="188" y="600" width="24" height="26" fill="#ddd"/><rect x="216" y="600" width="24" height="26" fill="#4a78b0"/><rect x="244" y="600" width="24" height="26" fill="#ddd"/><rect x="272" y="600" width="24" height="26" fill="#ddd"/><rect x="300" y="600" width="24" height="26" fill="#4a78b0"/><rect x="328" y="600" width="24" height="26" fill="#4a78b0"/><rect x="356" y="600" width="24" height="26" fill="#ddd"/><rect x="384" y="600" width="24" height="26" fill="#ddd"/><rect x="412" y="600" width="24" height="26" fill="#4a78b0"/>
+</g>
+<text x="455" y="518" class="s">→ S<tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> for this layer</tspan></text>
+<text x="455" y="568" class="s">→ different subset</text>
+<text x="455" y="618" class="s">→ different subset</text>
+<rect x="40" y="650" width="22" height="18" fill="#4a78b0"/><text x="70" y="665" class="s">selected prefix KV</text>
+<rect x="240" y="650" width="22" height="18" fill="#ddd" stroke="#999"/><text x="270" y="665" class="s">not attended in suffix</text>
+
+<rect x="40" y="690" width="720" height="170" rx="8" fill="#fff" stroke="#4a78b0" stroke-dasharray="6 4"/>
+<text x="55" y="718" font-weight="bold">Reuse across denoising steps s = 1, 2, … within the block</text>
+<text x="55" y="746">Compact cache K̃<tspan dy="5" font-size="12">P</tspan><tspan dy="-5">, Ṽ</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> fixed for the whole block → used in (B)</tspan></text>
+<text x="55" y="774">Full historical KV cache is still stored; at the next block,</text>
+<text x="55" y="800">selection is repeated over the full prefix</text>
+<text x="55" y="834">Resolved block is appended to the historical prefix → next block</text>
+<line x1="760" y1="740" x2="820" y2="740" stroke="#4a78b0" stroke-width="2.5" marker-end="url(#a)"/>
+
+<rect x="820" y="60" width="760" height="820" rx="12" fill="#fdf3e8" stroke="#c07a2c" stroke-width="2"/>
+<text x="840" y="92" class="h">(B) Step-wise query selection (each step s ≥ 1)</text>
+
+<rect x="840" y="110" width="720" height="70" rx="8" fill="#fff" stroke="#888"/>
+<text x="855" y="137">Current block: B positions (resolved rows + unresolved set U<tspan dy="6" font-size="12">(s)</tspan><tspan dy="-6">)</tspan></text>
+<g stroke="#777"><rect x="855" y="148" width="30" height="24" fill="#9ccc9c"/><rect x="889" y="148" width="30" height="24" fill="#fff"/><rect x="923" y="148" width="30" height="24" fill="#fff"/><rect x="957" y="148" width="30" height="24" fill="#9ccc9c"/><rect x="991" y="148" width="30" height="24" fill="#fff"/><rect x="1025" y="148" width="30" height="24" fill="#fff"/><rect x="1059" y="148" width="30" height="24" fill="#fff"/><rect x="1093" y="148" width="30" height="24" fill="#fff"/></g>
+<rect x="1150" y="150" width="20" height="18" fill="#9ccc9c" stroke="#777"/><text x="1176" y="165" class="s">resolved</text>
+<rect x="1260" y="150" width="20" height="18" fill="#fff" stroke="#777"/><text x="1286" y="165" class="s">masked / unresolved</text>
+<line x1="1200" y1="180" x2="1200" y2="198" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="840" y="200" width="720" height="70" rx="8" fill="#e8e8e8" stroke="#888"/>
+<text x="855" y="227" font-weight="bold">Dense layers 0, …, l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">: all B rows, attention to full prefix (P) + block</tspan></text>
+<text x="855" y="256">Output H<tspan dy="6" font-size="12">(l</tspan><tspan font-size="12">Q</tspan><tspan font-size="12">,s)</tspan><tspan dy="-6"> at early selection layer l</tspan><tspan dy="5" font-size="12">Q</tspan></text>
+<line x1="1200" y1="270" x2="1200" y2="288" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="840" y="290" width="720" height="135" rx="8" fill="#fff" stroke="#c07a2c" stroke-width="2"/>
+<text x="855" y="316" font-weight="bold">Early query selection at l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> (model's original decoding rule on H)</tspan></text>
+<text x="855" y="344">Keep ⌈ρ<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> |U</tspan><tspan dy="6" font-size="12">(s)</tspan><tspan dy="-6">|⌉ unresolved queries (ρ</tspan><tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> = query retention ratio):</tspan></text>
+<text x="875" y="370">confidence-based (LLaDA) / block order (SDAR); resolved rows always kept</text>
+<text x="855" y="398">→ active set S<tspan dy="6" font-size="12">Q</tspan><tspan dy="-14" font-size="12">(s)</tspan><tspan dy="8"> ⊆ {1,…,B} with Q</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> rows; others bypass</tspan></text>
+<text x="855" y="418" class="s">No additional learned predictor</text>
+
+<line x1="1060" y1="425" x2="1060" y2="453" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1070" y="446" class="s">active rows</text>
+<path d="M1500,425 V700" stroke="#888" stroke-width="2.5" stroke-dasharray="7 5" fill="none" marker-end="url(#a)"/>
+<text x="1490" y="560" class="s" text-anchor="end">bypassed rows</text>
+<text x="1490" y="580" class="s" text-anchor="end">(stay masked)</text>
+
+<rect x="840" y="455" width="560" height="215" rx="8" fill="#fbe2c4" stroke="#c07a2c" stroke-width="2"/>
+<text x="855" y="481" font-weight="bold">Sparse suffix layers l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">+1, …, L−1 (only Q</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> rows)</tspan></text>
+<text x="855" y="509">Attention over K<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> + B KV positions instead of P + B:</tspan></text>
+<text x="875" y="535">selected prefix KV S<tspan dy="6" font-size="12">P</tspan><tspan dy="-14" font-size="12">(l)</tspan><tspan dy="8"> (from A) + all B block KVs</tspan></text>
+<text x="855" y="563">Block KV: initialized at s=0; active entries updated,</text>
+<text x="875" y="587">others reused</text>
+<text x="855" y="615">Attention projections + FFN/MoE on Q<tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> rows, not B</tspan></text>
+<text x="855" y="643">Original block indices preserved</text>
+<line x1="1060" y1="670" x2="1060" y2="698" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="840" y="700" width="720" height="110" rx="8" fill="#fff" stroke="#888"/>
+<text x="855" y="727" font-weight="bold">Position-preserving update &amp; recombination</text>
+<text x="855" y="754">Decode only S<tspan dy="6" font-size="12">Q</tspan><tspan dy="-14" font-size="12">(s)</tspan><tspan dy="8"> ∩ U</tspan><tspan dy="6" font-size="12">(s)</tspan><tspan dy="-6">; scatter active rows back to positions</tspan></text>
+<text x="855" y="781">Updated active + bypassed unresolved + resolved rows</text>
+<text x="855" y="802">→ full block state</text>
+<path d="M1560,755 H1572 V140 H1565" stroke="#c07a2c" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<text x="855" y="850">Next denoising step s+1, repeated until block is resolved</text>
+<text x="855" y="872" class="s">(loop arrow on right edge back to the block)</text>
+</svg>

@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="798" viewBox="0 0 1600 798">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;fill:#111}</style>
+<rect x="0" y="0" width="1600" height="798" fill="#ffffff"/>
+
+<text x="800" y="40" font-size="26" font-weight="bold" text-anchor="middle">BridgeCast architecture</text>
+
+<!-- panel frames -->
+<rect x="20" y="66" width="895" height="600" fill="none" stroke="#999999" stroke-width="1.5" rx="6"/>
+<rect x="930" y="66" width="650" height="600" fill="none" stroke="#999999" stroke-width="1.5" rx="6"/>
+<text x="34" y="92" font-size="20" font-weight="bold">(a) Overview</text>
+<text x="944" y="92" font-size="20" font-weight="bold">(b) BridgeCast block (zoom-in)</text>
+
+<!-- ===== PANEL (a) ===== -->
+<!-- skip X -> velocity head -->
+<path d="M130 120 V100 H805 V150" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="280" y="120" font-size="16">1×1 residual skip X → b̂ (velocity head only)</text>
+
+<!-- X -->
+<rect x="30" y="120" width="200" height="56" rx="6" fill="#f3f4f6" stroke="#555555" stroke-width="2"/>
+<text x="130" y="154" font-size="16" text-anchor="middle">X (physical forecast)</text>
+
+<!-- Y_tau -->
+<rect x="30" y="220" width="200" height="70" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="130" y="250" font-size="20" text-anchor="middle">Ŷ<tspan dy="5" font-size="13">τ</tspan></text>
+<text x="130" y="276" font-size="16" text-anchor="middle">interpolant wave</text>
+
+<!-- Z -->
+<rect x="30" y="360" width="200" height="70" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="130" y="390" font-size="20" text-anchor="middle">Z</text>
+<text x="130" y="416" font-size="16" text-anchor="middle">atmospheric, C<tspan dy="4" font-size="13">atm</tspan><tspan dy="-4"> = 11</tspan></text>
+
+<!-- condition inputs -->
+<rect x="30" y="500" width="95" height="50" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+<text x="77" y="524" font-size="20" text-anchor="middle">τ</text>
+<text x="77" y="544" font-size="16" text-anchor="middle">flow time</text>
+<rect x="135" y="500" width="95" height="50" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+<text x="182" y="524" font-size="20" text-anchor="middle">T<tspan dy="5" font-size="13">l</tspan></text>
+<text x="182" y="544" font-size="16" text-anchor="middle">lead time</text>
+<path d="M77 550 V575" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M182 550 V575" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="30" y="575" width="200" height="70" rx="6" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+<text x="130" y="603" font-size="16" text-anchor="middle">sinusoidal + concat</text>
+<text x="130" y="628" font-size="16" text-anchor="middle">2-layer SiLU MLP</text>
+
+<!-- condition distribution -->
+<path d="M230 610 H900 V200 H882" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M600 610 V462" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M900 350 H882" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="250" y="600" font-size="16" fill="#9a3412">γ, β, α</text>
+
+<!-- patch tokens -->
+<rect x="270" y="220" width="190" height="80" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="365" y="248" font-size="16" text-anchor="middle">1×1 conv + linear</text>
+<text x="365" y="276" font-size="16" text-anchor="middle">+ P<tspan dy="4" font-size="13">s</tspan><tspan dy="-4"> → (T, N, d)</tspan></text>
+<rect x="270" y="360" width="190" height="80" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+<text x="365" y="392" font-size="16" text-anchor="middle">2×2 conv</text>
+<text x="365" y="420" font-size="16" text-anchor="middle">→ (T′, N′, d)</text>
+<path d="M230 255 H270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M230 400 H270" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- BridgeCast block -->
+<rect x="500" y="130" width="210" height="330" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<text x="605" y="262" font-size="20" font-weight="bold" text-anchor="middle">BridgeCast</text>
+<text x="605" y="288" font-size="20" font-weight="bold" text-anchor="middle">block</text>
+<text x="605" y="334" font-size="20" text-anchor="middle">× L</text>
+<text x="605" y="380" font-size="16" text-anchor="middle">zoom-in in (b)</text>
+<path d="M460 260 H500" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M460 400 H500" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M710 240 L730 200" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M710 320 L730 350" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- heads -->
+<rect x="730" y="150" width="150" height="100" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="805" y="178" font-size="16" font-weight="bold" text-anchor="middle">Velocity head</text>
+<text x="805" y="202" font-size="16" text-anchor="middle">v<tspan dy="5" font-size="13">θ</tspan><tspan dy="-5">(Ŷ</tspan><tspan dy="5" font-size="13">τ</tspan><tspan dy="-5">, Z, τ)</tspan></text>
+<text x="805" y="228" font-size="16" text-anchor="middle">output b̂</text>
+
+<rect x="730" y="300" width="150" height="100" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="805" y="328" font-size="16" font-weight="bold" text-anchor="middle">Denoiser head</text>
+<text x="805" y="352" font-size="16" text-anchor="middle">s<tspan dy="5" font-size="13">θ</tspan><tspan dy="-5">(Ŷ</tspan><tspan dy="5" font-size="13">τ</tspan><tspan dy="-5">, Z, τ)</tspan></text>
+<text x="805" y="378" font-size="16" text-anchor="middle">output η̂</text>
+
+<!-- ocean mask -->
+<rect x="730" y="430" width="150" height="80" rx="6" fill="#ffffff" stroke="#555555" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="805" y="458" font-size="16" text-anchor="middle">⊙ Ocean mask</text>
+<text x="805" y="482" font-size="16" text-anchor="middle">multiplies both</text>
+<text x="805" y="506" font-size="16" text-anchor="middle">head outputs</text>
+
+<!-- ===== PANEL (b) ===== -->
+<!-- condition bus -->
+<path d="M960 150 V550" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M960 190 H1028" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M960 310 H1028" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M960 430 H1028" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M960 550 H1028" fill="none" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<text x="940" y="140" font-size="16" fill="#9a3412">condition</text>
+<text x="990" y="184" font-size="16" text-anchor="middle" fill="#9a3412">γ, β</text>
+<text x="990" y="304" font-size="16" text-anchor="middle" fill="#9a3412">γ, β</text>
+<text x="990" y="424" font-size="16" text-anchor="middle" fill="#9a3412">γ, β</text>
+<text x="990" y="544" font-size="16" text-anchor="middle" fill="#9a3412">γ, β</text>
+
+<!-- input -->
+<path d="M1150 130 V160" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1140" y="126" font-size="18" text-anchor="end">Ỹ<tspan dy="5" font-size="13">l</tspan></text>
+
+<!-- module 1 -->
+<rect x="1030" y="160" width="240" height="60" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+<text x="1150" y="186" font-size="18" font-weight="bold" text-anchor="middle">SpatialAttention</text>
+<text x="1150" y="208" font-size="16" text-anchor="middle">over N tokens, per step</text>
+<!-- module 2 -->
+<rect x="1030" y="280" width="240" height="60" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+<text x="1150" y="306" font-size="18" font-weight="bold" text-anchor="middle">TemporalAttention</text>
+<text x="1150" y="328" font-size="16" text-anchor="middle">over T tokens (+ P<tspan dy="4" font-size="13">t</tspan><tspan dy="-4">)</tspan></text>
+<!-- module 3 -->
+<rect x="1030" y="400" width="240" height="60" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+<text x="1150" y="426" font-size="18" font-weight="bold" text-anchor="middle">CrossAttention</text>
+<text x="1150" y="448" font-size="16" text-anchor="middle">Q: Ỹ<tspan dy="-6" font-size="13">l,1</tspan><tspan dy="6">, K = V: Z̃</tspan></text>
+<!-- module 4 -->
+<rect x="1030" y="520" width="240" height="60" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+<text x="1150" y="556" font-size="18" font-weight="bold" text-anchor="middle">FeedForward</text>
+
+<!-- main flow arrows -->
+<path d="M1150 220 V238" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 262 V280" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 340 V358" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 382 V400" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 460 V478" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 502 V520" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 580 V598" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 622 V650" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1140" y="642" font-size="18" text-anchor="end">Ỹ<tspan dy="5" font-size="13">l+1</tspan></text>
+
+<!-- gate labels -->
+<text x="1160" y="233" font-size="18">α</text>
+<text x="1160" y="353" font-size="18">α</text>
+<text x="1160" y="473" font-size="18">α</text>
+<text x="1160" y="593" font-size="18">α</text>
+
+<!-- residual bypasses -->
+<path d="M1150 130 H1360 V250 H1162" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 270 H1380 V370 H1162" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 390 H1400 V490 H1162" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M1150 510 H1420 V610 H1162" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ah)"/>
+<text x="1372" y="196" font-size="16" fill="#1d4ed8">residual</text>
+<text x="1392" y="326" font-size="16" fill="#1d4ed8">residual</text>
+<text x="1412" y="446" font-size="16" fill="#1d4ed8">residual</text>
+<text x="1432" y="566" font-size="16" fill="#1d4ed8">residual</text>
+
+<!-- sum nodes -->
+<circle cx="1150" cy="250" r="12" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<path d="M1144 250 H1156 M1150 244 V256" stroke="#333" stroke-width="2"/>
+<circle cx="1150" cy="370" r="12" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<path d="M1144 370 H1156 M1150 364 V376" stroke="#333" stroke-width="2"/>
+<circle cx="1150" cy="490" r="12" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<path d="M1144 490 H1156 M1150 484 V496" stroke="#333" stroke-width="2"/>
+<circle cx="1150" cy="610" r="12" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<path d="M1144 610 H1156 M1150 604 V616" stroke="#333" stroke-width="2"/>
+
+<!-- legend -->
+<text x="940" y="600" font-size="16">γ, β: scale, shift</text>
+<text x="940" y="624" font-size="16">α: gate (AdaLN-Zero)</text>
+
+<!-- ===== SETTINGS ===== -->
+<rect x="20" y="684" width="1560" height="96" rx="6" fill="#f8fafc" stroke="#999999" stroke-width="1.5"/>
+<text x="36" y="712" font-size="16">Flow: Ŷ<tspan dy="4" font-size="13">τ</tspan><tspan dy="-4"> ~ N((1−τ)X + τY, (1−τ)²σ²I),   σ</tspan><tspan dy="4" font-size="13">τ</tspan><tspan dy="-4"> = (1−τ)σ</tspan></text>
+<text x="36" y="740" font-size="16">Settings: hidden D = 256 · depth 6 · 8 attention heads, head dim 32 · MLP ratio 4 · no dropout · C<tspan dy="4" font-size="13">in</tspan><tspan dy="-4"> = 5 (4 wave channels + ocean mask)</tspan></text>
+<text x="36" y="768" font-size="16">C<tspan dy="4" font-size="13">out</tspan><tspan dy="-4"> = 4 (SWH, MWP, MWD-sin, MWD-cos) · C</tspan><tspan dy="4" font-size="13">atm</tspan><tspan dy="-4"> = 11 · T = 24 (3-h cadence, ℓ</tspan><tspan dy="4" font-size="13">max</tspan><tspan dy="-4"> = 168 h) · ≈ 13.69 M parameters</tspan></text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="822" viewBox="0 0 1600 822">
+<defs>
+<style>
+text{font:16px sans-serif;fill:#18344a}.title{font:bold 24px sans-serif}.head{font:bold 20px sans-serif}.bold{font-weight:bold}.math{font:italic 19px serif}.sub{font-size:13px}.panel{fill:#fff;stroke:#bdcbd4;stroke-width:1.4}.blue{fill:#ebf3fa;stroke:#7ca2bf}.green{fill:#e7f5ef;stroke:#73aa94}.gold{fill:#fff3de;stroke:#cd9d54}.line,.loop,.link{fill:none;stroke:#425e71;stroke-width:2;marker-end:url(#arr)}.loop{stroke-dasharray:6 4}.link{stroke:#aa7020;stroke-width:3;marker-end:url(#msg)}
+</style>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#425e71"/></marker>
+<marker id="msg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#aa7020"/></marker>
+</defs>
+<rect width="1600" height="822" fill="#f7f9fb"/>
+<rect class="panel" x="12" y="10" width="1576" height="337" rx="10"/>
+<text class="title" x="30" y="40">a   MirrorComm</text><text x="235" y="39">Predict from synchronized transmitter history; communicate only selected observation updates.</text>
+<text class="bold" x="30" y="75">TRANSMITTER</text>
+<rect class="blue" x="178" y="50" width="430" height="49" rx="6"/>
+<text x="193" y="71">Current LiDAR → pose-align to receiver → crop → grid</text><text x="193" y="91">Local geometry + convolutions → observed BEV F<tspan class="sub" dy="4">t</tspan></text>
+<path class="line" d="M608 75H640"/>
+<rect class="gold" x="642" y="50" width="315" height="50" rx="6"/>
+<text x="654" y="71">Rank positions by ‖F<tspan class="sub" dy="4">t</tspan><tspan dy="-4">[p] − F̃</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">[p]‖₂</tspan></text>
+<text x="654" y="92">Select largest positive scores within budget</text>
+<path class="line" d="M957 75H981"/>
+<rect class="gold" x="983" y="50" width="276" height="50" rx="6"/>
+<text x="995" y="71">RVQ of observed features at S<tspan class="sub" dy="4">t</tspan></text><text x="995" y="92">Packet: positions + indices (c)</text>
+
+<rect class="blue" x="36" y="120" width="228" height="44" rx="6"/><text x="52" y="148">Last 4 reconstructions</text>
+<path class="line" d="M264 142H298"/>
+<rect class="green" x="300" y="120" width="225" height="44" rx="6"/><text x="317" y="148">World model W<tspan class="sub" dy="4">ψ</tspan><tspan dy="-4">  (b)</tspan></text>
+<path class="line" d="M525 142H980"/><text x="553" y="135">Prediction F̃<tspan class="sub" dy="4">t</tspan></text><path class="line" d="M698 142V101"/>
+<rect class="green" x="982" y="120" width="125" height="44" rx="6"/><text x="993" y="148">Feature update</text>
+<rect class="gold" x="1140" y="120" width="119" height="44" rx="6"/><text x="1153" y="148">Decode RVQ</text>
+<path class="link" d="M1199 100V119"/><path class="line" d="M1140 142H1109"/>
+<path class="loop" d="M1040 164V186H149V165"/>
+<text x="307" y="181">Append reconstructed transmitter BEV only; discard oldest</text>
+<path class="link" d="M1259 75H1280V232H1260"/>
+<text class="bold" x="1300" y="82">Link initialization</text><text x="1300" y="105">Send all positions for 4 frames.</text>
+<text class="bold" x="1300" y="137">Identical at both ends</text><text x="1300" y="159">Weights, codebooks and history</text><text x="1300" y="181">are shared for each link.</text>
+
+<text class="bold" x="30" y="209">RECEIVER</text>
+<rect class="blue" x="36" y="214" width="228" height="42" rx="6"/><text x="52" y="241">Last 4 reconstructions</text>
+<path class="line" d="M264 235H298"/>
+<rect class="green" x="300" y="214" width="225" height="42" rx="6"/><text x="317" y="241">World model W<tspan class="sub" dy="4">ψ</tspan><tspan dy="-4">  (b)</tspan></text>
+<path class="line" d="M525 235H980"/><text x="553" y="228">Same prediction F̃<tspan class="sub" dy="4">t</tspan></text>
+<rect class="green" x="982" y="214" width="125" height="42" rx="6"/><text x="993" y="241">Feature update</text>
+<rect class="gold" x="1140" y="214" width="119" height="42" rx="6"/><text x="1153" y="241">Decode RVQ</text><path class="line" d="M1140 235H1109"/>
+<path class="loop" d="M1040 256V278H149V257"/>
+<text x="321" y="273">Same reconstructed transmitter BEV F̂<tspan class="sub" dy="4">t</tspan></text>
+<rect class="blue" x="509" y="294" width="443" height="38" rx="6"/><text x="525" y="319">Receiver’s current LiDAR → BEV feature encoder</text>
+<path class="line" d="M952 313H980M1040 278V293"/>
+<rect class="green" x="982" y="294" width="125" height="38" rx="6"/><text x="1019" y="319">Fusion</text>
+<path class="line" d="M1107 313H1140"/><rect class="blue" x="1142" y="294" width="422" height="38" rx="6"/><text x="1156" y="319">Task head → detection or semantic segmentation</text>
+<text x="30" y="315">No packet: advance both histories with prediction alone.</text>
+
+<rect class="panel" x="12" y="356" width="1576" height="257" rx="10"/>
+<text class="head" x="30" y="385">b   Mirrored world model</text><text x="303" y="384">Four time steps are retained throughout the three spatial scales.</text>
+<rect class="blue" x="30" y="403" width="272" height="76" rx="6"/>
+<text class="bold" x="43" y="425">Chronological context</text><text x="43" y="448">Pose-align F̂ from t−4 … t−1 to t;</text><text x="43" y="469">add validity masks + elapsed times</text>
+<path class="line" d="M302 441H324"/><rect class="blue" x="326" y="403" width="116" height="76" rx="6"/><text x="340" y="437">Embed each</text><text x="352" y="459">frame</text>
+<path class="line" d="M442 441H462"/>
+<rect class="green" x="464" y="403" width="170" height="76" rx="6"/><text class="bold" x="476" y="425">Stage 1 · H × W</text><text x="476" y="447">2 ST blocks</text><text x="476" y="468">Windowed SA</text>
+<path class="line" d="M634 441H654"/>
+<rect class="green" x="656" y="403" width="189" height="76" rx="6"/><text class="bold" x="668" y="425">Stage 2 · H/2 × W/2</text><text x="668" y="447">2 ST blocks</text><text x="668" y="468">Windowed SA</text>
+<path class="line" d="M845 441H865"/>
+<rect class="green" x="867" y="403" width="188" height="76" rx="6"/><text class="bold" x="879" y="425">Stage 3 · H/4 × W/4</text><text x="879" y="447">2 ST blocks</text><text x="879" y="468">Global SA</text>
+<path class="line" d="M1055 441H1080"/>
+<rect class="blue" x="1082" y="403" width="253" height="76" rx="6"/><text class="bold" x="1094" y="425">Residual decoder</text><text x="1094" y="447">Upsample coarse → fine;</text><text x="1094" y="468">merge last-step skip features</text>
+<path class="line" d="M549 479V497H1173V480M750 479V489H1148V480"/>
+<path class="line" d="M1335 441H1360"/>
+<rect class="green" x="1362" y="403" width="202" height="76" rx="6"/><text class="bold" x="1374" y="425">Prediction F̃<tspan class="sub" dy="4">t</tspan></text><text x="1374" y="448">ΔF<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> + aligned previous</tspan></text><text x="1374" y="469">reconstruction</text>
+<path class="line" d="M164 479V514H1460V480"/><text x="179" y="508">Aligned frame t−1</text>
+<rect x="30" y="527" width="1534" height="72" rx="6" fill="#f0f6f4"/>
+<text class="bold" x="44" y="550">Inside each ST block</text><text x="238" y="550">Depthwise positional convolution → spatial attention per frame → causal temporal attention per aligned location → feed-forward network</text>
+<text x="44" y="581">Residual at each step:</text><text class="math" x="238" y="581">Z ← Z + PE(Z);    Z ← Z + SA(LN(Z));    Z ← Z + TA(LN(Z));    Z ← Z + FFN(LN(Z))</text>
+<text x="972" y="578">Before softmax: B[a,b] = 0 for b ≤ a, −∞ otherwise.</text>
+
+<rect class="panel" x="12" y="622" width="1576" height="190" rx="10"/>
+<text class="head" x="30" y="651">c   Four-stage residual vector quantization</text><text x="474" y="650">For each selected position p, encode the observation vector, not its prediction error.</text>
+<rect class="blue" x="30" y="665" width="173" height="54" rx="6"/><text x="44" y="688">Observation vector</text><text class="math" x="44" y="709">r<tspan class="sub" dy="4">0</tspan><tspan dy="-4"> = F</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">[p]</tspan></text>
+<path class="line" d="M203 692H225"/>
+<g class="gold"><rect x="227" y="665" width="145" height="54" rx="6"/><rect x="430" y="665" width="145" height="54" rx="6"/><rect x="633" y="665" width="145" height="54" rx="6"/><rect x="836" y="665" width="145" height="54" rx="6"/></g>
+<text x="240" y="687">Codebook 1</text><text x="240" y="709">Choose index k<tspan class="sub" dy="4">1</tspan></text>
+<text x="443" y="687">Codebook 2</text><text x="443" y="709">Choose index k<tspan class="sub" dy="4">2</tspan></text>
+<text x="646" y="687">Codebook 3</text><text x="646" y="709">Choose index k<tspan class="sub" dy="4">3</tspan></text>
+<text x="849" y="687">Codebook 4</text><text x="849" y="709">Choose index k<tspan class="sub" dy="4">4</tspan></text>
+<path class="line" d="M372 697H428M575 697H631M778 697H834"/><g class="math"><text x="389" y="687">r<tspan class="sub" dy="4">1</tspan></text><text x="592" y="687">r<tspan class="sub" dy="4">2</tspan></text><text x="795" y="687">r<tspan class="sub" dy="4">3</tspan></text></g>
+<path class="link" d="M981 692H1006"/>
+<rect class="gold" x="1008" y="665" width="204" height="54" rx="6"/><text class="bold" x="1020" y="687">Per-position record</text><text x="1020" y="709">p + four indices</text>
+<path class="line" d="M1212 692H1234"/>
+<rect class="green" x="1236" y="665" width="328" height="54" rx="6"/><text class="bold" x="1248" y="687">Decode at transmitter and receiver</text><text x="1248" y="709">U<tspan class="sub" dy="4">t</tspan><tspan dy="-4">[p] = sum of four indexed codewords</tspan></text>
+<text class="bold" x="30" y="747">Stage rule</text><text class="math" x="127" y="747">k<tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> = arg min</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4"> ‖r</tspan><tspan class="sub" dy="4">ℓ−1</tspan><tspan dy="-4"> − c</tspan><tspan class="sub" dy="4">ℓ,k</tspan><tspan dy="-4">‖₂ ;   r</tspan><tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> = r</tspan><tspan class="sub" dy="4">ℓ−1</tspan><tspan dy="-4"> − c</tspan><tspan class="sub" dy="4">ℓ,kℓ</tspan></text>
+<text x="30" y="777">K codewords per stage: 4K stored, up to K<tspan class="sub" dy="-6">4</tspan><tspan dy="6"> combinations.</tspan></text>
+<text class="bold" x="530" y="747">Packet budget</text><text class="math" x="650" y="747">b<tspan class="sub" dy="4">h</tspan><tspan dy="-4"> + b</tspan><tspan class="sub" dy="4">r</tspan><tspan dy="-4"> |S</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">| ≤ C</tspan><tspan class="sub" dy="4">link</tspan></text>
+<text x="530" y="777">Header + records; link budgets sum to at most C.</text>
+<text class="bold" x="954" y="747">Feature update</text><text class="math" x="1084" y="747">F̂<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = m</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> ⊙ U</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> + (1 − m</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">) ⊙ F̃</tspan><tspan class="sub" dy="4">t</tspan></text>
+<text x="954" y="777">Mask selects transmitted positions; elsewhere U is zero</text><text x="954" y="798">and the prediction is retained.</text>
+</svg>

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#415368" stroke-width="1.4"/></marker>
+<style>
+text{font-family:sans-serif;font-size:18px;fill:#243449}
+.title{font-size:26px;font-weight:700}.head{font-size:21px;font-weight:700}.small{font-size:16px}.math{font-family:serif;font-size:19px}
+.box{stroke:#8b9bad;stroke-width:1.5;fill:#f4f7fa}
+.frozen{stroke:#718b9f;stroke-width:1.5;fill:#eaf2f7}
+.train{stroke:#b38941;stroke-width:1.6;fill:#fff4d9}
+.line{fill:none;stroke:#415368;stroke-width:1.7;marker-end:url(#a)}
+.dash{fill:none;stroke:#8b9bad;stroke-width:1.5;stroke-dasharray:6 5}
+</style>
+</defs>
+<rect width="1600" height="873" fill="white"/>
+<text x="30" y="36" class="title">SwanWeave</text>
+<text x="215" y="35">One-stage, instruction-guided FOA spatial audio editing</text>
+<rect x="1168" y="16" width="18" height="18" class="frozen"/><text x="1194" y="31" class="small">Frozen pretrained</text>
+<rect x="1380" y="16" width="18" height="18" class="train"/><text x="1406" y="31" class="small">Trainable</text>
+
+<rect x="20" y="56" width="894" height="789" rx="12" fill="#fcfdff" stroke="#cbd4df"/>
+<rect x="934" y="56" width="646" height="789" rx="12" fill="#fcfdff" stroke="#cbd4df"/>
+<text x="40" y="87" class="head">a  Training and inference pipeline</text>
+<text x="954" y="87" class="head">b  Spatial Edit Mixture-of-Experts (SE-MoE)</text>
+
+<rect x="40" y="111" width="166" height="58" rx="6" class="box"/>
+<text x="123" y="135" text-anchor="middle">Source FOA audio</text>
+<text x="123" y="156" text-anchor="middle" class="small">W, Y, Z, X</text>
+<rect x="249" y="111" width="165" height="58" rx="6" class="frozen"/>
+<text x="331" y="136" text-anchor="middle">FOA VAE encoder</text><text x="331" y="157" text-anchor="middle" class="small">E · frozen</text>
+<path d="M206 140H249" class="line"/>
+<path d="M414 140H473V308" class="line"/>
+<text x="435" y="130" class="math">z<tspan dy="5" font-size="12">src</tspan></text>
+
+<rect x="40" y="199" width="166" height="58" rx="6" class="box"/>
+<text x="123" y="224" text-anchor="middle">Target FOA audio</text><text x="123" y="245" text-anchor="middle" class="small">training pair</text>
+<rect x="249" y="199" width="165" height="58" rx="6" class="frozen"/>
+<text x="331" y="224" text-anchor="middle">FOA VAE encoder</text><text x="331" y="245" text-anchor="middle" class="small">E · shared weights</text>
+<path d="M206 228H249" class="line"/>
+<path d="M414 228H536" class="line"/>
+<text x="436" y="216" class="math">z<tspan dy="5" font-size="12">tgt</tspan></text>
+<rect x="536" y="190" width="351" height="85" rx="6" class="box"/>
+<text x="552" y="214" class="small">Training path · sample t ∼ U(0,1)</text>
+<text x="552" y="239" class="math">z<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> ∼ N(0,I),  z</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = z</tspan><tspan dy="5" font-size="12">tgt</tspan></text>
+<text x="552" y="263" class="math">z<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = (1 − t)z</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> + tz</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<path d="M665 275V308" class="line"/>
+<rect x="435" y="308" width="297" height="49" rx="6" class="box"/>
+<text x="583" y="331" text-anchor="middle">Feature concatenation [z<tspan dy="5" font-size="12">src</tspan><tspan dy="-5"> ; z</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">]</tspan></text>
+<text x="583" y="350" text-anchor="middle" class="small">same temporal length L · d = 128</text>
+
+<rect x="40" y="301" width="166" height="55" rx="6" class="box"/>
+<text x="123" y="334" text-anchor="middle">Instruction c</text>
+<rect x="40" y="392" width="166" height="70" rx="6" class="frozen"/>
+<text x="123" y="419" text-anchor="middle">Instruction encoder</text>
+<text x="123" y="444" text-anchor="middle" class="small">pretrained · frozen</text>
+<path d="M123 356V392" class="line"/>
+
+<rect x="279" y="386" width="453" height="198" rx="9" class="train"/>
+<text x="299" y="413" class="head">Diffusion Transformer · v<tspan dy="5" font-size="13">θ</tspan></text>
+<text x="299" y="440" class="small">Input projection + timestep embedding e<tspan dy="4" font-size="11">t</tspan></text>
+<rect x="445" y="454" width="264" height="112" rx="5" fill="white" stroke="#bb9a61"/>
+<text x="577" y="479" text-anchor="middle">1  Self-attention</text>
+<text x="577" y="510" text-anchor="middle">2  Cross-attention ← instruction</text>
+<text x="577" y="543" text-anchor="middle" font-weight="700">3  SE-MoE</text>
+<text x="300" y="484" class="small">Repeated</text><text x="300" y="505" class="small">Transformer</text><text x="300" y="526" class="small">layers</text>
+<path d="M583 357V386" class="line"/>
+<path d="M206 427H239V510H445" class="line"/>
+<path d="M206 447H224V602H903V111H969V128" class="line"/>
+<text x="244" y="594" class="small">Instruction states → task routing</text>
+<path d="M732 536H934" class="dash"/>
+<text x="752" y="525" class="small">expanded →</text>
+
+<rect x="40" y="630" width="389" height="76" rx="6" fill="#f9eef1" stroke="#b98d99"/>
+<text x="56" y="654" font-weight="700">Training: timestep-conditioned latent loss</text>
+<text x="56" y="681" class="math">L<tspan dy="5" font-size="12">FM</tspan><tspan dy="-5"> = E ‖v</tspan><tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">(z</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">,t,z</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">,c) − (z</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> − z</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">)‖²</tspan></text>
+<path d="M358 584V630" class="line"/>
+<text x="450" y="628" class="small">Inference: integrate guided flow, t: 0 → 1</text>
+<path d="M584 584V648" class="line"/>
+<text x="602" y="644" class="math">ẑ<tspan dy="5" font-size="12">tgt</tspan></text>
+<rect x="499" y="648" width="169" height="58" rx="6" class="frozen"/>
+<text x="583" y="673" text-anchor="middle">FOA VAE decoder</text><text x="583" y="695" text-anchor="middle" class="small">D · frozen</text>
+<path d="M668 677H713" class="line"/>
+<rect x="713" y="648" width="173" height="58" rx="6" class="box"/>
+<text x="799" y="673" text-anchor="middle">Edited target FOA</text><text x="799" y="695" text-anchor="middle" class="small">W, Y, Z, X</text>
+
+<rect x="40" y="725" width="847" height="101" rx="6" fill="#eff5f4" stroke="#9fb7b0"/>
+<text x="56" y="750" font-weight="700">Inference · staircase classifier-free guidance</text>
+<text x="56" y="777" class="math">v<tspan dy="5" font-size="12">guided</tspan><tspan dy="-5"> = v</tspan><tspan dy="5" font-size="12">∅</tspan><tspan dy="-5"> + s</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">(v</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5"> − v</tspan><tspan dy="5" font-size="12">∅</tspan><tspan dy="-5">) + s</tspan><tspan dy="5" font-size="12">inst</tspan><tspan dy="-5">(v</tspan><tspan dy="5" font-size="12">all</tspan><tspan dy="-5"> − v</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">)</tspan></text>
+<text x="56" y="805" class="small">∅ → source only → source + instruction; separate preservation and edit strengths</text>
+
+<rect x="954" y="128" width="605" height="200" rx="8" fill="#edf5fc" stroke="#91aec9"/>
+<text x="974" y="155" class="head">Instruction-level task routing</text>
+<text x="974" y="182">Instruction states + learned task queries</text>
+<path d="M1254 190V207" class="line"/>
+<rect x="978" y="210" width="557" height="48" rx="5" fill="white" stroke="#91aec9"/>
+<text x="1256" y="240" text-anchor="middle">Query pooling → q(c) → top-p → T(c), weights β<tspan dy="5" font-size="12">e</tspan></text>
+<path d="M1254 258V278" class="line"/>
+<text x="1256" y="301" text-anchor="middle">Task experts: fixed across all frames in a sample</text>
+
+<rect x="954" y="350" width="605" height="250" rx="8" fill="#f1f6ec" stroke="#a3b38c"/>
+<text x="974" y="379" class="head">Token-level routing</text>
+<text x="974" y="407">Frame hidden state x<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + projected timestep embedding</tspan></text>
+<text x="974" y="441" class="math">p<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = softmax(W</tspan><tspan dy="5" font-size="12">g</tspan><tspan dy="-5">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + W</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">e</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">))</tspan></text>
+<path d="M1256 452V475" class="line"/>
+<rect x="978" y="478" width="557" height="43" rx="5" fill="white" stroke="#a3b38c"/>
+<text x="1256" y="506" text-anchor="middle">Top-p → frame-specific S<tspan dy="5" font-size="12">i</tspan><tspan dy="-5">, normalized weights α</tspan><tspan dy="5" font-size="12">i,e</tspan></text>
+<path d="M1122 521V545" class="line"/><path d="M1410 521V545" class="line"/>
+<rect x="978" y="548" width="271" height="36" rx="5" fill="#deebd4" stroke="#a3b38c"/>
+<text x="1113" y="573" text-anchor="middle">Routed experts f<tspan dy="-6" font-size="12">r</tspan><tspan dy="10" font-size="12">e</tspan></text>
+<rect x="1270" y="548" width="265" height="36" rx="5" fill="#f3f3f3" stroke="#a4a4a4"/>
+<text x="1402" y="573" text-anchor="middle">Null experts → zero</text>
+
+<text x="974" y="631" class="small">Both routers: smallest selected set with cumulative</text>
+<text x="974" y="654" class="small">probability &gt; ρ; renormalize selected probabilities.</text>
+<path d="M1548 308H1567V688H1536" class="line"/>
+<path d="M1113 600V688" class="line"/>
+<rect x="954" y="690" width="605" height="82" rx="6" fill="#fff4d9" stroke="#b38941"/>
+<text x="974" y="716" font-weight="700">Weighted expert combination → layer output</text>
+<text x="974" y="748" class="math">y<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = Σ</tspan><tspan dy="5" font-size="12">e ∈ Sᵢ ∩ Eᵣ</tspan><tspan dy="-5"> α</tspan><tspan dy="5" font-size="12">i,e</tspan><tspan dy="-5"> f</tspan><tspan dy="-6" font-size="12">r</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-4">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">) + Σ</tspan><tspan dy="5" font-size="12">e ∈ T(c)</tspan><tspan dy="-5"> β</tspan><tspan dy="5" font-size="12">e</tspan><tspan dy="-5"> f</tspan><tspan dy="-6" font-size="12">t</tspan><tspan dy="10" font-size="12">e</tspan><tspan dy="-4">(x</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="974" y="800" class="small">Null selections contribute zero; unchanged frames can skip edits.</text>
+<text x="974" y="826" class="small">Routing regularizer L<tspan dy="4" font-size="11">moe</tspan><tspan dy="-4"> prevents degenerate expert usage.</tspan></text>
+</svg>

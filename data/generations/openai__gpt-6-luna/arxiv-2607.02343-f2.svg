@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="881" viewBox="0 0 1600 881">
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#34495e"/></marker>
+  <marker id="blueArr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2676a8"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203040;font-size:18px}
+    .title{font-size:25px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .small{font-size:16px}
+    .box{fill:#f5f8fb;stroke:#496579;stroke-width:2}
+    .blue{fill:#eaf4fb;stroke:#2676a8;stroke-width:2}
+    .gold{fill:#fff5df;stroke:#c78d26;stroke-width:2}
+    .green{fill:#edf7ef;stroke:#438354;stroke-width:2}
+    .purple{fill:#f3effa;stroke:#7859a6;stroke-width:2}
+    .arrow{fill:none;stroke:#34495e;stroke-width:2.5;marker-end:url(#arr)}
+    .bArrow{fill:none;stroke:#2676a8;stroke-width:2.5;marker-end:url(#blueArr)}
+    .dash{fill:none;stroke:#7859a6;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#arr)}
+  </style>
+</defs>
+<rect width="1600" height="881" fill="#fff"/>
+<text x="800" y="38" text-anchor="middle" class="title">SelectTSL: prompt-guided selective target sound localization</text>
+
+<!-- prompt and mixture -->
+<rect x="28" y="68" width="1544" height="126" rx="14" class="box"/>
+<text x="48" y="96" class="head">Dual-channel mixture + user prompt</text>
+<rect x="54" y="111" width="210" height="62" rx="10" class="gold"/>
+<text x="159" y="137" text-anchor="middle">Audio cue</text><text x="159" y="160" text-anchor="middle" class="small">first 1 s of 6 s clip</text>
+<rect x="284" y="111" width="210" height="62" rx="10" class="gold"/>
+<text x="389" y="137" text-anchor="middle">Text prompt</text><text x="389" y="160" text-anchor="middle">“Locate the cat”</text>
+<rect x="526" y="111" width="228" height="62" rx="10" class="blue"/>
+<text x="640" y="137" text-anchor="middle">Frozen CLAP encoders</text><text x="640" y="160" text-anchor="middle" class="small">audio + text projections</text>
+<rect x="786" y="111" width="190" height="62" rx="10" class="purple"/>
+<text x="881" y="137" text-anchor="middle">c₍fused₎</text><text x="881" y="160" text-anchor="middle" class="small">512-D guidance</text>
+<path d="M264 142 H526 M494 142 H526 M754 142 H786" class="arrow"/>
+<rect x="1011" y="101" width="530" height="78" rx="10" class="box"/>
+<text x="1276" y="127" text-anchor="middle">Two-channel audio x₁(t), x₂(t)</text>
+<text x="1276" y="153" text-anchor="middle" class="small">target segment: remaining 5 s</text>
+
+<!-- main left PGSA -->
+<rect x="28" y="216" width="704" height="639" rx="16" fill="#f8fbfd" stroke="#8ba2b2" stroke-width="2"/>
+<text x="48" y="247" class="head">Prompt-Guided Selective Attention (PGSA)</text>
+<rect x="52" y="270" width="204" height="66" rx="10" class="blue"/>
+<text x="154" y="297" text-anchor="middle">STFT (Hann)</text><text x="154" y="321" text-anchor="middle" class="small">Sₘ(τ,ν)</text>
+<rect x="292" y="263" width="195" height="78" rx="10" class="box"/>
+<text x="389" y="290" text-anchor="middle">Magnitude encoder</text><text x="389" y="317" text-anchor="middle" class="small">|Sₘ| → Conv1D + ReLU</text>
+<rect x="533" y="263" width="171" height="78" rx="10" class="gold"/>
+<text x="618" y="291" text-anchor="middle">Two-stage FiLM</text><text x="618" y="317" text-anchor="middle" class="small">condition on c₍fused₎</text>
+<path d="M256 303 H292 M487 303 H533" class="arrow"/>
+<path d="M881 173 V235 H618 V263" class="dash"/>
+<text x="740" y="229" class="small" fill="#7859a6">semantic guidance</text>
+
+<rect x="52" y="367" width="652" height="250" rx="12" fill="#fff" stroke="#c3d0d8" stroke-width="1.5"/>
+<text x="72" y="397" class="head">Extraction Network</text>
+<rect x="73" y="417" width="183" height="68" rx="9" class="blue"/>
+<text x="164" y="444" text-anchor="middle">Overlapping chunks</text><text x="164" y="468" text-anchor="middle" class="small">length Lchunk, 50% overlap</text>
+<rect x="286" y="417" width="221" height="68" rx="9" class="blue"/>
+<text x="396" y="444" text-anchor="middle">N DPRNN dual-path blocks</text><text x="396" y="468" text-anchor="middle" class="small">intra-/inter-chunk RNN</text>
+<rect x="537" y="417" width="145" height="68" rx="9" class="purple"/>
+<text x="609" y="444" text-anchor="middle">Cross-attention</text><text x="609" y="468" text-anchor="middle" class="small">periodically injected</text>
+<path d="M256 451 H286 M507 451 H537" class="arrow"/>
+<path d="M881 173 V382 H609 V417" class="dash"/>
+<rect x="273" y="512" width="218" height="76" rx="9" class="green"/>
+<text x="382" y="540" text-anchor="middle">Soft mask + decoder</text><text x="382" y="566" text-anchor="middle" class="small">target magnitude Â₁</text>
+<path d="M396 485 V512" class="arrow"/>
+<rect x="523" y="512" width="159" height="76" rx="9" class="purple"/>
+<text x="602" y="540" text-anchor="middle">Last K₍EIE₎ blocks</text><text x="602" y="566" text-anchor="middle" class="small">project TF maps</text>
+<path d="M609 485 V512" class="arrow"/>
+<text x="73" y="558" class="small">Features → mask</text>
+<rect x="523" y="649" width="159" height="91" rx="10" class="purple"/>
+<text x="602" y="678" text-anchor="middle">Stack EIEs</text><text x="602" y="704" text-anchor="middle" class="small">H⁽ᵉⁱᵉ⁾ ∈ ℝᴷ×ᶠ×ᵀᵢₙ</text><text x="602" y="728" text-anchor="middle" class="small">avg. across channels</text>
+<path d="M602 588 V649" class="arrow"/>
+<rect x="273" y="649" width="218" height="91" rx="10" class="green"/>
+<text x="382" y="684" text-anchor="middle">Target magnitude</text><text x="382" y="712" text-anchor="middle">Â₁ ∈ ℝᶠ×ᵀ</text>
+<path d="M382 588 V649" class="arrow"/>
+<text x="53" y="790" class="small">Extraction-informed TF maps highlight regions relevant to the prompted target.</text>
+
+<!-- enhancer and final -->
+<rect x="759" y="216" width="813" height="639" rx="16" fill="#fbfcfd" stroke="#8ba2b2" stroke-width="2"/>
+<text x="779" y="247" class="head">Selective DoA estimator</text>
+<rect x="783" y="272" width="760" height="224" rx="12" fill="#fff" stroke="#c3d0d8" stroke-width="1.5"/>
+<text x="803" y="300" class="head">IPD Enhancer</text>
+<rect x="800" y="318" width="328" height="76" rx="9" class="blue"/>
+<text x="964" y="344" text-anchor="middle">Acoustic branch • ac head</text>
+<text x="964" y="371" text-anchor="middle" class="small">[Â₁, cos(IPD), sin(IPD), ILD] → DWS Conv2D</text>
+<rect x="1179" y="318" width="335" height="76" rx="9" class="purple"/>
+<text x="1346" y="344" text-anchor="middle">Semantic branch • semantic head</text>
+<text x="1346" y="371" text-anchor="middle" class="small">EIEs → pooled FiLM + spatial gate</text>
+<rect x="1005" y="420" width="310" height="57" rx="9" class="gold"/>
+<text x="1160" y="455" text-anchor="middle">FiLM fusion + gated modulation</text>
+<path d="M964 394 V420 H1005 M1346 394 V420 H1315" class="arrow"/>
+<rect x="1340" y="420" width="174" height="57" rx="9" class="green"/>
+<text x="1427" y="444" text-anchor="middle">Fuse head</text><text x="1427" y="466" text-anchor="middle" class="small">cos/sin residuals</text>
+<path d="M1315 448 H1340" class="arrow"/>
+<text x="803" y="475" class="small">Enhanced IPD: atan2 of residual-refined cosine and sine</text>
+<path d="M602 740 V786 H1179 V394" class="dash"/>
+<text x="786" y="523" class="small" fill="#7859a6">EIE conditioning</text>
+
+<!-- inputs to temporal -->
+<rect x="800" y="545" width="215" height="62" rx="9" class="green"/>
+<text x="907" y="571" text-anchor="middle">Target magnitude Â₁</text><text x="907" y="593" text-anchor="middle" class="small">direct route</text>
+<rect x="1044" y="545" width="215" height="62" rx="9" class="blue"/>
+<text x="1151" y="571" text-anchor="middle">Enhanced IPD</text><text x="1151" y="593" text-anchor="middle" class="small">phase cues</text>
+<rect x="1288" y="545" width="215" height="62" rx="9" class="blue"/>
+<text x="1395" y="571" text-anchor="middle">ILD</text><text x="1395" y="593" text-anchor="middle" class="small">level difference</text>
+<path d="M1160 477 V526 H1151 V545" class="arrow"/>
+<path d="M491 694 H761 V576 H800" class="bArrow"/>
+<path d="M907 607 V637 H1151 M1151 607 V637 M1395 607 V637 M1151 637 V655" class="arrow"/>
+<text x="1149" y="632" text-anchor="middle" class="small">concatenate per frame</text>
+
+<rect x="981" y="655" width="340" height="67" rx="10" class="gold"/>
+<text x="1151" y="682" text-anchor="middle">PRTM • progressive refinement</text>
+<text x="1151" y="706" text-anchor="middle" class="small">FRBs: depthwise 1D conv + SE + residual</text>
+<rect x="981" y="742" width="340" height="57" rx="10" class="blue"/>
+<text x="1151" y="766" text-anchor="middle">Dilated TCN + bidirectional GRU</text><text x="1151" y="790" text-anchor="middle" class="small">temporal modeling</text>
+<path d="M1151 722 V742" class="arrow"/>
+<rect x="1360" y="655" width="180" height="67" rx="10" class="purple"/>
+<text x="1450" y="682" text-anchor="middle">Temporal alignment</text><text x="1450" y="706" text-anchor="middle" class="small">T₍out₎ frames</text>
+<path d="M1321 770 H1340 V688 H1360" class="arrow"/>
+<rect x="1360" y="742" width="180" height="57" rx="10" class="green"/>
+<text x="1450" y="767" text-anchor="middle">Angle Refiner</text><text x="1450" y="790" text-anchor="middle" class="small">two frame-wise heads</text>
+<path d="M1450 722 V742" class="arrow"/>
+
+<!-- outputs -->
+<path d="M1450 799 V817 H1296" class="arrow"/>
+<rect x="979" y="811" width="284" height="34" rx="8" class="blue"/>
+<text x="1121" y="835" text-anchor="middle" class="small">DoA logits P₍DoA₎(t,θ)</text>
+<rect x="1290" y="811" width="250" height="34" rx="8" class="gold"/>
+<text x="1415" y="835" text-anchor="middle" class="small">Cardinality logits P₍card₎(t,n)</text>
+<text x="779" y="831" class="small">Frame-wise coupled: estimate n̂ₜ, then retain top n̂ₜ DoA peaks.</text>
+
+<!-- illustrative selectivity -->
+<rect x="28" y="855" width="1" height="1" fill="#fff"/>
+</svg>

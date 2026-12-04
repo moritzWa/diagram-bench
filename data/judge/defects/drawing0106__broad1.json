@@ -1,0 +1,996 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "OrderFusion+: probabilistic buy–sell price trajectory forecasting",
+        "bbox": [
+          260,
+          21,
+          740,
+          54
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "Side-specific orderbooks",
+        "bbox": [
+          29,
+          107,
+          172,
+          129
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "X⁽ˢ⁾ ∈ ℝ^(T×P×fₒ)",
+        "bbox": [
+          30,
+          148,
+          85,
+          168
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "s ∈ {buy, sell}",
+        "bbox": [
+          30,
+          183,
+          90,
+          205
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "Features: price, traded volume, time position, product position",
+        "bbox": [
+          30,
+          219,
+          169,
+          270
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "T historical timesteps",
+        "bbox": [
+          30,
+          289,
+          124,
+          309
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "P target + neighboring products",
+        "bbox": [
+          30,
+          318,
+          170,
+          340
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "Fₒ feature dimension",
+        "bbox": [
+          30,
+          352,
+          123,
+          373
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "Calendar features",
+        "bbox": [
+          49,
+          438,
+          151,
+          461
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "Xᶜ ∈ ℝ^(f꜀)",
+        "bbox": [
+          30,
+          475,
+          66,
+          496
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "ψ(x,r) = [sin(2πx/r), cos(2πx/r)]",
+        "bbox": [
+          30,
+          511,
+          167,
+          535
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "q: 0–95; d: 0–6; m: 0–11; holiday h",
+        "bbox": [
+          30,
+          543,
+          183,
+          565
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "(a) Feature embedding",
+        "bbox": [
+          205,
+          120,
+          333,
+          146
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "2D convolution, 1×1",
+        "bbox": [
+          224,
+          159,
+          314,
+          180
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "Fₒ → H; T,P unchanged",
+        "bbox": [
+          216,
+          188,
+          322,
+          212
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "(b) Calendar embedding",
+        "bbox": [
+          200,
+          455,
+          337,
+          482
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "Dense layer → H",
+        "bbox": [
+          230,
+          493,
+          307,
+          515
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "(d) Buy–sell cross-attention",
+        "bbox": [
+          387,
+          96,
+          545,
+          122
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "Two side-specific passes, shared weights",
+        "bbox": [
+          374,
+          136,
+          558,
+          159
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "Buy query / Sell key, value",
+        "bbox": [
+          379,
+          194,
+          445,
+          247
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "Sell query / Buy key, value",
+        "bbox": [
+          486,
+          194,
+          553,
+          247
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "Interactions: timestep × feature × product",
+        "bbox": [
+          374,
+          277,
+          557,
+          300
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "Mask invalid key–value scores to −∞ before softmax; masked query outputs set to zero",
+        "bbox": [
+          348,
+          312,
+          583,
+          365
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "First pass uses observed-position mask B⁽ˢ⁾",
+        "bbox": [
+          369,
+          375,
+          562,
+          399
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "(e) Dynamic mask sampling",
+        "bbox": [
+          616,
+          96,
+          774,
+          123
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "Candidate window W = {15, 30, 60, 120, 180} minutes",
+        "bbox": [
+          613,
+          137,
+          771,
+          188
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "Neighbor count N = {0, 1, 2, 4, 8, 12}",
+        "bbox": [
+          613,
+          201,
+          777,
+          225
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "Mask bank D: K = |W||N| = 30",
+        "bbox": [
+          613,
+          235,
+          746,
+          259
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "Side-specific probabilities π⁽ˢ⁾",
+        "bbox": [
+          613,
+          269,
+          744,
+          294
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "Training: draw D⁽ˢ⁾; prediction: choose highest-probability candidate",
+        "bbox": [
+          613,
+          304,
+          777,
+          357
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "D ∈ {0,1}^(T×P); broadcast over H",
+        "bbox": [
+          613,
+          368,
+          748,
+          391
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "sampled mask D⁽ˢ⁾",
+        "bbox": [
+          539,
+          420,
+          622,
+          445
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "(d′) Recompute cross-attention",
+        "bbox": [
+          379,
+          477,
+          553,
+          503
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "Observed mask B⁽ˢ⁾ combined with sampled D⁽ˢ⁾",
+        "bbox": [
+          360,
+          515,
+          571,
+          539
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "(f) Aggregate fused features",
+        "bbox": [
+          616,
+          493,
+          775,
+          521
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "Z = Σₜ,ₚ Mₜₚ Aₜₚ / max(1, Σₜ,ₚ Mₜₚ)",
+        "bbox": [
+          622,
+          535,
+          768,
+          561
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "discarded positions do not affect scale",
+        "bbox": [
+          610,
+          571,
+          781,
+          594
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "Combine sides + calendar",
+        "bbox": [
+          822,
+          493,
+          971,
+          519
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "concatenate aggregated buy, sell and calendar embeddings",
+        "bbox": [
+          829,
+          535,
+          962,
+          594
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "(g) Probabilistic forecasts",
+        "bbox": [
+          823,
+          660,
+          970,
+          688
+        ]
+      },
+      {
+        "id": "L41",
+        "text": "Two dense layers, side-specific",
+        "bbox": [
+          826,
+          697,
+          967,
+          722
+        ]
+      },
+      {
+        "id": "L42",
+        "text": "Ŷ⁽ˢ⁾ ∈ ℝ^(L×Q); Q = {0.1, 0.5, 0.9}",
+        "bbox": [
+          829,
+          729,
+          963,
+          756
+        ]
+      },
+      {
+        "id": "L43",
+        "text": "Buy and sell price trajectories",
+        "bbox": [
+          830,
+          800,
+          962,
+          825
+        ]
+      },
+      {
+        "id": "L44",
+        "text": "side… / laye… [visible fragments]",
+        "bbox": [
+          796,
+          678,
+          813,
+          731
+        ]
+      },
+      {
+        "id": "L45",
+        "text": "Dynamic mask examples (rows: time, newest at top; columns: products, target first)",
+        "bbox": [
+          166,
+          627,
+          640,
+          655
+        ]
+      },
+      {
+        "id": "L46",
+        "text": "15 min, 0 neighbors",
+        "bbox": [
+          15,
+          673,
+          104,
+          696
+        ]
+      },
+      {
+        "id": "L47",
+        "text": "1 0 0 ⋯ 0\n0 0 0 ⋯ 0\n⋮ ⋮ ⋮ ⋱ ⋮",
+        "bbox": [
+          37,
+          709,
+          82,
+          788
+        ]
+      },
+      {
+        "id": "L48",
+        "text": "15 min, 12 neighbors",
+        "bbox": [
+          131,
+          673,
+          226,
+          696
+        ]
+      },
+      {
+        "id": "L49",
+        "text": "1 1 1 ⋯ 1\n0 0 0 ⋯ 0\n⋮ ⋮ ⋮ ⋱ ⋮",
+        "bbox": [
+          156,
+          709,
+          201,
+          788
+        ]
+      },
+      {
+        "id": "L50",
+        "text": "180 min, 1 neighbor",
+        "bbox": [
+          252,
+          673,
+          342,
+          696
+        ]
+      },
+      {
+        "id": "L51",
+        "text": "1 1 0 ⋯ 0\n1 1 0 ⋯ 0\n⋮ ⋮ ⋮ ⋱ ⋮",
+        "bbox": [
+          275,
+          709,
+          320,
+          788
+        ]
+      },
+      {
+        "id": "L52",
+        "text": "180 min, 12 neighbors",
+        "bbox": [
+          366,
+          673,
+          466,
+          696
+        ]
+      },
+      {
+        "id": "L53",
+        "text": "1 1 1 ⋯ 1\n1 1 1 ⋯ 1\n⋮ ⋮ ⋮ ⋱ ⋮",
+        "bbox": [
+          393,
+          709,
+          438,
+          788
+        ]
+      },
+      {
+        "id": "L54",
+        "text": "Invalid: skips newest time",
+        "bbox": [
+          477,
+          673,
+          592,
+          696
+        ]
+      },
+      {
+        "id": "L55",
+        "text": "0 0 0 ⋯ 0\n1 1 1 ⋯ 1\n0 0 0 ⋯ 0",
+        "bbox": [
+          512,
+          709,
+          557,
+          788
+        ]
+      },
+      {
+        "id": "L56",
+        "text": "Invalid: excludes target",
+        "bbox": [
+          602,
+          673,
+          705,
+          696
+        ]
+      },
+      {
+        "id": "L57",
+        "text": "0 1 0 ⋯ 0\n0 1 0 ⋯ 0\n⋮ ⋮ ⋮ ⋱ ⋮",
+        "bbox": [
+          630,
+          709,
+          675,
+          788
+        ]
+      },
+      {
+        "id": "L58",
+        "text": "Valid priors retain the newest interval and target product; older times and farther products enter only with information.",
+        "bbox": [
+          144,
+          823,
+          662,
+          847
+        ]
+      },
+      {
+        "id": "L59",
+        "text": "Masks (a)–(d): recent-only through full history/product span. Invalid examples (e)–(f) violate that structure.",
+        "bbox": [
+          169,
+          860,
+          637,
+          885
+        ]
+      },
+      {
+        "id": "L60",
+        "text": "Order: embed features → fuse buy/sell → aggregate → sample masks → recompute attention → aggregate updated features → forecast",
+        "bbox": [
+          100,
+          904,
+          707,
+          929
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "Side-specific orderbooks",
+        "target": "(a) Feature embedding",
+        "bbox": [
+          182,
+          213,
+          205,
+          235
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "(a) Feature embedding",
+        "target": "(d) Buy–sell cross-attention",
+        "bbox": [
+          333,
+          152,
+          356,
+          175
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "Calendar features",
+        "target": "(b) Calendar embedding",
+        "bbox": [
+          182,
+          481,
+          205,
+          504
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "(b) Calendar embedding",
+        "target": "Combine sides + calendar (lower left input)",
+        "bbox": [
+          333,
+          484,
+          814,
+          574
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "(d) Buy–sell cross-attention",
+        "target": "(e) Dynamic mask sampling",
+        "bbox": [
+          577,
+          232,
+          603,
+          255
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "(e) Dynamic mask sampling (bottom dashed route)",
+        "target": "(d′) Recompute cross-attention, at the shared-looking downward head",
+        "bbox": [
+          460,
+          406,
+          696,
+          458
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "(d) Buy–sell cross-attention (solid vertical stroke)",
+        "target": "Uncertain: passes the downward head at (d′), disappears at examples panel; possible continuation to head beside L44",
+        "bbox": [
+          460,
+          405,
+          795,
+          695
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "(e) Dynamic mask sampling (right dashed route)",
+        "target": "Uncertain: descends into the area occupied by the combine and forecast boxes",
+        "bbox": [
+          788,
+          382,
+          874,
+          640
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "(d′) Recompute cross-attention",
+        "target": "(f) Aggregate fused features",
+        "bbox": [
+          577,
+          501,
+          603,
+          525
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "(f) Aggregate fused features",
+        "target": "Combine sides + calendar (upper left input)",
+        "bbox": [
+          788,
+          530,
+          814,
+          552
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "Combine sides + calendar",
+        "target": "(g) Probabilistic forecasts",
+        "bbox": [
+          890,
+          607,
+          902,
+          642
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": true,
+  "inventory_note": "C7 groups the visible solid descent with a possible exposed end at the right of the examples; the intervening path cannot be traced. It is not clear that (d) has a separate terminating branch at the head used by C6. No extra branch is counted just for the exposed head. The two lines of L44 are too occluded to establish their full wording or grouping. Each query/key-value pair and each example matrix is treated as one spatial block.",
+  "defects": [
+    {
+      "id": "D1",
+      "kind": "clearance",
+      "severity": "minor",
+      "affected_ids": [
+        "L13"
+      ],
+      "bbox": [
+        203,
+        118,
+        334,
+        146
+      ],
+      "location": "Feature embedding title",
+      "evidence": "The opening parenthesis and the final g nearly reach the opposite blue side strokes; there is only a sliver of space at either end.",
+      "uncertain": false
+    },
+    {
+      "id": "D2",
+      "kind": "connector endpoint",
+      "severity": "minor",
+      "affected_ids": [
+        "C1"
+      ],
+      "bbox": [
+        198,
+        215,
+        210,
+        230
+      ],
+      "location": "Lower left corner of feature embedding",
+      "evidence": "The orderbook arrow points at the very bottom of the rounded corner. Its tip appears to stop just outside the receding curve rather than meet the straight side.",
+      "uncertain": true
+    },
+    {
+      "id": "D3",
+      "kind": "text/border intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "L12"
+      ],
+      "bbox": [
+        173,
+        541,
+        184,
+        567
+      ],
+      "location": "End of last calendar-features line",
+      "evidence": "The terminal h of “holiday h” runs up against the right outline where it starts curving inward. There is no clear right margin.",
+      "uncertain": false
+    },
+    {
+      "id": "D4",
+      "kind": "text spill",
+      "severity": "minor",
+      "affected_ids": [
+        "L16"
+      ],
+      "bbox": [
+        200,
+        453,
+        337,
+        483
+      ],
+      "location": "Calendar embedding title",
+      "evidence": "The blue left and right edges fall inside the width of the bold title, crossing its ends rather than enclosing it.",
+      "uncertain": false
+    },
+    {
+      "id": "D5",
+      "kind": "text spill",
+      "severity": "minor",
+      "affected_ids": [
+        "L23"
+      ],
+      "bbox": [
+        348,
+        311,
+        583,
+        335
+      ],
+      "location": "First line of mask instruction in (d)",
+      "evidence": "“Mask” starts left of the blue panel edge and “softmax;” extends through the opposite edge. Both border strokes meet the text.",
+      "uncertain": false
+    },
+    {
+      "id": "D6",
+      "kind": "text/connector intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "C4",
+        "L33"
+      ],
+      "bbox": [
+        378,
+        476,
+        553,
+        504
+      ],
+      "location": "Recompute title",
+      "evidence": "The horizontal calendar output runs lengthwise through the bold letters of “Recompute cross-attention.” The title can still be made out.",
+      "uncertain": false
+    },
+    {
+      "id": "D7",
+      "kind": "text/connector intersection",
+      "severity": "minor",
+      "affected_ids": [
+        "C7",
+        "L33",
+        "L34"
+      ],
+      "bbox": [
+        459,
+        473,
+        473,
+        540
+      ],
+      "location": "Vertical descent through the middle of the recompute box",
+      "evidence": "A second, vertical stroke continues below the downward head, cutting across the title and the “combined with” portion of the explanatory line below it.",
+      "uncertain": false
+    },
+    {
+      "id": "D8",
+      "kind": "connector/head interference",
+      "severity": "major",
+      "affected_ids": [
+        "C6",
+        "C7"
+      ],
+      "bbox": [
+        459,
+        431,
+        482,
+        464
+      ],
+      "location": "Sampled-mask arrival at the top of (d′)",
+      "evidence": "The dashed horizontal leg arrives level with the side of the downward triangle. There is no distinguishable final approach from the dashed leg to its base; the solid vertical line instead enters the base and continues past the tip. It is ambiguous which path the head terminates.",
+      "uncertain": false
+    },
+    {
+      "id": "D9",
+      "kind": "connector occlusion",
+      "severity": "major",
+      "affected_ids": [
+        "C7",
+        "L44"
+      ],
+      "bbox": [
+        463,
+        595,
+        796,
+        696
+      ],
+      "location": "Top and right edges of the examples panel",
+      "evidence": "The solid descent vanishes flush with the top of the examples box. At the right edge a small right-pointing tip protrudes next to “side…” with no exposed incoming shaft. There is no way to follow a turn between these two marks or establish the source of that tip.",
+      "uncertain": false
+    },
+    {
+      "id": "D10",
+      "kind": "connector occlusion/unclear endpoint",
+      "severity": "major",
+      "affected_ids": [
+        "C8"
+      ],
+      "bbox": [
+        865,
+        463,
+        879,
+        645
+      ],
+      "location": "Orange dashed descent behind the right-hand boxes",
+      "evidence": "The orange line from sampling disappears at the top of “Combine sides + calendar,” reappears in the narrow gap below it, and disappears again at the forecast box. There is no distinguishable target head; the short dashes in the gap are offset from the solid combine-to-forecast arrow.",
+      "uncertain": false
+    },
+    {
+      "id": "D11",
+      "kind": "connector junction",
+      "severity": "minor",
+      "affected_ids": [
+        "C4",
+        "C10"
+      ],
+      "bbox": [
+        799,
+        528,
+        813,
+        553
+      ],
+      "location": "Upper of the two inputs at the left of the combine box",
+      "evidence": "The downward calendar leg runs through the filled head of the horizontal aggregate input on its way to the lower input. The two paths look joined inside the upper head, although their incoming shafts can be traced.",
+      "uncertain": false
+    },
+    {
+      "id": "D12",
+      "kind": "arrow construction",
+      "severity": "minor",
+      "affected_ids": [
+        "C4"
+      ],
+      "bbox": [
+        799,
+        551,
+        814,
+        574
+      ],
+      "location": "Lower of the two inputs at the left of the combine box",
+      "evidence": "The vertical leg drops onto the sloped top of the lower right-pointing head. Its right-angle turn lies within the triangle, with no visible rightward shaft approaching the base.",
+      "uncertain": false
+    },
+    {
+      "id": "D13",
+      "kind": "box clearance",
+      "severity": "minor",
+      "affected_ids": [
+        "L35",
+        "L45"
+      ],
+      "bbox": [
+        607,
+        603,
+        783,
+        615
+      ],
+      "location": "Aggregate box above dynamic mask examples",
+      "evidence": "The green bottom edge of (f) sits directly on the long top edge of the separate examples panel; the outlines merge along the flat section.",
+      "uncertain": false
+    },
+    {
+      "id": "D14",
+      "kind": "text occlusion",
+      "severity": "major",
+      "affected_ids": [
+        "L44"
+      ],
+      "bbox": [
+        795,
+        675,
+        818,
+        734
+      ],
+      "location": "Narrow strip immediately left of (g)",
+      "evidence": "Only “side…” and “laye…” are exposed. Both lines run into the left side of the opaque forecast box and the annotation cannot be read as a whole.",
+      "uncertain": false
+    },
+    {
+      "id": "D15",
+      "kind": "text spill",
+      "severity": "minor",
+      "affected_ids": [
+        "L46"
+      ],
+      "bbox": [
+        15,
+        670,
+        27,
+        698
+      ],
+      "location": "First example caption at the left panel edge",
+      "evidence": "The vertical examples border passes through the beginning of “15 min, 0 neighbors”; the first digit starts outside the box.",
+      "uncertain": false
+    }
+  ],
+  "clarity_observations": []
+}

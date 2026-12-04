@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#425466"/></marker>
+  <marker id="tealArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 Z" fill="#147d83"/></marker>
+  <style>
+    text {font-family:sans-serif;fill:#203247}
+    .title {font-size:38px;font-weight:700}
+    .heading {font-size:29px;font-weight:700}
+    .label {font-size:23px;font-weight:600}
+    .body {font-size:22px}
+    .small {font-size:19px}
+    .math {font-family:serif;font-size:27px}
+    .line {fill:none;stroke:#425466;stroke-width:2.5;marker-end:url(#arrow)}
+    .tealLine {fill:none;stroke:#147d83;stroke-width:3;marker-end:url(#tealArrow)}
+    .box {fill:white;stroke:#b3c2ce;stroke-width:2}
+  </style>
+</defs>
+<rect width="1600" height="2040" fill="white"/>
+<text x="65" y="68" class="title">Sparsity-biased classifier-free guidance</text>
+<text x="65" y="108" class="body" fill="#536679">A drop-in, training-free sampling modification for scRNA-seq generation</text>
+
+<!-- Training -->
+<rect x="50" y="145" width="1500" height="475" rx="20" fill="#f5f8fb" stroke="#c7d2de" stroke-width="2"/>
+<text x="80" y="192" class="heading">A   Training · standard scDiffusion with CFG</text>
+<text x="80" y="224" class="small">Unchanged architecture • SCimilarity pretrained VAE • one-dimensional latent space</text>
+
+<rect x="1040" y="249" width="470" height="82" rx="12" fill="#eef1fb" stroke="#a8b2d2" stroke-width="2"/>
+<text x="1275" y="280" text-anchor="middle" class="label">Random conditioning per noised latent</text>
+<text x="1275" y="311" text-anchor="middle" class="body">Class label: P   |   No label: 1 − P</text>
+<path d="M1275 331 V375" class="line"/>
+
+<rect x="80" y="375" width="195" height="112" rx="12" class="box"/>
+<text x="177" y="421" text-anchor="middle" class="label">scRNA-seq</text>
+<text x="177" y="452" text-anchor="middle" class="body">expression data</text>
+<path d="M275 431 H325" class="line"/>
+<rect x="325" y="375" width="210" height="112" rx="12" class="box"/>
+<text x="430" y="417" text-anchor="middle" class="label">VAE encoder</text>
+<text x="430" y="451" text-anchor="middle" class="small">Pretrained · frozen</text>
+<path d="M535 431 H585" class="line"/>
+<rect x="585" y="375" width="170" height="112" rx="12" class="box"/>
+<text x="670" y="420" text-anchor="middle" class="label">Latent</text>
+<text x="670" y="454" text-anchor="middle" class="math">z<tspan dy="6" font-size="17">0</tspan></text>
+<path d="M755 431 H855" class="line"/>
+<text x="805" y="357" text-anchor="middle" class="small">Add noise</text>
+<path d="M805 366 V421" class="line"/>
+<rect x="855" y="375" width="190" height="112" rx="12" class="box"/>
+<text x="950" y="418" text-anchor="middle" class="label">Noised latent</text>
+<text x="950" y="454" text-anchor="middle" class="math">z<tspan dy="6" font-size="17">t</tspan></text>
+<path d="M1045 431 H1120" class="line"/>
+<rect x="1120" y="375" width="330" height="112" rx="12" fill="#e9eefc" stroke="#758ac6" stroke-width="2.5"/>
+<text x="1285" y="420" text-anchor="middle" class="label">Diffusion model</text>
+<text x="1285" y="453" text-anchor="middle" class="body">Trainable</text>
+<text x="80" y="558" class="body">Only the diffusion model is trained; conditioning is randomly retained or omitted to learn both CFG branches.</text>
+
+<!-- Sampling -->
+<rect x="50" y="650" width="1500" height="1335" rx="20" fill="#f8fbfb" stroke="#b8d1d1" stroke-width="2"/>
+<text x="80" y="698" class="heading">B   Sampling · SB-CFG</text>
+<text x="80" y="733" class="body">Frozen diffusion model and decoder • no retraining • only the unconditional prediction is modified</text>
+
+<rect x="80" y="780" width="260" height="92" rx="12" class="box"/>
+<text x="210" y="817" text-anchor="middle" class="label">Noise prior</text>
+<text x="210" y="847" text-anchor="middle" class="small">Initial noisy latent</text>
+<path d="M340 826 H620" class="line"/>
+<rect x="620" y="780" width="360" height="92" rx="12" fill="#eef4f7" stroke="#93acbc" stroke-width="2"/>
+<text x="800" y="817" text-anchor="middle" class="label">Current noisy latent z<tspan dy="6" font-size="16">t</tspan></text>
+<text x="800" y="850" text-anchor="middle" class="small">Same input to both passes</text>
+
+<path d="M800 872 V910 H410 V958" class="line"/>
+<path d="M800 910 H1190 V958" class="line"/>
+<circle cx="800" cy="910" r="5" fill="#425466"/>
+<text x="410" y="939" text-anchor="middle" class="small">With class label</text>
+<text x="1190" y="939" text-anchor="middle" class="small">Without class label</text>
+
+<rect x="210" y="958" width="400" height="95" rx="12" fill="#e9eefc" stroke="#758ac6" stroke-width="2"/>
+<text x="410" y="997" text-anchor="middle" class="label">Diffusion model · frozen</text>
+<text x="410" y="1030" text-anchor="middle" class="small">Conditional pass</text>
+<rect x="990" y="958" width="400" height="95" rx="12" fill="#e9eefc" stroke="#758ac6" stroke-width="2"/>
+<text x="1190" y="997" text-anchor="middle" class="label">Diffusion model · frozen</text>
+<text x="1190" y="1030" text-anchor="middle" class="small">Unconditional pass</text>
+<text x="800" y="1001" text-anchor="middle" class="small">Shared</text>
+<text x="800" y="1027" text-anchor="middle" class="small">weights</text>
+<path d="M620 1007 H730 M870 1007 H980" fill="none" stroke="#758ac6" stroke-width="2" stroke-dasharray="6 5"/>
+
+<path d="M410 1053 V1110" class="line"/>
+<rect x="245" y="1110" width="330" height="88" rx="12" fill="#eef5fc" stroke="#91b0ce" stroke-width="2"/>
+<text x="410" y="1147" text-anchor="middle" class="math">ε<tspan dy="6" font-size="18">cond</tspan></text>
+<text x="410" y="1180" text-anchor="middle" class="small">Used unchanged</text>
+<path d="M1190 1053 V1103" class="line"/>
+<text x="1190" y="1091" text-anchor="middle" class="math">ε<tspan dy="6" font-size="18">uncond</tspan></text>
+
+<!-- Sparse module -->
+<rect x="715" y="1110" width="780" height="425" rx="16" fill="#eaf6f3" stroke="#268d80" stroke-width="2.5"/>
+<text x="745" y="1150" class="label" fill="#126d63">Sparsity-biased module</text>
+<text x="745" y="1182" class="small">Degraded reference: reduce gene-specific information</text>
+
+<rect x="745" y="1204" width="720" height="85" rx="10" fill="white" stroke="#a3c9bf" stroke-width="1.5"/>
+<text x="765" y="1235" class="body">Random binary mask: m<tspan dy="5" font-size="15">i</tspan><tspan dy="-5"> ∼ Bernoulli(1 − π</tspan><tspan dy="5" font-size="15">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="765" y="1268" class="small">π<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> = empirical probability of zero expression for gene i</tspan></text>
+<path d="M1105 1289 V1314" class="tealLine"/>
+<rect x="745" y="1314" width="720" height="71" rx="10" fill="white" stroke="#a3c9bf" stroke-width="1.5"/>
+<text x="1105" y="1358" text-anchor="middle" class="math">ε<tspan dy="6" font-size="18">sparse</tspan><tspan dy="-6"> = m ⊙ ε</tspan><tspan dy="6" font-size="18">uncond</tspan></text>
+<path d="M1105 1385 V1410" class="tealLine"/>
+<rect x="745" y="1410" width="720" height="97" rx="10" fill="white" stroke="#a3c9bf" stroke-width="1.5"/>
+<text x="1105" y="1448" text-anchor="middle" class="math">ε<tspan dy="6" font-size="17">uncond_bias</tspan><tspan dy="-6"> = (1 − β) ε</tspan><tspan dy="6" font-size="17">uncond</tspan><tspan dy="-6"> + β ε</tspan><tspan dy="6" font-size="17">sparse</tspan></text>
+<text x="1105" y="1485" text-anchor="middle" class="small">Blend original and sparse predictions • β ∈ [0, 1]</text>
+<!-- original reference bypass to blend -->
+<path d="M1190 1103 H1520 V1458 H1465" class="line"/>
+<text x="745" y="1568" class="small" fill="#126d63">⊙ elementwise product • mask preserves coarse sparsity statistics</text>
+
+<!-- guidance -->
+<path d="M410 1198 V1610" class="line"/>
+<path d="M1105 1535 V1610" class="tealLine"/>
+<rect x="245" y="1610" width="1220" height="112" rx="14" fill="#e1f0ee" stroke="#268d80" stroke-width="2.5"/>
+<text x="855" y="1645" text-anchor="middle" class="label">SB-CFG guided prediction</text>
+<text x="855" y="1689" text-anchor="middle" class="math">ε<tspan dy="6" font-size="18">guided</tspan><tspan dy="-6"> = ε</tspan><tspan dy="6" font-size="18">uncond_bias</tspan><tspan dy="-6"> + w (ε</tspan><tspan dy="6" font-size="18">cond</tspan><tspan dy="-6"> − ε</tspan><tspan dy="6" font-size="18">uncond_bias</tspan><tspan dy="-6">)</tspan></text>
+
+<path d="M855 1722 V1762" class="line"/>
+<rect x="630" y="1762" width="450" height="74" rx="12" class="box"/>
+<text x="855" y="1793" text-anchor="middle" class="label">Denoising step</text>
+<text x="855" y="1819" text-anchor="middle" class="small">w: guidance weight</text>
+<!-- iterative return on left -->
+<path d="M630 1799 H125 V910 H410 V958" class="line"/>
+<text x="154" y="1398" class="small" transform="rotate(-90 154 1398)">Repeat with updated latent until final step</text>
+<path d="M855 1836 V1875" class="line"/>
+<rect x="630" y="1875" width="200" height="74" rx="12" class="box"/>
+<text x="730" y="1920" text-anchor="middle" class="label">Final latent</text>
+<path d="M830 1912 H905" class="line"/>
+<rect x="905" y="1875" width="250" height="74" rx="12" class="box"/>
+<text x="1030" y="1905" text-anchor="middle" class="label">VAE decoder</text>
+<text x="1030" y="1934" text-anchor="middle" class="small">Frozen</text>
+<path d="M1155 1912 H1205" class="line"/>
+<rect x="1205" y="1875" width="290" height="74" rx="12" fill="#eef5fc" stroke="#91b0ce" stroke-width="2"/>
+<text x="1350" y="1906" text-anchor="middle" class="label">Synthetic scRNA-seq</text>
+<text x="1350" y="1934" text-anchor="middle" class="small">Gene expression</text>
+
+<text x="80" y="2020" class="body">β = 0 / module removed: standard CFG.   β = 1: fully sparse reference.   No sampling-time parameter updates.</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="672" viewBox="0 0 1600 672">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{font-weight:bold}.t{font-size:22px;font-weight:bold}</style>
+<rect width="1600" height="672" fill="#fff"/>
+<rect x="10" y="10" width="770" height="650" rx="10" fill="#f4f8fd" stroke="#4a78b0" stroke-width="2"/>
+<rect x="800" y="10" width="790" height="650" rx="10" fill="#fdf8f0" stroke="#d08a30" stroke-width="2"/>
+<text x="30" y="42" class="t">Step 1: Block-aware rank promotion</text>
+<text x="820" y="42" class="t">Step 2: Block-wise training with sample selection</text>
+
+<rect x="30" y="80" width="130" height="90" fill="#ddd" stroke="#555"/>
+<text x="95" y="120" text-anchor="middle">Gaussian</text><text x="95" y="142" text-anchor="middle">noise image</text>
+<text x="95" y="68" text-anchor="middle" class="b" fill="#c0392b">updated</text>
+<line x1="160" y1="125" x2="215" y2="125" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="215" y="80" width="300" height="300" fill="#e8e8e8" stroke="#555" stroke-width="2"/>
+<text x="365" y="108" text-anchor="middle" class="b">Pretrained ViT (frozen)</text>
+<rect x="235" y="125" width="260" height="38" fill="#cfe0f3" stroke="#4a78b0"/><text x="365" y="150" text-anchor="middle">Block 1 → S₁</text>
+<rect x="235" y="180" width="260" height="38" fill="#cfe0f3" stroke="#4a78b0"/><text x="365" y="205" text-anchor="middle">Block l → S_l</text>
+<rect x="235" y="235" width="260" height="38" fill="#cfe0f3" stroke="#4a78b0"/><text x="365" y="260" text-anchor="middle">Block L → S_L</text>
+<rect x="235" y="305" width="260" height="55" fill="#cfe0f3" stroke="#4a78b0"/><text x="365" y="330" text-anchor="middle">Head → prediction</text><text x="365" y="350" text-anchor="middle">p, label y</text>
+<text x="365" y="293" text-anchor="middle">⋮</text>
+
+<rect x="545" y="80" width="225" height="200" fill="#fff" stroke="#4a78b0" stroke-width="2"/>
+<text x="657" y="106" text-anchor="middle" class="b">Self-contrastive ℒ_rp</text>
+<text x="657" y="134" text-anchor="middle">positive: patch feature</text>
+<text x="657" y="156" text-anchor="middle">and its own augmented</text>
+<text x="657" y="178" text-anchor="middle">version; negatives: other</text>
+<text x="657" y="200" text-anchor="middle">patches' augmented features</text>
+<text x="657" y="236" text-anchor="middle">per block weight 1/w(l)</text>
+<text x="657" y="262" text-anchor="middle">ℒ_rp = Σ_l (1/w(l)) ℒ_l</text>
+<line x1="495" y1="200" x2="545" y2="200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="545" y="305" width="225" height="55" fill="#fff" stroke="#4a78b0" stroke-width="2"/>
+<text x="657" y="338" text-anchor="middle">Cross-entropy ℒ_CE(p, y)</text>
+<line x1="495" y1="332" x2="545" y2="332" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="300" y="410" width="400" height="50" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="500" y="442" text-anchor="middle">Loss = ℒ_CE + ℒ_rp</text>
+<line x1="657" y1="280" x2="657" y2="395" stroke="#333" stroke-width="2"/>
+<line x1="657" y1="360" x2="657" y2="395" stroke="#333" stroke-width="2"/>
+<line x1="657" y1="395" x2="600" y2="395" stroke="#333" stroke-width="2"/><line x1="600" y1="395" x2="600" y2="410" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M300 435 H95 V175" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 4" marker-end="url(#r)"/>
+<text x="110" y="500" fill="#c0392b" class="b" style="fill:#c0392b">Gradient flows back through frozen ViT</text>
+<text x="110" y="524" style="fill:#c0392b">to update only the noise image</text>
+<text x="30" y="600" class="b">Output: generated samples</text>
+<text x="30" y="626" >with rank-promoted similarity matrices</text>
+<line x1="780" y1="400" x2="820" y2="400" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="820" y="75" width="750" height="215" fill="#fff" stroke="#d08a30" stroke-width="2"/>
+<text x="840" y="102" class="b">Sample selection</text>
+<text x="840" y="132">Rank: r = (1/L) Σ_l rank(S_l)  (higher is better)</text>
+<text x="840" y="162">JSD(y, p) = π·KL(y‖m) + (1−π)·KL(p‖m), π = 0.5</text>
+<text x="840" y="190">Keep high rank and low JSD (high inverse JSD)</text>
+<text x="840" y="218">Others dropped</text>
+<text x="840" y="248">Selected samples form training set 𝒟</text>
+<text x="840" y="274">(Eq. 14 rank, Eq. 15 JSD)</text>
+<line x1="1195" y1="290" x2="1195" y2="330" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1215" y="316">𝒟 (N_sel samples)</text>
+
+<rect x="840" y="340" width="150" height="55" fill="#fff" stroke="#555"/><text x="915" y="373" text-anchor="middle">Input X^l</text>
+<rect x="1100" y="340" width="220" height="70" fill="#ffd9d0" stroke="#c0392b" stroke-width="2"/>
+<text x="1210" y="368" text-anchor="middle">Quantized block</text><text x="1210" y="392" text-anchor="middle">ℳ_q^l (trainable)</text>
+<rect x="1100" y="480" width="220" height="70" fill="#d6e6f7" stroke="#4a78b0" stroke-width="2"/>
+<text x="1210" y="508" text-anchor="middle">Original block</text><text x="1210" y="532" text-anchor="middle">ℳ_FP^l (frozen)</text>
+<path d="M990 367 H1100" stroke="#333" stroke-width="2" marker-end="url(#a)" fill="none"/>
+<path d="M915 395 V515 H1100" stroke="#333" stroke-width="2" marker-end="url(#a)" fill="none"/>
+<text x="840" y="440">Same input</text><text x="840" y="462">to both blocks</text>
+<rect x="1400" y="430" width="170" height="60" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1485" y="455" text-anchor="middle">MSE (‖·‖_F)</text><text x="1485" y="478" text-anchor="middle">of outputs</text>
+<path d="M1320 375 H1485 V430" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1320 515 H1485 V490" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1400 460 H1210 V410" stroke="#c0392b" stroke-width="3" stroke-dasharray="7 4" fill="none" marker-end="url(#r)"/>
+<text x="1230" y="452" style="fill:#c0392b">gradient</text>
+<text x="840" y="610">Quantized model mimics full-precision outputs,</text>
+<text x="840" y="634">recovering accuracy lost to quantization.</text>
+</svg>

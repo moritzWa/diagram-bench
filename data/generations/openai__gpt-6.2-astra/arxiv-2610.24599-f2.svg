@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="587" viewBox="0 0 1600 587">
+<defs>
+ <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#34485a"/></marker>
+ <style>
+ text{font-family:sans-serif;fill:#213648;font-size:18px}.head{font-size:21px;font-weight:bold}.strong{font-weight:bold}.small{font-size:16px}.math{font-family:serif;font-style:italic;font-size:22px}.line{stroke:#34485a;stroke-width:2;fill:none;marker-end:url(#arrow)}.box{fill:white;stroke:#8a9da9;stroke-width:1.5}.teal{fill:#e3f3ee;stroke:#549b88;stroke-width:1.5}.blue{fill:#e8f0fa;stroke:#7499bf;stroke-width:1.5}.gold{fill:#fff1d7;stroke:#bb964d;stroke-width:1.5}
+ </style>
+</defs>
+<rect width="1600" height="587" fill="white"/>
+<text x="24" y="39" font-size="29" style="font-size:29px;font-weight:bold">Severity-channel concatenation (SCC) in DiffIR</text>
+<rect x="20" y="60" width="624" height="506" rx="12" fill="#f5faf8" stroke="#bed5ce"/>
+<rect x="657" y="60" width="453" height="506" rx="12" fill="#f5f8fc" stroke="#c1cfdf"/>
+<rect x="1123" y="60" width="457" height="506" rx="12" fill="#fffbf3" stroke="#dfd4bd"/>
+<text x="39" y="95" class="head">(a)  Severity map and input integration</text>
+<text x="676" y="95" class="head">(b)  Latent prior estimation</text>
+<text x="1142" y="95" class="head">(c)  Image restoration</text>
+
+<!-- The RGB path forks before any severity processing. -->
+<rect x="40" y="124" width="194" height="54" rx="7" class="box"/>
+<text x="137" y="158" text-anchor="middle" class="strong">Blurred RGB image x</text>
+<path d="M234 150H1204V204" class="line"/>
+<circle cx="575" cy="150" r="4" fill="#34485a"/>
+<path d="M575 150V361" class="line"/>
+<text x="586" y="225" class="math">x</text>
+<circle cx="1204" cy="150" r="4" fill="#34485a"/>
+<path d="M1204 150H1435V222" class="line"/>
+<text x="1309" y="138" text-anchor="middle" class="small">Global residual</text>
+
+<path d="M136 178V211" class="line"/>
+<rect x="40" y="212" width="325" height="91" rx="7" class="teal"/>
+<text x="56" y="238" class="strong">Spatial term from x alone</text>
+<text x="56" y="264" class="small">Sobel gradients → smoothed magnitude g(x)</text>
+<text x="56" y="287" class="small">Invert and normalize: high in flat regions</text>
+<rect x="40" y="331" width="325" height="87" rx="7" class="teal"/>
+<text x="56" y="357" class="strong">Global scale γ(m<tspan dy="5" font-size="12">isp</tspan><tspan dy="-5">)</tspan></text>
+<text x="56" y="383" class="small">Decreases linearly with the paired-data</text>
+<text x="56" y="404" class="small">high-frequency statistic m<tspan dy="4" font-size="11">isp</tspan><tspan dy="-4">.</tspan></text>
+<path d="M365 256H432V284" class="line"/>
+<path d="M365 376H432V331" class="line"/>
+<circle cx="432" cy="307" r="22" class="teal"/>
+<text x="432" y="315" text-anchor="middle" style="font-size:27px">×</text>
+<path d="M454 307H503V398H523" class="line"/>
+<text x="469" y="296" class="math">s</text>
+<rect x="524" y="363" width="103" height="70" rx="7" class="teal"/>
+<text x="575" y="389" text-anchor="middle" class="small strong">Concat.</text>
+<text x="575" y="416" text-anchor="middle" class="math">[x ; s]</text>
+<text x="40" y="472" class="strong">Severity map s  ·  Eq. (2)</text>
+<text x="40" y="502">Full-resolution spatial field × global scale.</text>
+<text x="40" y="533" class="small">Oracle input: m<tspan dy="4" font-size="11">isp</tspan><tspan dy="-4"> requires the paired sharp target, even at inference.</tspan></text>
+
+<!-- Prior computation, ordered from bottom to top. -->
+<rect x="679" y="282" width="408" height="167" rx="9" fill="#eef3fb" stroke="#7b98b7" stroke-dasharray="5 4"/>
+<text x="694" y="309" class="strong">CPEN S2 prior encoder</text>
+<path d="M627 398H701" class="line"/>
+<rect x="702" y="361" width="147" height="73" rx="6" class="blue"/>
+<text x="775" y="390" text-anchor="middle" class="small strong">Pixel-unshuffle</text>
+<text x="775" y="415" text-anchor="middle">by 4</text>
+<path d="M849 398H882" class="line"/>
+<rect x="883" y="361" width="186" height="73" rx="6" class="blue"/>
+<text x="976" y="390" text-anchor="middle" class="small strong">Widened projection</text>
+<text x="976" y="415" text-anchor="middle">48 → 64 channels</text>
+<path d="M976 361V243" class="line"/>
+<text x="961" y="270" text-anchor="end" class="small">Compact prior</text>
+<rect x="730" y="184" width="342" height="58" rx="7" class="blue"/>
+<text x="901" y="208" text-anchor="middle" class="strong">DDPM reverse process</text>
+<text x="901" y="231" text-anchor="middle" class="small">Refinement in latent space</text>
+<path d="M1072 217H1100V278H1157" class="line"/>
+<text x="1113" y="266" class="math">ẑ</text>
+<text x="678" y="477" class="strong">Only the first projection changes</text>
+<text x="678" y="504" style="font-family:monospace;font-size:17px">W′[:,0:48] = W    W′[:,48:64] = 0</text>
+<text x="678" y="532" class="small">At initialization, f<tspan dy="4" font-size="11">θ′</tspan><tspan dy="-4">([x ; s]) = f</tspan><tspan dy="4" font-size="11">θ</tspan><tspan dy="-4">(x) for every s:</tspan></text>
+<text x="678" y="553" class="small">identical to the DAB (Proposition 1).</text>
+
+<rect x="1158" y="205" width="219" height="111" rx="8" class="gold"/>
+<text x="1267" y="237" text-anchor="middle" class="strong">DIRformer</text>
+<text x="1267" y="264" text-anchor="middle" class="small">Unchanged restorer</text>
+<text x="1267" y="293" text-anchor="middle" class="small">ẑ conditions every block</text>
+<path d="M1377 244H1412" class="line"/>
+<circle cx="1435" cy="244" r="21" class="gold"/>
+<text x="1435" y="252" text-anchor="middle" style="font-size:27px">+</text>
+<path d="M1435 265V350" class="line"/>
+<rect x="1330" y="352" width="214" height="62" rx="7" class="gold"/>
+<text x="1437" y="389" text-anchor="middle" class="strong">Restored image ŷ</text>
+<path d="M1437 414V470" class="line"/>
+<rect x="1143" y="472" width="181" height="63" rx="7" class="box"/>
+<text x="1233" y="511" text-anchor="middle">Ground truth y</text>
+<path d="M1324 504H1363" class="line"/>
+<rect x="1365" y="472" width="179" height="63" rx="7" class="gold"/>
+<text x="1454" y="498" text-anchor="middle" class="strong">L<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> loss</tspan></text>
+<text x="1454" y="523" text-anchor="middle" class="math">‖ŷ − y‖<tspan dy="4" font-size="12">1</tspan></text>
+</svg>

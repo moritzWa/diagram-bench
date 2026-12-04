@@ -1,0 +1,96 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract We developed DAMM-Net++, a 2.5D architecture for thoracic OAR and target volume segmentation that addresses three persistent challenges in radiotherapy auto-contouring: inter-slice surface incoherence, systematic failure on small low-contrast targets, and the absence of per-case reliability signals. The central component is an anatomy-change-aware bidirectional selective state-space memory that models through-plane anatomical change and selectively propagates context along the axial slice sequence. A boundary-aware decoder sharpens near-surface predictions, and an uncertainty head provides calibrated per-voxel confidence for clinical triage. We evaluated 2,146 patients across four centers, an independent external cohort of 112 patients, and a multicenter reader study involving 17 radiation oncologists on 305 cases. The model achieves a mean Dice of 0.955 and HD95 of 3.78 mm, with the largest gains on low-contrast organs-at-risk (OARs) and target volumes where through-plane context is most critical. The uncertainty head is well-calibrated and supports case-level triage. In the reader study, AI assistance reduced contouring time by 75–80% across experience levels and raised junior-reader IoU from 0.861 to 0.925, matching the unedited model. External validation showed a modest internal-to-external drop ( <5\% ) with calibrated uncertainty transferring without recalibration. The complete deployment pipeline from DICOM ingestion to TPS-compatible RTSTRUCT export has been integrated into the clinical workflow at a partner hospital, where it is used to assist with contouring. These results suggest that anatomically motivated inter-slice memory, paired with uncertainty-guided review, offers a clinically viable path for thoracic auto-contouring.
+
+## Caption of the target figure
+
+Fig. 1 : Overview of the proposed DAMM-Net++ architecture. The input is a sequence of T T consecutive axial CT slices, each passed through a weight-shared ConvNeXt encoder. The Multi-Scale Inter-Slice Transition branch computes inter-slice feature differences; the Bidirectional Selective State-Space Memory accumulates anatomy-change-informed context in both through-plane directions; and the Memory-Guided Boundary-Aware Decoder reconstructs full-resolution predictions. The network produces segmentation, boundary, signed distance map, presence, and uncertainty outputs.
+
+## S9: 3.2 Model architecture
+
+DAMM-Net++ is a 2.5D sequence-to-sequence segmentation network designed for thoracic OAR and target volume delineation. Rather than processing each axial slice independently, the network accepts a sequence of T=5 consecutive slices as a single input tensor of shape B\times T\times 3\times 512\times 512 . This multi-slice context is clinically motivated, as radiation oncologists routinely scroll through adjacent slices when contouring, using spatial continuity to resolve anatomical ambiguity and distinguish true boundaries from imaging artifacts. The network architecture comprises four principal components: shared ConvNeXt encoder, multi-scale inter-slice transition branch, bidirectional state-space memory module, and memory-guided boundary-aware decoder, illustrated in Fig. 1 . Detailed views of the transition branch, memory module, and cross-attention are provided in Fig. 2 .
+
+The forward pass through DAMM-Net++ follows a cascaded transformation as
+
+where I_{t} is the input slice, F_{t} is the bottleneck feature, \Delta E_{t} is the anatomy-change-enhanced feature, M_{t}^{\text{fused}} is the fused bidirectional memory, \hat{Y}_{t} is the decoded feature map, \hat{S}_{t} is the segmentation, \hat{B}_{t} is the boundary, \hat{D}_{t} is the signed distance, and \hat{C}_{t} is the confidence outputs.
+
+## S10: 3.2.1 ConvNeXt encoder
+
+A weight-shared ConvNeXt encoder processes each of the T slices independently, producing a four-level feature pyramid. The encoder uses a 4\times 4 stem followed by four stages with (2,2,6,2) ConvNeXt blocks per stage, where each block applies a depthwise 7\times 7 convolution, layer normalization, and an inverted bottleneck with GELU activation and stochastic depth regularization. The four stages produce feature maps at resolutions H/4 , H/8 , H/16 , and H/32 with channel dimensions 48,96,192 , and 384 , respectively. The three shallower feature maps serve as skip connections to the decoder, while the deepest bottleneck feeds the inter-slice transition and memory modules. No inter-slice mixing occurs in the encoder; through-plane reasoning is introduced exclusively through the downstream transition and memory components, consistent with the overall forward pass shown in Eq. ( 1 ) .
+
+## S11: 3.2.2 Multi-scale inter-slice transition branch
+
+The inter-slice transition branch models anatomical change between adjacent slices by computing the feature-space difference at the bottleneck level a:
+
+with \Delta F_{0}=0 for the first slice. To capture anatomical changes at multiple scales, the difference map \Delta F_{t} from Eq. ( 2 ) is processed at three scales native, half, and quarter resolution. The multi-scale features are then fused and refined through channel and spatial attention to produce the anatomy-change-enhanced feature \Delta E_{t} , illustrated in Fig. 2 a . The final transition output is added as a weighted residual to the original difference: \Delta F_{t}+\gamma_{m}\cdot\Delta E_{t} , where \gamma_{m} is a learnable scalar initialized to zero. This design allows the network to attend to both fine-scale anatomical changes, such as small vessel appearance or boundary shifts, and coarse-scale changes, such as lung volume variation or organ entry and exit across slices.
+
+## S12: 3.2.3 Bidirectional selective state-space memory
+
+The memory module accumulates anatomy-change-informed context across the slice sequence using a selective state-space model (SSM) following Mamba ( Gu and Dao, 2024 ) , which dynamically adjusts its state-space dynamics according to the input representation. In our formulation, the bottleneck representation is augmented with an inter-slice anatomical transition signal before determining the SSM parameters.
+
+Let F_{t}^{(4)} denote the bottleneck at axial position t . The inter-slice transition \Delta F_{t} from Eq. ( 2 ) is transformed into an anatomy-change-enhanced representation \Delta E_{t}=f_{\mathrm{trans}}(\Delta F_{t}) . The resulting input to the SSM is X_{t}=F_{t}^{(4)}+\Delta E_{t} , so the transition signal directly participates in the state-space dynamics.
+
+The SSM generates input-dependent parameters as
+
+where \Delta_{t} controls the discretization step, while B_{t} and C_{t} parameterize the input and output projections. The discretized transition matrix \bar{A}_{t} is obtained from \Delta_{t} and the learned continuous-time matrix A , while \bar{B}_{t} is obtained from \Delta_{t} and B_{t} . The recurrent state update is s_{t}=\bar{A}_{t}s_{t-1}+\bar{B}_{t}X_{t} followed by Y_{t}=C_{t}s_{t}+DX_{t} , where s_{t} is the compact recurrent state. Thus, \Delta_{t} , B_{t} , and C_{t} from Eq. ( 3 ) allow propagation to adapt to local anatomical variation. The information flow is
+
+where the transition signal modulates the state-space dynamics rather than being simply concatenated.
+
+The SSM processes the sequence in both through-plane directions independently ( Fig. 2 b ). The complementary forward and backward memory representations are fused via M_{t}=\text{Gate}(M_{t}^{\mathrm{fwd}},M_{t}^{\mathrm{bwd}}) , where the gate is computed spatially to vary the directional contribution by local context. This bidirectional accumulation is geometrically motivated, as structures near their superior or inferior extent benefit from context propagated from either direction.
+
+The fused memory enhances the bottleneck through multi-head cross-attention as
+
+where \operatorname{\Psi} denotes multi-head cross-attention, with queries from F_{t}^{(4)} , keys and values from M_{t} ( Fig. 2 c ). The residual is scaled by a learnable \gamma_{a} initialized to zero, so the network begins training with the original bottleneck preserved and progressively learns the optimal influence of the bidirectional memory.
+
+## S13: 3.2.4 Memory-guided boundary-aware decoder
+
+The decoder reconstructs full-resolution predictions through three successive upsampling levels. At each level l\in\{3,2,1\} , the decoder takes the upsampled features from the previous level and applies Memory-Guided Skip Attention (MGSA), which uses the fused memory M_{t} to generate channel and spatial gates that filter the encoder skip features F_{t}^{(l)} . The decoder proceeds from D_{t}^{(4)}=\tilde{F}_{t}^{(4)} (from Eq. ( 4 ) ) at H/32 to D_{t}^{(1)} at H/4 , followed by a 4\times upsampling to full resolution.
+
+A boundary-aware refinement step follows each decoder level, where a learnable edge detector computes gradient magnitudes from the decoded features. The detected edges multiplicatively amplify features near organ boundaries, using the same zero-initialized gating pattern as the cross-attention residual, sharpening predictions where contour precision matters most.
+
+Each decoder level also produces an intermediate boundary prediction for deep supervision. The three intermediate boundary maps are fused at full resolution to produce the final boundary output \hat{B}_{t}=\text{Fuse}(B_{t}^{(1)},B_{t}^{(2)},B_{t}^{(3)}) , aggregating edge evidence from multiple scales.
+
+## S14: 3.2.5 Task heads and uncertainty estimation
+
+Six task-specific heads operate on the decoded features \hat{Y}_{t} (48 channels). The segmentation and signed distance map heads share an identical architecture: a 3\times 3 convolution, group normalization, GELU activation, and a final 1\times 1 convolution. The presence head uses global average pooling and a multi-layer perceptron on the memory-enhanced bottleneck features.
+
+The uncertainty head estimates per-pixel aleatoric uncertainty as a log-variance map \log\hat{\sigma}^{2}_{t} , with the final convolution bias initialized to -2.0 , placing the initial predicted variance at \exp(-2.0)\approx 0.14 . The confidence map is derived analytically as \hat{c}_{t}=\sigma(-\log\hat{\sigma}^{2}_{t})=1/(1+\hat{\sigma}^{2}_{t}) , where \sigma is the sigmoid function. In our deployment interface, a confidence threshold of \hat{c}<0.7 was used to flag low-confidence pixels for manual review, providing a per-voxel quality indicator to guide selective human oversight.
+
+## S15: 3.2.6 Multi-task loss
+
+The training objective is a weighted combination of eight loss terms as
+
+with loss weights \bm{\lambda}=\{1.0,0.5,0.2,0.15,0.2,0.1,0.1,0.1\} , averaged across the sequence. The individual loss terms are defined in the supplementary material.
+
+The two dominant terms, \mathcal{L}_{\text{dice}} and \mathcal{L}_{\text{focal}} , apply uncertainty reduction ( Kendall and Gal, 2017 ) : the predicted log-variance modulates each pixel’s contribution, allowing the model to be uncertain at ambiguous boundaries, while a regularization term prevents the trivial all-high-variance solution. The remaining losses are: \mathcal{L}_{\text{bnd}} (binary cross-entropy on boundary maps), \mathcal{L}_{\text{deep}} (same loss at three decoder scales), \mathcal{L}_{\text{sdm}} ( \ell_{2} regression on signed distance maps), \mathcal{L}_{\text{topo}} (total variation for spatial continuity), \mathcal{L}_{\text{pres}} (binary cross-entropy for organ presence), and \mathcal{L}_{\text{unc}} (quadratic penalty when mean log-variance exceeds a threshold).
+
+## S25: 5.1.2 Uncertainty quantification and case-level quality assurance
+
+We analyzed DAMM-Net++’s uncertainty along two axes. First, calibration and ranking usefulness. Pooling 305 patients \times 9 structures (2,745 predictions), DAMM-Net++ met the calibration criterion \Pr(\text{IoU}\geq\tau\mid\hat{c}=\tau)\approx\tau , with a weighted mean absolute calibration error of 0.0095 and a right-skewed confidence distribution (69.5% at \hat{c}\geq 0.90 ), confirming calibration was not achieved by retreating into low-confidence predictions, as shown in Supplementary Fig. 1 a . A per-structure sparsification analysis revealed positive area under the sparsification curve (AUS) relative to random for all structures, with the largest gains on target volumes and low-contrast tubular OARs (CTV, esophagus, trachea, and GTV) and minimal gains on near-ceiling structures (LungLt, Body), as illustrated in Supplementary Fig. 1 b .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 817 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="726" viewBox="0 0 1600 726">
+<defs>
+ <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9" fill="none" stroke="#334155" stroke-width="1.5"/></marker>
+ <marker id="p" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9" fill="none" stroke="#8056a2" stroke-width="1.5"/></marker>
+ <style>
+ text{font-family:sans-serif;fill:#172b40;font-size:17px}
+ .title{font-size:27px;font-weight:700}.heading{font-size:19px;font-weight:700}
+ .small{font-size:16px}.math{font-family:serif;font-size:20px}
+ .box{stroke:#aab8c6;stroke-width:1.3;fill:#f8fafc}
+ .graph{fill:#eaf5f5;stroke:#49918d;stroke-width:1.5}
+ .head{fill:#fff3db;stroke:#c49a45;stroke-width:1.4}
+ .line{fill:none;stroke:#334155;stroke-width:1.7;marker-end:url(#a)}
+ .feedback{fill:none;stroke:#8056a2;stroke-width:1.8;marker-end:url(#p)}
+ .purple{fill:#8056a2}
+ </style>
+</defs>
+<rect width="1600" height="726" fill="white"/>
+<text x="30" y="36" class="title">TRACE · Forecasting through named, editable concept states</text>
+<text x="30" y="65" fill="#526477">Observed video → concept refinement → recognition and activity-conditioned concept rollout</text>
+
+<!-- Input -->
+<rect x="30" y="94" width="245" height="263" rx="10" class="box"/>
+<text x="47" y="122" class="heading">Concept evidence</text>
+<text x="47" y="151">Video windows x<tspan dy="5" font-size="12">1:T</tspan><tspan dy="-5"> + concept text</tspan></text>
+<text x="47" y="178">Frozen vision–language encoders</text>
+<text x="47" y="206" class="math">c<tspan dy="5" font-size="12">t,j</tspan><tspan dy="-5"> = cos(v</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">, e</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">)</tspan></text>
+<text x="47" y="233" class="small">Training-split standardization</text>
+<path d="M148 242V257" class="line"/>
+<text x="47" y="281" class="heading">Concept normalization</text>
+<text x="47" y="310" class="math">z<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = σ(s ⊙ (c</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> − τ))</tspan></text>
+<text x="47" y="338" class="small">Learned τ, s &gt; 0; z ∈ (0,1)ᶜ</text>
+
+<path d="M275 212H308" class="line"/>
+<rect x="310" y="166" width="205" height="92" rx="9" class="graph"/>
+<text x="329" y="195" class="heading">Shared refinement</text>
+<text x="329" y="226" class="math">r<tspan dy="-8" font-size="12">shared</tspan><tspan dy="8"> = G</tspan><tspan dy="5" font-size="12">shared</tspan><tspan dy="-5">(z</tspan><tspan dy="5" font-size="12">1:T</tspan><tspan dy="-5">)</tspan></text>
+<text x="325" y="286" class="small">Full observed sequence</text>
+<text x="325" y="310" class="small">Named concept coordinates</text>
+<path d="M515 212H550V145H580" class="line"/>
+<path d="M550 212H550V326H820V145H850" class="line"/>
+<text x="565" y="353" class="small">Initialize forecast history with r<tspan dy="-6" font-size="11">shared</tspan><tspan dy="6">; refine with activity feedback</tspan></text>
+
+<!-- recognition -->
+<rect x="580" y="104" width="210" height="83" rx="9" class="graph"/>
+<text x="598" y="133" class="heading">Recognition · G<tspan dy="5" font-size="12">act</tspan></text>
+<text x="598" y="165">Current concept state r<tspan dy="5" font-size="12">T</tspan><tspan dy="-10" font-size="12">act</tspan></text>
+<path d="M685 187V213" class="line"/>
+<rect x="590" y="215" width="190" height="43" rx="7" class="head"/>
+<text x="611" y="243">Shared activity head</text>
+<path d="M685 258V278" class="line"/>
+<text x="611" y="300" class="math">ŷ<tspan dy="5" font-size="12">T</tspan><tspan dy="-5"> · current activity</tspan></text>
+
+<!-- Forecast -->
+<rect x="850" y="104" width="250" height="83" rx="9" class="graph"/>
+<text x="869" y="133" class="heading">Forecast · G<tspan dy="5" font-size="12">fut</tspan><tspan dy="-5"> → T+1</tspan></text>
+<text x="869" y="165">Predict next concept state</text>
+<path d="M975 187V213" class="line"/>
+<rect x="880" y="215" width="190" height="43" rx="7" class="head"/>
+<text x="901" y="243">Shared activity head</text>
+<path d="M975 258V278" class="line"/>
+<text x="941" y="300" class="math">ŷ<tspan dy="5" font-size="12">T+1</tspan></text>
+
+<path d="M1100 145H1190" class="line"/>
+<text x="1110" y="127" class="small">concepts</text>
+<rect x="1190" y="104" width="250" height="83" rx="9" class="graph"/>
+<text x="1209" y="133" class="heading">Forecast · G<tspan dy="5" font-size="12">fut</tspan><tspan dy="-5"> → T+2</tspan></text>
+<text x="1209" y="165">Predict next concept state</text>
+<path d="M1315 187V213" class="line"/>
+<rect x="1220" y="215" width="190" height="43" rx="7" class="head"/>
+<text x="1241" y="243">Shared activity head</text>
+<path d="M1315 258V278" class="line"/>
+<text x="1280" y="300" class="math">ŷ<tspan dy="5" font-size="12">T+2</tspan></text>
+<path d="M1440 145H1540" class="line"/>
+<text x="1461" y="127" class="small">… T+H</text>
+<path d="M975 308V328H1155V173H1188" class="feedback"/>
+<path d="M1315 308V328H1515V174H1550" class="feedback"/>
+<path d="M685 306V316H807V83H630V102" class="feedback"/>
+<path d="M807 83H960V102" class="feedback"/>
+<text x="875" y="382" class="small purple">Activity → concept feedback: each prediction conditions the next transition</text>
+<text x="875" y="409" class="small">Same G<tspan dy="5" font-size="11">fut</tspan><tspan dy="-5"> weights at every future step · G</tspan><tspan dy="5" font-size="11">act</tspan><tspan dy="-5"> is not reapplied</tspan></text>
+<text x="30" y="399" class="small">Validity mask m<tspan dy="5" font-size="11">t</tspan><tspan dy="-5">: padding contributes neither messages nor losses.</tspan></text>
+
+<!-- lower panels -->
+<rect x="30" y="433" width="620" height="267" rx="10" class="box"/>
+<text x="48" y="461" class="heading">Inside each graph module · one message-passing layer</text>
+<text x="65" y="494" class="small">t−1</text><text x="228" y="494" class="small">t</text>
+<!-- graph edges -->
+<path d="M91 522H223" fill="none" stroke="#488d89" stroke-width="2" marker-end="url(#a)"/>
+<path d="M91 590H223" fill="none" stroke="#488d89" stroke-width="2" marker-end="url(#a)"/>
+<path d="M91 522L223 590" fill="none" stroke="#bb8536" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<path d="M240 537V575" fill="none" stroke="#476fa5" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="76" cy="522" r="16" fill="#e2eeee" stroke="#49918d"/>
+<circle cx="76" cy="590" r="16" fill="#e2eeee" stroke="#49918d"/>
+<circle cx="240" cy="522" r="16" fill="#e2eeee" stroke="#49918d"/>
+<circle cx="240" cy="590" r="16" fill="#e2eeee" stroke="#49918d"/>
+<text x="72" y="528">j</text><text x="71" y="596">k</text><text x="236" y="528">j</text><text x="235" y="596">k</text>
+<text x="286" y="505">Nodes: concept j at window t</text>
+<text x="286" y="534" fill="#476fa5">Same-time · A<tspan dy="5" font-size="12">same</tspan></text>
+<text x="286" y="563" fill="#488d89">Self-temporal · a<tspan dy="5" font-size="12">self</tspan></text>
+<text x="286" y="592" fill="#a5732c">Cross-temporal · A<tspan dy="5" font-size="12">cross</tspan></text>
+<text x="48" y="631" class="small">Adjacent windows only; sparse top-q relational messages.</text>
+<text x="48" y="657" class="small">Unpruned identity + gated messages in logit space → sigmoid.</text>
+<text x="48" y="683" class="small">Separate sparsity budgets, ramped up during training.</text>
+
+<rect x="670" y="433" width="510" height="267" rx="10" fill="#f7f3fa" stroke="#baa6ce"/>
+<text x="690" y="461" class="heading">Activity-to-concept feedback</text>
+<text x="690" y="491">Sparse directed bipartite graph: K activities → C concepts</text>
+<text x="690" y="523" class="math">A<tspan dy="5" font-size="12">act</tspan><tspan dy="-5">: gated weights × top-q</tspan><tspan dy="5" font-size="12">fb</tspan><tspan dy="-5"> mask</tspan></text>
+<text x="690" y="551" class="small">Retain strongest outgoing concept edges per activity.</text>
+<text x="690" y="584" class="math">d<tspan dy="5" font-size="12">t</tspan><tspan dy="-10" font-size="12">hist</tspan><tspan dy="5"> = Σ</tspan><tspan dy="5" font-size="12">δ=1…Lhist</tspan><tspan dy="-5"> σ(λ</tspan><tspan dy="5" font-size="12">δ</tspan><tspan dy="-5">) m</tspan><tspan dy="5" font-size="12">t−δ</tspan><tspan dy="-5"> ŷ</tspan><tspan dy="5" font-size="12">t−δ</tspan><tspan dy="-5"> A</tspan><tspan dy="5" font-size="12">act</tspan></text>
+<text x="690" y="619">Refines observed and forecast concept states.</text>
+<text x="690" y="646" class="small">History includes valid observed or generated states;</text>
+<text x="690" y="672" class="small">unavailable history is masked out.</text>
+
+<rect x="1200" y="433" width="370" height="267" rx="10" class="box"/>
+<text x="1220" y="461" class="heading">Shared decoding &amp; interventions</text>
+<text x="1220" y="500" class="math">ŷ<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = softmax(W r̃</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> + b)</tspan></text>
+<text x="1220" y="530" class="small">Same W, b for current and future states.</text>
+<path d="M1220 548H1550" stroke="#d2dae2"/>
+<text x="1220" y="578" class="heading">Editable at inference</text>
+<text x="1220" y="608">• Named concept values</text>
+<text x="1220" y="635">• Learned graph edges</text>
+<text x="1220" y="662">• Activity beliefs → concept feedback</text>
+<text x="1220" y="687" class="small">No parameter updates required.</text>
+</svg>

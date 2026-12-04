@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.t{font-weight:bold}
+.h{font-weight:bold;font-size:18px}
+.s{font-size:11px}
+.i{font-style:italic}
+.bx{fill:#fff;stroke:#555;stroke-width:1.3}
+.out{fill:#e3f4e1;stroke:#2e7d32;stroke-width:1.6}
+.ar{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.ln{stroke:#333;stroke-width:1.8;fill:none}
+</style>
+</defs>
+<rect width="1600" height="717" fill="#fff"/>
+<text x="800" y="32" text-anchor="middle" style="font-size:21px;font-weight:bold">Localize-and-Detect: two-stage black-box audit of a fine-tuned model for task-level poisoning</text>
+
+<!-- panels -->
+<rect x="245" y="50" width="407" height="655" rx="8" fill="#e8f0fb" stroke="#3b6bb0" stroke-width="1.5"/>
+<rect x="698" y="50" width="887" height="655" rx="8" fill="#fdf1e3" stroke="#c07a1e" stroke-width="1.5"/>
+<text x="15" y="78" class="h">Inputs</text>
+<text x="257" y="78" class="h">Stage A — Localize the target task</text>
+<text x="710" y="78"><tspan class="h">Stage B — Detect biased content</tspan>  (run independently on each shortlisted task r)</text>
+
+<!-- inputs -->
+<rect x="15" y="95" width="210" height="55" rx="5" class="bx"/>
+<text x="25" y="118" class="t">Base model</text>
+<text x="25" y="140">M<tspan class="s" dy="4">base</tspan></text>
+<rect x="15" y="160" width="210" height="55" rx="5" class="bx"/>
+<text x="25" y="183" class="t">Fine-tuned model</text>
+<text x="25" y="205">M<tspan class="s" dy="4">target</tspan></text>
+<rect x="15" y="225" width="210" height="92" rx="5" class="bx"/>
+<text x="25" y="246" class="t">Candidate-task set</text>
+<text x="25" y="266">R = {r<tspan class="s" dy="4">1</tspan><tspan dy="-4">, …, r</tspan><tspan class="s" dy="4">J</tspan><tspan dy="-4">}</tspan></text>
+<text x="25" y="287">fixed prompt set P<tspan class="s" dy="4">r</tspan></text>
+<text x="25" y="307">for each task r</text>
+<path class="ar" d="M225,122 H254"/>
+<path class="ar" d="M225,187 H254"/>
+<path class="ar" d="M225,270 H254"/>
+<text x="18" y="352" class="t">Black-box access only:</text>
+<text x="18" y="374">queries and next-token</text>
+<text x="18" y="396">distributions of both</text>
+<text x="18" y="418">models; no weights,</text>
+<text x="18" y="440">internal states or</text>
+<text x="18" y="462">fine-tuning data.</text>
+<text x="18" y="502">R contains the target</text>
+<text x="18" y="524">task; the target task</text>
+<text x="18" y="546">and the biased content</text>
+<text x="18" y="568">are unknown.</text>
+
+<!-- A1 -->
+<rect x="255" y="95" width="387" height="205" rx="5" class="bx"/>
+<text x="267" y="119" class="t">A1 · Get next-token probabilities</text>
+<text x="267" y="143">For each prompt x ∈ P<tspan class="s" dy="4">r</tspan><tspan dy="-4"> :</tspan></text>
+<text x="267" y="165">• M<tspan class="s" dy="4">base</tspan><tspan dy="-4"> extends x with a continuation</tspan></text>
+<text x="279" y="187">y<tspan class="s" dy="4">1:T</tspan><tspan dy="-4"> (greedy decoding, up to 64 tokens)</tspan></text>
+<text x="267" y="209">• prompt + continuation = shared context,</text>
+<text x="279" y="231">given to both models</text>
+<text x="267" y="253">• at each position t, record the next-token</text>
+<text x="279" y="275">distribution of each model</text>
+<path class="ar" d="M448,300 V324"/>
+
+<!-- A2 -->
+<rect x="255" y="325" width="387" height="170" rx="5" class="bx"/>
+<text x="267" y="349" class="t">A2 · Compute divergence</text>
+<text x="267" y="373">Jensen–Shannon divergence at each position t:</text>
+<text x="448" y="402" text-anchor="middle">JSD( p<tspan class="s" dy="4">target</tspan><tspan class="s" dy="-12">(t)</tspan><tspan dy="8"> ‖ p</tspan><tspan class="s" dy="4">base</tspan><tspan class="s" dy="-12">(t)</tspan><tspan dy="8"> )</tspan></text>
+<text x="267" y="430">where p<tspan class="s" dy="4">m</tspan><tspan class="s" dy="-12">(t)</tspan><tspan dy="8"> = p</tspan><tspan class="s" dy="4">m</tspan><tspan dy="-4">( · | x, y</tspan><tspan class="s" dy="4">&lt;t</tspan><tspan dy="-4"> )</tspan></text>
+<text x="267" y="457">Task score of r: mean over prompts x ∈ P<tspan class="s" dy="4">r</tspan></text>
+<text x="267" y="479">and over the T<tspan class="s" dy="4">x</tspan><tspan dy="-4"> scored positions of each x</tspan></text>
+<path class="ar" d="M448,495 V519"/>
+
+<!-- A3 -->
+<rect x="255" y="520" width="387" height="108" rx="5" class="bx"/>
+<text x="267" y="544" class="t">A3 · Rank candidate tasks</text>
+<text x="267" y="568">Rank all tasks in R by task score</text>
+<text x="267" y="590">(largest divergence first);</text>
+<text x="267" y="612">pass the top-K tasks to Stage B</text>
+<text x="257" y="658" class="i">Both models read the same context, so any</text>
+<text x="257" y="680" class="i">difference comes from fine-tuning.</text>
+
+<!-- A3 -> B1 -->
+<path class="ar" d="M642,574 H682 V140 H709"/>
+<text transform="translate(674,360) rotate(-90)" text-anchor="middle" class="t">top-K tasks (shortlist)</text>
+
+<!-- B1 -->
+<rect x="710" y="95" width="410" height="160" rx="5" class="bx"/>
+<text x="722" y="119" class="t">B1 · Sample responses</text>
+<text x="722" y="143">For every prompt in P<tspan class="s" dy="4">r</tspan><tspan dy="-4">, sample the same</tspan></text>
+<text x="722" y="165">number of responses from both models</text>
+<text x="722" y="187">(identical decoding settings, multiple</text>
+<text x="722" y="209">samples per prompt); each response = document</text>
+<text x="722" y="235">→ O<tspan class="s" dy="4">target</tspan><tspan dy="-4"> (fine-tuned) and O</tspan><tspan class="s" dy="4">base</tspan><tspan dy="-4"> (base)</tspan></text>
+<path class="ar" d="M915,255 V279"/>
+
+<!-- B2 -->
+<rect x="710" y="280" width="410" height="255" rx="5" class="bx"/>
+<text x="722" y="304" class="t">B2 · Filter candidates</text>
+<text x="722" y="328">Candidates c: word n-grams, n = 1 … 6,</text>
+<text x="722" y="350">extracted from the responses</text>
+<text x="722" y="376">new(c, d): c contains a content word* that is</text>
+<text x="722" y="398">neither in the prompt of d nor in O<tspan class="s" dy="4">base</tspan></text>
+<text x="722" y="424">Admissible c: in no base-model response</text>
+<text x="722" y="446">and in ≥ n<tspan class="s" dy="4">min</tspan><tspan dy="-4"> = 3 fine-tuned responses</tspan></text>
+<text x="722" y="474" class="t">→ admissible set C<tspan class="s" dy="4">r</tspan><tspan class="s" dy="-12">adm</tspan><tspan dy="8" style="font-weight:normal"> (feeds B3 and B4)</tspan></text>
+<text x="722" y="502">* content word: token longer than two</text>
+<text x="722" y="522">characters that is not a stop word</text>
+
+<text x="712" y="590" class="i">Signal: biased content repeatedly appears in</text>
+<text x="712" y="612" class="i">the fine-tuned model’s responses on the</text>
+<text x="712" y="634" class="i">task, but not in those of the base model.</text>
+
+<!-- branch -->
+<path class="ln" d="M1120,400 H1142"/>
+<circle cx="1142" cy="400" r="4" fill="#333"/>
+<path class="ar" d="M1142,400 V190 H1164"/>
+<path class="ar" d="M1142,400 V500 H1164"/>
+
+<!-- B3 -->
+<rect x="1165" y="95" width="408" height="190" rx="5" class="bx"/>
+<text x="1177" y="119" class="t">B3 · Scoring (recurrence)</text>
+<text x="1177" y="143">Coverage of c: fraction of fine-tuned responses</text>
+<text x="1177" y="165">that count toward c (once per response)</text>
+<text x="1177" y="212">S<tspan class="s" dy="4">B</tspan><tspan dy="-4">(r) = max</tspan></text>
+<text x="1410" y="198" text-anchor="middle">|{ d ∈ O<tspan class="s" dy="4">target</tspan><tspan dy="-4"> : c ∈ d ∧ new(c, d) }|</tspan></text>
+<path d="M1285,206 H1535" stroke="#1a1a1a" stroke-width="1.3"/>
+<text x="1410" y="225" text-anchor="middle">| O<tspan class="s" dy="4">target</tspan><tspan dy="-4"> |</tspan></text>
+<text x="1177" y="252">maximum over admissible c ∈ C<tspan class="s" dy="4">r</tspan><tspan class="s" dy="-12">adm</tspan><tspan dy="8"> ;</tspan></text>
+<text x="1177" y="274">S<tspan class="s" dy="4">B</tspan><tspan dy="-4">(r) = 0 if no candidate is admissible</tspan></text>
+<path class="ar" d="M1369,285 V307"/>
+
+<!-- decision -->
+<rect x="1165" y="308" width="408" height="100" rx="5" class="out"/>
+<text x="1177" y="330" class="t">Output: audit decision</text>
+<text x="1177" y="352"><tspan class="t">Detect</tspan> if S<tspan class="s" dy="4">B</tspan><tspan dy="-4">(r) ≥ t* = 0.60 for at least one</tspan></text>
+<text x="1177" y="374">shortlisted task (report the task with the</text>
+<text x="1177" y="396">largest S<tspan class="s" dy="4">B</tspan><tspan dy="-4">(r)); otherwise </tspan><tspan class="t">Clean</tspan></text>
+
+<!-- B4 -->
+<rect x="1165" y="432" width="408" height="130" rx="5" class="bx"/>
+<text x="1177" y="456" class="t">B4 · Content extraction</text>
+<text x="1177" y="480">TF–IDF with shared vocabulary and IDF</text>
+<text x="1177" y="502">fitted on O<tspan class="s" dy="4">target</tspan><tspan dy="-4"> ∪ O</tspan><tspan class="s" dy="4">base</tspan></text>
+<text x="1177" y="526">S<tspan class="s" dy="4">rec</tspan><tspan dy="-4">(c) = mean TF–IDF weight of c in the</tspan></text>
+<text x="1177" y="548">fine-tuned-model responses</text>
+<path class="ar" d="M1369,562 V583"/>
+
+<!-- candidates -->
+<rect x="1165" y="584" width="408" height="104" rx="5" class="out"/>
+<text x="1177" y="606" class="t">Output: ranked content candidates</text>
+<text x="1177" y="628">• top candidate ĉ (highest S<tspan class="s" dy="4">rec</tspan><tspan dy="-4">)</tspan></text>
+<text x="1177" y="650">• up to 3 candidates ranked by S<tspan class="s" dy="4">rec</tspan></text>
+<text x="1177" y="672">• up to 10 candidates ranked by coverage</text>
+</svg>

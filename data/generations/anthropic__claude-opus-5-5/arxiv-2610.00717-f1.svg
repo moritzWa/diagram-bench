@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="618" viewBox="0 0 1600 618">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-weight:bold;font-size:18px}.s{font-size:11px}</style>
+<rect width="1600" height="618" fill="#fff"/>
+<text x="800" y="30" text-anchor="middle" class="t" style="font-size:22px">FTC: sequential function-driven structured compression (layer l)</text>
+<rect x="20" y="70" width="1460" height="440" rx="12" fill="none" stroke="#888" stroke-dasharray="6 4"/>
+<text x="40" y="95" class="t">Layer l (attention block)</text>
+<rect x="40" y="200" width="170" height="110" rx="8" fill="#e8f0fb" stroke="#36c"/>
+<text x="125" y="230" text-anchor="middle" class="t">Student input</text>
+<text x="125" y="260" text-anchor="middle">X<tspan dy="-7" class="s">S</tspan><tspan dy="12" class="s">l</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="s">N×d_model</tspan></text>
+<text x="125" y="288" text-anchor="middle">(current student)</text>
+<rect x="250" y="110" width="270" height="170" rx="8" fill="#fdf1e0" stroke="#d80"/>
+<text x="385" y="135" text-anchor="middle" class="t">① Activation metric</text>
+<text x="265" y="165">C<tspan dy="5" class="s">s,l</tspan><tspan dy="-5">: student 2nd moment</tspan></text>
+<text x="265" y="192">H<tspan dy="5" class="s">ε,l</tspan><tspan dy="-5"> = C</tspan><tspan dy="5" class="s">s,l</tspan><tspan dy="-5"> + ε</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> t̄</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> I</tspan></text>
+<text x="265" y="219">Cholesky H<tspan dy="5" class="s">ε,l</tspan><tspan dy="-5"> = L</tspan><tspan dy="-7" class="s">⊤</tspan><tspan dy="12" class="s">l</tspan><tspan dy="-5">L</tspan><tspan dy="5" class="s">l</tspan></text>
+<text x="265" y="246">Whiten: W̃<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = W</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> ×</tspan><tspan dy="5" class="s">1</tspan><tspan dy="-5"> L</tspan><tspan dy="5" class="s">l</tspan></text>
+<text x="265" y="270">(no teacher anchoring)</text>
+<rect x="250" y="300" width="270" height="110" rx="8" fill="#eef7ea" stroke="#393"/>
+<text x="385" y="325" text-anchor="middle" class="t">Joint Q/K/V tensor W<tspan dy="5" class="s">l</tspan></text>
+<text x="265" y="352">d_model × d_head × m<tspan dy="5" class="s">l</tspan></text>
+<text x="265" y="377">query heads + native K/V heads</text>
+<text x="265" y="400">(GQA/MQA K/V counted once)</text>
+<rect x="560" y="110" width="290" height="200" rx="8" fill="#eef7ea" stroke="#393"/>
+<text x="705" y="135" text-anchor="middle" class="t">② Shared Tucker + slice balancing</text>
+<text x="575" y="165">w<tspan dy="5" class="s">j,l</tspan><tspan dy="-5"> = ‖W̃</tspan><tspan dy="5" class="s">l,j</tspan><tspan dy="-5">‖</tspan><tspan dy="5" class="s">F</tspan><tspan dy="-12" class="s">−2</tspan></text>
+<text x="575" y="195">Ŵ<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = G</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> ×</tspan><tspan dy="5" class="s">1</tspan><tspan dy="-5"> U</tspan><tspan dy="5" class="s">1,l</tspan><tspan dy="-5"> ×</tspan><tspan dy="5" class="s">2</tspan><tspan dy="-5"> U</tspan><tspan dy="5" class="s">2,l</tspan></text>
+<text x="575" y="222">U<tspan dy="5" class="s">1</tspan><tspan dy="-5">, U</tspan><tspan dy="5" class="s">2</tspan><tspan dy="-5"> shared across Q/K/V;</tspan></text>
+<text x="575" y="246">mode 3 uncompressed</text>
+<text x="575" y="272">G<tspan dy="5" class="s">l</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="s">R1×R2×m</tspan><tspan dy="7"> per-slice core</tspan></text>
+<text x="575" y="298">U<tspan dy="5" class="s">1,l</tspan><tspan dy="-5"> = L</tspan><tspan dy="-7" class="s">−1</tspan><tspan dy="12" class="s">l</tspan><tspan dy="-5"> Ũ</tspan><tspan dy="5" class="s">1,l</tspan></text>
+<rect x="890" y="110" width="290" height="200" rx="8" fill="#f3ecfa" stroke="#73b"/>
+<text x="1035" y="135" text-anchor="middle" class="t">③ Rank–sparsity allocation</text>
+<text x="905" y="165">Budget B<tspan dy="5" class="s">l</tspan><tspan dy="-5">: factors + core values</tspan></text>
+<text x="905" y="189">+ 1-bit mask metadata</text>
+<text x="905" y="216">D = D<tspan dy="5" class="s">sub</tspan><tspan dy="-5">(R) + D</tspan><tspan dy="5" class="s">sp</tspan><tspan dy="-5">(R,K)</tspan></text>
+<text x="905" y="243">K<tspan dy="5" class="s">l</tspan><tspan dy="-5">(R): max admissible core size</tspan></text>
+<text x="905" y="270">R* = argmin D<tspan dy="5" class="s">sub</tspan><tspan dy="-5"> + β D</tspan><tspan dy="5" class="s">sp</tspan></text>
+<text x="905" y="296">over (R<tspan dy="5" class="s">1,l</tspan><tspan dy="-5">, R</tspan><tspan dy="5" class="s">2,l</tspan><tspan dy="-5">)</tspan></text>
+<rect x="890" y="340" width="290" height="140" rx="8" fill="#f3ecfa" stroke="#73b"/>
+<text x="1035" y="365" text-anchor="middle" class="t">④ Progressive core refinement</text>
+<text x="905" y="393">prune → support-constrained refit</text>
+<text x="905" y="418">(2 factor refits per stage,</text>
+<text x="905" y="442">core kept on support Ω<tspan dy="-7" class="s">(t)</tspan><tspan dy="7">)</tspan></text>
+<text x="905" y="468">until ‖G‖₀ = K*<tspan dy="5" class="s">l</tspan></text>
+<rect x="560" y="340" width="290" height="160" rx="8" fill="#fde8e8" stroke="#c33"/>
+<text x="705" y="363" text-anchor="middle" class="t">⑤ W<tspan dy="5" class="s">O,l</tspan><tspan dy="-5"> calibrate + compress</tspan></text>
+<text x="575" y="390">inputs Z<tspan dy="-7" class="s">S</tspan><tspan dy="12" class="s">l</tspan><tspan dy="-5"> (updated) , Z</tspan><tspan dy="-7" class="s">T</tspan><tspan dy="12" class="s">l</tspan><tspan dy="-5"> (teacher)</tspan></text>
+<text x="575" y="415">min ‖Z<tspan dy="-7" class="s">S</tspan><tspan dy="7">W − Z</tspan><tspan dy="-7" class="s">T</tspan><tspan dy="7">W</tspan><tspan dy="5" class="s">O</tspan><tspan dy="-5">‖² + μ</tspan><tspan dy="5" class="s">O</tspan><tspan dy="-5">‖W−W</tspan><tspan dy="5" class="s">O</tspan><tspan dy="-5">‖²</tspan></text>
+<text x="575" y="440">Gram anchored: (1−a)·S + a·T, a=0.5</text>
+<text x="575" y="465">whiten by L<tspan dy="-7" class="s">O</tspan><tspan dy="7"> → SVD, keep r</tspan><tspan dy="5" class="s">O,l</tspan></text>
+<text x="575" y="490">→ map back to weight coords</text>
+<path d="M210 240 L248 200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M385 300 L385 282" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M520 200 L558 200" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M850 210 L888 210" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1035 310 L1035 338" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M890 420 L852 420" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="871" y="502" text-anchor="middle" style="font-size:16px">insert Q/K/V</text>
+<rect x="1220" y="200" width="240" height="110" rx="8" fill="#e8f0fb" stroke="#36c"/>
+<text x="1340" y="230" text-anchor="middle" class="t">Updated student</text>
+<text x="1340" y="258" text-anchor="middle">output X<tspan dy="-7" class="s">S</tspan><tspan dy="12" class="s">l+1</tspan></text>
+<text x="1340" y="286" text-anchor="middle">compressed Q/K/V/W<tspan dy="5" class="s">O</tspan></text>
+<path d="M705 500 L705 530 L1340 530 L1340 312" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1460 255 L1570 255 L1570 590 L125 590 L125 312" stroke="#36c" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<text x="800" y="580" text-anchor="middle" fill="#36c" style="fill:#36c">next layer l+1: sequential compression (no fine-tuning, no gradients)</text>
+</svg>

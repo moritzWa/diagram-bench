@@ -1,0 +1,512 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "OrderFusion+ structure",
+        "bbox": [
+          423,
+          16,
+          577,
+          41
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "(a) Buy orderbook input",
+        "bbox": [
+          18,
+          90,
+          147,
+          114
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "X⁽ᵇᵘʸ⁾ ∈ ℝ^(T×P×Fₒ)",
+        "bbox": [
+          18,
+          121,
+          90,
+          147
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "price, traded volume,\ntime pos., product pos.",
+        "bbox": [
+          18,
+          160,
+          120,
+          210
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "P: target + neighbors",
+        "bbox": [
+          18,
+          226,
+          113,
+          248
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "𝓕_conv 1×1 (buy)\n→ ℝ^(T×P×H)",
+        "bbox": [
+          228,
+          95,
+          298,
+          146
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "(b) Sell orderbook input",
+        "bbox": [
+          18,
+          333,
+          146,
+          357
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "X⁽ˢᵉˡˡ⁾ ∈ ℝ^(T×P×Fₒ)",
+        "bbox": [
+          18,
+          364,
+          90,
+          390
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "missing-value mask\nB⁽ˢ⁾ ∈ {0,1}^(T×P)",
+        "bbox": [
+          18,
+          403,
+          108,
+          453
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "(1 = observed, 0 = no trade)",
+        "bbox": [
+          18,
+          469,
+          144,
+          492
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "𝓕_conv 1×1 (sell)\n→ ℝ^(T×P×H)",
+        "bbox": [
+          228,
+          388,
+          298,
+          440
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "(c) Calendar features",
+        "bbox": [
+          18,
+          589,
+          131,
+          614
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "Xᶜ ∈ ℝ^(F_c)\nq∈{0..95}, d∈{0..6}, m∈{0..11}\nψ(x,r)=[sin(2πx/r),cos(2πx/r)]\nholiday indicator h",
+        "bbox": [
+          18,
+          619,
+          148,
+          737
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "→ 𝓕_dense to dimension H",
+        "bbox": [
+          18,
+          747,
+          129,
+          773
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "(d) Buy–Sell Fusion (cross-attention)",
+        "bbox": [
+          363,
+          78,
+          562,
+          104
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Q from side s; K, V from side s̄\nsoftmax(QKᵀ/√d + mask) V\nmasked keys → −∞; masked queries → 0",
+        "bbox": [
+          365,
+          115,
+          551,
+          206
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "buy query ← sell K,V\nsell query ← buy K,V",
+        "bbox": [
+          415,
+          232,
+          510,
+          286
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "Mask M⁽ˢ⁾:\npass 1: M = B⁽ˢ⁾\npass 2: M = B⁽ˢ⁾ ⊙ D⁽ˢ⁾",
+        "bbox": [
+          365,
+          307,
+          466,
+          395
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "two passes share all weights\n(no extra parameters)",
+        "bbox": [
+          365,
+          407,
+          494,
+          461
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "D⁽ˢ⁾ → pass 2",
+        "bbox": [
+          468,
+          497,
+          531,
+          524
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "(e) Dynamic Mask Sampling Layer",
+        "bbox": [
+          464,
+          551,
+          648,
+          577
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "π⁽ˢ⁾ = softmax(𝓕_dense(Z)), side-specific\ntrain: sample D⁽ˢ⁾~π; inference: argmax",
+        "bbox": [
+          359,
+          584,
+          535,
+          644
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "mask bank 𝓓 = 𝓦 × 𝓝; K = |𝓦||𝓝|\n𝓦 = {15,30,60,120,180} min\n𝓝 = {0,1,2,4,8,12} neighbors",
+        "bbox": [
+          359,
+          650,
+          514,
+          736
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "rows: timesteps (latest on top);\ncolumns: products (target first)",
+        "bbox": [
+          359,
+          749,
+          498,
+          802
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "D broadcast over hidden dim H",
+        "bbox": [
+          359,
+          816,
+          498,
+          838
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "15m,0n",
+        "bbox": [
+          556,
+          682,
+          591,
+          704
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "15m,12n",
+        "bbox": [
+          617,
+          682,
+          657,
+          704
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "180m,1n",
+        "bbox": [
+          678,
+          682,
+          718,
+          704
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "180m,12n",
+        "bbox": [
+          551,
+          841,
+          596,
+          864
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "invalid ✗",
+        "bbox": [
+          617,
+          841,
+          655,
+          864
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "invalid ✗",
+        "bbox": [
+          679,
+          841,
+          718,
+          864
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "(f) Aggregation Layer",
+        "bbox": [
+          633,
+          154,
+          749,
+          181
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "mask-normalized average:\nΣ M·A / max(1, Σ M)",
+        "bbox": [
+          609,
+          195,
+          728,
+          252
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "discarded positions do not\ncontribute or alter scale",
+        "bbox": [
+          609,
+          261,
+          727,
+          310
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "Z = [zᵇᵘʸ, zˢᵉˡˡ, calendar emb.]",
+        "bbox": [
+          609,
+          322,
+          741,
+          351
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "Z (pass 1)",
+        "bbox": [
+          755,
+          455,
+          803,
+          480
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "Z (pass 2)",
+        "bbox": [
+          784,
+          225,
+          832,
+          249
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "(g) Head",
+        "bbox": [
+          880,
+          154,
+          926,
+          180
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "two side-specific 𝓕_dense\nŶ⁽ᵇᵘʸ⁾, Ŷ⁽ˢᵉˡˡ⁾ ∈ ℝ^(L×Q)\n𝒬 = {0.1, 0.5, 0.9}",
+        "bbox": [
+          828,
+          192,
+          933,
+          283
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "price trajectory forecast",
+        "bbox": [
+          828,
+          296,
+          933,
+          321
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "(a) Buy orderbook input",
+        "target": "buy 1×1 convolution",
+        "bbox": [
+          169,
+          130,
+          200,
+          152
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "buy 1×1 convolution",
+        "target": "(d) Buy–Sell Fusion",
+        "bbox": [
+          325,
+          111,
+          356,
+          133
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "(b) Sell orderbook input",
+        "target": "sell 1×1 convolution",
+        "bbox": [
+          169,
+          399,
+          200,
+          421
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "sell 1×1 convolution",
+        "target": "(d) Buy–Sell Fusion",
+        "bbox": [
+          325,
+          405,
+          356,
+          427
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "(d) Buy–Sell Fusion",
+        "target": "(f) Aggregation Layer",
+        "bbox": [
+          569,
+          258,
+          600,
+          280
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "(f) Aggregation Layer",
+        "target": "(g) Head",
+        "bbox": [
+          781,
+          245,
+          819,
+          267
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "(f) Aggregation Layer",
+        "target": "(e) Dynamic Mask Sampling Layer",
+        "bbox": [
+          745,
+          396,
+          755,
+          537
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "(e) Dynamic Mask Sampling Layer",
+        "target": "(d) Buy–Sell Fusion",
+        "bbox": [
+          457,
+          486,
+          468,
+          537
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "(c) Calendar features (provisional)",
+        "target": "(f) Aggregation Layer (continuity uncertain)",
+        "bbox": [
+          169,
+          396,
+          696,
+          769
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": true,
+  "inventory_note": "For C9, a horizontal stroke from (c) stops at the left edge of (e), and a vertical stroke from the top edge of (e) points into (f). No join is visible. These are provisionally grouped; the pixels do not distinguish a route behind (e) from two separate connections. All visible connector heads, including both dashed-route heads, are filled triangles. The arrows within text are glyphs, not open connector heads.",
+  "defects": [],
+  "open_head_audit": [],
+  "clarity_observations": []
+}

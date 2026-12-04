@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="987" viewBox="0 0 1600 987">
+  <title>Pairwise and listwise prompting for LLM-based touchpoint selection</title>
+  <desc>Pairwise prompting makes one call per candidate; listwise prompting makes one call for the full behavior log and returns relevant touchpoints and relation types as JSON. Both protocols use the same selection criteria.</desc>
+  <defs>
+    <style>
+      text{font-family:sans-serif;fill:#18283d}
+      .title{font-size:37px;font-weight:700}
+      .subtitle{font-size:21px;fill:#46566a}
+      .heading{font-size:27px;font-weight:700}
+      .badge{font-size:18px;font-weight:700}
+      .label{font-size:16px;font-weight:700;letter-spacing:1.3px;fill:#46566a}
+      .body{font-size:20px}
+      .note{font-size:18px;fill:#46566a}
+      .strong{font-weight:700}
+      .json{font-family:monospace;font-size:17px}
+      .box{fill:#fff;stroke:#d3dde7;stroke-width:1.5}
+      .arrow{fill:none;stroke:#53677e;stroke-width:2.5;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#53677e"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="987" fill="#fff"/>
+  <text x="60" y="66" class="title">Pairwise vs. listwise prompting for touchpoint selection</text>
+  <text x="60" y="106" class="subtitle">Given a conversion C and its preceding touchpoints {t<tspan dy="5" font-size="14">1</tspan><tspan dy="-5">, t</tspan><tspan dy="5" font-size="14">2</tspan><tspan dy="-5">, …, t</tspan><tspan dy="5" font-size="14">n</tspan><tspan dy="-5">}, assign each touchpoint a relevance label.</tspan></text>
+
+  <rect x="60" y="145" width="720" height="560" rx="18" fill="#f4f8fd" stroke="#c6d7ec" stroke-width="1.5"/>
+  <rect x="820" y="145" width="720" height="560" rx="18" fill="#f2faf8" stroke="#bfdfd8" stroke-width="1.5"/>
+  <text x="88" y="190" class="heading">Pairwise prompting</text>
+  <text x="848" y="190" class="heading">Listwise prompting</text>
+  <rect x="610" y="163" width="144" height="36" rx="18" fill="#dceafd"/>
+  <rect x="1370" y="163" width="144" height="36" rx="18" fill="#d7eee9"/>
+  <text x="682" y="187" text-anchor="middle" class="badge">n LLM calls</text>
+  <text x="1442" y="187" text-anchor="middle" class="badge">1 LLM call</text>
+
+  <rect x="86" y="215" width="668" height="146" rx="11" class="box"/>
+  <rect x="846" y="215" width="668" height="146" rx="11" class="box"/>
+  <text x="108" y="244" class="label">INPUT · ONE CANDIDATE PER PROMPT</text>
+  <text x="868" y="244" class="label">INPUT · FULL BEHAVIOR LOG</text>
+  <text x="108" y="275" class="body">User profile</text>
+  <text x="108" y="307" class="body">Candidate touchpoint t<tspan dy="5" font-size="13">i</tspan></text>
+  <text x="108" y="339" class="body">Final conversion C</text>
+  <text x="868" y="275" class="body">User profile</text>
+  <text x="868" y="307" class="body">All preceding touchpoints: {t<tspan dy="5" font-size="13">1</tspan><tspan dy="-5">, t</tspan><tspan dy="5" font-size="13">2</tspan><tspan dy="-5">, …, t</tspan><tspan dy="5" font-size="13">n</tspan><tspan dy="-5">}</tspan></text>
+  <text x="868" y="339" class="body">Final conversion C</text>
+
+  <path d="M420 362 V384 M1180 362 V384" class="arrow"/>
+  <rect x="86" y="390" width="668" height="76" rx="11" fill="#e2edfc"/>
+  <rect x="846" y="390" width="668" height="76" rx="11" fill="#ddf1ed"/>
+  <text x="420" y="420" text-anchor="middle" class="body strong">LLM judges one touchpoint</text>
+  <text x="420" y="449" text-anchor="middle" class="note">Repeat once per touchpoint: i = 1, …, n</text>
+  <text x="1180" y="420" text-anchor="middle" class="body strong">LLM judges all touchpoints together</text>
+  <text x="1180" y="449" text-anchor="middle" class="note">One call for the entire conversion</text>
+  <path d="M420 467 V489 M1180 467 V489" class="arrow"/>
+
+  <rect x="86" y="495" width="668" height="185" rx="11" class="box"/>
+  <rect x="846" y="495" width="668" height="185" rx="11" class="box"/>
+  <text x="108" y="524" class="label">OUTPUT · ONE LABEL PER CALL</text>
+  <text x="108" y="560" class="body">l<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> ∈ {Irrelevant, Explicit, Implicit}</tspan></text>
+  <text x="108" y="599" class="note">Collect one label for each touchpoint across the n calls.</text>
+  <text x="868" y="524" class="label">OUTPUT · STRUCTURED JSON</text>
+  <text x="868" y="552" class="note">Returns only relevant touchpoints with their relation types.</text>
+  <rect x="868" y="565" width="624" height="99" rx="8" fill="#eef6f4"/>
+  <text x="882" y="587" class="json">[</text>
+  <text x="900" y="609" class="json">{"touchpoint": "t1", "relation": "Explicit"},</text>
+  <text x="900" y="631" class="json">{"touchpoint": "t2", "relation": "Implicit"}</text>
+  <text x="882" y="653" class="json">]</text>
+  <text x="1476" y="651" text-anchor="end" class="label">EXAMPLE</text>
+
+  <path d="M420 706 V724 H1180 V706 M800 724 V742" fill="none" stroke="#8b9bae" stroke-width="2"/>
+  <rect x="60" y="742" width="1480" height="194" rx="16" fill="#f7f9fc" stroke="#d3dde7" stroke-width="1.5"/>
+  <text x="88" y="781" class="heading">Shared selection criteria</text>
+  <text x="427" y="781" class="note">Included in both prompts</text>
+  <line x1="88" y1="797" x2="1512" y2="797" stroke="#d3dde7"/>
+  <line x1="799" y1="813" x2="799" y2="917" stroke="#d3dde7"/>
+  <text x="88" y="832" class="body strong">Explicit relevance</text>
+  <text x="88" y="865" class="body">• Shop or brand matching; leaf-category matching</text>
+  <text x="88" y="899" class="body">• Similar leaf categories from collaborative filtering (CF)</text>
+  <text x="828" y="832" class="body strong">Implicit relevance</text>
+  <text x="828" y="865" class="body">• Functional complementarity (e.g., camera and memory card)</text>
+  <text x="828" y="899" class="body">• Scenario or audience alignment (e.g., shared anime IP)</text>
+</svg>

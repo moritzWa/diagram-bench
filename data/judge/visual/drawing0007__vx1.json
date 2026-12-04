@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "The blue encoder block recurs in (a) and (c), making the reused backbone recognizable. In (c), separate input rows distinguish angiography from fluoroscopy.",
+      "gap": "Both rows merge into one encoder block and one light CNN block. This conveys reuse, but does not distinguish separate computations with tied weights from a single computation on combined inputs.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The arrow labeled “reuse #1 of pretrained weights” links pretraining to the tracker. The “apply tracker” arrow leads to joint targets, which have a labeled path to the losses.",
+      "gap": "The “reuse #2: backbone” path branches from the tracker's outgoing “trained” line rather than from an identifiable backbone. It is unclear which weights that path transfers to joint training.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Most blocks name their roles directly, including “Catheter tip tracker,” “Multi-head self-attn” and “Aux: ECG R-peak.” The fluoroscopy input explicitly identifies the last frame as the query.",
+      "gap": "“Learnable P” is not identified as positional encoding. The three phase-matching points have symbolic labels rather than direct anchor, positive and negative role names.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The title establishes a three-stage reading order, the lettered headings identify each stage, and the full-width joint-training panel gives the most space to the model where the earlier stages come together. Its bold phase-matching heading stands apart from the two auxiliary outputs.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The two preparatory stages occupy the top row. Below, the joint model reads left to right, with the tip head on a distinct branch that bypasses attention.",
+      "gap": "The parallel input rows stop at the encoder boundary. The layout does not let the reader follow corresponding angio and fluoro encoding, tip decoding and frame embedding up to the point where the embeddings are combined.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Light panel fills and thin borders separate the stages without competing with their headings. The supplementary cues and detailed loss equations sit outside the main processing rows, so the model path can be read without first parsing the annotations.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The targets box distinguishes ECG labels from “pseudo tip heatmaps” by origin. No stage is marked as more speculative or certain than another.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "Panel (c) depicts computational transformations from frame sequences to embeddings, attention and prediction heads, without implying a physical arrangement of equipment or anatomy.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Does “reuse #2” transfer the original pretrained encoder weights or weights updated during tracker training?",
+    "Are the two sequences processed independently by the same light CNN before concatenation?",
+    "What information does P add to the frame embeddings?",
+    "The last fluoroscopy frame is named as the query, but the role of the preceding frames as motion context is left implicit."
+  ]
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#344955"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#2168a0"/></marker>
+<marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#c05a16"/></marker>
+<style>
+text{font:16px sans-serif;fill:#203645}.bold{font-weight:bold}.title{font:bold 25px sans-serif}.smallcap{font:bold 16px sans-serif;fill:#38605e}.signal,.cond,.loss{fill:none;stroke-width:2}.signal{stroke:#344955;marker-end:url(#a)}.cond{stroke:#2168a0;stroke-dasharray:7 5;marker-end:url(#b)}.loss{stroke:#c05a16;marker-end:url(#c)}.node{fill:white;stroke:#8497a2;stroke-width:1.4}.aff{fill:#edf6f2;stroke:#77a597}.sty{fill:#edf5fc;stroke:#709bc0}.panel{fill:#f5f8fa;stroke:#cfdae0}
+</style></defs>
+<rect width="1600" height="496" fill="white"/>
+<text x="20" y="31" class="title">EmoFI-TTS <tspan font-weight="normal">/ System overview</tspan></text>
+<path d="M855 24h44" class="signal"/><text x="910" y="30">Signal</text>
+<path d="M991 24h44" class="cond"/><text x="1046" y="30">Conditioning</text>
+<path d="M1182 24h44" class="loss"/><text x="1238" y="30">Feature matching · training only</text>
+<path d="M20 44h1560" stroke="#d4dfe4"/>
+<!-- Conditioning encoders -->
+<rect x="20" y="56" width="139" height="57" rx="9" class="aff"/><rect x="20" y="128" width="139" height="64" rx="9" class="aff"/>
+<g text-anchor="middle"><text x="89" y="80" class="bold">Face image f</text><text x="89" y="102">Single frame</text><text x="89" y="154" class="bold">Reference r</text><text x="89" y="177">Speaker audio</text></g>
+<path d="M159 84h36M159 160h36" class="signal"/>
+<rect x="198" y="56" width="276" height="57" rx="8" class="node"/><rect x="198" y="128" width="276" height="64" rx="8" class="node"/>
+<g text-anchor="middle"><text x="336" y="80" class="bold">Frozen ResNet-50</text><text x="336" y="102">Affect: e<tspan dy="4" font-size="12">f</tspan><tspan dy="-4"> = enc</tspan><tspan dy="4" font-size="12">f</tspan><tspan dy="-4">(f) ∈ ℝ</tspan><tspan dy="-6" font-size="12">768</tspan></text><text x="336" y="152" class="bold">Frozen ECAPA-TDNN + LS erasure</text><text x="336" y="177">Timbre: z = enc<tspan dy="4" font-size="12">r</tspan><tspan dy="-4">(r) ∈ ℝ</tspan><tspan dy="-6" font-size="12">192</tspan></text></g>
+<path d="M474 84h306" class="signal"/><path d="M507 84v55h48M474 163h81" class="signal"/><circle cx="507" cy="84" r="3.5" fill="#344955"/>
+<rect x="559" y="120" width="225" height="72" rx="9" class="sty"/>
+<text x="671" y="145" text-anchor="middle" class="bold">Style fusion</text><text x="671" y="171" text-anchor="middle">s = Linear([e<tspan dy="4" font-size="12">f</tspan><tspan dy="-4"> ; z])</tspan></text>
+<rect x="784" y="54" width="297" height="60" rx="9" class="aff"/>
+<text x="932" y="78" text-anchor="middle" class="bold">Frozen intensity head</text><text x="932" y="101" text-anchor="middle">ℓ̂ = argmax<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> h</tspan><tspan dy="4" font-size="12">int</tspan><tspan dy="-4">(W</tspan><tspan dy="4" font-size="12">f</tspan><tspan dy="-4"> e</tspan><tspan dy="4" font-size="12">f</tspan><tspan dy="-4">)</tspan><tspan dy="4" font-size="12">ℓ</tspan></text>
+<path d="M1081 84h51v168" class="cond"/><text x="1145" y="88" class="bold">Face-predicted level ℓ̂ ∈ {1, 2, 3}</text><text x="1145" y="112">At inference, no intensity label is needed.</text>
+<!-- synthesis row -->
+<rect x="166" y="233" width="613" height="105" rx="12" class="panel"/>
+<text x="185" y="256" class="smallcap">Pretrained multi-speaker FastSpeech2 G</text>
+<path d="M671 192v19H263v59M671 211v59M671 211h332v41" class="cond"/>
+<text x="806" y="199" fill="#2168a0">Shared style s</text>
+<rect x="20" y="272" width="115" height="49" rx="8" class="aff"/><text x="77" y="302" text-anchor="middle" class="bold">Text t</text>
+<rect x="181" y="272" width="165" height="49" rx="8" class="node"/><rect x="379" y="272" width="172" height="49" rx="8" class="node"/><rect x="585" y="272" width="176" height="49" rx="8" class="node"/>
+<g text-anchor="middle"><text x="263" y="302">Phoneme encoder</text><text x="465" y="302">Variance adaptor</text><text x="673" y="302">Mel decoder</text></g>
+<path d="M135 296h44M346 296h31M551 296h32M761 296h169" class="signal"/>
+<text x="847" y="281" text-anchor="middle">m = G(t, s)</text>
+<rect x="934" y="254" width="250" height="84" rx="10" class="sty"/><g text-anchor="middle"><text x="1059" y="278" class="bold">Intensity refinement R</text><text x="1059" y="301">ℓ̂ ≥ 2: m′ = m + Δ</text><text x="1059" y="325">ℓ̂ = 1: bypass (m′ = m)</text></g>
+<path d="M1184 296h72M1417 296h54" class="signal"/><text x="1220" y="284" text-anchor="middle">m′</text>
+<rect x="1259" y="263" width="158" height="67" rx="8" class="node"/><text x="1338" y="291" text-anchor="middle" class="bold">Frozen HiFi-GAN</text><text x="1338" y="314" text-anchor="middle">Universal vocoder</text>
+<rect x="1474" y="272" width="106" height="49" rx="8" class="aff"/><text x="1527" y="302" text-anchor="middle" class="bold">Speech x̂</text>
+<!-- details -->
+<rect x="20" y="354" width="586" height="127" rx="10" class="panel"/><text x="36" y="378" class="smallcap">Affect and timbre learning</text>
+<text x="36" y="402">Align ImageNet-pretrained face encoder to emotion2vec, then freeze.</text><text x="36" y="425">Emotion and intensity heads read W<tspan dy="4" font-size="12">f</tspan><tspan dy="-4"> e</tspan><tspan dy="4" font-size="12">f</tspan><tspan dy="-4"> only (CE weight 0.1 each).</tspan></text><text x="36" y="448">Half of training: swap faces across speakers at matched emotion and</text><text x="36" y="470">intensity; keep the reference voice. Style modulates G affinely.</text>
+<rect x="617" y="354" width="531" height="127" rx="10" class="panel"/><text x="633" y="378" class="smallcap">Level-specific residual</text><text x="633" y="402">Dilated convolutions use the learned level embedding inside f;</text><text x="633" y="425">output projection W<tspan dy="4" font-size="12">o</tspan><tspan dy="-4"> starts at zero. For continuous control:</tspan></text><text x="633" y="448">e(t) = (1 − α)e<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> + αe</tspan><tspan dy="4" font-size="12">k+1</tspan><tspan dy="-4">,   k = ⌊t⌋,   α = t − k.</tspan></text><text x="633" y="470">Interpolate over t ∈ [1, 3]; bypass at t = 1.</text>
+<path d="M1441 296v55" class="loss"/>
+<rect x="1161" y="354" width="419" height="127" rx="10" fill="#fff7ee" stroke="#dba371"/><text x="1177" y="378" font-weight="bold" fill="#97460f">Feature matching · training only</text><text x="1177" y="401">Compare φ(x̂) with φ(HiFi-GAN(m<tspan dy="-5" font-size="12">★</tspan><tspan dy="5">)).</tspan></text><text x="1177" y="424">Real mel m<tspan dy="-5" font-size="12">★</tspan><tspan dy="5"> uses the same frozen vocoder;</tspan></text><text x="1177" y="447">φ is an intermediate frozen wav2vec 2.0 layer.</text><text x="1177" y="470">Also: multi-scale LSGAN, variance and L1 anchor.</text>
+</svg>

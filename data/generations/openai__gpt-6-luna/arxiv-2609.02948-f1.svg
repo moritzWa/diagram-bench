@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1561" viewBox="0 0 1600 1561">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#435466"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878b5"/></marker>
+  <marker id="purpleArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#7650a8"/></marker>
+  <marker id="redArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c74747"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172536}
+    .title{font-size:30px;font-weight:700}
+    .paneltitle{font-size:23px;font-weight:700}
+    .label{font-size:19px}
+    .small{font-size:16px}
+    .box{stroke-width:2.5;rx:13}
+    .blue{fill:#e8f3fb;stroke:#2878b5}
+    .purple{fill:#f1eafa;stroke:#7650a8}
+    .neutral{fill:#f5f7f9;stroke:#68798a}
+    .loss{fill:#fff5e4;stroke:#c78424}
+    .redcircle{fill:white;stroke:#c74747;stroke-width:3}
+    .flow{fill:none;stroke:#435466;stroke-width:3;marker-end:url(#arrow)}
+    .blueflow{fill:none;stroke:#2878b5;stroke-width:3;marker-end:url(#blueArrow)}
+    .purpleflow{fill:none;stroke:#7650a8;stroke-width:3;marker-end:url(#purpleArrow)}
+    .grad{fill:none;stroke:#c74747;stroke-width:2.5;stroke-dasharray:8 7;marker-end:url(#redArrow)}
+  </style>
+</defs>
+<rect width="1600" height="1561" fill="#ffffff"/>
+<text x="800" y="52" text-anchor="middle" class="title">FrOGS: coupled autoregressive prior and CTMC transport</text>
+
+<!-- Panel A -->
+<rect x="42" y="82" width="1516" height="605" rx="18" fill="#fbfcfe" stroke="#cbd4dd" stroke-width="2"/>
+<text x="72" y="122" class="paneltitle">(a) FrOGS model architecture</text>
+<text x="1350" y="121" class="small" fill="#2878b5">CTMC transport</text>
+<text x="1350" y="148" class="small" fill="#7650a8">Autoregressive prior</text>
+
+<rect x="92" y="190" width="225" height="104" class="box neutral"/>
+<text x="204" y="226" text-anchor="middle" class="label">Condition</text>
+<text x="204" y="260" text-anchor="middle" class="label">c = (Δμ, T)</text>
+
+<rect x="385" y="173" width="330" height="139" class="box purple"/>
+<circle cx="696" cy="190" r="13" class="redcircle"/>
+<text x="550" y="211" text-anchor="middle" class="label" font-weight="700">Autoregressive network</text>
+<text x="550" y="245" text-anchor="middle" class="small">ρ₀(σ | c) = ∏ᵢ p(σᵢ | σ<tspan baseline-shift="sub" font-size="12"> &lt;i</tspan>, c)</text>
+<text x="550" y="278" text-anchor="middle" class="small">Z₀ = 1 (tractable normalization)</text>
+<path d="M317 242 L385 242" class="purpleflow"/>
+<text x="350" y="222" text-anchor="middle" class="small">c</text>
+
+<rect x="803" y="183" width="300" height="118" class="box neutral"/>
+<text x="953" y="220" text-anchor="middle" class="label" font-weight="700">Starting configurations</text>
+<text x="953" y="252" text-anchor="middle" class="label">X₀ ~ ρ₀(· | c)</text>
+<text x="953" y="280" text-anchor="middle" class="small">initial CTMC distribution</text>
+<path d="M715 242 L803 242" class="purpleflow"/>
+
+<rect x="1191" y="183" width="300" height="118" class="box blue"/>
+<text x="1341" y="218" text-anchor="middle" class="label" font-weight="700">Target distribution</text>
+<text x="1341" y="251" text-anchor="middle" class="label">ρ₁ = p<tspan baseline-shift="sub" font-size="13">c</tspan> ∝ e⁻ᴴᶜ</text>
+<text x="1341" y="279" text-anchor="middle" class="small">partition function Z₁</text>
+<path d="M1103 242 L1191 242" class="blueflow"/>
+<text x="1147" y="221" text-anchor="middle" class="small" fill="#2878b5">transport t: 0 → 1</text>
+
+<rect x="801" y="352" width="692" height="110" class="box blue"/>
+<circle cx="1480" cy="369" r="13" class="redcircle"/>
+<text x="1147" y="388" text-anchor="middle" class="label" font-weight="700">LEAPS continuous-time Markov chain (CTMC)</text>
+<text x="1147" y="421" text-anchor="middle" class="small">single-site moves; learnable rate matrix Qᶿₜ</text>
+<text x="1147" y="447" text-anchor="middle" class="small">annealing path ρₜ ∝ e⁻ᵁᵗ  from prior to Boltzmann target</text>
+<path d="M953 301 L953 352" class="blueflow"/>
+<path d="M1341 301 L1341 352" class="blueflow"/>
+
+<rect x="92" y="369" width="623" height="93" class="box loss"/>
+<circle cx="700" cy="385" r="13" class="redcircle"/>
+<text x="403" y="405" text-anchor="middle" class="label" font-weight="700">Free-energy network Fᵩₜ(c)</text>
+<text x="403" y="436" text-anchor="middle" class="small">scalar estimate; training-time component</text>
+<path d="M801 408 L715 408" class="blueflow"/>
+<text x="755" y="390" text-anchor="middle" class="small">CTMC residual</text>
+
+<rect x="322" y="521" width="490" height="106" class="box loss"/>
+<text x="567" y="557" text-anchor="middle" class="label" font-weight="700">One shared physics-informed loss</text>
+<text x="567" y="591" text-anchor="middle" class="small">KFE residual / corrected log-weight objective</text>
+<path d="M403 462 L403 521" class="flow"/>
+<path d="M801 446 C785 483 756 499 729 521" class="flow"/>
+<path d="M715 246 C743 344 638 455 616 521" class="purpleflow"/>
+
+<path d="M372 521 C346 479 472 477 534 312" class="grad"/>
+<path d="M567 627 C768 675 934 627 1030 462" class="grad"/>
+<path d="M444 627 C397 660 311 660 274 624 L274 312 C274 295 326 294 385 294" class="grad"/>
+<text x="79" y="570" class="small" fill="#c74747">single backward pass</text>
+<text x="79" y="598" class="small" fill="#c74747">gradients to all three</text>
+<text x="79" y="625" class="small" fill="#c74747">neural components</text>
+
+<rect x="899" y="518" width="279" height="106" class="box neutral"/>
+<text x="1038" y="553" text-anchor="middle" class="label" font-weight="700">Unbiased Z₁ estimate</text>
+<text x="1038" y="587" text-anchor="middle" class="small">from weighted trajectories</text>
+<path d="M1150 462 L1150 518" class="blueflow"/>
+<rect x="1210" y="518" width="283" height="106" class="box neutral"/>
+<text x="1351" y="553" text-anchor="middle" class="label" font-weight="700">Consistent observables</text>
+<text x="1351" y="587" text-anchor="middle" class="small">via reweighting</text>
+<path d="M1341 462 L1341 518" class="blueflow"/>
+
+<!-- Panel B -->
+<rect x="42" y="713" width="1516" height="805" rx="18" fill="#fbfcfe" stroke="#cbd4dd" stroke-width="2"/>
+<text x="72" y="754" class="paneltitle">(b) Rate matrix network for CTMC transport</text>
+<text x="72" y="785" class="small">Locally equivariant U-net-style pyramid; features at each level receive c through FiLM.</text>
+
+<!-- c conditioning -->
+<rect x="75" y="813" width="225" height="70" class="box neutral"/>
+<text x="187" y="842" text-anchor="middle" class="label">Condition c = (Δμ, T)</text>
+<text x="187" y="868" text-anchor="middle" class="small">FiLM modulation</text>
+
+<!-- level labels -->
+<text x="92" y="928" class="small" font-weight="700">Finest</text>
+<text x="92" y="1178" class="small" font-weight="700">Coarse 1</text>
+<text x="92" y="1391" class="small" font-weight="700">Coarsest</text>
+
+<!-- input lattice -->
+<rect x="175" y="905" width="233" height="89" class="box neutral"/>
+<text x="291" y="940" text-anchor="middle" class="label" font-weight="700">Lattice configuration σ</text>
+<text x="291" y="971" text-anchor="middle" class="small">state-dependent features</text>
+<path d="M300 883 L300 905" class="flow"/>
+
+<!-- encoder level 0 -->
+<rect x="456" y="905" width="250" height="89" class="box blue"/>
+<circle cx="690" cy="920" r="12" class="redcircle"/>
+<text x="581" y="940" text-anchor="middle" class="label" font-weight="700">Encoder 0</text>
+<text x="581" y="971" text-anchor="middle" class="small">local equivariant block</text>
+<path d="M408 949 L456 949" class="blueflow"/>
+
+<!-- pool and encoder 1 -->
+<rect x="456" y="1124" width="250" height="89" class="box blue"/>
+<text x="581" y="1159" text-anchor="middle" class="label" font-weight="700">Encoder 1</text>
+<text x="581" y="1190" text-anchor="middle" class="small">local equivariant block</text>
+<path d="M581 994 L581 1124" class="blueflow"/>
+<text x="598" y="1055" class="small">average pool</text>
+<text x="598" y="1080" class="small">× 2</text>
+
+<!-- pool and encoder 2 -->
+<rect x="456" y="1337" width="250" height="89" class="box blue"/>
+<text x="581" y="1372" text-anchor="middle" class="label" font-weight="700">Encoder 2</text>
+<text x="581" y="1403" text-anchor="middle" class="small">local equivariant block</text>
+<path d="M581 1213 L581 1337" class="blueflow"/>
+<text x="598" y="1270" class="small">average pool</text>
+<text x="598" y="1295" class="small">× 2</text>
+
+<!-- decoder coarsest to fine -->
+<rect x="870" y="1337" width="263" height="89" class="box blue"/>
+<text x="1001" y="1372" text-anchor="middle" class="label" font-weight="700">Decoder 1</text>
+<text x="1001" y="1403" text-anchor="middle" class="small">refine + upsample</text>
+<path d="M706 1381 L870 1381" class="blueflow"/>
+
+<rect x="870" y="1124" width="263" height="89" class="box blue"/>
+<text x="1001" y="1159" text-anchor="middle" class="label" font-weight="700">Decoder 0</text>
+<text x="1001" y="1190" text-anchor="middle" class="small">refine + upsample</text>
+<path d="M1001 1337 L1001 1213" class="blueflow"/>
+
+<!-- skips -->
+<path d="M706 1168 C772 1168 772 1378 870 1378" fill="none" stroke="#2878b5" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#blueArrow)"/>
+<text x="780" y="1265" class="small" fill="#2878b5">skip</text>
+<path d="M706 949 C805 949 805 1168 870 1168" fill="none" stroke="#2878b5" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#blueArrow)"/>
+<text x="780" y="1037" class="small" fill="#2878b5">skip</text>
+
+<!-- final output and head -->
+<rect x="1210" y="905" width="290" height="89" class="box blue"/>
+<circle cx="1483" cy="920" r="12" class="redcircle"/>
+<text x="1355" y="940" text-anchor="middle" class="label" font-weight="700">Output head</text>
+<text x="1355" y="971" text-anchor="middle" class="small">finest features → per-site flux</text>
+<path d="M1133 1168 C1180 1168 1175 949 1210 949" class="blueflow"/>
+
+<!-- all blocks conditioning -->
+<path d="M300 848 L431 848 L431 890 L581 890 L581 905" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+<path d="M431 890 L431 1109 L581 1109 L581 1124" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+<path d="M431 1109 L431 1322 L581 1322 L581 1337" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+<path d="M431 890 L830 890 L830 1109 L870 1109 L870 1124" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+<path d="M830 1109 L830 1322 L1001 1322 L1001 1337" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+<text x="338" y="872" class="small">c → FiLM at every block</text>
+
+<!-- time conditioning -->
+<rect x="75" y="1024" width="260" height="74" class="box neutral"/>
+<text x="205" y="1054" text-anchor="middle" class="label">Anneal time t</text>
+<text x="205" y="1081" text-anchor="middle" class="small">state-dependent convolutions</text>
+<path d="M335 1061 L420 1061 L420 949 L456 949" fill="none" stroke="#68798a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M420 1061 L420 1168 L456 1168" fill="none" stroke="#68798a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M420 1168 L420 1381 L456 1381" fill="none" stroke="#68798a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M420 1061 L850 1061 L850 1168 L870 1168" fill="none" stroke="#68798a" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M850 1168 L850 1381 L870 1381" fill="none" stroke="#68798a" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- details -->
+<rect x="175" y="1450" width="1325" height="43" rx="10" fill="#f5f7f9" stroke="#aeb9c3" stroke-width="1.5"/>
+<text x="837" y="1478" text-anchor="middle" class="small">Decoder input: upsampled coarse feature + same-level encoder skip; 1×1×1 convolution mixes to 16 channels before first FiLM.</text>
+</svg>

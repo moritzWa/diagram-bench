@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1104" viewBox="0 0 1600 1104">
+<defs>
+  <style>
+    text { font-family: sans-serif; fill: #243642; }
+    .title { font-size: 32px; font-weight: 700; }
+    .heading { font-size: 23px; font-weight: 700; }
+    .body { font-size: 20px; }
+    .small { font-size: 18px; }
+    .tag { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+    .arrow { fill: none; stroke: #526573; stroke-width: 2.5; marker-end: url(#arrow); }
+    .env { fill: none; stroke: #94713d; stroke-width: 2.5; stroke-dasharray: 8 5; marker-end: url(#envArrow); }
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#526573"/>
+  </marker>
+  <marker id="envArrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+    <path d="M0 0 L10 5 L0 10 Z" fill="#94713d"/>
+  </marker>
+</defs>
+<rect width="1600" height="1104" fill="white"/>
+<text x="40" y="49" class="title">Analysis workflow</text>
+<text x="40" y="79" class="body" fill="#526573">European Alpine grasslands • ~10,000 plots • annual time series, 2017–2024</text>
+
+<!-- Time-varying inputs -->
+<rect x="40" y="105" width="690" height="320" rx="12" fill="#edf6f3" stroke="#75a99a" stroke-width="1.5"/>
+<text x="62" y="137" class="tag" fill="#347561">SATELLITE • SENTINEL-2</text>
+<text x="62" y="173" class="heading">Canopy functional composition</text>
+<text x="62" y="203" class="body">CCI — chlorophyll-to-carotenoid pigment balance</text>
+<text x="62" y="231" class="body">CIre — chlorophyll content / photosynthetic capacity</text>
+<text x="62" y="259" class="body">NDII — canopy water status</text>
+<text x="62" y="287" class="small">80th percentile of valid April–October observations</text>
+<text x="62" y="326" class="heading">Within-plot spectral functional heterogeneity</text>
+<text x="62" y="354" class="small">FRic — occupied multivariate spectral trait space</text>
+<text x="62" y="378" class="small">among retained pixels in each plot-year</text>
+<text x="62" y="408" class="body"><tspan font-weight="700">Productivity:</tspan> NIRv — near-infrared reflectance of vegetation</text>
+
+<rect x="750" y="105" width="460" height="320" rx="12" fill="#eef4fa" stroke="#82a4c2" stroke-width="1.5"/>
+<text x="772" y="137" class="tag" fill="#3d6e98">CLIMATE • ERA5-LAND / TERRACLIMATE</text>
+<text x="772" y="174" class="heading">Interannual climate variability</text>
+<text x="772" y="210" class="body" font-weight="700">GDD • thermal energy</text>
+<text x="772" y="236" class="small">Degree days above 5°C, April–October</text>
+<text x="772" y="261" class="small">Hourly ERA5-Land (~9 km)</text>
+<text x="772" y="299" class="body" font-weight="700">CWD • climatic water deficit</text>
+<text x="772" y="325" class="small">April–October; TerraClimate (~4 km)</text>
+<text x="772" y="363" class="body" font-weight="700">SWE • maximum winter snow water equivalent</text>
+<text x="772" y="391" class="small">Preceding winter; monthly TerraClimate (~4 km)</text>
+
+<!-- Static inputs have their own exclusive route -->
+<rect x="1250" y="105" width="310" height="320" rx="12" fill="#fbf5e9" stroke="#b49a6b" stroke-width="1.5"/>
+<text x="1272" y="137" class="tag" fill="#876837">STATIC ENVIRONMENT</text>
+<text x="1272" y="175" class="heading">Baseline context</text>
+<text x="1272" y="213" class="body">Long-term climate</text>
+<text x="1272" y="251" class="body">Topography</text>
+<text x="1272" y="277" class="small">Copernicus GLO-30</text>
+<text x="1272" y="315" class="body">Soils • OpenLandMap</text>
+<text x="1272" y="356" class="small">Harmonized 100 × 100 m</text>
+<text x="1272" y="381" class="small">continuous Alpine grid;</text>
+<text x="1272" y="406" class="small">constant across study years</text>
+
+<path d="M385 425 V446 H625 V470" class="arrow"/>
+<path d="M980 425 V446 H625" fill="none" stroke="#526573" stroke-width="2.5"/>
+
+<rect x="40" y="470" width="1170" height="95" rx="12" fill="#f2f5f7" stroke="#9babb5" stroke-width="1.5"/>
+<text x="62" y="503" class="heading">Within-plot yearly anomalies → asinh transformation</text>
+<text x="62" y="536" class="body">All time-varying canopy, heterogeneity, productivity and climate variables: deviations from each plot’s mean</text>
+<path d="M625 565 V600" class="arrow"/>
+
+<rect x="40" y="600" width="1170" height="115" rx="12" fill="#e9eff6" stroke="#6484a1" stroke-width="2"/>
+<text x="62" y="637" class="heading">Linear mixed-effects models (LMMs)</text>
+<text x="62" y="671" class="body">Fit yearly anomalies with plot and year effects to estimate within-plot responses</text>
+<text x="62" y="699" class="small">Shared fitted relationships feed both subsequent inference steps</text>
+
+<path d="M370 715 V760" class="arrow"/>
+<path d="M1000 715 V760" class="arrow"/>
+<path d="M1405 425 V760" class="env"/>
+<text x="1425" y="539" class="small" fill="#876837">
+  <tspan x="1425" dy="0">Effect</tspan>
+  <tspan x="1425" dy="25">modifiers</tspan>
+  <tspan x="1425" dy="25">only</tspan>
+</text>
+
+<!-- SEM -->
+<rect x="40" y="760" width="700" height="315" rx="12" fill="#f5f2f9" stroke="#a293b6" stroke-width="1.5"/>
+<text x="62" y="797" class="heading">Piecewise structural equation models</text>
+<text x="62" y="828" class="body">Partition direct and canopy-mediated climate effects</text>
+
+<rect x="65" y="863" width="143" height="54" rx="7" fill="white" stroke="#82a4c2"/>
+<text x="136" y="896" text-anchor="middle" class="body">Climate</text>
+<rect x="300" y="850" width="232" height="80" rx="7" fill="white" stroke="#75a99a"/>
+<text x="416" y="882" text-anchor="middle" class="body">Canopy properties</text>
+<text x="416" y="908" text-anchor="middle" class="small">CCI, CIre, NDII, FRic</text>
+<rect x="567" y="961" width="149" height="54" rx="7" fill="white" stroke="#75a99a"/>
+<text x="641" y="994" text-anchor="middle" class="body">NIRv</text>
+<path d="M208 890 H300" class="arrow"/>
+<path d="M532 890 H641 V961" class="arrow"/>
+<text x="552" y="864" class="small">Indirect</text>
+<path d="M136 917 V988 H567" class="arrow"/>
+<text x="282" y="978" class="small">Direct</text>
+<text x="62" y="1050" class="small">Mediators represent integrated canopy states, not taxonomic turnover.</text>
+
+<!-- Varying coefficients -->
+<rect x="790" y="760" width="770" height="184" rx="12" fill="#f9f4e9" stroke="#b49a6b" stroke-width="1.5"/>
+<text x="812" y="797" class="heading">Varying-coefficient LMMs</text>
+<text x="812" y="832" class="body">Assess spatial heterogeneity in climate–vegetation relationships</text>
+<text x="812" y="865" class="body">Climate slopes vary with baseline environmental context</text>
+<text x="812" y="903" class="small">Static layers modify slopes rather than directly drive vegetation dynamics.</text>
+
+<path d="M1175 944 V985" class="arrow"/>
+<rect x="790" y="985" width="770" height="90" rx="12" fill="#edf3f6" stroke="#8099aa" stroke-width="1.5"/>
+<text x="812" y="1020" class="heading">Spatial projection → effect and uncertainty maps</text>
+<text x="812" y="1053" class="body">Project fitted effects over the Alpine environmental raster stack</text>
+</svg>

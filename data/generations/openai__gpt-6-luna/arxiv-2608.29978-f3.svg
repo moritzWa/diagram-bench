@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#41566b"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#28669a"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#34805d"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #1d2935; }
+      .title { font-size: 29px; font-weight: 700; }
+      .stage { font-size: 20px; font-weight: 700; }
+      .head { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .panel { fill: #fff; stroke: #aab6c1; stroke-width: 2; }
+      .box { fill: #f7f9fb; stroke: #8293a2; stroke-width: 1.7; }
+      .blue { fill: #eaf3fa; stroke: #4b83aa; stroke-width: 1.7; }
+      .green { fill: #edf7f1; stroke: #5f9879; stroke-width: 1.7; }
+      .orange { fill: #fff4e6; stroke: #c48b45; stroke-width: 1.7; }
+      .line { fill: none; stroke: #41566b; stroke-width: 2; marker-end: url(#arrow); }
+      .lineBlue { fill: none; stroke: #28669a; stroke-width: 2; marker-end: url(#arrowBlue); }
+      .lineGreen { fill: none; stroke: #34805d; stroke-width: 2; marker-end: url(#arrowGreen); }
+    </style>
+  </defs>
+  <rect width="1600" height="1090" fill="#ffffff"/>
+  <text x="800" y="45" text-anchor="middle" class="title">Evolutionary Soups: preference-controlled generation</text>
+
+  <rect x="35" y="70" width="1530" height="246" rx="16" class="panel"/>
+  <text x="58" y="103" class="head">Three-stage pipeline</text>
+
+  <rect x="60" y="120" width="440" height="165" rx="12" class="blue"/>
+  <circle cx="91" cy="150" r="20" fill="#28669a"/>
+  <text x="91" y="157" text-anchor="middle" font-size="18" fill="#ffffff" font-weight="700">1</text>
+  <text x="123" y="157" class="stage">Train objective-specific experts</text>
+  <text x="84" y="190" class="body">One shared frozen base model</text>
+  <text x="84" y="215" class="body">Expert LoRA adapters trained toward</text>
+  <text x="84" y="238" class="body">individual objectives by SFT and PPO</text>
+  <rect x="84" y="251" width="174" height="24" rx="6" fill="#ffffff" stroke="#6c8ca5"/>
+  <text x="171" y="269" text-anchor="middle" class="small">Expert models</text>
+
+  <path d="M505 202 H548" class="line"/>
+  <rect x="555" y="120" width="495" height="165" rx="12" class="green"/>
+  <circle cx="586" cy="150" r="20" fill="#34805d"/>
+  <text x="586" y="157" text-anchor="middle" font-size="18" fill="#ffffff" font-weight="700">2</text>
+  <text x="618" y="157" class="stage">Evolve gating networks</text>
+  <text x="580" y="190" class="body">Experts loaded into MoE and frozen</text>
+  <text x="580" y="215" class="body">Selection: non-dominated sorting, then</text>
+  <text x="580" y="238" class="body">greedy HVC to retain target population</text>
+  <text x="580" y="268" class="small">Reproduction: crossover and mutation</text>
+
+  <path d="M1055 202 H1098" class="line"/>
+  <rect x="1105" y="120" width="430" height="165" rx="12" class="orange"/>
+  <circle cx="1136" cy="150" r="20" fill="#b97929"/>
+  <text x="1136" y="157" text-anchor="middle" font-size="18" fill="#ffffff" font-weight="700">3</text>
+  <text x="1168" y="157" class="stage">Select and generate</text>
+  <text x="1130" y="191" class="body">User preference μ selects a gate</text>
+  <text x="1130" y="216" class="body">from the evolved Pareto front</text>
+  <text x="1130" y="248" class="body">Controlled generation on prompts</text>
+  <text x="1130" y="271" class="body">No retraining at inference</text>
+
+  <path d="M1320 322 V287" class="lineBlue"/>
+  <text x="1340" y="341" class="body">μ enters at selection only</text>
+
+  <rect x="35" y="355" width="980" height="690" rx="16" class="panel"/>
+  <text x="60" y="391" class="stage">A · Context-aware, per-layer MoE gating</text>
+  <text x="60" y="420" class="body">Shared frozen base weights; expert LoRA increments frozen. Only the shared gating network is evolved.</text>
+
+  <rect x="65" y="452" width="185" height="130" rx="10" class="box"/>
+  <text x="157" y="479" text-anchor="middle" class="head">Transformer layer ℓ</text>
+  <rect x="88" y="496" width="139" height="57" rx="8" class="blue"/>
+  <text x="157" y="520" text-anchor="middle" class="body">Attention</text>
+  <text x="157" y="542" text-anchor="middle" class="body">sublayer</text>
+
+  <path d="M250 524 H307" class="lineBlue"/>
+  <text x="278" y="510" text-anchor="middle" class="small">h<tspan baseline-shift="sub" font-size="11">ATTN</tspan><tspan baseline-shift="super" font-size="11">(ℓ)</tspan></text>
+
+  <rect x="310" y="467" width="210" height="111" rx="10" class="green"/>
+  <text x="415" y="495" text-anchor="middle" class="head">Shared gate gθ</text>
+  <text x="415" y="522" text-anchor="middle" class="body">2-layer MLP</text>
+  <text x="415" y="547" text-anchor="middle" class="body">d → 256 → N</text>
+  <text x="415" y="568" text-anchor="middle" class="small">α-entmax</text>
+
+  <path d="M520 524 H580" class="lineGreen"/>
+  <text x="550" y="507" text-anchor="middle" class="small">λ<tspan baseline-shift="super" font-size="11">(ℓ)</tspan></text>
+  <rect x="582" y="475" width="150" height="94" rx="10" class="green"/>
+  <text x="657" y="510" text-anchor="middle" class="head">Coefficients</text>
+  <text x="657" y="539" text-anchor="middle" class="body">λ⁽ˡ⁾ ∈ Δᴺ⁻¹</text>
+
+  <rect x="65" y="622" width="235" height="170" rx="10" class="box"/>
+  <text x="182" y="651" text-anchor="middle" class="head">Shared frozen FFN⁽ˡ⁾</text>
+  <text x="182" y="679" text-anchor="middle" class="body">shared backbone output</text>
+  <text x="182" y="710" text-anchor="middle" class="body">h<tspan baseline-shift="super" font-size="11">(ℓ)</tspan><tspan baseline-shift="sub" font-size="11">ATTN</tspan> + FFN⁽ˡ⁾(h)</text>
+  <text x="182" y="760" text-anchor="middle" class="small">frozen</text>
+
+  <rect x="340" y="622" width="392" height="170" rx="10" class="blue"/>
+  <text x="536" y="651" text-anchor="middle" class="head">Frozen expert LoRA increments</text>
+  <text x="376" y="686" class="body">Expert 1: Δ₁⁽ˡ⁾</text>
+  <text x="376" y="716" class="body">Expert 2: Δ₂⁽ˡ⁾</text>
+  <text x="376" y="746" class="body">⋮</text>
+  <text x="376" y="776" class="body">Expert N: Δₙ⁽ˡ⁾</text>
+  <text x="600" y="686" class="small">weighted by λ⁽ˡ⁾</text>
+
+  <path d="M657 569 V602 H555 V615" class="lineGreen"/>
+  <path d="M300 707 H770 V746" class="line"/>
+  <path d="M732 707 H770 V746" class="lineBlue"/>
+  <circle cx="770" cy="746" r="8" fill="#41566b"/>
+  <path d="M770 754 V825" class="line"/>
+  <rect x="640" y="827" width="280" height="87" rx="12" class="orange"/>
+  <text x="780" y="860" text-anchor="middle" class="head">Merged hidden state</text>
+  <text x="780" y="889" text-anchor="middle" class="body">o⁽ˡ⁾ = shared FFN output +</text>
+  <text x="780" y="909" text-anchor="middle" class="body">Σᵢ λᵢ⁽ˡ⁾ Δᵢ⁽ˡ⁾</text>
+  <text x="780" y="951" text-anchor="middle" class="small">Each layer computes its own λ⁽ˡ⁾</text>
+
+  <path d="M920 870 H966 V524 H255" fill="none" stroke="#8293a2" stroke-width="1.7" stroke-dasharray="7 6" marker-end="url(#arrow)"/>
+  <text x="854" y="1004" text-anchor="middle" class="small">Context-aware routing from attention output at each layer</text>
+
+  <rect x="1040" y="355" width="525" height="690" rx="16" class="panel"/>
+  <text x="1065" y="391" class="stage">B · Greedy HVC selection</text>
+  <text x="1065" y="421" class="body">Objective space (all objectives maximized)</text>
+
+  <path d="M1115 822 V483" stroke="#41566b" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <path d="M1115 822 H1510" stroke="#41566b" stroke-width="2.2" marker-end="url(#arrow)"/>
+  <text x="1080" y="655" transform="rotate(-90 1080 655)" text-anchor="middle" class="body">Objective 2</text>
+  <text x="1310" y="858" text-anchor="middle" class="body">Objective 1</text>
+
+  <path d="M1170 784 L1235 716 L1300 655 L1365 594 L1430 530" fill="none" stroke="#6e8798" stroke-width="2" stroke-dasharray="7 6"/>
+  <path d="M1170 784 L1235 716 L1300 655 L1365 594 L1430 530 L1480 510" fill="none" stroke="#34805d" stroke-width="3"/>
+  <circle cx="1170" cy="784" r="7" fill="#6e8798"/>
+  <circle cx="1235" cy="716" r="7" fill="#6e8798"/>
+  <circle cx="1300" cy="655" r="7" fill="#6e8798"/>
+  <circle cx="1365" cy="594" r="7" fill="#6e8798"/>
+  <circle cx="1430" cy="530" r="7" fill="#34805d"/>
+  <circle cx="1480" cy="510" r="10" fill="#f0a33b" stroke="#9a641d" stroke-width="2"/>
+  <text x="1446" y="490" class="small">highest marginal HVC</text>
+
+  <path d="M1430 530 H1480 V822 H1430 Z" fill="#f8dcae" opacity="0.55" stroke="#c48b45" stroke-width="1.5"/>
+  <text x="1300" y="900" text-anchor="middle" class="body">Each generation adds the candidate with</text>
+  <text x="1300" y="925" text-anchor="middle" class="body">the largest marginal hypervolume contribution</text>
+  <text x="1300" y="961" text-anchor="middle" class="small">Front improves monotonically</text>
+  <text x="1300" y="993" text-anchor="middle" class="small">Non-dominated candidates form the Pareto front</text>
+</svg>

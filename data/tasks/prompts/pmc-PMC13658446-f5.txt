@@ -1,0 +1,52 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Background and Objective Accurate 3D segmentation of nasopharyngeal carcinoma (NPC) from MRI is critical for radiotherapy planning but remains challenging due to poor multi-center generalization, lack of spatial continuity, and high computational costs of global modeling. We aim to address these limitations by proposing a novel 3D framework. Methods We propose MambaGLA-NPC, a 3D deep learning framework integrating State Space Models (SSMs) and Convolutional Neural Networks (CNNs) in a U-shaped encoder-decoder architecture. A Conv-GLSSM module jointly extracts static local features via convolutions and global context via SSMs with a 3D local scanning strategy. A gated channel-spatial attention (GCS Att) module suppresses irrelevant noise in skip connections, and an NPC-specific adapter enables parameter-efficient fine-tuning across multi-center datasets. Results On a multi-center dataset of 1,098 NPC patients from three hospitals, our model achieves state-of-the-art performance on the internal test set (Dice: 80.47%, IoU: 67.83%, HD95: 4.09 mm). Under cross-center evaluation, it significantly outperforms prior methods (e.g., Dice of 87.13% and 76.70% on two external centers). The NPC-Adapter boosts cross-center Dice by up to 8.84% compared to no adaptation. Ablation studies confirm the contribution of each module, and the Conv-GLSSM reduces computational cost versus Transformers (21.66 GFLOPs vs. OOM for self-attention at 128 3 resolution). Conclusion MambaGLA-NPC is the first Mamba-based 3D NPC segmentation framework that effectively balances local-global feature integration with linear complexity, achieving superior accuracy and generalization across multi-center MRI data while maintaining high efficiency. Keywords: 3D segmentation, mamba, multi-center study, nasopharyngeal carcinoma, state space model
+
+## Caption of the target figure
+
+(a) Visualization of the internal modeling process of LocalAtt SS3D. (b) Schematic diagram of the proposed bidirectional attention mechanism module.
+
+## S9: LocalAtt SS3D
+
+To model the local spatial continuity of 3D medical images, our method divides the image into multiple distinct 3D local windows. This ensures a closer arrangement of relevant 3D local tokens, thereby enhancing the capture of 3D local dependencies. Our approach is compared with prior methods that fail to preserve local spatial continuity (as shown in Figure 4 ).
+
+While our approach excels at effectively capturing local dependencies within each region, we also recognize the importance of global context. To this end, we construct the base block by integrating selective scanning mechanisms across four directions: the original line-by-line scan and the proposed 3D local scan, along with their reversed counterparts to enable tail-to-head scanning (the reverse direction is adopted in Vim and VMamba to better model non-causal image tokens). This multidimensional approach ensures comprehensive analysis within each selective scanning block, achieving a balance between local detail and global perspective.
+
+As shown in Figure 5a , our module processes each input image feature through four independent selective scan branches. These branches capture relevant information separately, which is subsequently merged into a unified feature output. To enhance the integration of diverse features and eliminate redundant information, we introduce the Bidirectional Attention Mechanism (BiAtt) module prior to merging.
+
+As shown in Figure 5b , this module processes channels and tokens within each branch feature through adaptive weighting, comprising two core components: the channel attention branch and the spatial attention branch. The channel attention branch generates a global representation by averaging the input features across the spatial dimension, then applies a linear transformation to determine the channel weights. Conversely, the spatial attention mechanism evaluates token-level importance by combining each token’s feature with the global representation, enabling fine-grained, importance-based feature extraction.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same attention module is applied separately to the output of each of the four scan branches, and only afterwards are the four results summed.
+- Both the channel weights and the token weights are multiplied onto the original input feature, which also bypasses the attention computation, rather than onto an intermediate feature.
+- Each selective-scan block turns its token sequence into a hidden-state recurrence and an output sequence, using step size, input-projection and output-projection parameters computed from the input itself.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 901 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#475c75"/></marker>
+  <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#087c77"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#182a40}
+    .title{font-size:33px;font-weight:bold}.panel{font-size:23px;font-weight:bold}.head{font-size:18px;font-weight:bold}
+    .muted{fill:#455970}.teal{fill:#086e68}.blue{fill:#294a88}.purple{fill:#654287}
+    .frame{fill:#fcfdff;stroke:#c9d5e2}.box{fill:#fff;stroke:#b9c9da}
+    .frozen{fill:#edf4ff;stroke:#96add1}.train{fill:#eaf8f5;stroke:#75aaa3}
+    .task{fill:#f3edfb;stroke:#b5a0cf}.token{fill:#edf8f6;stroke:#90beb7}
+    .line,.flow,.dash{fill:none;stroke:#475c75;stroke-width:1.7;marker-end:url(#a)}
+    .flow{stroke:#087c77;marker-end:url(#b)}.dash{stroke-dasharray:5 4}
+    .sub{font-size:11px}.math{font-family:serif;font-size:19px}
+  </style>
+</defs>
+<rect width="1600" height="873" fill="white"/>
+<text x="27" y="45" class="title">SwanWeave</text>
+<text x="254" y="43" class="head muted">One-stage, instruction-guided 3D spatial audio editing</text>
+<rect x="24" y="66" width="827" height="783" rx="16" class="frame"/>
+<rect x="869" y="66" width="707" height="783" rx="16" class="frame"/>
+<text x="44" y="101" class="panel">a  ·  Training and inference pipeline</text>
+<text x="889" y="101" class="panel">b  ·  Spatial Edit Mixture-of-Experts</text>
+
+<!-- Source, target and text inputs -->
+<rect x="47" y="123" width="232" height="42" rx="7" class="box"/>
+<rect x="303" y="123" width="263" height="42" rx="7" class="box"/>
+<rect x="591" y="123" width="237" height="42" rx="7" class="box"/>
+<text x="163" y="149" text-anchor="middle">Source FOA · W, Y, Z, X</text>
+<text x="434" y="149" text-anchor="middle">Paired target FOA · training</text>
+<text x="709" y="149" text-anchor="middle">Edit instruction c</text>
+<path d="M163 165V179" class="line"/><path d="M434 165V179" class="line"/><path d="M709 165V179" class="line"/>
+<rect x="47" y="180" width="519" height="53" rx="8" class="frozen"/>
+<rect x="591" y="180" width="237" height="53" rx="8" class="frozen"/>
+<text x="306" y="202" text-anchor="middle" class="head blue">Shared stereo FOA VAE encoder</text>
+<text x="306" y="223" text-anchor="middle" class="blue">Frozen pretrained weights</text>
+<text x="709" y="202" text-anchor="middle" class="head blue">Language encoder</text>
+<text x="709" y="223" text-anchor="middle" class="blue">Frozen pretrained weights</text>
+<path d="M163 233V253" class="line"/><path d="M434 233V253" class="line"/><path d="M709 233V253" class="line"/>
+<rect x="47" y="254" width="232" height="80" rx="7" class="box"/>
+<text x="163" y="283" text-anchor="middle">Source latent z<tspan class="sub" dy="4">src</tspan></text>
+<text x="163" y="309" text-anchor="middle">L frames × 128 features</text>
+<rect x="303" y="254" width="263" height="80" rx="7" class="box"/>
+<text x="434" y="277" text-anchor="middle">Target latent z<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> = z</tspan><tspan class="sub" dy="4">tgt</tspan><tspan dy="-4"> · L × 128</tspan></text>
+<text x="434" y="307" text-anchor="middle">Noise z<tspan class="sub" dy="4">0</tspan><tspan dy="-4"> ∼ 𝒩(0,I) · t ∼ 𝒰(0,1)</tspan></text>
+<rect x="591" y="254" width="237" height="45" rx="7" class="box"/>
+<text x="709" y="282" text-anchor="middle">Instruction states</text>
+<path d="M434 334V350" class="line"/>
+<rect x="303" y="351" width="263" height="44" rx="7" class="box"/>
+<text x="434" y="378" text-anchor="middle" class="math">z<tspan class="sub" dy="5">t</tspan><tspan dy="-5"> = (1 − t)z</tspan><tspan class="sub" dy="5">0</tspan><tspan dy="-5"> + tz</tspan><tspan class="sub" dy="5">1</tspan></text>
+<path d="M163 334V407H247V420M434 395V420" class="line"/>
+<rect x="120" y="421" width="472" height="42" rx="7" class="box"/>
+<text x="356" y="447" text-anchor="middle">Feature concat [z<tspan class="sub" dy="4">src</tspan><tspan dy="-4"> ; z</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">] → input projection</tspan></text>
+<path d="M356 463V497" class="flow"/>
+
+<!-- Transformer and condition paths -->
+<rect x="47" y="480" width="781" height="125" rx="9" class="train"/>
+<text x="62" y="504" class="head teal">Diffusion Transformer</text>
+<text x="62" y="525" class="teal">Only trainable network</text>
+<text x="365" y="507" class="teal">Repeated Transformer layer · timestep conditioned</text>
+<rect x="62" y="541" width="219" height="46" rx="6" class="box"/>
+<rect x="300" y="541" width="219" height="46" rx="6" class="box"/>
+<rect x="538" y="541" width="274" height="46" rx="6" class="token"/>
+<text x="171" y="569" text-anchor="middle">1 · Self-attention</text>
+<text x="409" y="569" text-anchor="middle">2 · Cross-attention</text>
+<text x="675" y="569" text-anchor="middle">3 · SE-MoE (replaces FFN)</text>
+<path d="M281 564H299M519 564H537" class="flow"/>
+<path d="M709 299V388H625V468H409V540" class="line"/>
+<path d="M709 388V540" class="line"/>
+<path d="M812 565H856V122H884" class="dash"/>
+<text x="360" y="632" text-anchor="middle" class="math">Predicted latent velocity v<tspan class="sub" dy="5">θ</tspan><tspan dy="-5">(z</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5">, t; z</tspan><tspan class="sub" dy="5">src</tspan><tspan dy="-5">, c)</tspan></text>
+<path d="M356 605V614M210 628H179V651M514 628H567V651" class="flow"/>
+
+<!-- Training and inference -->
+<rect x="47" y="652" width="285" height="178" rx="8" class="box"/>
+<text x="61" y="680" class="head teal">Training · conditional flow matching</text>
+<text x="61" y="708">Compare at timestep t against</text>
+<text x="61" y="731">the target latent via z<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> − z</tspan><tspan class="sub" dy="4">0</tspan></text>
+<text x="61" y="762" class="math">ℒ<tspan class="sub" dy="5">FM</tspan><tspan dy="-5"> = 𝔼 ‖v</tspan><tspan class="sub" dy="5">θ</tspan><tspan dy="-5"> − (z</tspan><tspan class="sub" dy="5">1</tspan><tspan dy="-5"> − z</tspan><tspan class="sub" dy="5">0</tspan><tspan dy="-5">)‖</tspan><tspan class="sub" dy="5">2</tspan><tspan class="sub" dx="-6" dy="-13">2</tspan></text>
+<text x="61" y="800">Routing regularizer: ℒ<tspan class="sub" dy="4">moe</tspan></text>
+<rect x="347" y="652" width="481" height="178" rx="8" class="box"/>
+<text x="362" y="680" class="head teal">Inference · staircase CFG</text>
+<text x="362" y="705">Condition dropout: ∅ → source → source + instruction</text>
+<text x="362" y="730" class="math">v<tspan class="sub" dy="5">guided</tspan><tspan dy="-5"> = v</tspan><tspan class="sub" dy="5">∅</tspan><tspan dy="-5"> + s</tspan><tspan class="sub" dy="5">src</tspan><tspan dy="-5">(v</tspan><tspan class="sub" dy="5">src</tspan><tspan dy="-5"> − v</tspan><tspan class="sub" dy="5">∅</tspan><tspan dy="-5">) + s</tspan><tspan class="sub" dy="5">inst</tspan><tspan dy="-5">(v</tspan><tspan class="sub" dy="5">all</tspan><tspan dy="-5"> − v</tspan><tspan class="sub" dy="5">src</tspan><tspan dy="-5">)</tspan></text>
+<text x="362" y="753" class="muted">Separate source preservation and edit strength</text>
+<text x="362" y="777">Integrate from noise (t = 0 → 1) to edited latent ẑ<tspan class="sub" dy="4">tgt</tspan></text>
+<rect x="362" y="789" width="244" height="31" rx="5" class="frozen"/>
+<text x="484" y="810" class="blue" text-anchor="middle">FOA VAE decoder · frozen pretrained</text>
+<path d="M608 805H632" class="line"/>
+<text x="640" y="810">Edited target FOA</text>
+
+<!-- Expanded SE-MoE -->
+<text x="889" y="128" class="muted">Expanded third sub-block · applied in every layer</text>
+<rect x="888" y="147" width="286" height="433" rx="10" class="task"/>
+<rect x="1187" y="147" width="370" height="433" rx="10" class="token"/>
+<text x="905" y="176" class="head purple">Instruction-level task routing</text>
+<text x="1204" y="176" class="head teal">Token-level local routing</text>
+<rect x="904" y="194" width="254" height="48" rx="6" class="box"/>
+<text x="1031" y="224" text-anchor="middle">Encoded instruction states</text>
+<rect x="1203" y="194" width="338" height="48" rx="6" class="box"/>
+<text x="1372" y="224" text-anchor="middle">Frame x<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> + timestep conditioning e</tspan><tspan class="sub" dy="4">t</tspan></text>
+<path d="M1031 242V257M1372 242V257" class="line"/>
+<rect x="904" y="258" width="254" height="70" rx="6" class="box"/>
+<rect x="1203" y="258" width="338" height="70" rx="6" class="box"/>
+<text x="1031" y="285" text-anchor="middle">Pool with learned task queries</text>
+<text x="1031" y="310" text-anchor="middle" class="math">Task probabilities q(c)</text>
+<text x="1372" y="284" text-anchor="middle">Frame router</text>
+<text x="1372" y="310" text-anchor="middle" class="math">p<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = softmax(W</tspan><tspan class="sub" dy="5">g</tspan><tspan dy="-5">(x</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5"> + W</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5">e</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5">))</tspan></text>
+<path d="M1031 328V347M1372 328V347" class="line"/>
+<rect x="904" y="348" width="637" height="62" rx="7" class="box"/>
+<text x="1222" y="373" text-anchor="middle" class="head">Top-p selection in both routers</text>
+<text x="1222" y="395" text-anchor="middle">Take the smallest highest-probability set with cumulative mass &gt; ρ; normalize its weights</text>
+<path d="M1031 410V426M1372 410V426" class="line"/>
+<rect x="904" y="427" width="254" height="43" rx="6" class="box"/>
+<rect x="1203" y="427" width="338" height="43" rx="6" class="box"/>
+<text x="1031" y="454" text-anchor="middle">Task set 𝒯(c) · weights β<tspan class="sub" dy="4">e</tspan></text>
+<text x="1372" y="454" text-anchor="middle">Frame set 𝒮<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> · weights α</tspan><tspan class="sub" dy="4">i,e</tspan></text>
+<path d="M1031 470V486M1372 470V479H1284V486M1372 479H1458V486" class="line"/>
+<rect x="904" y="487" width="254" height="75" rx="7" class="box"/>
+<rect x="1203" y="487" width="162" height="75" rx="7" class="box"/>
+<rect x="1377" y="487" width="164" height="75" rx="7" class="box"/>
+<text x="1031" y="514" text-anchor="middle" class="head purple">Task experts</text>
+<text x="1031" y="540" text-anchor="middle">Same set for all frames</text>
+<text x="1284" y="514" text-anchor="middle" class="head teal">Routed experts</text>
+<text x="1284" y="540" text-anchor="middle">Vary by frame</text>
+<text x="1459" y="514" text-anchor="middle" class="head teal">Null experts</text>
+<text x="1459" y="540" text-anchor="middle">Zero tensor</text>
+<path d="M1031 562V614M1284 562V614" class="line"/>
+<path d="M1459 562V614" class="dash"/>
+
+<rect x="888" y="615" width="669" height="119" rx="9" class="box"/>
+<text x="905" y="644" class="head">Weighted SE-MoE output for frame i</text>
+<text x="905" y="679" class="math">y<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = ∑</tspan><tspan class="sub" dy="6">e∈𝒯(c)</tspan><tspan dy="-6"> β</tspan><tspan class="sub" dy="5">e</tspan><tspan dy="-5"> f</tspan><tspan class="sub" dy="-8">t</tspan><tspan class="sub" dx="-3" dy="13">e</tspan><tspan dy="-5">(x</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">) + ∑</tspan><tspan class="sub" dy="6">e∈𝒮ᵢ∩ℰᵣ</tspan><tspan dy="-6"> α</tspan><tspan class="sub" dy="5">i,e</tspan><tspan dy="-5"> f</tspan><tspan class="sub" dy="-8">r</tspan><tspan class="sub" dx="-3" dy="13">e</tspan><tspan dy="-5">(x</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="905" y="712" class="muted">ℰ<tspan class="sub" dy="4">r</tspan><tspan dy="-4">: routed expert pool · selected null experts add zero</tspan></text>
+<rect x="888" y="751" width="669" height="79" rx="9" fill="#f3f6fa"/>
+<text x="905" y="779">Task combinations support compound edits across events, position,</text>
+<text x="905" y="803">motion and room acoustics. Local routing adapts to each frame.</text>
+</svg>

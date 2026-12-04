@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="634" viewBox="0 0 1600 634">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.h{font-weight:bold;font-size:18px}.b{fill:#f4f7fb;stroke:#456;stroke-width:1.5}</style>
+<rect width="1600" height="634" fill="#fff"/>
+<text x="800" y="28" text-anchor="middle" class="h" style="font-size:22px">Data Processing and Analysis Pipeline for PPD Risk Screening</text>
+
+<rect class="b" x="10" y="50" width="300" height="400" rx="8"/>
+<text x="160" y="76" text-anchor="middle" class="h">A. Data Preprocessing</text>
+<text x="22" y="108">Inputs: PMS streams, daily EMA,</text>
+<text x="22" y="128">baseline Social-Demographic</text>
+<rect x="22" y="144" width="276" height="80" rx="5" fill="#fff" stroke="#456"/>
+<text x="30" y="166">1. Stream denoising (GPS,</text><text x="30" y="186">activity, pedometer): GPS</text><text x="30" y="206">filter, linear interpolation</text>
+<rect x="22" y="232" width="276" height="80" rx="5" fill="#fff" stroke="#456"/>
+<text x="30" y="254">2. Filtering: drop missing rate</text><text x="30" y="274">global &gt;0.3 or per-user &gt;0.5;</text><text x="30" y="294">user median imputation</text>
+<rect x="22" y="320" width="276" height="122" rx="5" fill="#fff" stroke="#456"/>
+<text x="30" y="342">3. Segmentation (JST):</text><text x="30" y="362">Late Night 00–06, Morning 06–12,</text><text x="30" y="382">Afternoon 12–18, Evening 18–24;</text><text x="30" y="402">Workday vs Off-day</text><text x="30" y="422">(holiday-aware)</text>
+
+<rect class="b" x="330" y="50" width="300" height="400" rx="8"/>
+<text x="480" y="76" text-anchor="middle" class="h">B. Feature Extraction</text>
+<text x="342" y="104">Six domains:</text>
+<text x="342" y="130">• Mobility (withdrawal)</text><text x="342" y="154">• Phone Usage</text><text x="342" y="178">• Physical Activity</text><text x="342" y="202">• Sleep (EMA awakenings)</text><text x="342" y="226">• Emotion (EMA valence)</text><text x="342" y="250">• Social-Demographic</text>
+<text x="342" y="284">Multi-layer contextual</text><text x="342" y="304">aggregation (time × day-type)</text>
+<text x="342" y="334">Spatial clustering: Life Space</text><text x="342" y="354">Breadth, Exploration Rate,</text><text x="342" y="374">Location Distance</text>
+<text x="342" y="404">Activity: Active Movement,</text><text x="342" y="424">Automotive Ratio; rhythms:</text><text x="342" y="444">IS, IV, M10/L5</text>
+
+<rect class="b" x="650" y="50" width="300" height="400" rx="8"/>
+<text x="800" y="76" text-anchor="middle" class="h">C. Feature Selection</text>
+<text x="800" y="108" text-anchor="middle">364 candidates</text>
+<text x="800" y="140" text-anchor="middle">Global z-score standardization</text>
+<text x="800" y="172" text-anchor="middle">LassoCV → 104 candidates</text>
+<text x="800" y="204" text-anchor="middle">Pearson correlation + LMM</text>
+<text x="800" y="224" text-anchor="middle">(random intercept): keep lower p</text>
+<text x="800" y="256" text-anchor="middle">Benjamini–Hochberg FDR</text>
+<text x="800" y="288" text-anchor="middle">Domain prior knowledge</text>
+<text x="800" y="308" text-anchor="middle">retained features</text>
+<text x="800" y="340" text-anchor="middle" class="h">→ 17 features</text>
+<text x="800" y="372" text-anchor="middle">Re-selected per source</text><text x="800" y="392" text-anchor="middle">combination; applied once</text><text x="800" y="412" text-anchor="middle">before cross-validation</text>
+
+<rect class="b" x="970" y="50" width="300" height="400" rx="8"/>
+<text x="1120" y="76" text-anchor="middle" class="h">D. Classification</text>
+<text x="982" y="108">Binary label, weekly EPDS:</text>
+<text x="982" y="132">y</text><text x="992" y="137" style="font-size:12px">i</text><text x="1002" y="132">= 𝟙[s</text><text x="1050" y="137" style="font-size:12px">i</text><text x="1058" y="132">≥ 9]</text>
+<text x="982" y="154">Sensitivity analysis: cutoff ≥ 13</text>
+<text x="982" y="188">Models: XGBoost, Random</text><text x="982" y="208">Forest, SVM, Logistic Regression</text>
+<text x="982" y="242">Leave-Five-Participants-Out</text><text x="982" y="262">(L5PO) CV, participant-grouped</text>
+<text x="982" y="292">Within each training fold:</text><text x="982" y="312">imputation, standardization,</text><text x="982" y="332">class reweighting,</text><text x="982" y="352">hyperparameter selection</text>
+<text x="982" y="386">Metrics: AUC, Sensitivity;</text><text x="982" y="406">Specificity, F1 (supplementary)</text>
+
+<rect class="b" x="1290" y="50" width="300" height="400" rx="8"/>
+<text x="1440" y="76" text-anchor="middle" class="h">E. Targeted Analyses</text>
+<text x="1302" y="108" class="h">RQ1 Source contribution</text>
+<text x="1302" y="132">Top model on {PMS, EMA,</text><text x="1302" y="152">Social-Demographic}: full set,</text><text x="1302" y="172">3 leave-one-out, 3 single-source;</text><text x="1302" y="192">AUC, Sensitivity, ΔAUC,</text><text x="1302" y="212">ΔSensitivity</text>
+<text x="1302" y="262" class="h">RQ2 Feature importance</text>
+<text x="1302" y="286">Univariate LMM association</text><text x="1302" y="306">+ SHAP (XGBoost)</text><text x="1302" y="326">+ permutation importance</text><text x="1302" y="346">(SVM, LR); average ordinal</text><text x="1302" y="366">rank across models</text>
+<text x="1302" y="396">Biomarker only if both</text><text x="1302" y="416">evidence lines concur</text>
+
+<g stroke="#333" stroke-width="2.5" marker-end="url(#a)"><path d="M310 250H328"/><path d="M630 250H648"/><path d="M950 250H968"/><path d="M1270 250H1288"/></g>
+<text x="800" y="500" text-anchor="middle" style="font-size:18px">Raw PMS + EMA + Social-Demographic data → preprocessing → features → selection → subject-wise evaluation → RQ1 / RQ2 analyses</text>
+</svg>

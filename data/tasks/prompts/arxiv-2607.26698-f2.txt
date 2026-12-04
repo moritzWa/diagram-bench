@@ -1,0 +1,81 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Cover song generation (CSG) should preserve the melodic and linguistic content of a reference song while recreating the remaining musical components. The state-of-the-art model SongEcho utilizes F_{0} sequences and voiced/unvoiced (V/UV) tags for conditioning; however, implicit linguistic information from V/UV tags cannot guarantee lyric accuracy, leading to a high phoneme error rate (PER). Inspired by singing voice synthesis (SVS), we propose MPEcho, which integrates a phoneme encoder and a length regulator (LR) into the SongEcho framework. By providing explicit phoneme-level conditioning and precise temporal boundaries, MPEcho significantly reduces PER. To enable this, we developed Phonsa, a Whisper-based automatic transcription model that provides high-precision phoneme-level annotations for singing voices, overcoming the scarcity of high-quality audio-phoneme pairs. Experimental results validate the effectiveness of Phonsa for alignment and MPEcho for end-to-end CSG. The audio samples, code and weights can be accessed from https://lonian6.github.io/MPEcho.github.io/ .
+
+## Caption of the target figure
+
+Figure 2 : Architectural overview. (a) MPEcho incorporates structural components from ACE-Step (LTS backbone; purple) and SongEcho (melody conditioning; blue). Our contributions (green) introduce a phoneme encoder and length regulator for linguistic control. (b) The Phonsa transcription pipeline, providing the linguistic conditioning required for MPEcho.
+
+## S1: 1 Introduction
+
+To address this issue, we propose MPEcho, a new model for CSG that incorporates explicit phoneme-level conditioning inspired by research on SVS. Specifically, we note that SVS models such as FastSpeech [ 9 ] employ a module named “duration predictor” to predict the physical temporal duration of each phoneme in the lyrics, and a module named “length regulator” (LR) to enforce such timing conditioning on the generative process, so that the onset and offset of each sung phoneme can be accurately controlled. We recognize that such precise temporal alignment of linguistic content is essential for CSG. Therefore, in addition to melody control (‘ + melody’) as implemented in SongEcho, we propose to further integrate phoneme-level control (‘ + phoneme’) via an LR, as illustrated in Figure 2 . To the best of our knowledge, MPEcho represents the first end-to-end melody- and phoneme-aware CSG framework.
+
+## S3: 3 MPEcho
+
+Figure 2 (a) provides an overview of MPEcho, extending SongEcho [ 1 ] by introducing a dedicated phoneme conditioning branch. It inherits SongEcho’s architecture, including the ACE-Step DiT backbone [ 2 ] , the instance-adaptive element-wise linear modulation (IA-EiLM) adapters, and the RMVPE [ 21 ] extractor for vocal melody conditioning.
+
+Formally, let \mathbf{x}\in\mathbb{R}^{T_{h}\times d} denote the latent audio encoded by ACE-Step’s VAE. MPEcho learns a conditional denoiser D_{\theta}(\mathbf{z}_{t},t,c_{t},c_{l},c_{m},c_{p}) , where \mathbf{z}_{t} is the noisy latent at timestep t , and c_{t} , c_{l} , c_{m} , c_{p} denote the text prompt, lyrics, melody, and phoneme conditionings, respectively, while c_{m} follows the processing pipeline with SongEcho; c_{p} is a duration-expanded phoneme embedding derived from Phonsa (see Section 4 ). c_{m} and c_{p} are fused before being injected via the IA-EiLM adapters, while c_{t} and c_{l} are handled by ACE-Step’s existing encoders. The model is trained with the flow matching objective:
+
+## S4: 3.1 Phoneme Arrangement Condition
+
+The phonetic conditioning branch takes a phoneme sequence \mathcal{P}=[p_{1},p_{2},\dots,p_{n}]\in\mathbb{N}^{n} and its corresponding duration sequence \mathcal{D}=[d_{1},d_{2},\dots,d_{n}]\in\mathbb{N}^{n} as input, both derived from the onset and offset timestamps of Phonsa (see Section 4 for details), where n denotes the number of phonemes. The tokens are mapped to embeddings and processed through a 4-layer, 2-head Feed-Forward Transformer (FFT) block, yielding hidden representations P^{\prime}\in\mathbb{R}^{n\times D_{p}} (where D_{p}=256 ). To align the phonetic information with the temporal axis of the audio, the length regulator (LR) expands P^{\prime} by repeating each phoneme embedding p^{\prime}_{j} according to its duration d_{j} . The expanded sequence p^{\prime}\in\mathbb{R}^{T_{p}\times D_{p}} is then passed through a downsampler and padding to ensure its temporal length T_{p} is consistent with the DiT hidden states, yielding the phoneme condition c_{p} defined in Section 3 .
+
+## S6: 4 Phonsa
+
+Figure 2 (b) offers an overview of Phonsa, a unified framework for phoneme-level forced alignment and segmentation, building upon and extending prior word-level approach [ 18 ] . Given a singing voice audio signal represented by acoustic features x=[x_{1},x_{2},\dots,x_{T}] , where x_{t} denotes the Mel-spectrogram at frame t , our goal is to estimate both i) a frame-level phoneme tokens sequence \rho=[\rho_{1},\rho_{2},\dots,\rho_{T}] , where \rho_{t}\in\mathcal{C} , and ii) a sequence of phoneme segments with temporal boundaries composing of onsets s_{i} and offsets e_{i} , A=[(s_{i},e_{i})]_{i=1}^{N} , where each segment corresponds to a phoneme instance and satisfies 1\leq s_{i}\leq e_{i}\leq T . From \rho and A , we can get \mathcal{P} and \mathcal{D} .
+
+A neural classifier f_{\theta} produces frame-level phoneme posterior probabilities P\in\mathbb{R}^{T\times C} , where P_{t,c} denotes the probability of phoneme class c at frame t . Based on P , we recover \rho and A via a monotonic decoding procedure that enforces temporal consistency.
+
+Our framework is designed to support two settings: i) alignment , where ground-truth phoneme or lyric sequences are available and guide the decoding process, and ii) segmentation , where no textual supervision is provided and phoneme boundaries must be inferred solely from acoustic evidence. Formally, both tasks can be expressed as (\rho,A)=\mathrm{Decode}(P) under different constraints. We focus on the alignment setting here, where ground-truth lyrics are available to constrain the decoding process.
+
+The key improvements of Phonsa over the prior work [ 18 ] are three-fold. First, we move from word-level to phoneme-level modeling, enabling finer-grained temporal control for singing voice, where timing variations are more pronounced. Second, we replace the RNN-based classifier [ 18 ] with a chunked self-attention architecture, which improves computational efficiency through parallelization while better capturing long-range temporal dependencies in variable-length singing inputs. Third, we introduce specialized breath and boundary tokens into the phoneme set \mathcal{C} to further improve the prediction accuracy. The breath token enables the model to align and synthesize breathing sounds appropriately, while the boundary token provides a discriminative feature for the Viterbi algorithm to correctly segment consecutive identical phonemes.
+
+The model is trained via multi-task learning with two complementary objectives \mathcal{L}=\mathcal{L}_{\text{CTC}}+\lambda\mathcal{L}_{\text{CE}}, where \mathcal{L}_{\text{CTC}} provides sequence-level supervision for alignment, and \mathcal{L}_{\text{CE}} acts as a frame-level auxiliary loss to stabilize local phoneme classification.
+
+## S7: 5 Implementation Details
+
+For MPEcho, we accordingly curate an internal Chinese lyrics-song dataset consisting of both traditional and pop songs. We employ SongPrep [ 27 ] for structure parsing and Qwen2-Audio-7B [ 28 ] for captioning and extracting tags related to genre, instrumentation, and mood/theme. Furthermore, we apply Essentia [ 29 ] for key and BPM extraction. These tags are concatenated to form the input prompts. The dataset comprises 13,045 tracks, totaling \sim 1,427 hours of audio. We split it into 12,914 tracks for training and 131 tracks for evaluating CSG models.
+
+We train MPEcho and its ablations on a single RTX PRO 6000 with the batch size 1, accumulated to 32. We apply AdamW for optimizing all of the trainable parameters with learning rate 1e–4 and weight decay 0.01, beta (0.8, 0.9). For fair comparison, we train all the variants of our model up to 50k steps. The trainable parameters are 53.3M for IA-EiLM and fusion layers, 330k for the melody encoder, and 12.1M for the phoneme encoder.
+
+## S11: 6.2.1 The Contribution of Phoneme and Melody Controls
+
+We validate the effectiveness of the proposed phoneme conditioning branch by comparing the following three model variants: 1) SongEcho, which uses the melody conditioning M alone, 2) MPEcho with the proposed phoneme conditioning P alone, 3) the default setting of MPEcho with both the melody and phoneme conditioning ( M+P , or ‘ + melody + phoneme’), i.e., the one depicted in Figure 2 . For fair comparison, all the three models are implemented by ourselves, trained on the same Chinese Pop dataset, by finetuning the official checkpoint of ACE-Step. Moreover, we fix the CFG strategy to the one used by SongEcho (i.e., following Eq. ( 3 )), with \omega=15 and \alpha=0.5 .
+
+Table 2 shows the results of these three models (IDs 1--3), alongside the results of real songs from our test set, and ACE-Step from-scratch generations for references. 1 1 1 We note that CLAP scores are in general low for all the methods in Table 2 . This is likely due to a domain mismatch between the data used to train CLAP and our data distribution, which includes Chinese old songs. We can see that melody conditioning alone (ID 1) yields moderate performance on melody-related metrics (RPA & RCA), but shows limited improvement in lyrical control, as reflected by a slight increase in PER relative to ACE-Step (0.4348 to 0.4562). Using the proposed SVS-style phoneme conditioning alone (ID 2) substantially reduces PER to 0.2292, confirming improved lyric alignment. However, it also causes a marked degradation in Audiobox scores and melody consistency. We attribute this to a fundamental conflict between the high-precision temporal phoneme constraints and the free-form pitch generation of the LTS backbone. Without melody guidance to anchor pitch, the rigid phoneme timing boundaries interfere with the model’s natural pitch generation, leading to degraded overall musicality. Combining melody and SVS-style phoneme conditionings (ID 3) resolves this tension, yielding a more balanced results across RPA, RCA, and PER, effectively reaching the lowest PER 0.1865. This suggests that melody and phoneme conditionings jointly govern musical structure and linguistic content, and that neither alone is sufficient for high-quality result.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same reference recording feeds three paths: the audio encoder for the latent, the pitch extractor for melody, and the phoneme aligner for phoneme labels and timings.
+- The fused melody and phoneme condition modulates the backbone through adapters that also take the cross-attention output, and the adapters act on the feed-forward part of each transformer block.
+- Only the fusion, melody encoder, phoneme encoder and adapters are trainable; the backbone, text, lyrics and timestep encoders, audio encoder and decoder, pitch extractor and aligner are frozen.
+- The phoneme aligner is a separate model, trained on its own with a transcription loss and a frame-level loss, that only supplies phoneme sequence and durations.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="659" viewBox="0 0 1600 659">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 659 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

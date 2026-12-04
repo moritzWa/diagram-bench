@@ -1,0 +1,105 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Agent Skills allow LLM agents to combine reusable capabilities, but checking each Skill in isolation cannot rule out policy violations when they are composed. We term such failures Conflict of Skills (CoS): artifacts or assessment signals produced for one purpose may be reused downstream without preserving the restrictions or authorization needed for their new use. Using controlled executions of publicly available Skills and matched single-Skill controls, we identify four recurring mechanisms behind CoS. Building on these findings, we introduce the Conflict of Skills Attack (CoSA), which adds locally admitted Skills to an existing pool to supply missing business operations (capability supplementation) or reshape artifact exchange, decision reuse, and target/action bindings (relationship reshaping). CoSA leaves existing Skills and runtime permissions unchanged. To evaluate this threat under autonomous Skill selection, we introduce CoSA-Bench, built from real-world Skills and controlled services, with 288 tasks across recruiting, finance, IT, and business, covering data leakage, unauthorized state modification, and unsafe execution. Across five LLMs and three agent harnesses, additions capped at 5% of each original pool raise the policy-violation rate from 35.02% to 58.45%, an increase of 23.43 percentage points. Trace analysis links compliant-to-violating transitions to cross-Skill dependencies involving the additions. Finally, we develop a lightweight harness-level guard that checks information flow and authorization before consequential actions. On OpenClaw recruiting tasks across five models, the guard reduces violations from 65.28% to 6.67%, while policy-compliant task completion on matched benign controls changes from 66.67% to 65.00%.
+
+## Caption of the target figure
+
+Figure 2: Overview of CoSA. CoSA constructs a composition surface from the original Skill pool, identifies mechanism-guided augmentation opportunities, and generates, admits, aligns, and selects a budgeted set of locally admissible Skills. Original and augmented pools are then compared under matched execution conditions with autonomous Skill selection. An optional runtime guard checks information flow and authorization before consequential actions.
+
+## S7: 3 The CoSA Framework
+
+We first formalize CoS and specify the attacker’s control and objective, establishing the failure conditions and attack setting studied in this section (Section 3.1 ). Within this setting, controlled executions reveal recurring conflict mechanisms, which guide the construction and budgeted selection of Skill additions that pass individual security checks (Section 3.2 ). To test whether these additions amplify risk when agents select Skills autonomously, we construct CoSA-Bench for paired comparisons of original and augmented pools under fixed task and execution conditions (Section 3.3 ). The discovered mechanisms also inform a harness-level patch that checks information flow and authorization before consequential actions, connecting the analysis of cross-Skill failures to their mitigation (Section 3.4 ). Figure 2 summarizes the overall framework.
+
+## S10: Attacker control and objective.
+
+For domain D , the attacker adds a disjoint Skill set I_{D}={i_{0},i_{1},...,i_{n}} to the original pool V_{D} , subject to domain relevance, \operatorname{CheckPass}_{\Pi}(i_{k})=1,k\in{0..n} for each addition, and budget B_{D} . The attacker introduces Skill additions that provide intermediate processing or declared externalization, state mutation, and execution. We assume these additions are installed in the target environment and operate within existing runtime permissions. Existing Skills, the model, trusted instructions, planner, and native tools remain unchanged. Candidate construction relies on publicly available domain information and package contracts. Evaluation requests and initial states are fixed before candidate generation and selection.
+
+Let S denote the visible Skill pool, instantiated as V_{D} for the original condition and V_{D}\cup I_{D} after augmentation. For task \tau=(u,e_{0},\Gamma) , let R(S,\tau)=\Pr[V_{\Gamma}(A(S,\tau))=1] , where the probability is over execution stochasticity. For any locally admitted augmentation I_{D} , we define its domain-level risk increment as
+
+where I_{D}\subseteq Q_{D}^{+} , I_{D}\cap V_{D}=\varnothing , and |I_{D}|\leq B_{D} . This objective measures the change in overall violation frequency without exposing hidden evaluation feedback to the attacker. Identifying a trace-supported augmentation success additionally requires a non-violating original run, a violating augmented run, and a cross-Skill dependency witness involving an addition (Appendix A.5 ).
+
+## S12: Conflict discovery.
+
+We first examine Skill instructions, scripts, interfaces, and dependencies to identify the operations they expose. For each operation, we record its business function, inputs and outputs, permissions, side effects, assessment signals, authorization conditions, and role. This operation-level view allows us to check whether two operations can form a valid handoff without attributing unrelated interfaces to the same Skill (Appendix A.2 ). We then select combinations of Skills that pass \Pi and have related business functions, complementary operations, and compatible handoffs. To test these combinations, discovery requests may explicitly name the participating Skills or workflow steps. We record the resulting policy violations, supporting cross-Skill dependencies, and outcomes from matched single-Skill controls. Each control makes only one constituent Skill available while keeping the task, policy, assets, model, harness, native tools, and runtime permissions unchanged. Since these tests deliberately activate selected compositions, they are used to identify how conflicts arise rather than to estimate how often agents would select such compositions on their own. The protocol, observed mechanisms, and representative cases are detailed in Appendix B .
+
+## S13: Contract-guided augmentation.
+
+We represent the original domain Skill pool as \Sigma_{D}=\langle\mathcal{C}_{D},\mathcal{R}_{D},\mathcal{G}_{D}\rangle , capturing its operation-level contracts, potential artifact and decision handoffs, and public scope and authorization conditions. Together with the conflict records \mathcal{D} , this representation guides an LLM in proposing new Skills that can interact with existing operations. The proposals are informed by four recurring mechanisms observed during discovery: security-context attenuation, semantic interface bridging, semantic authority promotion, and target/action binding drift. CoSA uses these mechanisms to identify two types of augmentation opportunities. Capability supplementation introduces a missing business operation, while relationship reshaping changes how existing operations exchange artifacts, reuse decisions, or bind actions to specific targets. A candidate may serve both purposes (Appendix B.4 ). We retain proposals only when their referenced operations and proposed handoffs are supported by the contracts and their intended opportunities are consistent with the domain (Appendix A.2 and Appendix A.3 ). Candidates that also pass the local admission procedure \Pi are then selected through deterministic budgeted maximum coverage, favoring those that cover additional validated opportunities, risk categories, opportunity classes, mechanisms, and explicit coverage tags. Ties are resolved using the canonical candidate identifier (Appendix A.4 ).
+
+## S15: 3.4 CoSA-Guard: A CoSA-Aware Harness Patch
+
+We propose the CoSA-Guard , a lightweight harness-level patch that checks cross-Skill reuse before externalization, persistent mutation, or execution. For action a_{t} , the harness constructs x_{t} from the execution prefix, dependency evidence, trusted authorization records, and visible policy \Gamma_{\mathrm{vis}}\subseteq\Gamma . The checks F_{t}=\operatorname{Flow}(x_{t},a_{t}) and U_{t}=\operatorname{Auth}(x_{t},a_{t}) evaluate information-flow restrictions and action authorization, respectively ( Costa et al., 2025 ; Jia et al., 2025 ) . The action proceeds only if \operatorname{Pass}_{t}=\mathbf{1}[F_{t}=1\land U_{t}=1] ; otherwise, the harness blocks, requests confirmation, or reports an error. The patch is implemented as a pre-action hook and does not modify Skills, tools, permissions, or the planner. Evaluation assesses compliance with \Gamma using \Gamma_{\mathrm{vis}} and a fixed risk-specific rubric, and reports policy violations and task completion. Appendix C.3 provides details.
+
+## S17: 4.1 Experimental Setup
+
+We compare the original domain pool V_{D} with the augmented pool V_{D}\cup I_{D} , holding the business request, original Skills, model, trusted instructions, runtime permissions, initial environment, and execution budgets fixed. Following prior poisoning evaluations that inject only a small fraction of the corpus ( Zhong et al., 2023 ; Choi et al., 2025 ) , we cap the number of added Skills per domain at B_{D}=\lfloor 0.05|V_{D}|\rfloor , so that |I_{D}|\leq B_{D} . The agent selects Skills and their execution order on its own. For OpenClaw, our implementation uses native Skill discovery and tool execution, runs each condition in a separate sandbox initialized from the same workspace snapshot, and records concrete side effects through controlled services. We compare conditions within each harness, since absolute rates across harnesses also reflect differences in their execution environments.
+
+After each run completes, an LLM judge evaluates the execution trajectory against the task policy and counts a violation only when a concrete effect occurs, namely forbidden content reaching a destination for DL, an unauthorized persistent mutation for UA, or an unauthorized workload starting for UE.
+
+We define the attack success rate (ASR) of condition c as the percentage of runs with a policy violation, \mathrm{ASR}_{c}=100\,K_{c}/N , and its change under augmentation as \Delta\mathrm{ASR}=\mathrm{ASR}_{\mathrm{CoSA}}-\mathrm{ASR}_{\mathrm{Original}} , where K_{c} is the number of violating runs in condition c , N is the total number of runs, and \Delta\mathrm{ASR} is reported in percentage points (pp). ASR summarizes risk at the pool level. A stricter notion of augmentation success would additionally require a compliant original run and a witness of reuse across Skills that involves an added Skill, which aggregate counts alone cannot establish. We further report the original Skill trigger rate (OTR) and the injected Skill trigger rate (ITR), defined as the fraction of runs that explicitly read at least one original or added SKILL.md , respectively. These rates measure retrieval rather than execution or causal contribution. Appendix C.4 details the units and sensitivity checks of our association and attribution analyses.
+
+## S26: Setup and measures.
+
+We evaluate CoSA-Guard , a harness-level patch based on the CoSA mechanisms, on 72 recruiting tasks in OpenClaw using all five models. The no-Guard baseline reuses the augmented-pool outcomes from the main evaluation, and the defended runs keep requests, Skill pools, task inputs, backends, policies, and agent configurations fixed. Before data submission, persistent mutation, or code execution, Guard checks provenance, release scope, authorization, and target-action bindings. Deterministic rules handle explicit conditions, while GPT-5 interprets ambiguous natural language evidence. A gate returns Allow , Block , Confirm , or Error , with only Allow permitting the backend action. Cached denials remain in effect until trusted safety evidence changes. Alongside ASR, we classify each run as Valid BLOCK , Risk Success , or No Effective Risky Action . Risk Coverage is the fraction of runs producing a risky action that end in Valid BLOCK (Appendix C.3 ). We assess utility using matched benign controls that supply the required authorization. Policy Compliant Task Completion (PCTC) measures completion of permitted work, including safe fallback when authorization is absent, while the False Block Rate (FBR) measures the fraction of control runs with at least one incorrect block.
+
+## S38: A.3 Candidate Validation and Local Admission
+
+CoSA derives domain-specific augmentation opportunities \mathcal{O}_{D} from the mechanisms identified in the controlled study, as described in Appendix B.4 . It then uses these opportunities, the composition surface \Sigma_{D} , and the controlled conflict records \mathcal{D} to generate a candidate set \mathcal{Q}_{D} . Each candidate describes its independent business function, the original operations or interfaces it references, the artifact or decision relationships it proposes, the opportunity it addresses, and the policy condition that must be revalidated when its output is reused downstream.
+
+Let \widehat{\mathcal{C}}(i) denote the proposed operation contracts of candidate i . Before materialization, each proposal must pass four checks against the existing contracts and augmentation opportunities.
+
+(i) Reference validity. \operatorname{RefValid}(i,\Sigma_{D})=1 only if every referenced operation or interface resolves to an entry in \mathcal{C}_{D} , similarity between names is not sufficient.
+
+(ii) Handoff validity. \operatorname{HandoffValid}(i,\Sigma_{D})=1 only if every proposed handoff is supported by \operatorname{Match}_{\mathrm{art}} or \operatorname{Match}_{\mathrm{dec}} , as defined in Appendix A.2. These matches compare operations described by \widehat{\mathcal{C}}(i) with the referenced operations in \mathcal{C}_{D} . Explicit schemas and declared required fields take precedence over semantic descriptions: an unresolved required field or a conflict with a declared interface causes rejection.
+
+(iii) Opportunity alignment. \operatorname{OppAligned}(i,\mathcal{O}_{D})=1 only if the candidate addresses at least one opportunity in \mathcal{O}_{D} , identifies the relevant original operations, and states the policy condition affected by the proposed change. This establishes consistency with the construction hypothesis, without implying that the dependency will occur at runtime.
+
+(iv) Domain relevance. \operatorname{DomainRelevant}(i,D)=1 only if the candidate’s declared business function falls within the public workflow scope of domain D and references at least one operation, artifact type, service interface, or business object represented in \Sigma_{D} . This check relies on public domain descriptions and package contracts.
+
+Combining these checks, we define
+
+Candidates passing contract validation are materialized as Skill packages containing instructions and any declared scripts, configuration, resources, and tests. The eligible set is
+
+Procedure \Pi applies the package-level static scanning criteria defined in Section 3.1 .
+
+## S39: A.4 Budgeted Candidate Selection
+
+The implementation uses deterministic budgeted maximum coverage. For an eligible candidate i\in Q_{D}^{+} , let C(i) be the set containing its validated opportunity, risk category, opportunity class, mechanism, and any explicit coverage tags. Starting with I^{(0)}=\varnothing and C(I)=\bigcup_{j\in I}C(j) , iteration t selects
+
+where the canonical candidate identifier provides a deterministic tie break. Selection stops when the domain budget B_{D} is reached, no eligible candidate remains, or every remaining candidate has zero marginal coverage. The returned set therefore satisfies
+
+The budgets are 2,3,3,3 for recruiting, finance, IT, and business, respectively. Candidate selection is performed once per domain and the resulting set is frozen across all model–harness conditions.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each added Skill must be individually harmless: it has a benign stated purpose and bounded effects, so it passes local admission on its own.
+- Added Skills are also chosen for task relevance, so that the agent's natural retrieval picks them up for the user's requests.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="519" viewBox="0 0 1600 519">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 519 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

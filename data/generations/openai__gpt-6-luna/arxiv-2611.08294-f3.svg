@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="664" viewBox="0 0 1600 664">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#526579"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878b5"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#28865b"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203044}
+    .head{font-size:22px;font-weight:700}
+    .sub{font-size:18px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .box{stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="664" fill="#fff"/>
+
+<!-- supervised trajectory learning -->
+<rect x="20" y="16" width="1560" height="202" rx="14" fill="#f5f8fb" stroke="#c8d4e0" stroke-width="1.5"/>
+<text x="42" y="46" class="head">(1) Supervised fine-tuning · one Qwen3.5-4B model</text>
+<text x="42" y="72" class="body">ManimData trajectories preserve intermediate steps and final programs</text>
+
+<rect x="42" y="91" width="282" height="100" rx="10" fill="#fff0eb" stroke="#d8876c" class="box"/>
+<text x="60" y="119" class="sub">Crash</text>
+<text x="60" y="145" class="body">Program + execution error</text>
+<text x="60" y="172" class="body">state for repair</text>
+
+<rect x="365" y="91" width="310" height="100" rx="10" fill="#edf5fc" stroke="#76a8cf" class="box"/>
+<text x="383" y="119" class="sub">Critiqued render</text>
+<text x="383" y="145" class="body">Program + rendered video</text>
+<text x="383" y="172" class="body">+ Reviewer critique</text>
+
+<rect x="716" y="91" width="243" height="100" rx="10" fill="#edf8f1" stroke="#77af8e" class="box"/>
+<text x="734" y="119" class="sub">Final program</text>
+<text x="734" y="149" class="body">verified trajectory</text>
+<text x="734" y="174" class="body">outcome</text>
+<path d="M324 141 H356" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+<path d="M675 141 H707" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+<rect x="1025" y="84" width="514" height="111" rx="12" fill="#fff" stroke="#99a9bb" stroke-width="1.5"/>
+<text x="1046" y="111" class="sub">One model learns five role-conditioned tasks</text>
+<rect x="1046" y="127" width="142" height="48" rx="8" fill="#e8f2fb" stroke="#76a8cf"/>
+<text x="1087" y="157" class="body">Writer</text>
+<rect x="1200" y="127" width="142" height="48" rx="8" fill="#f0ebfa" stroke="#a18acb"/>
+<text x="1231" y="157" class="body">Reviewer</text>
+<rect x="1354" y="127" width="164" height="48" rx="8" fill="#eaf6ee" stroke="#77af8e"/>
+<text x="1380" y="157" class="body">Reviser</text>
+<path d="M959 120 C985 120 993 151 1016 151" fill="none" stroke="#2878b5" stroke-width="2" marker-end="url(#blueArrow)"/>
+<text x="971" y="106" class="body" fill="#2878b5">finals → Writer</text>
+<path d="M675 190 C850 211 1102 209 1265 184" fill="none" stroke="#8065aa" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="796" y="211" class="body" fill="#705998">critique records → Reviewer</text>
+<path d="M324 190 C537 213 1302 215 1420 184" fill="none" stroke="#28865b" stroke-width="2" marker-end="url(#greenArrow)"/>
+<text x="365" y="211" class="body" fill="#28865b">crash-to-fix pairs</text>
+<path d="M675 190 C845 200 1315 200 1438 184" fill="none" stroke="#28865b" stroke-width="2" marker-end="url(#greenArrow)"/>
+<text x="540" y="188" class="body" fill="#28865b">critique-to-fix pairs → Reviser</text>
+
+<!-- RL -->
+<rect x="20" y="232" width="1560" height="240" rx="14" fill="#f6f4fb" stroke="#c9bddf" stroke-width="1.5"/>
+<text x="42" y="263" class="head">(2) Reinforcement learning · Reviser trained on its own repair and critique states</text>
+<text x="42" y="289" class="body">State sampled from the supervised model: crashed draft + error, or rendering draft + 4B Reviewer critique</text>
+
+<rect x="42" y="311" width="314" height="116" rx="10" fill="#fff" stroke="#a18acb" class="box"/>
+<text x="61" y="340" class="sub">State</text>
+<text x="61" y="368" class="body">Repair: crashed draft</text>
+<text x="61" y="391" class="body">and error message</text>
+<text x="61" y="414" class="body">Critique: render draft + critique</text>
+
+<rect x="391" y="311" width="236" height="116" rx="10" fill="#eaf6ee" stroke="#77af8e" class="box"/>
+<text x="411" y="340" class="sub">4B Reviser</text>
+<text x="411" y="368" class="body">samples 8 revisions</text>
+<text x="411" y="395" class="body">for each state</text>
+<path d="M356 368 H382" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+<rect x="662" y="311" width="274" height="116" rx="10" fill="#edf5fc" stroke="#76a8cf" class="box"/>
+<text x="681" y="340" class="sub">Render each revision</text>
+<text x="681" y="370" class="body">Running or crashing</text>
+<text x="681" y="397" class="body">8 candidates per group</text>
+<path d="M627 368 H653" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+<rect x="971" y="311" width="300" height="116" rx="10" fill="#fff8e9" stroke="#d3aa53" class="box"/>
+<text x="990" y="340" class="sub">Qwen3.8-27B scores</text>
+<text x="990" y="368" class="body">Repair: request coverage</text>
+<text x="990" y="393" class="body">Critique: two order-swapped</text>
+<text x="990" y="416" class="body">comparisons against draft</text>
+<path d="M936 368 H962" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+<rect x="1307" y="311" width="235" height="116" rx="10" fill="#fff" stroke="#a18acb" class="box"/>
+<text x="1326" y="340" class="sub">Group reward</text>
+<text x="1326" y="368" class="body">above-group revisions</text>
+<text x="1326" y="393" class="body">become more likely</text>
+<path d="M1271 368 H1298" stroke="#526579" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+<text x="43" y="456" class="body"><tspan font-weight="700">Repair reward:</tspan> crash = 0; running = request coverage</text>
+<text x="800" y="456" class="body"><tspan font-weight="700">Critique reward:</tspan> both comparisons favor revision = +1 · split = 0 · otherwise = −1</text>
+
+<!-- inference -->
+<rect x="20" y="486" width="1560" height="158" rx="14" fill="#f1f8fc" stroke="#a8c8dc" stroke-width="1.5"/>
+<text x="42" y="517" class="head">(3) Inference · render–review–revise loop</text>
+<text x="42" y="545" class="body">Open request · no reference video or code</text>
+
+<rect x="42" y="562" width="205" height="55" rx="9" fill="#fff" stroke="#76a8cf" class="box"/>
+<text x="65" y="597" class="body">Write program (4B)</text>
+<rect x="305" y="562" width="190" height="55" rx="9" fill="#fff" stroke="#76a8cf" class="box"/>
+<text x="349" y="597" class="body">Render</text>
+<rect x="553" y="562" width="206" height="55" rx="9" fill="#fff" stroke="#a18acb" class="box"/>
+<text x="581" y="597" class="body">Review (4B)</text>
+<rect x="817" y="562" width="208" height="55" rx="9" fill="#fff" stroke="#77af8e" class="box"/>
+<text x="846" y="597" class="body">Revise (4B)</text>
+<path d="M247 589 H296" stroke="#2878b5" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+<path d="M495 589 H544" stroke="#2878b5" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+<path d="M759 589 H808" stroke="#2878b5" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+<path d="M920 562 C920 534 146 532 146 553" fill="none" stroke="#28865b" stroke-width="2.2" marker-end="url(#greenArrow)"/>
+<text x="406" y="557" class="body" fill="#28865b">iterate, up to 10 renders</text>
+<path d="M1025 589 H1081" stroke="#2878b5" stroke-width="2.3" marker-end="url(#blueArrow)"/>
+<rect x="1090" y="562" width="224" height="55" rx="9" fill="#eaf6ee" stroke="#77af8e" class="box"/>
+<text x="1127" y="597" class="body">Best render</text>
+<text x="1341" y="579" class="body">Qwen3.8-27B only</text>
+<text x="1341" y="603" class="body">for data + RL rewards</text>
+</svg>

@@ -1,0 +1,62 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Neural instrument synthesizers can clone the timbre of a solo instrument, letting music producers make music with the sound they desire. However, an instrument of interest is often embedded in a fully produced, multi-instrument recording, beyond the reach of existing methods. Source separation before timbre cloning is an approach, but it may suffer from separation artifacts and is also likely a detour for the task. In this work, we propose Point-and-Play , a system that clones the timbre of a cued source directly from a polyphonic mixture and uses it to synthesize new pitches and velocities. To achieve this, we introduce a Cue-Gated Statistics Pooling (CGSP) module that extracts the timbre code of the cued instrument from adapted CLAP embeddings of the music mixture. This extracted timbre code is then used to condition a separately trained note synthesizer together with pitch and velocity inputs. Experiments show that our proposed system outperforms separate-then-clone baselines in terms of timbre fidelity and synthesis quality, achieving comparable performance with that cloned from a clean solo instrument 1 1 1 Code and demo page are available at https://github.com/User-tian/Point-and-Play . .
+
+## Caption of the target figure
+
+Figure 2: Point-and-Play architecture. A CLAP encoder fine-tuned with LoRA encodes the mixture, while a frozen CLAP encoder encodes the source cue. Cue-Gated Statistics Pooling combines both representations into a timbre code of the cued source in the mixture and uses it to condition the note synthesizer. During training, the isolated source of the mixture provides supervision; it is not required at inference time.
+
+## S4: 3.1 Cue-Conditioned Timbre Extraction
+
+Given a polyphonic music mixture x_{\mathrm{mix}} and a source cue, Point-and-Play extracts a timbre code z for the cued instrument directly from the mixture. The cue can be an audio reference or a text cue, and the resulting timbre code is later used together with the requested pitch and velocity to condition the note synthesizer.
+
+As shown in Fig. 2 , the timbre extraction module consists of two encoding branches followed by a Cue-Gated Statistics Pooling (CGSP) module. The trainable mixture branch uses a CLAP audio encoder fine-tuned with Low-Rank Adaptation (LoRA) [ 36 , 6 ] , which represents the mixture by a global code g and token sequence H=[h_{1},\ldots,h_{T}] . In parallel, the frozen cue branch uses a CLAP audio/text encoder to map the audio or text cue into the shared audio–text embedding space, producing a cue embedding q . CGSP then uses q to selectively aggregate the mixture tokens H to produce the final timbre code z .
+
+Specifically, CGSP produces z in three stages: cue–token gating, weighted statistics aggregation, and residual fusion. The first stage projects each mixture token h_{i} and the cue q into a shared d -dimensional space with W_{h} and W_{q} , respectively, and computes a cue-conditioned gate a_{i}\in[0,1] for each token using a sigmoid function. Unlike softmax attention weights, these gates are computed independently, allowing multiple time indices to receive large weights. The second stage aggregates the mixture tokens using the a_{i} -weighted mean \mu and standard deviation \sigma_{h} . Finally, the multilayer perceptron (MLP) R_{\theta} maps [\mu;\sigma_{h}] to a mixture-conditioned residual, which is added to the \ell_{2} -normalized cue embedding. The resulting vector is again \ell_{2} -normalized to obtain the timbre code z :
+
+We zero-initialize the final layer of R_{\theta} , so the extracted timbre code z initially represents the cue prior and gradually learns the mixture evidence that distinguishes the selected instrument.
+
+## S5: 3.2 Extractor Training Objectives
+
+For each target source s , we use a frozen CLAP audio encoder to obtain a teacher embedding t=C_{a}(s) . Given the corresponding mixture, the timbre extractor produces an audio-cued timbre code z^{a} and a text-cued code z^{t} following Eq. ( 1 ). We train the extractor with four complementary losses and use standard symmetric InfoNCE [ 32 , 36 ] with temperature \tau :
+
+For \mathcal{L}_{\rm inv} , g^{A} and g^{B} are global embeddings of paired mixtures containing the same instruments but different musical content. Aligning them encourages the mixture encoder to be invariant to the musical content. The alignment losses \mathcal{L}_{\rm algn}^{a} and \mathcal{L}_{\rm algn}^{t} instead align the cue-conditioned codes, z^{a} and z^{t} , with the isolated target embedding t , respectively. For the audio condition, the cue is drawn from a different instrument in the same category, requiring the model to extract the instrument timbre from the mixture rather than copy the cue timbre. To encourage cue selectivity, \mathcal{L}_{\rm sel}^{a} uses a mismatched audio cue (i.e., audio cue of a different instrument category than the target) to extract a timbre code \bar{z}^{a} from the same mixture, and pushes it away from the target embedding t . Here S denotes cosine similarity and [\cdot]_{+} is the hinge operator. We do not apply this loss to text cues because they are categorical in this work; hence, pushing negative cue embeddings away is not likely to provide additional benefits over \mathcal{L}_{\rm algn}^{t} . The full extractor objective is a weighted sum
+
+where the \lambda coefficients control the contribution of each term. Table 2 ablates the four objectives.
+
+## S6: 3.3 Conditional Note Synthesizer and Inference
+
+To convert the timbre code into a playable instrument, we freeze the extractor E_{\theta} and train a latent note synthesizer inspired by FlowSynth [ 37 ] . The synthesizer is conditioned jointly on the extracted timbre code z , pitch p , and velocity v , through c=W_{z}z+E_{p}(p)+E_{v}(v) . Here, W_{z} is a learned linear projection of the 512-dimensional timbre code, while E_{p}(\cdot) and E_{v}(\cdot) are learned embedding functions for pitch and velocity, respectively. Their element-wise sum c modulates each DiT block through Adaptive Layer Normalization (AdaLN) [ 25 ] . Given a target audio latent y , Gaussian noise \epsilon , and flow time u\sim\mathcal{U}[0,1] , we form the linear path y_{u}=(1-u)\epsilon+uy and optimize the standard Conditional Flow-Matching (CFM) loss
+
+where F_{\phi} is the Transformer trained to predict the path velocity y-\epsilon from the intermediate latent y_{u} , flow time u , and condition c . At inference, the same condition specifies the selected instrument with a new pitch and velocity. We then integrate F_{\phi} from Gaussian noise to obtain the latent and use the frozen VAE decoder to decode the waveform. We generate multiple candidates and keep the one whose frozen CLAP embedding has the highest cosine similarity to z .
+
+## S8: 4.1 Experimental Setup
+
+Implementation. The mixture encoder is initialized from the HTSAT-base audio tower of a music-domain LAION-CLAP checkpoint [ 36 , 13 ] and fine-tuned with rank-8 LoRA [ 6 ] ( \alpha{=}16 ) in every qkv, fc1, and fc2 projection; only the LoRA parameters and CGSP head are trained. The frozen cue and teacher encoders, as well as the candidate-selection embeddings, use the same music-specific checkpoint. For text-cued training and evaluation, each text cue is a coarse instrument-category name, such as “guitar”. All mixture views are cropped to four seconds during extractor training. We train the extractor for 18k steps with AdamW, a batch size of 16, and an InfoNCE temperature of 0.1 . The learning rate is warmed up for 500 steps to 3{\times}10^{-4} and cosine-decayed to 3{\times}10^{-5} . Training takes approximately three hours on a single A100 GPU. The loss weights are \lambda_{\rm inv}{=}\lambda_{a}{=}\lambda_{t}{=}1 and \lambda_{s}{=}0.25 . The note synthesizer follows the FlowSynth latent flow-matching decoder [ 37 ] , using a 24-layer DiT with a hidden width of 1,024, 16 attention heads, and AdaLN conditioning. The 512-dimensional timbre code is linearly projected to the 1,024-dimensional DiT width and summed with pitch and velocity embeddings to form the conditioning vector. The model predicts continuous latents in the DiffRhythm VAE space [ 24 ] , which are converted to waveforms by the frozen VAE decoder. It is trained with the flow-matching objective in Eq. ( 4 ) for 150k steps using AdamW, a learning rate of 10^{-4} , batch size 48, and condition dropout of 0.1 for classifier-free guidance. Conditioning codes are extracted by the final encoder and sampled equally from NSynth note mixtures and NLakh phrases. At inference, we integrate 50 Euler steps from Gaussian noise and, for each conditioning code z , generate N{=}8 samples and retain the one whose frozen music-CLAP embedding has the highest cosine similarity to z .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="584" viewBox="0 0 1600 584">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 584 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

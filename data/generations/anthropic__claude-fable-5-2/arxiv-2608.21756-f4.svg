@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="615" viewBox="0 0 1600 615">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-size:20px;font-weight:bold}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.ar{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="615" fill="#fff"/>
+<text x="800" y="26" class="t c">Minkowski PointNet-style architecture for embedding TPC events</text>
+
+<!-- TOP PANEL -->
+<text x="20" y="58" class="b">Top: pipeline</text>
+
+<!-- embedded region -->
+<rect x="225" y="68" width="805" height="232" rx="10" fill="#eef5fc" stroke="#2b6cb0" stroke-width="2"/>
+<text x="627" y="90" class="c b" style="fill:#1f4f85">Encoder — produces the extracted embedding</text>
+
+<!-- source-only region -->
+<rect x="1050" y="68" width="535" height="232" rx="10" fill="#f7f1ea" stroke="#a0522d" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="1317" y="90" class="c b" style="fill:#7a3b1c">Source-task training only</text>
+<text x="1317" y="286" class="c" style="fill:#7a3b1c">not included in the extracted embedding</text>
+
+<!-- input -->
+<rect x="20" y="125" width="180" height="120" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="110" y="150" class="c b">Input: TPC event</text>
+<text x="110" y="174" class="c">N points (variable</text>
+<text x="110" y="194" class="c">length, sparse tensor)</text>
+<text x="110" y="218" class="c">features (x, y, z, q)</text>
+<text x="110" y="238" class="c">N × 4</text>
+
+<path class="ar" d="M200,185 L243,185"/>
+
+<!-- shared MLP -->
+<rect x="245" y="115" width="250" height="140" rx="8" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>
+<text x="370" y="142" class="c b">Shared MLP</text>
+<text x="370" y="168" class="c">pointwise layers</text>
+<text x="370" y="190" class="c">(1 × 1 sparse convolutions)</text>
+<text x="370" y="216" class="c">applied independently</text>
+<text x="370" y="238" class="c">to each of the N points</text>
+
+<path class="ar" d="M495,185 L573,185"/>
+
+<rect x="575" y="145" width="130" height="80" rx="8" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+<text x="640" y="180" class="c b">N × 512</text>
+<text x="640" y="204" class="c">point features</text>
+
+<path class="ar" d="M705,185 L733,185"/>
+
+<rect x="735" y="135" width="140" height="100" rx="8" fill="#ffe2b0" stroke="#b7791f" stroke-width="2"/>
+<text x="805" y="170" class="c b">Global max</text>
+<text x="805" y="192" class="c b">pooling</text>
+<text x="805" y="218" class="c">over N points</text>
+
+<path class="ar" d="M875,185 L898,185"/>
+
+<rect x="900" y="135" width="115" height="100" rx="8" fill="#c9efd0" stroke="#2f855a" stroke-width="3"/>
+<text x="957" y="168" class="c b">Event</text>
+<text x="957" y="190" class="c b">embedding</text>
+<text x="957" y="216" class="c">512-dim</text>
+
+<path class="ar" d="M1015,185 L1068,185"/>
+
+<rect x="1070" y="145" width="130" height="80" rx="8" fill="#fff" stroke="#a0522d" stroke-width="2"/>
+<text x="1135" y="180" class="c b">Post-pooling</text>
+<text x="1135" y="202" class="c b">linear layer</text>
+<path class="ar" d="M1200,185 L1228,185"/>
+<rect x="1230" y="145" width="100" height="80" rx="8" fill="#fff" stroke="#a0522d" stroke-width="2"/>
+<text x="1280" y="191" class="c b">Dropout</text>
+<path class="ar" d="M1330,185 L1358,185"/>
+<rect x="1360" y="145" width="110" height="80" rx="8" fill="#fff" stroke="#a0522d" stroke-width="2"/>
+<text x="1415" y="180" class="c b">Final</text>
+<text x="1415" y="202" class="c b">classifier</text>
+<path class="ar" d="M1470,185 L1498,185"/>
+<text x="1540" y="180" class="c">Source</text>
+<text x="1540" y="200" class="c">task output</text>
+
+<!-- BOTTOM PANEL -->
+<line x1="20" y1="318" x2="1580" y2="318" stroke="#bbb" stroke-width="1"/>
+<text x="20" y="346" class="b">Bottom: how a pointwise layer acts</text>
+<text x="330" y="346">the same learned transformation is applied independently to every active input; information is combined across inputs only by global pooling</text>
+
+<text x="230" y="378" class="c b">Active inputs</text>
+<text x="560" y="378" class="c b">Pointwise layer (same weights)</text>
+<text x="880" y="378" class="c b">Per-point outputs</text>
+
+<g>
+<rect x="150" y="390" width="160" height="38" rx="6" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="230" y="415" class="c">point 1</text>
+<rect x="150" y="440" width="160" height="38" rx="6" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="230" y="465" class="c">point 2</text>
+<text x="230" y="505" class="c b">⋮</text>
+<rect x="150" y="520" width="160" height="38" rx="6" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="230" y="545" class="c">point N</text>
+
+<path class="ar" d="M310,409 L478,409"/>
+<path class="ar" d="M310,459 L478,459"/>
+<path class="ar" d="M310,539 L478,539"/>
+
+<rect x="480" y="390" width="160" height="38" rx="6" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>
+<text x="560" y="415" class="c">transformation f</text>
+<rect x="480" y="440" width="160" height="38" rx="6" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>
+<text x="560" y="465" class="c">transformation f</text>
+<text x="560" y="505" class="c b">⋮</text>
+<rect x="480" y="520" width="160" height="38" rx="6" fill="#cfe3f7" stroke="#2b6cb0" stroke-width="2"/>
+<text x="560" y="545" class="c">transformation f</text>
+
+<path class="ar" d="M640,409 L798,409"/>
+<path class="ar" d="M640,459 L798,459"/>
+<path class="ar" d="M640,539 L798,539"/>
+
+<rect x="800" y="390" width="160" height="38" rx="6" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+<text x="880" y="415" class="c">feature of point 1</text>
+<rect x="800" y="440" width="160" height="38" rx="6" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+<text x="880" y="465" class="c">feature of point 2</text>
+<text x="880" y="505" class="c b">⋮</text>
+<rect x="800" y="520" width="160" height="38" rx="6" fill="#fff" stroke="#2b6cb0" stroke-width="2"/>
+<text x="880" y="545" class="c">feature of point N</text>
+
+<path class="ar" d="M960,409 L1108,455"/>
+<path class="ar" d="M960,459 L1108,472"/>
+<path class="ar" d="M960,539 L1108,492"/>
+
+<rect x="1110" y="424" width="170" height="100" rx="8" fill="#ffe2b0" stroke="#b7791f" stroke-width="2"/>
+<text x="1195" y="458" class="c b">Global pooling</text>
+<text x="1195" y="482" class="c">only step combining</text>
+<text x="1195" y="504" class="c">information across inputs</text>
+
+<path class="ar" d="M1280,474 L1348,474"/>
+<rect x="1350" y="439" width="170" height="70" rx="8" fill="#c9efd0" stroke="#2f855a" stroke-width="2"/>
+<text x="1435" y="470" class="c b">One vector</text>
+<text x="1435" y="492" class="c">per event</text>
+</g>
+<text x="560" y="590" class="c" style="fill:#1f4f85">no connections between points inside the layer</text>
+</svg>

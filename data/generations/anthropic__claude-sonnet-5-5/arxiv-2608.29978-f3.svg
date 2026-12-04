@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;fill:#222;font-size:18px}.t{font-size:22px;font-weight:bold}.b{font-weight:bold}</style>
+<rect width="1600" height="1090" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t" style="font-size:28px">Evolutionary Soups: Overview</text>
+
+<!-- Top pipeline -->
+<rect x="30" y="60" width="1540" height="230" rx="12" fill="#f4f6fa" stroke="#889"/>
+<text x="50" y="90" class="b">Three-stage pipeline</text>
+<rect x="60" y="110" width="420" height="150" rx="10" fill="#dcebfa" stroke="#357"/>
+<text x="270" y="140" text-anchor="middle" class="b">(1) Train experts</text>
+<text x="270" y="170" text-anchor="middle">Expert models (LoRA adapters) trained</text>
+<text x="270" y="195" text-anchor="middle">toward individual objectives</text>
+<text x="270" y="220" text-anchor="middle">via SFT and PPO</text>
+<rect x="590" y="110" width="420" height="150" rx="10" fill="#e3f4e0" stroke="#363"/>
+<text x="800" y="140" text-anchor="middle" class="b">(2) Evolve gating networks</text>
+<text x="800" y="170" text-anchor="middle">Experts frozen; gating networks</text>
+<text x="800" y="195" text-anchor="middle">evolved into a Pareto front</text>
+<text x="800" y="220" text-anchor="middle">(greedy HVC selection)</text>
+<rect x="1120" y="110" width="420" height="150" rx="10" fill="#fdeccf" stroke="#963"/>
+<text x="1330" y="140" text-anchor="middle" class="b">(3) Select by user preference</text>
+<text x="1330" y="170" text-anchor="middle">Gating network chosen from front</text>
+<text x="1330" y="195" text-anchor="middle">for controlled generation</text>
+<text x="1330" y="225" text-anchor="middle">User preference 𝝁 ∈ Δ<tspan dy="-6" font-size="12">n−1</tspan></text>
+<line x1="480" y1="185" x2="588" y2="185" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1010" y1="185" x2="1118" y2="185" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<text x="1330" y="282" text-anchor="middle" style="font-size:16px">μ enters only here</text>
+
+<!-- A -->
+<rect x="30" y="320" width="800" height="740" rx="12" fill="#fff" stroke="#889"/>
+<text x="50" y="350" class="b">(A) Per-layer MoE gating at layer ℓ (language model frozen)</text>
+<rect x="70" y="390" width="300" height="70" rx="8" fill="#e8e8e8" stroke="#555"/>
+<text x="220" y="432" text-anchor="middle">Frozen ATTN<tspan dy="-6" font-size="12">(ℓ)</tspan><tspan dy="6"> sublayer</tspan></text>
+<line x1="220" y1="460" x2="220" y2="520" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="232" y="495">h<tspan dy="6" font-size="12">ATTN</tspan><tspan dy="-12" font-size="12">(ℓ)</tspan></text>
+<rect x="70" y="525" width="300" height="130" rx="8" fill="#c9f0c9" stroke="#262" stroke-width="2.5"/>
+<text x="220" y="555" text-anchor="middle" class="b">Gating network (evolved)</text>
+<text x="220" y="582" text-anchor="middle">2-layer MLP d → 256 → N</text>
+<text x="220" y="607" text-anchor="middle">shared across all layers</text>
+<text x="220" y="632" text-anchor="middle">α-entmax → simplex</text>
+<line x1="220" y1="655" x2="220" y2="720" stroke="#262" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="232" y="695">λ<tspan dy="-6" font-size="12">(ℓ)</tspan><tspan dy="6"> (context-aware coefficients)</tspan></text>
+<!-- experts -->
+<rect x="420" y="390" width="380" height="330" rx="8" fill="#f2f2f2" stroke="#555"/>
+<text x="610" y="418" text-anchor="middle" class="b">Frozen experts</text>
+<rect x="445" y="435" width="330" height="55" rx="6" fill="#dcebfa" stroke="#357"/>
+<text x="610" y="470" text-anchor="middle">Δ<tspan dy="6" font-size="12">1</tspan><tspan dy="-6"> LoRA increment (expert 1)</tspan></text>
+<rect x="445" y="505" width="330" height="55" rx="6" fill="#dcebfa" stroke="#357"/>
+<text x="610" y="540" text-anchor="middle">Δ<tspan dy="6" font-size="12">2</tspan><tspan dy="-6"> LoRA increment (expert 2)</tspan></text>
+<text x="610" y="595" text-anchor="middle">⋮</text>
+<rect x="445" y="620" width="330" height="55" rx="6" fill="#dcebfa" stroke="#357"/>
+<text x="610" y="655" text-anchor="middle">Δ<tspan dy="6" font-size="12">N</tspan><tspan dy="-6"> LoRA increment (expert N)</tspan></text>
+<text x="610" y="705" text-anchor="middle" style="font-size:16px">over shared frozen FFN<tspan dy="-5" font-size="11">(ℓ)</tspan></text>
+<!-- merge -->
+<circle cx="220" cy="780" r="30" fill="#fff" stroke="#262" stroke-width="2.5"/>
+<text x="220" y="788" text-anchor="middle" style="font-size:24px">×</text>
+<line x1="220" y1="750" x2="220" y2="752" stroke="#333"/>
+<path d="M440 580 L400 580 L400 780 L252 780" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="260" y="830">λ<tspan dy="-6" font-size="12">(ℓ)</tspan><tspan dy="6"> weights Δ</tspan><tspan dy="6" font-size="12">i</tspan></text>
+<rect x="420" y="870" width="380" height="60" rx="8" fill="#e8e8e8" stroke="#555"/>
+<text x="610" y="907" text-anchor="middle">Shared frozen FFN<tspan dy="-6" font-size="12">(ℓ)</tspan></text>
+<circle cx="220" cy="900" r="30" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="220" y="909" text-anchor="middle" style="font-size:26px">+</text>
+<line x1="220" y1="810" x2="220" y2="868" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="420" y1="900" x2="252" y2="900" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<line x1="220" y1="930" x2="220" y2="980" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="220" y="1008" text-anchor="middle">Hidden state o<tspan dy="-6" font-size="12">(ℓ)</tspan></text>
+<text x="220" y="1040" text-anchor="middle" style="font-size:16px">o = FFN + Σ λ<tspan dy="6" font-size="12">i</tspan><tspan dy="-6">Δ</tspan><tspan dy="6" font-size="12">i</tspan></text>
+
+<!-- B -->
+<rect x="860" y="320" width="710" height="740" rx="12" fill="#fff" stroke="#889"/>
+<text x="880" y="350" class="b">(B) Greedy HVC selection</text>
+<line x1="930" y1="980" x2="1520" y2="980" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="930" y1="980" x2="930" y2="400" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1225" y="1020" text-anchor="middle">Objective 1 (maximize)</text>
+<text x="900" y="680" transform="rotate(-90 900 680)" text-anchor="middle">Objective 2 (maximize)</text>
+<path d="M930 980 L930 620 L1030 620 L1030 540 L1160 540 L1160 470 L1330 470 L1330 980z" fill="#cfe8cf" opacity="0.7"/>
+<path d="M930 980 L930 620 L1030 620 L1030 540 L1160 540 L1160 470 L1330 470 L1330 980" fill="none" stroke="#262" stroke-width="2"/>
+<g fill="#262"><circle cx="930" cy="620" r="8"/><circle cx="1030" cy="540" r="8"/><circle cx="1160" cy="470" r="8"/></g>
+<circle cx="1330" cy="470" r="8" fill="#e08a00"/>
+<g fill="#999"><circle cx="1000" cy="720" r="7"/><circle cx="1100" cy="650" r="7"/><circle cx="1220" cy="600" r="7"/><circle cx="1280" cy="800" r="7"/></g>
+<text x="1280" y="440">highest marginal HVC</text>
+<text x="1000" y="900" style="font-size:16px">gray: candidates; green: selected</text>
+<text x="1400" y="960" style="font-size:16px">reference r</text>
+<text x="1000" y="380">Each step adds best candidate;</text>
+<text x="1000" y="405" style="font-size:16px" dx="-70">hypervolume improves monotonically</text>
+</svg>

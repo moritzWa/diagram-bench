@@ -1,0 +1,64 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Software verification is typically more challenging than coding. Software developers routinely build on mature libraries and APIs, but turning successful verification solutions into reusable libraries still requires substantial expert effort. In this paper, we propose VeriBase , a framework for automatically constructing software-verification libraries by jointly generalizing code and its associated theorems from successful verification solutions. The key challenge is to generalize implementations together with the theorem statements and proofs that depend on these implementations, and reconcile overlapping components across verification tasks. To this end, VeriBase treats code and its associated theorems as declaration families, and designs a three-phase pipeline, which proves seed tasks, generalizes code and associated theorems, and harvests the resulting families into shared interfaces. VeriBase updates dependent declarations as interface change and uses Lean to check the resulting code and proofs. We evaluate VeriBase across four benchmarks with three backend LLMs. The results show that the general-purpose library built from independent 4,191 programs increases the average task success rate by up to 17.0% and meanwhile reduces the proof completion time by up to 21.4%. When VeriBase constructs a benchmark-specific library, further improvement can be observed.
+
+## Caption of the target figure
+
+Figure 2. Overview of VeriBase . VeriBase proves software-verification tasks to obtain Lean-validated solutions, generalizes them into code-centered declaration families, and integrates these families into a coherent library through addition, skipping, merging, and library-level refactoring. A workflow diagram showing \namecompleting tasks selected for library construction, generalizing successful solutions, and harvesting reusable declarations into a theorem library.
+
+## S5: 3. Methodology of VeriBase
+
+VeriBase is guided by the observation that reusable knowledge in software verification is rarely an isolated theorem. Code provides the computational semantics, while its associated theorems provide an interface for reasoning about the code’s behavior without repeatedly unfolding the implementation. VeriBase therefore treats code and its associated theorems as a code-centered declaration family , rather than as independent library items. Since code forms the backbone of each family, VeriBase follows a code-first, theorems-second principle: each operation first handles the code and then its associated theorems.
+
+Transforming completed tasks into such families requires abstraction at two levels: within each task and across tasks. Within each task, VeriBase generalizes a successful proof by removing task-specific structure while preserving the essential specification and verification goal. Across tasks, VeriBase compares candidate families against the growing library, consolidates overlapping interfaces, and organizes the retained knowledge into coherent modules.
+
+An overview of VeriBase is shown in Figure 2 , which demonstrates how VeriBase realizes this two-level abstraction in three phases: proving produces Lean-validated seed solutions; generalization turns each successful solution into reusable code and associated theorems; and harvesting integrates the resulting declaration families into a coherent library.
+
+## S6: 3.1. Proving Phase
+
+The proving phase produces the raw material. For each code-verification task, a formal specification written in Lean is given as input, and the goal is two-fold: implementing the code according to the formal specification and proving the theorem that the resulting code satisfies the formal specification. VeriBase uses a multi-round strategy to solve as many tasks as possible: failed tasks are retried in subsequent rounds until they succeed or the budget is exhausted. Successful tasks are collected and passed to the next phase.
+
+For each task in a round, VeriBase follows a code-first, proof-second workflow. The agent used by VeriBase first implements the code according to the formal specification and invokes Lean to check the implementation. If the check fails, the agent revises the code based on Lean’s diagnostics, forming a generate-check-repair loop that continues until the implementation is accepted by Lean. The agent then proves the target theorem using the same iterative generate-check-repair process until the entire task is verified by Lean. If the proof process becomes stuck, VeriBase prompts the agent to revisit and modify the implementation and reconstruct the proof accordingly. After the agent finishes processing a task in a round, VeriBase performs a final verification of the complete task file using Lean. A task is considered successful only if the file compiles successfully and contains no unproved placeholders or unauthorized assumptions. A task that times out or fails validation is considered failed. Section 5.1 details the validation criteria used to determine task success.
+
+## S8: 3.2.1. Code Generalization
+
+Code refactoring splits a complex task implementation into smaller, potentially reusable computational components while preserving the properties required by the original specification. VeriBase instructs the agent to read the complete successful solution and identify computational steps (within large functions) that can be called independently and composed to implement the original functionality. For each selected step, the agent turns its external data dependencies into explicit parameters, extracts it as a named def , and replaces the original code fragment with a call to that function. After refactoring, VeriBase invokes Lean to verify the refactored implementation still satisfies the original specification; only refactored code that successfully passes this verification proceeds to subsequent processing.
+
+Code refinement further abstracts each refactored function into a more reusable form. The core principle is to abstract away task-specific details while preserving the original semantics, thereby making the function applicable to a broader class of problems. Specifically, VeriBase instructs the agent to inspect the refactored function and identify task-specific details in its interface and implementation, such as fixed types or operations. The agent turns these details into explicit parameters and generalizes the function signature and body accordingly. A refinement is accepted only if the refined code subsumes the original functionality: instantiating its parameters with the original types and operations must recover the original behavior. The agent then updates dependent declarations and proofs to use the generalized interface and invokes Lean to validate the refined implementation and updated proofs.
+
+## S9: 3.2.2. Theorem Generalization
+
+Proof refactoring extracts intermediate facts from a long task proof into reusable theorems. Specifically, VeriBase instructs the agent to inspect local have statements and other steps in the main proof. It selects intermediate facts that can be stated using explicit parameters and hypotheses, and applied without relying on the original task’s surrounding proof context, rather than extracting every proof step. For each selected fact, the agent makes the variables and premises on which the fact depends explicit in a named theorem and reconstructs its proof. The agent then replaces the original proof fragment with an application of that theorem, supplying the corresponding arguments and hypotheses. Finally, VeriBase invokes Lean to check the refactored proof.
+
+Theorem refinement further rewrites extracted theorems into more reusable forms. Theorem refinement is also performed by the agent. VeriBase instructs the agent to inspect the hypotheses and conclusion of each auxiliary theorem, and identify task-specific elements that restrict the theorem’s applicability. Based on the structure and meaning of the theorem, the agent may remove unnecessary hypotheses or replace overly restrictive hypotheses with weaker conditions; lift concrete types, constants, functions, and relations into parameters; restate properties expressed through task-specific preconditions or postconditions as direct properties of the code; or adapt the theorem to a generalized code interface. The agent reconstructs the proofs of the refined auxiliary theorems and updates any dependent proofs, and then invokes Lean to verify both the refined theorems and their dependent proofs.
+
+## S11: 3.3. Harvesting Phase
+
+The remaining candidates are then integrated into the library in source-task batches. Grouping candidates by their source tasks preserves the context needed to integrate mutually dependent code and theorems together. For each batch, the harvester reads the complete source declarations, identifies their dependency groups, and processes code before the theorems that depend on the code. The harvester then inspects the current library by traversing its module hierarchy and searching declaration names and contents to locate potentially overlapping interfaces. Batches are processed sequentially, so each batch is compared against the library resulting from all previously processed batches.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="783" viewBox="0 0 1600 783">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 783 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

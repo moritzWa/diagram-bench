@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="719" viewBox="0 0 1600 719">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#526174" stroke-width="1.4"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203047;font-size:16px}
+.title{font-size:25px;font-weight:bold}.head{font-size:19px;font-weight:bold}.small{font-size:16px}.muted{fill:#59697b}
+.box{fill:#fff;stroke:#b7c4d2;stroke-width:1.5}
+.arrow{fill:none;stroke:#526174;stroke-width:1.7;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="719" fill="white"/>
+<text x="28" y="39" class="title">a  Standard PEFT</text>
+<text x="521" y="39" class="title">b  MoPET: one unified model</text>
+<text x="28" y="68" class="muted">Independent adaptation for each dataset</text>
+<text x="521" y="68" class="muted">Shared frozen representations + sparse, feature-aware adaptation</text>
+<path d="M495 25V685" stroke="#d8e0e8" stroke-width="2"/>
+
+<!-- isolated models -->
+<rect x="23" y="100" width="449" height="111" rx="12" fill="#f2f6fb" stroke="#dae2ec"/>
+<text x="38" y="126" class="head" fill="#3467a4">Blood · microscopy</text>
+<rect x="38" y="140" width="254" height="52" rx="7" class="box"/>
+<text x="50" y="161">Frozen backbone + own adapter</text>
+<text x="50" y="182" class="muted">Trainable PEFT + own head</text>
+<path d="M295 165H323" class="arrow"/>
+<text x="335" y="157">Blood labels</text><text x="335" y="182">Accuracy</text>
+
+<rect x="23" y="225" width="449" height="111" rx="12" fill="#edf8f6" stroke="#d2e7e2"/>
+<text x="38" y="251" class="head">Breast · ultrasound</text>
+<rect x="38" y="265" width="254" height="52" rx="7" class="box"/>
+<text x="50" y="286">Frozen backbone + own adapter</text>
+<text x="50" y="307" class="muted">Trainable PEFT + own head</text>
+<path d="M295 290H323" class="arrow"/>
+<text x="335" y="282">Breast labels</text><text x="335" y="307">Accuracy</text>
+
+<rect x="23" y="350" width="449" height="111" rx="12" fill="#fbf4ea" stroke="#ebddc8"/>
+<text x="38" y="376" class="head">Derma · dermatoscopy</text>
+<rect x="38" y="390" width="254" height="52" rx="7" class="box"/>
+<text x="50" y="411">Frozen backbone + own adapter</text>
+<text x="50" y="432" class="muted">Trainable PEFT + own head</text>
+<path d="M295 415H323" class="arrow"/>
+<text x="335" y="407">Derma labels</text><text x="335" y="432">Accuracy</text>
+
+<rect x="23" y="475" width="449" height="111" rx="12" fill="#f7f0fa" stroke="#e4d7eb"/>
+<text x="38" y="501" class="head">Path · histopathology</text>
+<rect x="38" y="515" width="254" height="52" rx="7" class="box"/>
+<text x="50" y="536">Frozen backbone + own adapter</text>
+<text x="50" y="557" class="muted">Trainable PEFT + own head</text>
+<path d="M295 540H323" class="arrow"/>
+<text x="335" y="532">Path labels</text><text x="335" y="557">Accuracy</text>
+<text x="28" y="621" class="head">Four disconnected models</text>
+<text x="28" y="648" class="muted">No shared adaptation across domains</text>
+<text x="28" y="675" class="muted">Compare each dataset with its MoPET output →</text>
+
+<!-- unified architecture -->
+<rect x="516" y="92" width="1064" height="501" rx="16" fill="#fafcfe" stroke="#bdcbd9" stroke-width="1.6"/>
+<text x="538" y="120" class="head">Diverse inputs</text>
+<rect x="535" y="156" width="114" height="43" rx="7" fill="#e6effa" stroke="#7197c5"/>
+<text x="552" y="183">Blood</text>
+<rect x="535" y="223" width="114" height="43" rx="7" fill="#def3ec" stroke="#67a994"/>
+<text x="552" y="250">Breast</text>
+<rect x="535" y="290" width="114" height="43" rx="7" fill="#fbecd5" stroke="#c69950"/>
+<text x="552" y="317">Derma</text>
+<rect x="535" y="357" width="114" height="43" rx="7" fill="#efdef5" stroke="#ad7dbc"/>
+<text x="552" y="384">Path</text>
+
+<!-- shared input bus -->
+<path d="M649 177H670M649 244H670M649 311H670M649 378H670M670 177V454" fill="none" stroke="#526174" stroke-width="1.6"/>
+<path d="M670 275H697" class="arrow"/>
+<rect x="699" y="157" width="137" height="240" rx="12" fill="#e8eefb" stroke="#8197be"/>
+<text x="767" y="214" text-anchor="middle" class="head">Shared</text>
+<text x="767" y="240" text-anchor="middle" class="head">router R(x)</text>
+<text x="767" y="278" text-anchor="middle">Top-k scores</text>
+<text x="767" y="303" text-anchor="middle">+ softmax</text>
+<text x="767" y="347" text-anchor="middle" class="muted">No modality</text>
+<text x="767" y="369" text-anchor="middle" class="muted">labels used</text>
+
+<!-- pool -->
+<text x="859" y="121" class="head">Trainable expert pool</text>
+<text x="859" y="145" class="muted">LoRA / BOFT · Q, K, V</text>
+<path d="M836 275H855" class="arrow"/>
+<rect x="859" y="158" width="225" height="240" rx="10" fill="#fff" stroke="#9baec4"/>
+<text x="877" y="188">Texture</text><text x="877" y="231">Shape</text><text x="877" y="274">Color</text><text x="877" y="317">Size</text><text x="877" y="360">… more features</text>
+<path d="M871 202H1072M871 245H1072M871 288H1072M871 331H1072" stroke="#e1e7ef"/>
+
+<!-- routes matrix -->
+<text x="695" y="428" class="small">Illustrative sparse selections (not fixed assignments)</text>
+<text x="725" y="456">Dataset</text><text x="861" y="456">Texture</text><text x="937" y="456">Shape</text><text x="1003" y="456">Color</text><text x="1060" y="456">Size</text>
+<text x="725" y="481" fill="#3467a4">Blood</text>
+<text x="725" y="506">Breast</text><text x="725" y="531">Derma</text><text x="725" y="556">Path</text>
+<g fill="#477ab7"><circle cx="888" cy="475" r="6"/><circle cx="1025" cy="475" r="6"/></g>
+<g fill="#3b967b"><circle cx="961" cy="500" r="6"/><circle cx="1076" cy="500" r="6"/></g>
+<g fill="#bf8b37"><circle cx="961" cy="525" r="6"/><circle cx="1025" cy="525" r="6"/></g>
+<g fill="#a36bb5"><circle cx="888" cy="550" r="6"/><circle cx="1076" cy="550" r="6"/></g>
+
+<!-- frozen always-on branch -->
+<path d="M670 454H684V133H1108V275H1134" class="arrow"/>
+<rect x="890" y="99" width="194" height="39" rx="7" fill="#edf1f5" stroke="#8797a9"/>
+<text x="902" y="124">Frozen pretrained W</text>
+<text x="1100" y="166" transform="rotate(90 1100 166)" class="muted">Every input: Wx</text>
+<path d="M1084 276H1134" class="arrow"/>
+<circle cx="1156" cy="276" r="22" fill="white" stroke="#526174" stroke-width="2"/>
+<text x="1156" y="284" text-anchor="middle" font-size="28">+</text>
+<text x="1120" y="329">Shared sum</text>
+<path d="M1178 276H1210" class="arrow"/>
+
+<rect x="1212" y="184" width="119" height="184" rx="9" fill="#eef2f7" stroke="#9babbe"/>
+<text x="1271" y="221" text-anchor="middle">Dataset</text>
+<text x="1271" y="245" text-anchor="middle">router</text>
+<text x="1271" y="286" text-anchor="middle">Uses d<tspan dy="4" font-size="11">id</tspan></text>
+<text x="1271" y="326" text-anchor="middle">Own head</text>
+<text x="1271" y="349" text-anchor="middle">per dataset</text>
+
+<path d="M1331 214H1343V177H1360M1331 245H1347V244H1360M1331 307H1347V311H1360M1331 337H1343V378H1360" class="arrow"/>
+<rect x="1362" y="155" width="197" height="48" rx="7" fill="#e6effa" stroke="#7197c5"/>
+<rect x="1362" y="222" width="197" height="48" rx="7" fill="#def3ec" stroke="#67a994"/>
+<rect x="1362" y="289" width="197" height="48" rx="7" fill="#fbecd5" stroke="#c69950"/>
+<rect x="1362" y="356" width="197" height="48" rx="7" fill="#efdef5" stroke="#ad7dbc"/>
+<text x="1374" y="176">Blood labels</text><text x="1374" y="196">Blood accuracy</text>
+<text x="1374" y="243">Breast labels</text><text x="1374" y="263">Breast accuracy</text>
+<text x="1374" y="310">Derma labels</text><text x="1374" y="330">Derma accuracy</text>
+<text x="1374" y="377">Path labels</text><text x="1374" y="397">Path accuracy</text>
+<text x="1143" y="475" class="head">Shared capacity,</text>
+<text x="1143" y="501" class="head">separated updates</text>
+<text x="1143" y="535" class="muted">Limits gradient conflict;</text>
+<text x="1143" y="559" class="muted">improves overall accuracy</text>
+
+<text x="527" y="625" font-size="19">z = Wx + ∑<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> softmax(TopK(R(x)))</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> e</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">(x)</tspan></text>
+<text x="527" y="654" class="muted">Only selected experts contribute; the frozen path is always active.</text>
+<text x="527" y="686">Joint training: experts, router and heads · Cross-entropy + load-balancing loss to avoid expert collapse</text>
+</svg>

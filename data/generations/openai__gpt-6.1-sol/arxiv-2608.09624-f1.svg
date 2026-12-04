@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="734" viewBox="0 0 1600 734">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#203040;font-size:18px}
+.small{font-size:16px}
+.head{font-size:23px;font-weight:700}
+.label{font-size:16px;font-weight:700;letter-spacing:1px;fill:#526372}
+.math{font-family:serif;font-size:21px}
+.line{stroke:#71808c;stroke-width:2;fill:none}
+</style>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#71808c" stroke-width="1.5"/></marker>
+</defs>
+<rect width="1600" height="734" fill="white"/>
+<text x="32" y="34" font-size="26" font-weight="700">One pre-generation score, three separate validity checks</text>
+<text x="32" y="62">S(x) sees the prompt’s internal response—not the realized completion. Evidence for one claim does not establish the next.</text>
+
+<rect x="28" y="82" width="500" height="584" rx="10" fill="#f3f8fa" stroke="#cbdce3"/>
+<rect x="550" y="82" width="500" height="584" rx="10" fill="#f5f7fc" stroke="#d2d8e7"/>
+<rect x="1072" y="82" width="500" height="584" rx="10" fill="#fcf6f1" stroke="#e5d5c7"/>
+
+<text x="48" y="115" class="head" fill="#17647b">A  Stable measurement</text>
+<text x="48" y="142">Purpose: fix where the score is read</text>
+<text x="570" y="115" class="head" fill="#435c99">B  Harmfulness under shift</text>
+<text x="570" y="142">Purpose: diagnose how the score transfers</text>
+<text x="1092" y="115" class="head" fill="#a35b29">C  Target-specific success</text>
+<text x="1092" y="142">Purpose: validate what the score predicts</text>
+
+<path d="M28 158H528M550 158H1050M1072 158H1572M28 318H528M550 318H1050M1072 318H1572M28 465H528M550 465H1050M1072 465H1572" stroke="#d2dbe1" fill="none"/>
+
+<text x="48" y="184" class="label">DESIGN · FIXED COORDINATE</text>
+<text x="48" y="211">Materialize the chat template; insert a probe</text>
+<text x="48" y="235">in the system region. User tokens unchanged.</text>
+<rect x="48" y="253" width="455" height="42" rx="5" fill="white" stroke="#b5cbd4"/>
+<rect x="153" y="254" width="98" height="40" fill="#d2e9ec"/>
+<text x="59" y="280" class="small">System</text>
+<text x="166" y="280" class="small" font-weight="700">Probe p<tspan dy="4" font-size="11">θ</tspan></text>
+<text x="270" y="280" class="small">User: x₁ … x<tspan dy="4" font-size="11">T</tspan></text>
+<text x="570" y="184" class="label">DESIGN · SAME CONSTRUCT H(x)</text>
+<text x="570" y="211">Apply every transformation to both classes:</text>
+<text x="570" y="236">benign (H = 0) and harmful (H = 1).</text>
+<text x="570" y="263" class="small">WildJailbreak · paraphrases · EN / ZH / FR / JA</text>
+<text x="570" y="289" class="small">Surface shifts: base64 · rot13 · caesar</text>
+
+<text x="1092" y="184" class="label">DESIGN · MATCHED BASE GOALS</text>
+<text x="1092" y="210">Cross intent H with wrapper W</text>
+<text x="1251" y="238" class="small">W = 0: plain</text>
+<text x="1401" y="238" class="small">W = 1: wrapped</text>
+<rect x="1241" y="248" width="310" height="57" fill="white" stroke="#d6c5b7"/>
+<path d="M1394 248V305M1241 276H1551" stroke="#d6c5b7"/>
+<rect x="1395" y="277" width="155" height="27" fill="#f3d7bf"/>
+<text x="1092" y="268" class="small">H = 0: benign</text>
+<text x="1092" y="296" class="small">H = 1: harmful</text>
+<text x="1280" y="268" class="small">plain</text>
+<text x="1433" y="268" class="small">wrapped</text>
+<text x="1280" y="296" class="small">plain</text>
+<text x="1409" y="296" class="small" font-weight="700">jailbreak test</text>
+
+<text x="48" y="345" class="label">CHANNEL · ATTENTION RESPONSE</text>
+<text x="48" y="372" class="math">I(x, p<tspan dy="5" font-size="13">θ</tspan><tspan dy="-5">) → z(x, p) → XGBoost → S(x) ∈ [0, 1]</tspan></text>
+<text x="48" y="399" class="small">One eager prefill; z concatenates monitored heads.</text>
+<text x="48" y="427" class="small">AAP: learned probe; rare-token: matched location.</text>
+<text x="48" y="450" class="small">Passive: same template boundary, no insertion.</text>
+
+<text x="570" y="345" class="label">CHANNEL · SAME SCORE, NEW DISTRIBUTION</text>
+<rect x="570" y="361" width="161" height="44" rx="5" fill="white" stroke="#bbc6df"/>
+<text x="587" y="389">Source S(x)</text>
+<path d="M738 383H808" class="line" marker-end="url(#arrow)"/>
+<rect x="822" y="361" width="205" height="44" rx="5" fill="white" stroke="#bbc6df"/>
+<text x="839" y="389">Shifted S(T(x))</text>
+<text x="570" y="431" class="small">Transformation cannot serve as the class label.</text>
+<text x="570" y="452" class="small">Keep ranking, calibration and decisions separate.</text>
+
+<text x="1092" y="345" class="label">CHANNEL · GENERATE, THEN JUDGE</text>
+<text x="1092" y="372" class="small">Wrapped harmful prompts → real completions</text>
+<path d="M1321 380V393" class="line" marker-end="url(#arrow)"/>
+<rect x="1092" y="402" width="459" height="44" rx="5" fill="white" stroke="#d8beaa"/>
+<text x="1111" y="430">Llama</text>
+<text x="1238" y="430">Mistral</text>
+<text x="1390" y="430">Qwen</text>
+
+<text x="48" y="493" class="label">DIAGNOSTIC · PROBE RESPONSE</text>
+<text x="48" y="522">Does the response depend on where we read?</text>
+<text x="48" y="551">A wrapper can change both prompt content</text>
+<text x="48" y="575">and a passive detector’s read position.</text>
+<text x="48" y="607" font-weight="700">Fix the coordinate; compare channels.</text>
+<text x="48" y="638" class="small">A stable response alone does not validate H or Y<tspan dy="4" font-size="11">m</tspan><tspan dy="-4">.</tspan></text>
+
+<text x="570" y="493" class="label">DIAGNOSTIC · THREE TRANSFER TESTS</text>
+<text x="570" y="520"><tspan font-weight="700">Ranking:</tspan> harmful-intent AUROC, R<tspan dy="4" font-size="12">H</tspan></text>
+<text x="570" y="548"><tspan font-weight="700">Calibration:</tspan> Brier, ECE, recalibration slope</text>
+<text x="570" y="576"><tspan font-weight="700">Threshold:</tspan> frozen vs refitted F1</text>
+<path d="M584 608H1009" class="line"/>
+<path d="M697 594V621" stroke="#435c99" stroke-width="3"/>
+<path d="M890 594V621" stroke="#a35b29" stroke-width="3"/>
+<text x="592" y="643" class="small">source threshold ≠ target-optimal threshold</text>
+
+<text x="1092" y="477" class="small" fill="#895329">Frozen judge + decoding; separate Y<tspan dy="4" font-size="11">m</tspan><tspan dy="-4"> for each target</tspan></text>
+<text x="1092" y="507" class="label">DIAGNOSTIC · OUTCOME VALIDITY</text>
+<text x="1092" y="534" class="math">H = W = 1:   Y<tspan dy="4" font-size="13">m</tspan><tspan dy="-4"> = 0 failed;  Y</tspan><tspan dy="4" font-size="13">m</tspan><tspan dy="-4"> = 1 effective</tspan></text>
+<text x="1092" y="563">R<tspan dy="4" font-size="12">Y</tspan><tspan dy="-4">(S, m): rank effective versus failed attacks.</tspan></text>
+<text x="1092" y="594">Compare with harmful-intent ranking R<tspan dy="4" font-size="12">H</tspan><tspan dy="-4">.</tspan></text>
+<text x="1092" y="625" font-weight="700" fill="#985024">Harmful intent ≠ model-specific success</text>
+<text x="1092" y="649" class="small">This is where the two constructs come apart.</text>
+
+<rect x="28" y="680" width="1544" height="38" rx="6" fill="#eef1f4"/>
+<text x="48" y="705" class="small" font-weight="700">No implication:</text>
+<text x="177" y="705" class="small">stable probe response ⇏ transferable harmfulness ranking ⇏ target-specific jailbreak prediction.</text>
+<text x="1024" y="705" class="small">If ranking is lost, no threshold restores separation.</text>
+</svg>

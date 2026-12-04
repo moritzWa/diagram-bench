@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1037" viewBox="0 0 1600 1037">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#111;text-anchor:middle}
+.b{font-weight:bold}
+.l{stroke:#222;stroke-width:2;fill:none;marker-end:url(#a)}
+.cv{fill:#cfe2f8;stroke:#2a5d9f;stroke-width:1.5}
+.c3{fill:#d3efd0;stroke:#2f7d32;stroke-width:1.5}
+.sp{fill:#ffe0b8;stroke:#b86a00;stroke-width:1.5}
+.ps{fill:#e6d5f5;stroke:#6a3a9c;stroke-width:1.5}
+.up{fill:#fff5b5;stroke:#8f7d00;stroke-width:1.5}
+.cc{fill:#e3e3e3;stroke:#555;stroke-width:1.5}
+.hd{fill:#f9d0d0;stroke:#a82c2c;stroke-width:1.5}
+.pn{fill:#fafafa;stroke:#888;stroke-width:1.5;stroke-dasharray:7 5}
+.s{font-size:16px}
+</style>
+</defs>
+<text x="800" y="38" class="b" style="font-size:24px">Standard YOLO11n-Seg baseline architecture (before adding CoordAtt and DCNv2)</text>
+
+<!-- panels -->
+<rect class="pn" x="30" y="135" width="150" height="815" rx="8"/>
+<rect class="pn" x="265" y="460" width="915" height="490" rx="8"/>
+<rect class="pn" x="1195" y="460" width="190" height="490" rx="8"/>
+<text x="105" y="160" class="b">Backbone</text>
+<text x="722" y="488" class="b">Neck (multi-scale)</text>
+<text x="1290" y="488" class="b">Head</text>
+
+<!-- notes -->
+<rect x="265" y="80" width="915" height="330" rx="8" fill="#fff" stroke="#bbb"/>
+<text x="290" y="115" class="b" style="text-anchor:start">How to read the figure</text>
+<text x="290" y="150" style="text-anchor:start">Backbone: alternating Conv and C3K2 blocks; C3K2 outputs at three depths</text>
+<text x="290" y="174" style="text-anchor:start">(shallow, middle, deepest) feed the neck.</text>
+<text x="290" y="210" style="text-anchor:start">Top-down path: deepest output → SPFF → C2PSA, then twice</text>
+<text x="290" y="234" style="text-anchor:start">Upsample → Concat (with middle, then shallow backbone output) → C3K2.</text>
+<text x="290" y="270" style="text-anchor:start">Bottom-up path: twice Conv → Concat (with earlier neck features,</text>
+<text x="290" y="294" style="text-anchor:start">including C2PSA) → C3K2.</text>
+<text x="290" y="330" style="text-anchor:start">Head: one Detect &amp; Segment head per scale (three scales).</text>
+<g>
+<rect class="cv" x="290" y="360" width="70" height="30" rx="5"/><text x="325" y="381" class="s">Conv</text>
+<rect class="c3" x="375" y="360" width="70" height="30" rx="5"/><text x="410" y="381" class="s">C3K2</text>
+<rect class="sp" x="460" y="360" width="70" height="30" rx="5"/><text x="495" y="381" class="s">SPFF</text>
+<rect class="ps" x="545" y="360" width="80" height="30" rx="5"/><text x="585" y="381" class="s">C2PSA</text>
+<rect class="up" x="640" y="360" width="100" height="30" rx="5"/><text x="690" y="381" class="s">Upsample</text>
+<rect class="cc" x="755" y="360" width="80" height="30" rx="5"/><text x="795" y="381" class="s">Concat</text>
+<rect class="hd" x="850" y="360" width="160" height="30" rx="5"/><text x="930" y="381" class="s">Detect &amp; Segment</text>
+</g>
+
+<!-- input -->
+<rect x="35" y="70" width="140" height="45" rx="6" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="105" y="98" class="b">Input CT slice</text>
+<path class="l" d="M105,115 V175"/>
+
+<!-- backbone -->
+<g>
+<rect class="cv" x="45" y="175" width="120" height="50" rx="6"/><text x="105" y="206">Conv</text>
+<rect class="cv" x="45" y="263" width="120" height="50" rx="6"/><text x="105" y="294">Conv</text>
+<rect class="c3" x="45" y="351" width="120" height="50" rx="6"/><text x="105" y="382">C3K2</text>
+<rect class="cv" x="45" y="439" width="120" height="50" rx="6"/><text x="105" y="470">Conv</text>
+<rect class="c3" x="45" y="527" width="120" height="50" rx="6"/><text x="105" y="558">C3K2</text>
+<rect class="cv" x="45" y="615" width="120" height="50" rx="6"/><text x="105" y="646">Conv</text>
+<rect class="c3" x="45" y="703" width="120" height="50" rx="6"/><text x="105" y="734">C3K2</text>
+<rect class="cv" x="45" y="791" width="120" height="50" rx="6"/><text x="105" y="822">Conv</text>
+<rect class="c3" x="45" y="879" width="120" height="50" rx="6"/><text x="105" y="910">C3K2</text>
+<path class="l" d="M105,225 V263"/><path class="l" d="M105,313 V351"/><path class="l" d="M105,401 V439"/><path class="l" d="M105,489 V527"/><path class="l" d="M105,577 V615"/><path class="l" d="M105,665 V703"/><path class="l" d="M105,753 V791"/><path class="l" d="M105,841 V879"/>
+</g>
+
+<!-- skips -->
+<path class="l" d="M165,552 H585"/>
+<path class="l" d="M165,728 H430"/>
+<path class="l" d="M165,904 H275"/>
+<text x="222" y="542" class="s">shallow</text>
+<text x="222" y="718" class="s">middle</text>
+<text x="222" y="894" class="s">deepest</text>
+
+<!-- neck blocks -->
+<rect class="sp" x="275" y="879" width="120" height="50" rx="6"/><text x="335" y="910">SPFF</text>
+<rect class="ps" x="430" y="879" width="120" height="50" rx="6"/><text x="490" y="910">C2PSA</text>
+<rect class="up" x="430" y="791" width="120" height="50" rx="6"/><text x="490" y="822">Upsample</text>
+<rect class="cc" x="430" y="703" width="120" height="50" rx="6"/><text x="490" y="734">Concat</text>
+<rect class="c3" x="585" y="703" width="120" height="50" rx="6"/><text x="645" y="734">C3K2</text>
+<rect class="up" x="585" y="615" width="120" height="50" rx="6"/><text x="645" y="646">Upsample</text>
+<rect class="cc" x="585" y="527" width="120" height="50" rx="6"/><text x="645" y="558">Concat</text>
+<rect class="c3" x="740" y="527" width="120" height="50" rx="6"/><text x="800" y="558">C3K2</text>
+<rect class="cv" x="740" y="615" width="120" height="50" rx="6"/><text x="800" y="646">Conv</text>
+<rect class="cc" x="740" y="703" width="120" height="50" rx="6"/><text x="800" y="734">Concat</text>
+<rect class="c3" x="895" y="703" width="120" height="50" rx="6"/><text x="955" y="734">C3K2</text>
+<rect class="cv" x="895" y="791" width="120" height="50" rx="6"/><text x="955" y="822">Conv</text>
+<rect class="cc" x="895" y="879" width="120" height="50" rx="6"/><text x="955" y="910">Concat</text>
+<rect class="c3" x="1050" y="879" width="120" height="50" rx="6"/><text x="1110" y="910">C3K2</text>
+
+<!-- neck arrows -->
+<path class="l" d="M395,904 H430"/>
+<path class="l" d="M490,879 V841"/>
+<path class="l" d="M490,791 V753"/>
+<path class="l" d="M550,728 H585"/>
+<path class="l" d="M645,703 V665"/>
+<path class="l" d="M645,615 V577"/>
+<path class="l" d="M705,552 H740"/>
+<path class="l" d="M800,577 V615"/>
+<path class="l" d="M800,665 V703"/>
+<path class="l" d="M705,728 H740"/>
+<path class="l" d="M860,728 H895"/>
+<path class="l" d="M955,753 V791"/>
+<path class="l" d="M955,841 V879"/>
+<path class="l" d="M550,904 H895"/>
+<path class="l" d="M1015,904 H1050"/>
+<!-- to heads -->
+<path class="l" d="M860,552 H1210"/>
+<path class="l" d="M1015,728 H1210"/>
+<path class="l" d="M1170,904 H1210"/>
+<text x="1030" y="542" class="s">finest-scale output</text>
+<text x="1105" y="718" class="s">middle-scale output</text>
+<text x="1085" y="866" class="s">coarsest-scale output</text>
+
+<!-- heads -->
+<rect class="hd" x="1210" y="522" width="160" height="60" rx="6"/><text x="1290" y="547" class="b s">Detect &amp; Segment</text><text x="1290" y="570" class="s">finest scale</text>
+<rect class="hd" x="1210" y="698" width="160" height="60" rx="6"/><text x="1290" y="723" class="b s">Detect &amp; Segment</text><text x="1290" y="746" class="s">middle scale</text>
+<rect class="hd" x="1210" y="874" width="160" height="60" rx="6"/><text x="1290" y="899" class="b s">Detect &amp; Segment</text><text x="1290" y="922" class="s">coarsest scale</text>
+
+<!-- output -->
+<rect x="1410" y="460" width="175" height="490" rx="8" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<path class="l" d="M1370,552 H1410"/><path class="l" d="M1370,728 H1410"/><path class="l" d="M1370,904 H1410"/>
+<text x="1497" y="640" class="b">Output</text>
+<text x="1497" y="676">Bounding boxes</text>
+<text x="1497" y="700">and masks for the</text>
+<text x="1497" y="724">right and left</text>
+<text x="1497" y="748">maxillary sinuses</text>
+<text x="1497" y="772">on the input</text>
+<text x="1497" y="796">CT slice</text>
+</svg>

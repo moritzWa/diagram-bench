@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="635" viewBox="0 0 1600 635">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193344;font-size:17px}.title{font-size:31px;font-weight:bold}.head{font-size:21px;font-weight:bold}.num{font-size:34px;font-weight:bold;fill:#105b69}.tag{font-size:16px;font-weight:bold;fill:#256778;letter-spacing:1px}.b{font-weight:bold}.panel{fill:#f6f9fa;stroke:#c6d6da;stroke-width:1.5}.line{fill:none;stroke:#376375;stroke-width:2.5;marker-end:url(#a)}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#376375"/></marker>
+</defs>
+<rect width="1600" height="635" fill="white"/>
+<text x="25" y="42" class="title">LAION-Audio-XL <tspan font-weight="normal">/ Dataset curation pipeline</tspan></text>
+<!-- Collection, screening and selection -->
+<rect x="24" y="64" width="326" height="327" rx="10" class="panel"/>
+<rect x="382" y="64" width="697" height="327" rx="10" class="panel"/>
+<rect x="1111" y="64" width="465" height="327" rx="10" class="panel"/>
+<path class="line" d="M350 220H379"/><path class="line" d="M1079 220H1108"/>
+<text x="42" y="94" class="tag">01  /  COLLECTION</text>
+<text x="42" y="139" class="num">1.48B</text><text x="42" y="164">audio samples collected</text>
+<path d="M42 181H332" stroke="#c6d6da"/>
+<text x="42" y="208" class="b">YouTube · Creative Commons</text>
+<text x="42" y="232">32.66M videos → 1.18B clips</text>
+<text x="42" y="255">5–120 s, split at silence boundaries</text>
+<text x="42" y="290" class="b">Common Crawl</text>
+<text x="42" y="313">Audio links and surrounding text</text>
+<text x="42" y="347" class="b">316 academic datasets</text>
+<text x="42" y="371">Internet datasets and web collections</text>
+
+<text x="400" y="94" class="tag">02  /  SIGNAL CHECKS AND DEDUPLICATION</text>
+<text x="400" y="139" class="num">1.47B</text><text x="510" y="135">enter deduplication</text>
+<path d="M400 153H1060" stroke="#c6d6da"/>
+<text x="400" y="178"><tspan class="b">Input checks</tspan> · Reject empty, partial or undecodable audio; keep 0.5–120 s.</text>
+<text x="400" y="209"><tspan class="b">Exact matches</tspan> · Duration + MD5 of 16 kHz mono, 16-bit PCM</text>
+<text x="1059" y="209" text-anchor="end" class="b">−151.1M</text>
+<text x="400" y="238"><tspan class="b">Acoustic near-duplicates</tspan> · Olaf fingerprints</text><text x="1059" y="238" text-anchor="end" class="b">−1.2M</text>
+<text x="400" y="267"><tspan class="b">Signal gate</tspan> · Require at least 0.5 s of audible content.</text>
+<text x="400" y="296"><tspan class="b">Semantic near-duplicates</tspan> · SemDeDup on Dasheng embeddings</text><text x="1059" y="296" text-anchor="end" class="b">−18.2M</text>
+<text x="400" y="326"><tspan class="b">Evaluation screening</tspan> · Exclude MAEB, HEAR and MSEB matches;</text>
+<text x="400" y="349">verify identifier and fingerprint matches against waveforms.</text>
+<text x="400" y="377" class="head" fill="#105b69">1.28B samples remain</text>
+
+<text x="1130" y="94" class="tag">03  /  COVERAGE-AWARE SELECTION</text>
+<text x="1130" y="131" class="head">Annotate 3,718 taxonomy leaf buckets</text>
+<text x="1130" y="159">Add emotion, language, speaker age and gender,</text>
+<text x="1130" y="182">pitch, music genre and style, and species.</text>
+<path d="M1130 199H1557" stroke="#c6d6da"/>
+<text x="1130" y="225" class="b">Reduce common content; protect rare labels</text>
+<text x="1130" y="251">Combine validity gate, retention fraction, cluster</text>
+<text x="1130" y="274">density and mixture factors. Retention floors protect</text>
+<text x="1130" y="297">rare categories, languages, emotions and species.</text>
+<text x="1130" y="327">Deterministic hash selection and exact-size trimming</text>
+<text x="1130" y="371" class="num">500M <tspan font-size="20">selected samples</tspan></text>
+
+<!-- Captioning: flow turns left, parallel routes rejoin -->
+<path d="M1342 391V413" class="line"/>
+<rect x="1162" y="416" width="414" height="76" rx="9" fill="#fdf5e8" stroke="#d7b67e"/>
+<text x="1180" y="444" class="tag" style="fill:#805820">04  /  DESCRIPTION ROUTING</text>
+<text x="1180" y="472">Does the selected audio already have a caption?</text>
+<path d="M1162 443H1083" class="line"/>
+<text x="1109" y="434" class="b">No</text>
+<rect x="557" y="407" width="522" height="143" rx="9" fill="#fdf5e8" stroke="#d7b67e"/>
+<text x="575" y="434" class="head">471M without descriptions</text>
+<text x="575" y="461">Use taxonomy annotations in the captioning prompts.</text>
+<text x="575" y="486" class="b">Qwen3-Omni-30B-A3B-Instruct <tspan font-weight="normal">and</tspan></text>
+<text x="575" y="509"><tspan class="b">MOSS-Audio-8B-Thinking</tspan> each caption a disjoint half.</text>
+<text x="575" y="534">Short and long descriptions: 12 and 29 words on average.</text>
+<path d="M557 457H513" class="line"/>
+<rect x="266" y="414" width="244" height="137" rx="9" fill="#e6f2f1" stroke="#98bebc"/>
+<text x="284" y="444" class="tag">500M SELECTION</text>
+<text x="284" y="486" class="num">500M</text><text x="284" y="516">captioned audio samples</text>
+<path d="M1350 492V577H392V554" class="line"/>
+<text x="722" y="571" class="b">Yes · Reuse existing human annotations or captions directly</text>
+<path d="M266 474H235" class="line"/>
+<rect x="24" y="414" width="208" height="163" rx="10" fill="#155b67"/>
+<text x="42" y="444" style="fill:white" class="b">Keep clips ≤ 30 s</text>
+<path d="M42 459H214" stroke="#8bb8bd"/>
+<text x="42" y="504" style="fill:white;font-size:38px;font-weight:bold">365M</text>
+<text x="42" y="531" style="fill:white">audio samples</text>
+<text x="42" y="560" style="fill:white" class="head">LAION-Audio-XL</text>
+<path d="M24 594H1576" stroke="#c6d6da"/>
+<text x="25" y="620"><tspan class="b">Storage · </tspan>Both releases pair FLAC audio with JSON metadata by shared key in WebDataset shards of up to 4,096 samples; audio above 32 kHz is re-encoded at 32 kHz.</text>
+</svg>

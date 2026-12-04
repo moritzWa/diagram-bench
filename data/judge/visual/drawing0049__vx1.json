@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "Blue identifies the melody encoder and its path, while green identifies the phoneme path, fusion and adapters. The purple enclosure distinguishes the DiT backbone from its inputs and outputs.",
+      "gap": "Frozen and trainable components also share colors: both the frozen aligner’s output and the trainable phoneme encoder are green. Wording resolves this in much of panel (a), but panel (b) does not distinguish the trainable classifier from the encoder that precedes it.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The top row reads as audio flow from recording to encoder to DiT to decoder. Inside the backbone, a green branch takes cross-attention output to the adapters, and an upward arrow takes their output to feed-forward.",
+      "gap": "There is no return path or annotation for the T generation steps. In panel (b), the training arrow points to monotonic decoding rather than connecting classifier logits to two losses and their respective supervision targets.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Most boxes have local names and role descriptions, such as “RMVPE / pitch extractor.” The phoneme sequence and durations are named beside P and D.",
+      "gap": "The phoneme encoder is named only as a unit, without names for its processing stages. The lower panel names neither a Whisper encoder nor a separate phoneme classifier producing logits z; “chunked self-attention” and “posteriors R” do not identify those elements.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "partly",
+      "evidence": "The larger upper panel presents generation as the main task, with a prominent DiT enclosure, while the separately titled lower panel develops Phonsa.",
+      "gap": "The lower panel emphasizes decoding into a sequence and durations. Classifier training is relegated to a loss summary, so the two kinds of supervision are not apparent as a main relationship in that panel.",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The audio generation chain runs left to right across the top, with conditioning branches below it. Placing the adapters inside the backbone and the extractors outside makes their roles easier to distinguish.",
+      "gap": "The backbone enclosure organizes only a partial block, with no visible in-projector, self-attention or out-projector. The lower panel provides no corresponding branches for sequence-level and frame-level supervision.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "partly",
+      "evidence": "The light panel borders and pale backbone fill separate the two tasks without competing with the component names.",
+      "gap": "The frozen-components sentence repeats several local labels. Meanwhile, the quiet single chain in panel (b) is achieved partly by collapsing the encoder, classifier and supervision structure rather than organizing them.",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "partly",
+      "evidence": "Panel (a) explicitly marks the backbone “frozen,” the adapters “trainable,” and the Phonsa aligner “frozen here.” Panel (b) identifies Phonsa training as separate.",
+      "gap": "“Frozen for MPEcho” states the use context, but the separate training view does not mark the phoneme classifier itself as trainable.",
+      "uncertain": false,
+      "relevant": true
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The backbone enclosure and the arrow chain beginning at the Mel-spectrogram depict computational structure and data flow, not a physical scene.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "The direct cross-attention-to-feed-forward arrow and the adapter branch leave it unclear how their inputs are combined at feed-forward.",
+    "“Transformer block (repeated)” identifies one repetition, but the figure does not distinguish block repetition from generation across timesteps.",
+    "The arrow from “Phonsa training” to “Monotonic decode” makes it unclear whether the losses supervise decoded segments or classifier outputs.",
+    "P and D enter one phoneme-encoder box together, so the reader cannot tell where durations act differently from phoneme identities."
+  ]
+}

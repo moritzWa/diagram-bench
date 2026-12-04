@@ -1,0 +1,48 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract An “Attention Residual U-Net” method is described for probabilistic quantitative precipitation forecasting (PQPF) that predicts the hourly probability of no precipitation plus the distribution of positive precipitation from a weighted mixture of two Gamma distributions. The neural network is trained on patches of numerical weather prediction (NWP) hourly precipitation from The Weather Company’s convection-permitting GRAF (Global high-Resolution Atmospheric Forecasting) model along with terrain information and column-average relative humidity from the National Oceanic and Atmospheric Administration’s (NOAA’s) Global Forecast System (GFS). The target data are NOAA’s Multi-Radar, Multi-Sensor (MRMS) gauge-corrected, quality controlled radar data sampled to the same grid as the GRAF data. The network outputs distributional parameters for each model grid point. Training uses negative log-likelihood as a proper scoring rule, with climatological initialization for stable convergence. Inference is performed as a single forward pass over the contiguous United States (CONUS) domain, with edge-replication padding to satisfy the network’s spatial-divisibility requirement. The subsequent forecasts are spatially detailed, highly reliable, and skillful with respect to climatology and a simpler reference forecast method. The method is particularly useful for estimating probabilities in regions with large terrain variation.
+
+## Caption of the target figure
+
+Figure 3: Architecture of the Attention Residual U-Net for two-component Gamma mixture precipitation forecasting. Left (encoder): The input is a 7 × 96 × 96 7\times 96\times 96 patch comprising seven channels: GRAF precipitation (power-transformed), terrain elevation deviation, GFS column-average relative humidity, precipitation × \times terrain and precipitation × \times humidity interaction terms, and zonal and meridional terrain gradients. An initial Residual Block (inc, 64 channels) is followed by four 2 × 2 2\times 2 max-pooling downsampling stages that halve the spatial dimensions and double the channel count at each level (128, 256, 512 channels at 48 × 48 48\times 48 , 24 × 24 24\times 24 , and 12 × 12 12\times 12 , respectively). The ResidualBlock inset (bottom left) shows the structure: two Conv 3 × 3 3\times 3 –BN–ReLU layers with a shortcut connection to mitigate gradient vanishing. Center (bridge): A Residual Block at the coarsest resolution ( 6 × 6 6\times 6 , 1024 channels) integrates broad spatial context spanning the full ≈ \approx 384 km extent of the patch. Right (decoder): Four upsampling stages apply 2 × 2 2\times 2 transposed convolutions, progressively recovering spatial detail. At each stage an Attention Gate (orange diamond, labelled A ) computes a spatial weighting map ν \nu that re-weights the corresponding encoder skip-connection features before concatenation with the upsampled decoder features; the concatenated tensor then passes through a Residual Block. The AttentionGate inset (bottom right) illustrates how decoder query features g g and encoder key features x x are combined via learned 1 × 1 1\times 1 projections, summed, ReLU-activated, projected to a scalar channel, and passed through a sigmoid to produce the element-wise gate ν ∈ ( 0 , 1 ) \nu\in(0,1) . Output: A final 1 × 1 1\times 1 convolution maps 64 channels to six raw logits. The per-pixel output panel (red, far right) shows the six distributional parameters after activation: p 0 p_{0} (zero-precipitation probability, sigmoid), w w (conditional mixture weight, sigmoid), α 1 \alpha_{1} (light-component shape, softplus), θ 1 \theta_{1} (light-component scale, softplus), α 2 \alpha_{2} (heavy-component shape, softplus with α 2 > α 1 \alpha_{2}>\alpha_{1} enforced post-forward), and θ 2 \theta_{2} (heavy-component scale, softplus).
+
+## S12: 3.2 Network Architecture
+
+The model is an Attention Residual U-Net (Fig. 3 ), combining the U-shaped encoder–decoder architecture of Ronneberger et al. (2015) with residual connections ( He et al., 2016 ) and attention gates ( Oktay et al., 2018 ) . The network maps a 7\times 96\times 96 input tensor to a 6\times 96\times 96 output tensor of six raw real-valued logits per pixel, which are subsequently mapped through sigmoid and softplus activations to the constrained distributional parameters of the zero-inflated two-component Gamma mixture (Section 3.3 ).
+
+## S17: 3.2.5 Decoder
+
+The decoder’s purpose is to progressively recover the spatial detail that was compressed by the encoder’s max-pooling stages. The decoder mirrors the encoder with four upsampling stages. Each stage applies a 2\times 2 transposed convolution (halving channels), passes the encoder features through an attention gate, concatenates the attended encoder features with the upsampled decoder features, and processes the result through a residual block. At coarse scales (Up 1–2) it integrates the synoptic-scale context encoded at the bridge with mesoscale encoder features, establishing the broad structure of the predicted probability field. At finer scales (Up 3–4) it incorporates terrain-gradient and local precipitation features from the shallow encoder layers, enabling the output to reflect kilometer-scale orographic modulation. Because attended skip connections deliver encoder features directly to the matching decoder stage, fine spatial detail that would otherwise be irreversibly lost during max-pooling is recovered without requiring the decoder to reconstruct it from the compressed bridge representation alone.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The heavy-rain Gamma component's shape is constrained to exceed the light-rain component's shape by at least 0.5, which fixes the ordering of the two mixture components.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1066 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

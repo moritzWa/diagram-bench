@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="659" viewBox="0 0 1600 659">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{font-weight:bold}.t{font-size:18px;font-weight:bold}rect{stroke:#333;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect x="0" y="0" width="1600" height="659" fill="#fff" stroke="none"/>
+<text x="20" y="28" class="t">(a) MPEcho</text>
+<rect x="10" y="40" width="1030" height="600" rx="10" fill="#fafafa" stroke="#999" stroke-dasharray="6"/>
+<rect x="1060" y="40" width="530" height="600" rx="10" fill="#fafafa" stroke="#999" stroke-dasharray="6"/>
+<text x="1075" y="28" class="t">(b) Phonsa (separate, frozen in MPEcho)</text>
+<!-- reference -->
+<rect x="25" y="300" width="120" height="60" rx="8" fill="#fff"/>
+<text x="38" y="326">Reference</text><text x="38" y="347">recording</text>
+<!-- three paths -->
+<rect x="190" y="75" width="150" height="56" fill="#e8dcf5"/><text x="200" y="100">Audio encoder</text><text x="200" y="120">(VAE) ❄</text>
+<rect x="190" y="300" width="150" height="56" fill="#cfe2ff"/><text x="200" y="325">Pitch extractor</text><text x="200" y="345">(RMVPE) ❄</text>
+<rect x="190" y="520" width="150" height="56" fill="#d4efd4"/><text x="200" y="545">Phoneme aligner</text><text x="200" y="565">(Phonsa) ❄</text>
+<path class="l" d="M145,320L190,103"/><path class="l" d="M145,330L190,328"/><path class="l" d="M145,345L190,548"/>
+<!-- melody enc -->
+<rect x="380" y="300" width="130" height="56" fill="#cfe2ff"/><text x="390" y="325">Melody encoder</text><text x="390" y="345">🔥 c</text><text x="430" y="345">m</text>
+<path class="l" d="M340,328L380,328"/><text x="345" y="290">F₀, V/UV</text>
+<!-- phoneme enc -->
+<rect x="380" y="470" width="130" height="56" fill="#d4efd4"/><text x="390" y="495">Phoneme enc.</text><text x="390" y="515">FFT 🔥</text>
+<rect x="540" y="470" width="110" height="56" fill="#d4efd4"/><text x="550" y="495">Length reg.</text><text x="550" y="515">+ downsample</text>
+<path class="l" d="M340,548L360,548L360,498L380,498"/><text x="345" y="600">𝒫, 𝒟</text>
+<path class="l" d="M510,498L540,498"/>
+<!-- fusion -->
+<rect x="690" y="380" width="110" height="56" fill="#d4efd4"/><text x="705" y="405">Fusion 🔥</text>
+<path class="l" d="M510,335L745,335L745,380"/><path class="l" d="M650,498L745,498L745,436"/>
+<text x="560" y="455">c</text><text x="690" y="470">c</text>
+<!-- backbone -->
+<rect x="840" y="75" width="180" height="470" rx="8" fill="#e8dcf5"/>
+<text x="850" y="100" class="b">ACE-Step DiT ❄</text>
+<text x="850" y="125">(LTS backbone)</text>
+<rect x="855" y="150" width="150" height="50" fill="#fff"/><text x="865" y="180">Cross-attention</text>
+<rect x="855" y="300" width="150" height="50" fill="#fff"/><text x="865" y="330">Feed-forward</text>
+<rect x="855" y="230" width="150" height="50" fill="#cfe2ff"/><text x="865" y="260">IA-EiLM 🔥</text>
+<path class="l" d="M930,200L930,230"/><path class="l" d="M930,280L930,300"/>
+<path class="l" d="M800,408L830,408L830,255L855,255"/>
+<rect x="840" y="560" width="180" height="60" fill="#e8dcf5"/><text x="850" y="585">Text, lyrics, timestep</text><text x="850" y="605">encoders ❄</text>
+<path class="l" d="M930,560L930,545"/>
+<path class="l" d="M340,103L840,103"/><text x="560" y="95">latent x, noisy z</text>
+<text x="40" y="618">🔥 trainable   ❄ frozen   Purple: ACE-Step   Blue: SongEcho   Green: ours</text>
+<!-- Phonsa -->
+<rect x="1085" y="90" width="220" height="60" fill="#d4efd4"/><text x="1095" y="115">Singing audio → Mel x</text>
+<rect x="1085" y="190" width="220" height="70" fill="#d4efd4"/><text x="1095" y="215">Chunked self-attn</text><text x="1095" y="238">classifier f</text>
+<rect x="1085" y="300" width="220" height="70" fill="#d4efd4"/><text x="1095" y="325">Posteriors P (T×C)</text><text x="1095" y="348">breath, boundary tokens</text>
+<rect x="1085" y="410" width="220" height="70" fill="#d4efd4"/><text x="1095" y="435">Viterbi decode</text><text x="1095" y="458">with lyrics (alignment)</text>
+<rect x="1085" y="520" width="220" height="70" fill="#d4efd4"/><text x="1095" y="545">ρ and A=(sᵢ,eᵢ)</text><text x="1095" y="568">→ 𝒫, 𝒟</text>
+<path class="l" d="M1195,150L1195,190"/><path class="l" d="M1195,260L1195,300"/><path class="l" d="M1195,370L1195,410"/><path class="l" d="M1195,480L1195,520"/>
+<rect x="1345" y="190" width="230" height="110" fill="#fff"/><text x="1355" y="220">Training loss:</text><text x="1355" y="245">ℒ = ℒ_CTC + λℒ_CE</text><text x="1355" y="270">sequence + frame level</text>
+<path class="l" d="M1345,245L1305,225"/>
+</svg>

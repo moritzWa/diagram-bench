@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "yes",
+      "evidence": "The six purple block labels have equal visual weight and each sits above a matching orange trajectory head. Diamonds inside the backbone mark LoRA adapters. At the threshold decision, green leads to output while red means continue.",
+      "gap": "",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Each vertical black arrow links a specific DiT block to its trajectory head. The threshold diamond has a labeled “yes” path to the output and a “no → next exit” return path.",
+      "gap": "The red return means advance to a deeper block, not repeat a sampling step. There is no connector for the backbone’s N-step sampling loop; the backbone is explicitly labeled “single forward.”",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "The layer numbers are written at the exits, the shared caption identifies the orange boxes as trajectory diffusion heads, and the green box is directly named “Lightweight trajectory-quality scorer.”",
+      "gap": "Within each head, P and G are distinguished by an arrow but not named separately. The scorer also lists six abbreviated quantities, including NC, DAC and TTC, without saying what they measure.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The title foregrounds quality-aware multi-exit planning. The input provides a clear starting point, the six equal block–head pairs establish the repeated operation, and the scorer and threshold diamond identify the decision governing output. The future-scene branch is visibly secondary to this planning path.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The exits progress from block 5 to block 30 across one row. Placing each generator directly below its source makes the six alternatives comparable, and placing one scorer below the entire row shows that the same decision process applies to each.",
+      "gap": "The layout organizes depth within a single forward pass but does not place the backbone within a repeated sampling stage. It therefore conveys progression between exits, not how that progression relates to sampling.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "partly",
+      "evidence": "Pale group backgrounds let the block–head pairs stand out, and the dashed gray future-scene panel stays subordinate to the inference path.",
+      "gap": "The scorer’s metric formulas and the full-width cost and off-path synthesis notes compete with the simpler operational message: score a candidate, then output or continue.",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The decision diamond makes early exit conditional on score, and the output box separately identifies the fallback “if none passed.” The footer describes computational cost as expected rather than presenting a measured speedup.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": true
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The layered boxes, block-to-head arrows and decision diamond depict a computational workflow. No physical scene is implied by the placement of the camera input or trajectory output.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "The backbone says “single forward” at index 17 of 40, while the footer puts 40-step synthesis off the deployed path. A reader cannot locate an N-step backbone sampling loop in the depicted workflow.",
+    "The red rejection path returns beside block 30 regardless of which head produced the rejected candidate. Its label says “next exit,” but its endpoint does not identify a changing destination.",
+    "The gray dashed arrow is called “training-only supervision” in the legend but points from the backbone toward the future-scene panel. It is unclear whether it carries predicted scene information or denotes a training relationship.",
+    "The diamond uses ≥, so a score exactly equal to the threshold exits in the drawing, whereas “exceeding a threshold” suggests a strict comparison."
+  ]
+}

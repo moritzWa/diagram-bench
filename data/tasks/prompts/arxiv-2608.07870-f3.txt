@@ -1,0 +1,86 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Improving sample efficiency remains a core challenge in reinforcement learning (RL), especially in real-world settings like robotics, where data collection is costly. This challenge is pronounced in visual RL, where high-dimensional inputs often obscure learning signals. While prior work in visual RL has focused on algorithmic solutions, such as better dynamics models or exploration strategies, recent advances in state-based RL show that architectural design alone can lead to significant gains in sample efficiency. This raises an important question: Can these architectural principles transfer to visual RL? In response, we introduce V-Simba , a simple yet effective visual RL architecture inspired by the Simba architecture from state-based RL. Built on top of Soft Actor-Critic (SAC) with data augmentation, V-Simba modifies the architecture by adding normalization layers to stabilize training and using pointwise convolutions to reduce computation. Despite its simplicity, V-Simba matches or outperforms the state-of-the-art methods across the DMC, Adroit, and Meta-World benchmarks, while being more computationally efficient than DrQ-v2. We make our code publicly available at https://github.com/DAVIAN-Robotics/V-Simba .
+
+## Caption of the target figure
+
+Figure 3 : V-Simba architecture. We aim to develop an architecture that constrains its feature norm, weight norm, and gradient norm for better stability and generalization. Precisely, we make extensive use of layer normalization and residual connections for stable features and gradients, and incorporate point-wise convolutions in tandem with spatial convolutions for computational efficiency.
+
+## S8: 4.1 Design Philosophy I: Stabilizing Optimization
+
+As shown in Figure 2 , DrQ-v2 suffers from unstable optimization during training. While layer normalization (LN) ( Lei Ba et al., 2016 ) and residual connections ( He et al., 2020 ) effectively stabilize supervised learning, visual RL methods often underuse them—DrQ-v2, for instance, employs only a single normalization layer without residuals. We incorporate both components to improve stability.
+
+However, when adding LayerNorm, one must consider its relationship with the gradient. Concretely, LayerNorm introduces scale invariance: for any scalar c>0 and weight matrix W ,
+
+which causes gradients to scale inversely with parameter magnitude:
+
+As parameter norms grow during training, gradients diminish, reducing learning ability ( Lyle et al., 2024a ; Ceron et al., 2024b ; Palenicek et al., 2025 ; Mayor et al., 2025 ; Castanyer et al., 2025 ) . Moreover, uneven growth across layers causes inconsistent gradient scales, destabilizing optimization ( Lee et al., 2025 ) . This highlights the importance of controlling weight and gradient norms, in addition to the feature norm. Thus, we employ the following design choices to achieve stable norms.
+
+We first opt LayerNorm as the forefront layer of both encoder and critic module, in order to control the norm of not only their intermediate features but also their inputs. While unusual for convolutional networks, this resembles the Dual PatchNorm design ( Kumar et al., 2023 ) which has been empirically shown to stabilize the gradients of the embedding layer 2 2 2 In practice, we adopt the shift-and-norm strategy introduced in SimbaV2 ( Lee et al., 2025 ) to preserve magnitude information. We use \ell_{2} -norm for action inputs however, as when |\mathcal{A}|=1 shift-and-LN always outputs [-1,1] . . For preventing parameter growth, we surprisingly found a simple \ell_{2} weight regularization to be sufficient, as shown in Figure 2 .
+
+We further stabilize gradients by employing a distributional critic with KL divergence loss ( Bellemare et al., 2017 ) and reward normalization ( Lee et al., 2025 ) . The KL divergence loss is more robust to noisy targets than mean squared error due to its smoother loss landscape ( Farebrother et al., 2024 ) , while reward normalization ensures consistent learning signals despite varying reward scales.
+
+Specifically, reward normalization maintains unit variance in expected returns. Given reward r_{t} at time t , we track the discounted return:
+
+with G_{t} re-initialized to 0 at the start of each episode. Let \sigma^{2}_{t,G} denote the running variance of G_{t} . Each reward is then scaled as:
+
+## S10: 4.3 V-Simba Architecture
+
+Building on our design principles, we now detail the V-Simba architecture (Figure 3 ).
+
+Image Preprocessing. The input o\in\mathbb{R}^{84\times 84\times 9} is a stack of the last three RGB frames. We first apply an alternating sequence of normalization and reduction steps. Specifically, the input passes through an initial LayerNorm, followed by a 3\times 3 convolution (stride 2), a second LayerNorm, and finally a 2\times 2 max-pooling layer (stride 2). This results in downsampled and normalized features f_{0}\in\mathbb{R}^{21\times 21\times 32} .
+
+Encoder. The encoder consists of two sequential blocks transforming and downsampling features: f_{0}\xrightarrow{\text{Block}_{1}}f_{1}\xrightarrow{\text{Block}_{2}}f_{2} , where f_{1}\in\mathbb{R}^{10\times 10\times 32},f_{2}\in\mathbb{R}^{5\times 5\times 32}.
+
+Each encoder block processes input f_{i} as follows:
+
+A 3\times 3 convolution to aggregate spatial features without changing resolution.
+
+Feature normalization (LayerNorm) to provide stable features to the subsequent layers.
+
+Two pointwise ( 1\times 1 ) convolutions with nonlinearities to refine and filter features, followed by a residual connection for stable gradient flow. Here, we employ an inverted bottleneck with 4 \times expansion, following ConvNext ( Liu et al., 2022 ) and Simba ( Lee et al., 2024b ) ,
+
+Downsampling with a 2\times 2 maxpool layer with stride 2 to reduce spatial resolution.
+
+Applying LayerNorm to normalize the features before passing to the next block.
+
+After the second block, f_{2} is flattened into the latent state vector z\in\mathbb{R}^{800} .
+
+Predictor. The latent vector z feeds into separate actor and critic heads, each followed by a linear layer and LayerNorm. For the critic, actions are separately embedded and concatenated with image embedding. The actor and critic embeddings have dimensions z_{\pi}\in\mathbb{R}^{128} , z_{Q}\in\mathbb{R}^{512} following Lee et al. (2024b) .
+
+Each embedding passes through residual nonlinear blocks: one block for the actor and two for the critic. Finally, the actor output passes through LayerNorm, a linear layer, and a \tanh activation, while the critic output passes through LayerNorm and a linear layer modeling the Q-value distribution.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In each encoder block the residual connection spans the 3x3 convolution, layer norm and both pointwise convolutions, and is added back before the max-pool and final layer norm.
+- Only the critic takes the action: it is L2-normalized, linearly embedded and layer-normalized, then concatenated with the image latent before the shared-style head layers.
+- Each actor or critic residual block wraps layer norm, linear, ReLU and linear, followed by layer norm and a linear output layer.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 901 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

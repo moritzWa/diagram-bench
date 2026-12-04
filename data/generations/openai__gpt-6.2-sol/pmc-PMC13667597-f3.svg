@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="727" viewBox="0 0 1600 727">
+  <title>LateAvg framework for fish iris annotatability assessment</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#45576b"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;font-size:16px;fill:#17283b}
+      .title{font-size:29px;font-weight:bold}
+      .head{font-size:16px;font-weight:bold;fill:#fff}
+      .label{font-size:19px;font-weight:bold}
+      .small{font-size:16px}
+      .math{font-family:serif;font-size:20px}
+      .s{font-size:12px}
+      .muted{fill:#41546a}
+      .line{fill:none;stroke:#45576b;stroke-width:2;marker-end:url(#arrow)}
+      .train{stroke-dasharray:5 4}
+      .box{stroke-width:1.4}
+    </style>
+  </defs>
+  <rect width="1600" height="727" fill="#fff"/>
+  <text x="26" y="46" class="title">LateAvg for fish iris annotatability assessment</text>
+  <text x="27" y="73" class="muted">Pre-annotation screening based on the traceability of the inner and outer iris boundaries</text>
+
+  <g fill="#293e55">
+    <rect x="24" y="95" width="220" height="35" rx="7"/>
+    <rect x="270" y="95" width="374" height="35" rx="7"/>
+    <rect x="670" y="95" width="466" height="35" rx="7"/>
+    <rect x="1162" y="95" width="414" height="35" rx="7"/>
+  </g>
+  <g class="head">
+    <text x="36" y="118" class="head">1  Eye-region selection</text>
+    <text x="284" y="118" class="head">2  Dual-source quality evidence</text>
+    <text x="684" y="118" class="head">3  Independent branch classification</text>
+    <text x="1176" y="118" class="head">4  Decision-level posterior averaging</text>
+  </g>
+
+  <rect x="24" y="237" width="220" height="54" rx="8" fill="#f1f5f8" stroke="#8092a4" class="box"/>
+  <text x="134" y="270" text-anchor="middle" font-weight="bold">Underwater fish image</text>
+  <path d="M134 291V317" class="line"/>
+  <rect x="24" y="318" width="220" height="125" rx="8" fill="#f1f5f8" stroke="#8092a4" class="box"/>
+  <text x="38" y="343" class="label">Selected region</text>
+  <text x="38" y="369">Accepted eye-region ROI</text>
+  <text x="38" y="390">when available;</text>
+  <text x="38" y="417">otherwise, complete image</text>
+  <path d="M244 379H256V243H270 M256 379V488H270" class="line" marker-end="none"/>
+  <path d="M256 243H270 M256 488H270" class="line"/>
+
+  <rect x="270" y="143" width="374" height="216" rx="9" fill="#eaf6f4" stroke="#438779" class="box"/>
+  <text x="286" y="172" class="label">Handcrafted Quality Descriptor (HQD)</text>
+  <text x="286" y="198" class="math">q<tspan class="s" dy="5">i</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan class="s" dy="-8">53</tspan></text>
+  <text x="286" y="223">Gray-level intensity · HSV illumination</text>
+  <text x="286" y="246">Sharpness and edges · Noise statistics</text>
+  <text x="286" y="269">GLCM texture · Gabor directional texture</text>
+  <path d="M286 281H628" stroke="#a4c8c0"/>
+  <text x="286" y="305">Standardize to <tspan class="math">q̄</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> with training-fold mean and SD</tspan></text>
+  <text x="286" y="328">Apply unchanged to validation and test splits;</text>
+  <text x="286" y="349">near-zero training variance → zero</text>
+
+  <rect x="270" y="382" width="374" height="212" rx="9" fill="#edf2fc" stroke="#607eb4" class="box"/>
+  <text x="286" y="412" class="label">Deep Quality Embedding (DQE)</text>
+  <text x="286" y="440">Frozen MANIQA · pretrained on KonIQ-10k</text>
+  <text x="286" y="464">Offline extraction; no annotatability adaptation</text>
+  <path d="M286 477H628" stroke="#b2c4e1"/>
+  <text x="286" y="501">Retain tokens before quality-prediction heads,</text>
+  <text x="286" y="524">not the final scalar quality score</text>
+  <text x="286" y="552">Average 784 spatial tokens → <tspan class="math">d</tspan><tspan class="s" dy="5">i</tspan><tspan class="math" dy="-5"> ∈ ℝ</tspan><tspan class="s" dy="-8">384</tspan></text>
+
+  <g class="line">
+    <path d="M644 243H670"/><path d="M644 488H670"/>
+    <path d="M884 243H910"/><path d="M884 488H910"/>
+  </g>
+  <g fill="#eaf6f4" stroke="#438779" class="box">
+    <rect x="670" y="185" width="214" height="116" rx="8"/>
+    <rect x="910" y="185" width="226" height="116" rx="8"/>
+  </g>
+  <g fill="#edf2fc" stroke="#607eb4" class="box">
+    <rect x="670" y="430" width="214" height="116" rx="8"/>
+    <rect x="910" y="430" width="226" height="116" rx="8"/>
+  </g>
+  <text x="685" y="214" class="label">HQD MLP</text>
+  <text x="685" y="240">53 → 128 hidden → 3</text>
+  <text x="685" y="273" class="math">z<tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">HQD</tspan><tspan dy="8"> = f</tspan><tspan class="s" dy="5">HQD</tspan><tspan dy="-5">(q̄</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5">)</tspan></text>
+  <text x="925" y="214" class="label">HQD Softmax</text>
+  <text x="925" y="240">Logits → H, M, L posterior</text>
+  <text x="925" y="273" class="math">p<tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">HQD</tspan><tspan dy="8"> = Softmax(z</tspan><tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">HQD</tspan><tspan dy="8">)</tspan></text>
+  <text x="685" y="459" class="label">DQE MLP</text>
+  <text x="685" y="485">384 → 128 hidden → 3</text>
+  <text x="685" y="518" class="math">z<tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">DQE</tspan><tspan dy="8"> = f</tspan><tspan class="s" dy="5">DQE</tspan><tspan dy="-5">(d</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5">)</tspan></text>
+  <text x="925" y="459" class="label">DQE Softmax</text>
+  <text x="925" y="485">Logits → H, M, L posterior</text>
+  <text x="925" y="518" class="math">p<tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">DQE</tspan><tspan dy="8"> = Softmax(z</tspan><tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">DQE</tspan><tspan dy="8">)</tspan></text>
+
+  <rect x="670" y="319" width="466" height="94" rx="8" fill="#f7f8fa" stroke="#8092a4" stroke-dasharray="5 4"/>
+  <path d="M777 319V301 M777 413V430" class="line train" marker-end="none"/>
+  <path d="M777 319V302" class="line train"/>
+  <path d="M777 413V429" class="line train"/>
+  <text x="685" y="344" font-weight="bold">Separate training runs</text>
+  <text x="685" y="370">No shared parameters, gradients, intermediate</text>
+  <text x="685" y="392">representations or checkpoints</text>
+
+  <path d="M1136 243H1150V252H1162" class="line"/>
+  <path d="M1136 488H1150V332H1162" class="line"/>
+  <rect x="1162" y="203" width="414" height="158" rx="9" fill="#fff4df" stroke="#ab792f" class="box"/>
+  <text x="1180" y="233" class="label">LateAvg · equal-weight posterior mean</text>
+  <text x="1180" y="270" class="math">p<tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">LateAvg</tspan><tspan dy="8"> = ½(p</tspan><tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">HQD</tspan><tspan dy="8"> + p</tspan><tspan class="s" dy="5">i</tspan><tspan class="s" dx="-4" dy="-13">DQE</tspan><tspan dy="8">)</tspan></text>
+  <text x="1180" y="304">Parameter-free; no feature or logit fusion</text>
+  <text x="1180" y="330">Already normalized; no further Softmax</text>
+  <path d="M1369 361V390" class="line"/>
+  <rect x="1162" y="391" width="414" height="180" rx="9" fill="#f1f5f8" stroke="#8092a4" class="box"/>
+  <text x="1180" y="422" class="label">Final annotatability prediction</text>
+  <text x="1180" y="453" class="math">ŷ<tspan class="s" dy="5">i</tspan><tspan dy="-5"> = arg max</tspan><tspan class="s" dy="5">c ∈ {H, M, L}</tspan><tspan dy="-5"> p</tspan><tspan class="s" dy="5">i,c</tspan><tspan class="s" dx="-13" dy="-13">LateAvg</tspan></text>
+  <text x="1180" y="489"><tspan font-weight="bold">H · High</tspan> — Direct annotation</text>
+  <text x="1180" y="516"><tspan font-weight="bold">M · Medium</tspan> — Further review</text>
+  <text x="1180" y="543"><tspan font-weight="bold">L · Low</tspan> — Exclusion or reacquisition</text>
+
+  <rect x="24" y="616" width="1552" height="87" rx="8" fill="#f7f8fa" stroke="#8092a4" stroke-dasharray="5 4"/>
+  <text x="42" y="644" font-weight="bold">Training only · reliability-aware supervision</text>
+  <text x="42" y="674">Soft target ỹ<tspan class="s" dy="4">i</tspan><tspan dy="-4"> (sums to 1) and weight w</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4">; reliability statistics from the training split only</tspan></text>
+  <path d="M758 631V688" stroke="#c1cbd6"/>
+  <text x="779" y="644">Weighted soft-label cross-entropy, independently for b ∈ {HQD, DQE}</text>
+  <text x="779" y="676" class="math">ℒ<tspan class="s" dy="5">b</tspan><tspan dy="-5"> = −[∑</tspan><tspan class="s" dy="5">i ∈ ℳ</tspan><tspan dy="-5"> w</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5"> ∑</tspan><tspan class="s" dy="5">c ∈ C</tspan><tspan dy="-5"> ỹ</tspan><tspan class="s" dy="5">i,c</tspan><tspan dy="-5"> log p</tspan><tspan class="s" dy="5">i,c</tspan><tspan class="s" dx="-13" dy="-13">b</tspan><tspan dy="8">] / [∑</tspan><tspan class="s" dy="5">i ∈ ℳ</tspan><tspan dy="-5"> w</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5">]</tspan></text>
+  <text x="1265" y="675">ℳ: minibatch · C = {H, M, L}</text>
+</svg>

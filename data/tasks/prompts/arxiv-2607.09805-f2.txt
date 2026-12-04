@@ -1,0 +1,84 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Percutaneous Coronary Intervention (PCI) is a minimally invasive procedure designed to restore coronary blood flow obstructed by atherosclerotic plaque. During PCI, repeated injections of iodine-based contrast agents are required to visualize the coronary arteries and guide interventional devices. However, frequent injections increase radiation exposure and the risk of contrast-induced nephropathy, with acute kidney injury reported in up to 30% of patients with renal impairment. Dynamic Coronary Roadmapping (DRM) has emerged as an effective strategy to mitigate these risks by overlaying a precomputed angiographic vessel map onto live fluoroscopy and continuously updating it during the procedure. Accurate DRM depends on precise cardiac phase matching between angiography and fluoroscopy, as well as reliable catheter tip tracking for motion compensation. These tasks remain challenging in electrocardiogram-free settings or when manual annotations are limited. In this work, we introduce a unified DRM framework that simultaneously performs cardiac phase matching and catheter tip tracking, enabling accurate and real-time guidance. Our approach employs a large-scale spatio-temporal encoder pretrained on 16 million frames to model cardiac motion dynamics. To our knowledge, it is the first time this kind of pretraining has been used for motion compensation in DRM. Furthermore, we propose auxiliary tasks based on ECG R-peak detection and catheter tip tracking, which stabilize optimization and eliminate the need for extensive catheter mask annotations. Finally, a majority-voting postprocessing strategy aggregates temporal predictions to enhance robustness and provides a confidence score that correlates with the phase-matching error. Comprehensive evaluations on clinical X-ray datasets show that the proposed method achieves state-of-the-art performance, producing low temporal misalignment and consistent phase-matching accuracy suitable for real-time DRM applications.
+
+## Caption of the target figure
+
+Figure 2: Overview of our method: We train our model in 3 stages; (a) First a spatio-temporal transformer encoder is pretrained on a large unlabeled dataset of angiography and fluoroscopy, (b) The pretrained encoder is used to train a model to track the catheter tip and the trained model is then used to generate pseudo catheter tip labels for a labeled ECG dataset. (c) Finally, a unified DRM model is trained with the pretrained backbone jointly on the ECG labels and pseudo catheter tip labels.
+
+## S6: 2.1 Training
+
+The overview of our training pipeline is shown in Fig. 2 . Given a live fluoroscopy frame I^{F} , our objective is to identify the corresponding frame in the angiography sequence, S_{A}=[I^{A}_{1},I^{A}_{2},\dots,I^{A}_{n}] that matches its cardiac phase. Since a single fluoroscopy frame lacks sufficient information to capture cardiac motion, we instead consider a fluoroscopy sequence S_{F}=[I^{F}_{1},I^{F}_{2},\dots,I^{F}_{n}] , assuming the last frame is the one we are concerned with matching and the other (past) frames are responsible for the motion context.
+
+We employ a pretrained spatio-temporal encoder \mathbf{E}_{\theta} , trained in a self-supervised manner on large-scale angiography and fluoroscopy datasets ( Islam et al. (2024b) ), to extract features from both S_{A} and S_{F} . Shared weights are used for the two modalities:
+
+Note that since the pretrained network was trained with 10 frames, we limit n\leq 10 . To reduce memory consumption during training, we alternately stop gradient flow for either angiography or fluoroscopy feature extraction. The spatio-temporal features f^{A},f^{F} are then processed by a lightweight CNN \mathbf{C}_{\phi} (4 convolutional layers with max pooling followed by global average pooling), producing 768-dimensional frame-level embeddings:
+
+Finally, embeddings from all frames are concatenated along the temporal dimension and combined with learnable positional encodings \mathbf{P} to distinguish between angiography and fluoroscopy frames and to provide temporal context for each frame. These positional encodings are distinct from those used in the pretrained encoder and are learned specifically for the joint sequence. In particular, separate sets of positional embeddings are maintained for angiography and fluoroscopy, with a maximum capacity of 10 embeddings per modality. For a given input, only the required number of embeddings is selected (e.g., 5 out of 10 for a 5-frame sequence), allowing the model to encode both the temporal order and the modality-specific identity of each frame. We apply multi-headed self-attention layers on joint frame embeddings, \hat{e} :
+
+This step is followed by multi-headed self-attention (MHA) layers on the joint embeddings for the model to learn the motion relationship between the angiography and fluoroscopy frame embeddings as well as for the model to learn a unique embedding for each cardiac phase in order to match between the sequences. For each attention head h , queries, keys, and values are computed as
+
+where W_{h}^{Q},W_{h}^{K},W_{h}^{V}\in\mathbb{R}^{d\times d_{h}} are learnable projection matrices, d is the embedding dimension of the input features, and d_{h} is the embedding dimension of a single attention head. The attention output for head h is defined as
+
+The outputs of all H heads are concatenated and linearly projected to obtain the final representation, e=\text{MHA}(\hat{e}) . Although cross-attention is often used in matching tasks, our early experiments showed that self-attention performed better than cross-attention.
+
+As noted in Liu et al. (2024) , the loss landscape for cardiac phase matching is unsmooth, since frame-to-frame motion is minimal and a full cardiac cycle may not be visible when the encoder is limited to 10 frames. To aid convergence and avoid local minima, we introduce an auxiliary task in which the network predicts the R-peaks of the ECG signal. For this, e is passed through a linear projection followed by a sigmoid activation, yielding a scalar output \hat{y}\in[0,1] indicating whether a frame corresponds to an R-peak ( 1 ) or not ( 0 ).
+
+Since R-peaks are sparse (often none or at most a few in a sequence), we use an adaptive weighted binary cross-entropy loss that balances positive and negative classes dynamically:
+
+where z_{i} are the logits, y_{i}\in\{0,1\} are the ground-truth labels, \sigma(\cdot) is the sigmoid function, and w_{i} is the adaptive weight.
+
+Let N_{0} and N_{1} denote the number of negative and positive samples in the batch, respectively, with N=N_{0}+N_{1} . The adaptive weights are defined as
+
+ensuring equal contribution from positive and negative samples regardless of class imbalance.
+
+For the cardiac phase matching, we employ a triplet loss on the attended embeddings e . Given an anchor embedding e^{F}_{a} from a fluoroscopy frame, a positive embedding e^{A}_{p} from an angiography frame of the same cardiac phase, and a negative embedding e^{A}_{n} from a different phase, the triplet loss is defined as:
+
+where d(\cdot,\cdot) is cosine similarity and \alpha is the margin with a value of 0.8 .
+
+Finally, we introduce catheter tip tracking as an auxiliary task, making the network unified for all the requirements of dynamic coronary roadmapping. This task provides additional cues for phase matching by enforcing the network to learn catheter motion. Since only a few frames per sequence are annotated (3–5 on average), we employ Historical Feature Guided Tracker (HiFT) Islam et al. (2024a) to generate pseudo-labels for all frames.
+
+For both angiography and fluoroscopy sequences, the spatio-temporal features f^{A} and f^{F} are passed through a CNN-based upsampling head \mathbf{C}_{\Phi} . The outputs are concatenated and projected to obtain the predicted heatmap \hat{H} . We supervise \hat{H} with pseudo-label heatmaps H using Dice loss:
+
+The final loss for training is given by:
+
+Where \lambda_{R_{p}} , \lambda_{P_{m}} and \lambda_{C_{t}} are loss weights chosen as 0.5 , 1.0 and 0.5 respectively.
+
+## S11: 3.1 Dataset and training details
+
+For pretraining the spatio-temporal encoder, we use an internal unlabeled coronary X-ray dataset similar to FIMAE-SC Islam et al. (2024a) . This dataset comprises 241,362 sequences collected from 21,589 patients, totaling 16,342,992 frames across both angiography and fluoroscopy modalities. Supplementary cues for FIMAE-SC pretraining are derived from a ResUNet trained on 3,300 angiography sequences (with 91 for testing), where coronary arteries were annotated with centerline points and approximate vessel radii for five highly contrasted frames to generate target vesselness maps.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The pretrained encoder weights are reused twice: first to train the catheter tip tracker, then as the backbone of the final joint model.
+- The ECG-labeled dataset supplies two joint-training targets: its own R-peak labels and catheter tip pseudo labels from a tracker trained on a separate tip dataset.
+- Phase matching pulls together embeddings of angiography and fluoroscopy frames at the same cardiac phase; the ECG peak prediction and catheter tip detection are auxiliary outputs of the same model.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1035" viewBox="0 0 1600 1035">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1035 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

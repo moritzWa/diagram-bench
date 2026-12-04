@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-weight:bold;font-size:18px}.b{fill:#fff;stroke:#333;stroke-width:1.5}.f{fill:#e6e6e6;stroke:#777;stroke-width:1.5}.l{stroke:#333;stroke-width:1.6;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="26" text-anchor="middle" class="t">Multi-sample synthetic supervision and accent conversion</text>
+<rect x="10" y="40" width="330" height="485" fill="#eef4fb" stroke="#6a8fbf"/>
+<text x="20" y="62" class="t">(1) Adapting G<tspan dy="4" font-size="12">ϕ</tspan></text>
+<rect x="25" y="78" width="300" height="70" class="f"/>
+<text x="35" y="100">Pretrained Vevo2 (reference-cond.)</text>
+<text x="35" y="122">inputs: t, (r<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">, t</tspan><tspan dy="4" font-size="12">a</tspan><tspan dy="-10" font-size="12">r</tspan><tspan dy="6">), x</tspan></text>
+<text x="35" y="141">x → frozen synthesis (timbre)</text>
+<path d="M175,148V178" class="l"/>
+<rect x="25" y="180" width="300" height="40" class="b"/>
+<text x="35" y="206">Selected content-style token targets</text>
+<path d="M175,220V250" class="l"/>
+<rect x="25" y="252" width="300" height="170" class="b"/>
+<text x="35" y="276" font-weight="bold">Categorical AR generator G<tspan dy="4" font-size="12">ϕ</tspan></text>
+<text x="35" y="300">32 accent embeddings / accent</text>
+<text x="35" y="322">shared rank-32 LoRA on Q,K,V,O</text>
+<text x="35" y="344">step 1: embeddings only</text>
+<text x="35" y="366">step 2: embeddings + LoRA</text>
+<text x="35" y="388">AR token cross-entropy</text>
+<text x="35" y="410">backbone frozen; dev checkpoint</text>
+<text x="25" y="450">→ G<tspan dy="4" font-size="12">ϕ</tspan><tspan dy="-4"> fixed for supervision construction</tspan></text>
+<rect x="355" y="40" width="590" height="485" fill="#fdf3e7" stroke="#c99a5b"/>
+<text x="365" y="62" class="t">(2) Multi-sample candidates and selection</text>
+<rect x="370" y="80" width="160" height="60" class="f"/>
+<text x="380" y="104">Fixed G<tspan dy="4" font-size="12">ϕ</tspan><tspan dy="-4">(t, a)</tspan></text>
+<text x="380" y="128">sample z<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, N=8</tspan></text>
+<path d="M340,330H350" stroke="#333"/><path d="M325,300C345,300 345,110 368,110" class="l"/>
+<path d="M530,110H570" class="l"/>
+<rect x="572" y="80" width="200" height="60" class="f"/>
+<text x="582" y="104">Frozen Flow Matching</text>
+<text x="582" y="128">(32 steps) + Vocos</text>
+<text x="785" y="104">source x</text><path d="M800,112L774,118" class="l"/>
+<text x="370" y="162">top-k=25, top-p=0.8, temperature 1.0</text>
+<rect x="370" y="175" width="560" height="44" class="b"/>
+<text x="382" y="203">Pairs {(x̃<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, z</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">)}, i = 1…N : waveform for assessment, tokens for supervision</tspan></text>
+<path d="M672,140V173" class="l"/><path d="M650,219V237" class="l"/>
+<rect x="370" y="239" width="560" height="200" class="b"/>
+<text x="382" y="261" font-weight="bold">Waveform-level assessment (accent scorer q, fixed)</text>
+<text x="382" y="285">p<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">=q(a|x̃</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">),  Δp</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">=p</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">−q(a|x),  h</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">=1 if q predicts a</tspan></text>
+<text x="382" y="309">w<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">: WER;  s</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">: ECAPA-TDNN cosine sim.;  ρ: duration ratio</tspan></text>
+<text x="382" y="337">Feasible: τ<tspan dy="4" font-size="12">WER</tspan><tspan dy="-4">=0.08, τ</tspan><tspan dy="4" font-size="12">SIM</tspan><tspan dy="-4">=0.60, ρ∈[0.75,1.45], τ</tspan><tspan dy="4" font-size="12">Δ</tspan><tspan dy="-4">=0.02</tspan></text>
+<text x="382" y="361">No feasible candidate → condition excluded</text>
+<text x="382" y="389">Lexicographic rank: ↓p<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, ↓Δp</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, ↓h</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, ↓s</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, then ↑w</tspan><tspan dy="4" font-size="12">i</tspan></text>
+<text x="382" y="417">16,153 feasible conditions (15,346 train / 807 val)</text>
+<path d="M650,439V463" class="l"/>
+<rect x="520" y="465" width="260" height="44" class="b" stroke-width="2.5"/>
+<text x="535" y="493">Selected z* → (t<tspan dy="4" font-size="12">b</tspan><tspan dy="-4">, a</tspan><tspan dy="4" font-size="12">b</tspan><tspan dy="-4">, z</tspan><tspan dy="4" font-size="12">b</tspan><tspan dy="-10" font-size="12">*</tspan><tspan dy="6">)</tspan></text>
+<rect x="960" y="40" width="300" height="485" fill="#eef8ee" stroke="#6aa96a"/>
+<text x="970" y="62" class="t">(3) Converter training</text>
+<path d="M780,487H900V250H973" class="l"/>
+<rect x="975" y="200" width="270" height="250" class="b"/>
+<text x="985" y="224" font-weight="bold">Converter p<tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">(z | t, a)</tspan></text>
+<text x="985" y="248">same arch. as G<tspan dy="4" font-size="12">ϕ</tspan></text>
+<text x="985" y="272">seed-specific warm-start</text>
+<text x="985" y="294">from G<tspan dy="4" font-size="12">ϕ</tspan></text>
+<text x="985" y="318">train: 32 accent emb. +</text>
+<text x="985" y="340">rank-32 LoRA (Q,K,V,O)</text>
+<text x="985" y="364">loss: causal token NLL</text>
+<text x="985" y="386">over non-padding M<tspan dy="4" font-size="12">b</tspan></text>
+<text x="985" y="410">no extra losses</text>
+<text x="985" y="434">x not input to predictor</text>
+<path d="M440,140V150" stroke="none"/>
+<rect x="1275" y="40" width="315" height="485" fill="#f4eefa" stroke="#9a7abf"/>
+<text x="1285" y="62" class="t">(4) Inference</text>
+<text x="1290" y="100">Input: t, a</text>
+<path d="M1330,108V128" class="l"/>
+<rect x="1290" y="130" width="285" height="50" class="f"/>
+<text x="1300" y="161">Trained p<tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">: one ẑ ~ p</tspan><tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">(z|t,a)</tspan></text>
+<path d="M1245,240C1260,240 1260,155 1288,155" class="l"/>
+<path d="M1430,180V228" class="l"/>
+<text x="1500" y="215">source x</text><path d="M1520,222L1500,236" class="l"/>
+<rect x="1290" y="230" width="285" height="50" class="f"/>
+<text x="1300" y="261">Frozen Flow Matching + Vocos</text>
+<path d="M1430,280V318" class="l"/>
+<rect x="1290" y="320" width="285" height="44" class="b"/>
+<text x="1300" y="348">Output: converted waveform x̂</text>
+<text x="1290" y="400">No target-accent reference,</text>
+<text x="1290" y="422">no multi-sample generation,</text>
+<text x="1290" y="444">no candidate selection</text>
+<text x="1290" y="480">gray = frozen / fixed modules</text>
+</svg>

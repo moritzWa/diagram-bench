@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#435569"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203247;font-size:17px}
+.title{font-size:28px;font-weight:700}
+.h{font-size:19px;font-weight:700}
+.small{font-size:16px}
+.box{stroke:#b5c5d4;stroke-width:1.4;rx:12}
+.line{fill:none;stroke:#435569;stroke-width:1.8;marker-end:url(#a)}
+.skip{fill:none;stroke:#558b82;stroke-width:1.8;stroke-dasharray:6 4;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="817" fill="white"/>
+<text x="30" y="39" class="title">DAMM-Net++</text>
+<text x="270" y="38" font-size="20">2.5D sequence-to-sequence thoracic segmentation</text>
+<text x="30" y="69">Five consecutive axial CT slices • shared slice-wise encoding → anatomy-aware memory → boundary-aware reconstruction</text>
+
+<!-- encoder -->
+<rect x="30" y="115" width="260" height="590" class="box" fill="#f0f5fa"/>
+<text x="48" y="145" class="h">1  Input &amp; shared encoder</text>
+<g fill="#dce5ee" stroke="#7a8c9e">
+<rect x="54" y="168" width="80" height="58" rx="4"/>
+<rect x="68" y="178" width="80" height="58" rx="4"/>
+<rect x="82" y="188" width="80" height="58" rx="4"/>
+<rect x="96" y="198" width="80" height="58" rx="4"/>
+<rect x="110" y="208" width="80" height="58" rx="4"/>
+</g>
+<text x="123" y="242">CT</text>
+<text x="48" y="290">T = 5; B × T × 3 × 512 × 512</text>
+<path d="M160 302V324" class="line"/>
+<rect x="48" y="328" width="224" height="51" rx="7" fill="#d8e6f3"/>
+<text x="67" y="350" class="h">ConvNeXt</text>
+<text x="67" y="371" class="small">4 × 4 stem; shared weights</text>
+<path d="M160 379V399" class="line"/>
+<rect x="48" y="402" width="224" height="40" rx="6" fill="#dae8f4"/>
+<text x="61" y="428">F¹  H/4 · 48 ch · 2 blocks</text>
+<path d="M160 442V453" class="line"/>
+<rect x="48" y="456" width="224" height="40" rx="6" fill="#ccdeee"/>
+<text x="61" y="482">F²  H/8 · 96 ch · 2 blocks</text>
+<path d="M160 496V507" class="line"/>
+<rect x="48" y="510" width="224" height="40" rx="6" fill="#bcd3e7"/>
+<text x="61" y="536">F³  H/16 · 192 · 6 blocks</text>
+<path d="M160 550V561" class="line"/>
+<rect x="48" y="564" width="224" height="40" rx="6" fill="#abc7e0"/>
+<text x="61" y="590">F⁴  H/32 · 384 · 2 blocks</text>
+<text x="48" y="631" class="small">Each block: DW 7 × 7 → LN</text>
+<text x="48" y="653" class="small">→ inverted bottleneck / GELU</text>
+<text x="48" y="675" class="small">+ stochastic depth</text>
+<text x="48" y="696" class="small">No inter-slice mixing</text>
+
+<!-- transition -->
+<rect x="325" y="115" width="435" height="222" class="box" fill="#fff5e8"/>
+<text x="343" y="145" class="h">2  Multi-Scale Inter-Slice Transition</text>
+<text x="343" y="177">ΔF<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = F⁴</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> − F⁴</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4">;  ΔF</tspan><tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> = 0</tspan></text>
+<rect x="343" y="194" width="115" height="37" rx="6" fill="#f8dfb9"/>
+<rect x="473" y="194" width="115" height="37" rx="6" fill="#f8dfb9"/>
+<rect x="603" y="194" width="138" height="37" rx="6" fill="#f8dfb9"/>
+<text x="370" y="218">Native</text><text x="508" y="218">½ scale</text><text x="636" y="218">¼ scale</text>
+<text x="343" y="259">Fuse → channel &amp; spatial attention → ΔE<tspan dy="4" font-size="12">t</tspan></text>
+<text x="343" y="289">Weighted residual: ΔF<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + γ</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4">ΔE</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="343" y="315" class="small">Learnable γ<tspan dy="4" font-size="12">m</tspan><tspan dy="-4"> initialized to 0</tspan></text>
+<!-- bottleneck route -->
+<path d="M272 584H306V177H325" class="line"/>
+<path d="M306 481H325" class="line"/>
+<text x="294" y="730" class="small">Bottleneck F⁴ feeds transition and memory</text>
+
+<!-- memory -->
+<rect x="325" y="371" width="435" height="334" class="box" fill="#eef7f3"/>
+<text x="343" y="400" class="h">3  Bidirectional Selective SSM Memory</text>
+<path d="M543 337V371" class="line"/>
+<text x="343" y="431">X<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = F⁴</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + ΔE</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> → input-dependent Δ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, B</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, C</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="343" y="460" class="small">Transition signal modulates state-space dynamics</text>
+<rect x="343" y="478" width="187" height="47" rx="6" fill="#cfe8dc"/>
+<rect x="548" y="478" width="194" height="47" rx="6" fill="#cfe8dc"/>
+<text x="357" y="507">Forward: 1 → T</text><text x="562" y="507">Backward: T → 1</text>
+<text x="343" y="551">s<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = Ā</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">s</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4"> + B̄</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">X</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">;  Y</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = C</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">s</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + DX</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="343" y="578" class="small">Ā, B̄: discretized using Δ; A is learned</text>
+<path d="M437 525V592H539V603M645 525V592H539" fill="none" stroke="#435569" stroke-width="1.5"/>
+<rect x="343" y="605" width="399" height="75" rx="7" fill="#d7ece2"/>
+<text x="359" y="633" class="h">Spatial directional gate</text>
+<text x="359" y="660">M<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = Gate(M</tspan><tspan dy="-6" font-size="12">fwd</tspan><tspan dy="6">, M</tspan><tspan dy="-6" font-size="12">bwd</tspan><tspan dy="6">)</tspan></text>
+
+<!-- decoder -->
+<rect x="795" y="115" width="385" height="590" class="box" fill="#f3eff9"/>
+<text x="813" y="145" class="h">4  Memory-Guided Boundary-Aware</text>
+<text x="813" y="169" class="h">Decoder</text>
+<rect x="813" y="192" width="349" height="111" rx="7" fill="#e3d9f0"/>
+<text x="829" y="217" class="h">Memory cross-attention</text>
+<text x="829" y="243">Q: F⁴; K, V: fused memory M</text>
+<text x="829" y="268">F̃⁴ = F⁴ + γ<tspan dy="4" font-size="12">a</tspan><tspan dy="-4"> Ψ(F⁴, M)</tspan></text>
+<text x="829" y="292" class="small">γ<tspan dy="4" font-size="12">a</tspan><tspan dy="-4"> initialized to 0; starts at H/32</tspan></text>
+<path d="M760 643H778V248H813" class="line"/>
+<path d="M988 303V325" class="line"/>
+<rect x="813" y="328" width="349" height="177" rx="7" fill="#e8dff2"/>
+<text x="829" y="354" class="h">Three levels: l = 3 → 2 → 1</text>
+<text x="829" y="382">Upsample → MGSA-filtered skip</text>
+<text x="829" y="408">→ boundary-aware refinement</text>
+<text x="829" y="438" class="small">MGSA: M generates channel + spatial</text>
+<text x="829" y="460" class="small">gates on encoder features F³, F², F¹</text>
+<text x="829" y="487" class="small">H/16 → H/8 → H/4</text>
+<path d="M988 505V531" class="line"/>
+<rect x="813" y="534" width="349" height="54" rx="7" fill="#d8c9e9"/>
+<text x="829" y="557" class="h">4× upsampling → decoded Ŷ<tspan dy="4" font-size="12">t</tspan></text>
+<text x="829" y="579" class="small">Full resolution · 48 channels</text>
+<text x="813" y="620" class="small">Refinement at every level:</text>
+<text x="813" y="644" class="small">learned gradient magnitude amplifies</text>
+<text x="813" y="668" class="small">near-edge features; zero-initialized gate</text>
+<!-- skips overhead -->
+<path d="M272 422H298V94H988V328" class="skip"/>
+<text x="593" y="89" class="small" fill="#41776d">Three encoder skips (F¹, F², F³)</text>
+
+<!-- output -->
+<text x="1215" y="143" class="h">Per-slice outputs</text>
+<rect x="1215" y="192" width="355" height="77" class="box" fill="#f5f7fa"/>
+<text x="1231" y="219" class="h">Presence</text>
+<text x="1231" y="246">Enhanced bottleneck → GAP → MLP</text>
+<path d="M1162 230H1215" class="line"/>
+<rect x="1215" y="295" width="355" height="72" class="box" fill="#f5f7fa"/>
+<text x="1231" y="321" class="h">Segmentation Ŝ<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1231" y="348" class="small">3 × 3 conv → GN → GELU → 1 × 1 conv</text>
+<rect x="1215" y="391" width="355" height="78" class="box" fill="#f5f7fa"/>
+<text x="1231" y="417" class="h">Boundary B̂<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1231" y="444">Fuse(B¹, B², B³) at full resolution</text>
+<path d="M1162 416H1215" class="line"/>
+<rect x="1215" y="493" width="355" height="73" class="box" fill="#f5f7fa"/>
+<text x="1231" y="520" class="h">Signed distance map D̂<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1231" y="546" class="small">3 × 3 conv → GN → GELU → 1 × 1 conv</text>
+<rect x="1215" y="592" width="355" height="113" class="box" fill="#fff4e8"/>
+<text x="1231" y="618" class="h">Uncertainty: log σ̂²<tspan dy="4" font-size="12">t</tspan></text>
+<text x="1231" y="645">Final conv bias = −2; initial σ̂² ≈ 0.14</text>
+<text x="1231" y="672">Confidence ĉ = sigmoid(−log σ̂²)</text>
+<text x="1231" y="695">= 1 / (1 + σ̂²)</text>
+<path d="M1162 561H1195V331H1215M1195 529H1215M1195 561V648H1215" class="line"/>
+<path d="M1195 331H1215" class="line"/>
+<text x="30" y="773" class="small">All slice predictions are reconstructed across the sequence. Boundary maps at all three decoder levels receive deep supervision.</text>
+<text x="1215" y="739" class="small">Low confidence: ĉ &lt; 0.7 → review</text>
+<path d="M30 748H1180" stroke="#d4dde5"/>
+</svg>

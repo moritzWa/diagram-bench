@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="634" viewBox="0 0 1600 634">
+<defs><style>
+text{font:16px sans-serif;fill:#203749}.title{font-size:27px;font-weight:bold}.head{font-size:20px;font-weight:bold;fill:white}.sub{font-weight:bold;fill:#146666}.card{fill:#f6f9fa;stroke:#bdced3}.rule{stroke:#c5d5d8}.flow{fill:none;stroke:#326d75;stroke-width:2;marker-end:url(#arrow)}
+</style><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5 0 7Z" fill="#326d75"/></marker></defs>
+<rect width="1600" height="634" fill="white"/>
+<text x="18" y="34" class="title">PocketPPD  |  Data processing and analysis pipeline for postpartum depression risk screening</text>
+<rect x="18" y="48" width="1564" height="38" rx="6" fill="#e6f2ef"/>
+<text x="32" y="73"><tspan class="sub">INPUTS</tspan><tspan dx="24">Smartphone passive mobile sensing (PMS)</tspan><tspan dx="40">Daily ecological momentary assessment (EMA)</tspan><tspan dx="40">Baseline social-demographic survey</tspan></text>
+<path class="flow" d="M169 86v15"/>
+<rect class="card" x="18" y="104" width="320" height="354" rx="6"/>
+<rect class="card" x="354" y="104" width="487" height="354" rx="6"/>
+<rect class="card" x="857" y="104" width="333" height="354" rx="6"/>
+<rect class="card" x="1206" y="104" width="376" height="354" rx="6"/>
+<g fill="#235467"><rect x="18" y="104" width="320" height="36" rx="4"/><rect x="354" y="104" width="487" height="36" rx="4"/><rect x="857" y="104" width="333" height="36" rx="4"/><rect x="1206" y="104" width="376" height="36" rx="4"/></g>
+<g class="head"><text class="head" x="30" y="129">A   Preprocessing</text><text class="head" x="366" y="129">B   Maternal digital feature extraction</text><text class="head" x="869" y="129">C   Feature selection</text><text class="head" x="1218" y="129">D   Subject-wise classification</text></g>
+<path class="flow" d="M338 122h14"/><path class="flow" d="M841 122h14"/><path class="flow" d="M1190 122h14"/>
+<text x="30" y="163" class="sub">Denoise continuous streams only</text>
+<text x="30" y="184">GPS, activity and pedometer: filter GPS</text>
+<text x="30" y="204">drift by accuracy; linearly interpolate</text><text x="30" y="224">short continuous-stream gaps.</text>
+<text x="30" y="252" class="sub">Filter and impute features</text>
+<text x="30" y="273">Discard if missingness &gt; 0.3 globally</text><text x="30" y="293">or &gt; 0.5 per user. Fill gaps with user</text><text x="30" y="313">medians, then global medians.</text>
+<text x="30" y="341" class="sub">Segment by time × day type</text>
+<text x="30" y="362">Four 6-hour windows (JST):</text><text x="30" y="382">00–06 late night  /  06–12 morning</text><text x="30" y="402">12–18 afternoon  /  18–24 evening</text><text x="30" y="429">Workday or off-day (Japan holidays).</text>
+<text x="366" y="163" class="sub">PMS  /  Three behavioral domains</text>
+<text x="366" y="184">Mobility: DBSCAN on relative GPS; home = most frequent</text><text x="366" y="204">late-night cluster. Life space = daily cluster count; exploration</text><text x="366" y="224">= day-to-day Jaccard dissimilarity; distance = Haversine sum.</text>
+<text x="366" y="248">Physical activity: active movement fuses steps, recognized</text><text x="366" y="268">activity and GPS; automotive ratio = share of vehicular travel.</text>
+<text x="366" y="292">Phone usage: screen-use events and duration.</text>
+<text x="366" y="318" class="sub">Self-report  /  Three complementary domains</text>
+<text x="366" y="339">EMA: sleep (night awakenings) and emotion (valence).</text><text x="366" y="359">Baseline: maternal and infant age, employment, income.</text>
+<text x="366" y="385" class="sub">Context and rhythm</text>
+<text x="366" y="406">Aggregate indicators across time-window × day-type cells.</text><text x="366" y="426">Hourly steps, home time, spatial entropy and screen time:</text><text x="366" y="446">interdaily stability, intradaily variability, M10 / L5 peak / trough.</text>
+<text x="869" y="164" class="sub">364 candidates → 104 → 17</text>
+<text x="869" y="189">Global z-scores; low-variance filtering</text><text x="869" y="209">and LassoCV yield 104 candidates.</text>
+<text x="869" y="238" class="sub">Resolve residual collinearity</text>
+<text x="869" y="259">For high Pearson correlation, retain the</text><text x="869" y="279">smaller univariate LMM p-value against</text><text x="869" y="299">EPDS label (participant random intercept).</text>
+<text x="869" y="328" class="sub">Control multiplicity + use domain priors</text>
+<text x="869" y="349">Benjamini–Hochberg FDR correction;</text><text x="869" y="369">retain selected literature-backed variables</text><text x="869" y="389">even below the significance threshold.</text>
+<path class="rule" d="M869 400h309"/>
+<text x="869" y="422">Reselect 17 per source combination on</text><text x="869" y="443">the full cohort before cross-validation.</text>
+<text x="1218" y="163" class="sub">Weekly EPDS total → binary risk label</text>
+<text x="1218" y="186">y<tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> = 𝟙[s</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> ≥ 9]   ·   sensitivity analysis: ≥ 13</tspan></text>
+<text x="1218" y="214">XGBoost  /  Random forest  /  SVM  /  LR</text>
+<text x="1218" y="244" class="sub">Leave-five-participants-out (L5PO)</text>
+<text x="1218" y="265">Group all weeks by participant: train and</text><text x="1218" y="285">held-out participants never overlap.</text>
+<text x="1218" y="314">Fit imputation, standardization, imbalance</text><text x="1218" y="334">reweighting and hyperparameter selection</text><text x="1218" y="354">within training folds; evaluate on held-out</text><text x="1218" y="374">participants.</text>
+<text x="1218" y="403" class="sub">Screening performance</text>
+<text x="1218" y="424">Primary: AUC and sensitivity.</text><text x="1218" y="445">Supplementary: specificity and F1-score.</text>
+<path class="flow" d="M1394 458v16"/>
+<rect x="18" y="477" width="1564" height="144" rx="6" fill="#edf5f3" stroke="#b4ccca"/>
+<rect x="18" y="477" width="167" height="144" rx="6" fill="#216862"/>
+<text x="33" y="512" class="head">E</text><text x="33" y="544" class="head">Targeted</text><text x="33" y="569" class="head">analyses</text>
+<path class="rule" d="M842 489v119"/>
+<text x="203" y="505" class="sub">RQ1   |   Independent and incremental source contributions</text>
+<text x="203" y="530">Retrain the best estimator on PMS, EMA and social-demographic combinations:</text>
+<text x="203" y="551">1 full baseline  +  3 leave-one-source-out  +  3 single-source models.</text>
+<text x="203" y="575">Keep L5PO, fold preprocessing and class weights consistent. Compare AUC</text>
+<text x="203" y="596">and sensitivity, plus ΔAUC and ΔSensitivity relative to the full baseline.</text>
+<text x="860" y="505" class="sub">RQ2   |   Biomarker evidence and maternal context interactions</text>
+<text x="860" y="530">Combine univariate LMM associations with multivariate predictive importance:</text>
+<text x="860" y="551">mean absolute SHAP (XGBoost) and permutation AUC loss (SVM, logistic regression).</text>
+<text x="860" y="575">Average ordinal ranks across the three models; flag candidates when both lines of</text>
+<text x="860" y="596">evidence concur. Assess moderation by infant developmental stage and employment.</text>
+</svg>

@@ -1,0 +1,620 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "Overview of HALMES: early hallucination warning → on-demand contrastive decoding",
+        "bbox": [
+          167,
+          15,
+          833,
+          35
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "Input image I: black dog on a sofa",
+        "bbox": [
+          34,
+          67,
+          204,
+          82
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "Query x: \"Describe the image.\"",
+        "bbox": [
+          50,
+          206,
+          188,
+          220
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "(a) Plain decoding: p(yₜ) = softmax(logitθ(yₜ | v, x, y₍<ₜ₎))",
+        "bbox": [
+          250,
+          68,
+          593,
+          86
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "\"A black cat lying on a sofa.\"",
+        "bbox": [
+          250,
+          112,
+          397,
+          126
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "Object hallucination: only the noun is wrong (dog → cat).",
+        "bbox": [
+          250,
+          141,
+          532,
+          155
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "Abnormal attention patterns progressively emerge in the token segment preceding \"cat\".",
+        "bbox": [
+          250,
+          170,
+          689,
+          184
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "(b) Full-stage contrastive decoding (applied at every step t = 1, 2, …, T)",
+        "bbox": [
+          250,
+          248,
+          713,
+          265
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "Original input (I, x)\nlogitθ(y | I, x)",
+        "bbox": [
+          271,
+          282,
+          354,
+          312
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "Distorted copy (I′, x)\nbiased logitθ(y | I′, x)",
+        "bbox": [
+          267,
+          336,
+          358,
+          366
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "p_cd = softmax[(1+α)·logitθ(y|I,x) − α·logitθ(y|I′,x)]",
+        "bbox": [
+          418,
+          306,
+          654,
+          322
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "α: suppression strength (α = 0 → standard decoding); subtract biased scores",
+        "bbox": [
+          418,
+          329,
+          760,
+          342
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "\"A grey dog lying on a bench.\"",
+        "bbox": [
+          250,
+          396,
+          407,
+          411
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "Indiscriminate intervention fixes \"dog\" but turns correct \"black\" and \"sofa\" wrong → new hallucinations.",
+        "bbox": [
+          250,
+          422,
+          760,
+          436
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "(c) HALMES: attention-based segment detection + selective contrastive decoding",
+        "bbox": [
+          37,
+          480,
+          569,
+          497
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Attention features zₜ ∈ ℝᴰ",
+        "bbox": [
+          46,
+          513,
+          212,
+          531
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "per layer l, head h at step t:",
+        "bbox": [
+          46,
+          540,
+          184,
+          555
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "• Visual attention ratio (VAR)",
+        "bbox": [
+          46,
+          565,
+          190,
+          580
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "• Prompt attention",
+        "bbox": [
+          46,
+          590,
+          137,
+          605
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "• Generated-text attention",
+        "bbox": [
+          46,
+          616,
+          176,
+          629
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "• Text-visual ratio",
+        "bbox": [
+          46,
+          641,
+          132,
+          654
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "• Outgoing attention entropy",
+        "bbox": [
+          46,
+          666,
+          188,
+          681
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "→ appended to feature buffer",
+        "bbox": [
+          46,
+          696,
+          179,
+          709
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "Gate gφ (2-layer MLP)",
+        "bbox": [
+          343,
+          514,
+          483,
+          534
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "Window: last K features from buffer",
+        "bbox": [
+          343,
+          542,
+          521,
+          556
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "Normalize: (zᵢ − μ) / σ",
+        "bbox": [
+          343,
+          567,
+          453,
+          582
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "μ, σ: training-set prior + one Welford update\nwith first sample of response, then fixed",
+        "bbox": [
+          343,
+          588,
+          539,
+          617
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "pₜ = gφ(Agg(normalized window)) ∈ [0,1]",
+        "bbox": [
+          343,
+          629,
+          543,
+          645
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "Training: tail segment (ratio W) of prefix before\neach noun, aggregated to segment representation sₙ",
+        "bbox": [
+          343,
+          656,
+          578,
+          686
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "K set slightly below average training length",
+        "bbox": [
+          343,
+          696,
+          534,
+          710
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "Trend-aware double-threshold hysteresis",
+        "bbox": [
+          671,
+          514,
+          941,
+          532
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "pₜ > θ_high (rising) → switch CD ON",
+        "bbox": [
+          671,
+          542,
+          841,
+          559
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "pₜ < θ_low → switch CD OFF",
+        "bbox": [
+          671,
+          567,
+          806,
+          583
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "θ_low < θ_high: reduces noisy switching",
+        "bbox": [
+          671,
+          593,
+          849,
+          610
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "High risk → contrastive branch (b)",
+        "bbox": [
+          671,
+          623,
+          843,
+          638
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "Normal → original decoding branch (a)",
+        "bbox": [
+          671,
+          648,
+          867,
+          663
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "Thresholds calibrated on validation set:\nhigh Recall while controlling FPR",
+        "bbox": [
+          671,
+          678,
+          846,
+          706
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "pₜ",
+        "bbox": [
+          50,
+          744,
+          60,
+          756
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "CD OFF",
+        "bbox": [
+          162,
+          760,
+          200,
+          772
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "CD ON",
+        "bbox": [
+          355,
+          760,
+          389,
+          772
+        ]
+      },
+      {
+        "id": "L41",
+        "text": "CD OFF",
+        "bbox": [
+          522,
+          760,
+          560,
+          772
+        ]
+      },
+      {
+        "id": "L42",
+        "text": "θhigh",
+        "bbox": [
+          628,
+          793,
+          653,
+          807
+        ]
+      },
+      {
+        "id": "L43",
+        "text": "θlow",
+        "bbox": [
+          628,
+          836,
+          650,
+          848
+        ]
+      },
+      {
+        "id": "L44",
+        "text": "A",
+        "bbox": [
+          96,
+          901,
+          104,
+          913
+        ]
+      },
+      {
+        "id": "L45",
+        "text": "black",
+        "bbox": [
+          150,
+          901,
+          175,
+          913
+        ]
+      },
+      {
+        "id": "L46",
+        "text": "…",
+        "bbox": [
+          220,
+          906,
+          230,
+          912
+        ]
+      },
+      {
+        "id": "L47",
+        "text": "(pre-noun segment)",
+        "bbox": [
+          284,
+          901,
+          397,
+          915
+        ]
+      },
+      {
+        "id": "L48",
+        "text": "dog",
+        "bbox": [
+          428,
+          901,
+          448,
+          915
+        ]
+      },
+      {
+        "id": "L49",
+        "text": "lying on",
+        "bbox": [
+          482,
+          901,
+          518,
+          915
+        ]
+      },
+      {
+        "id": "L50",
+        "text": "a sofa",
+        "bbox": [
+          560,
+          901,
+          589,
+          913
+        ]
+      },
+      {
+        "id": "L51",
+        "text": "Anomaly score rises over the tokens just before the noun; intervention only on that stretch",
+        "bbox": [
+          151,
+          923,
+          549,
+          936
+        ]
+      },
+      {
+        "id": "L52",
+        "text": "Output (targeted correction)",
+        "bbox": [
+          671,
+          760,
+          857,
+          778
+        ]
+      },
+      {
+        "id": "L53",
+        "text": "\"A black dog lying on a sofa.\"",
+        "bbox": [
+          671,
+          803,
+          824,
+          818
+        ]
+      },
+      {
+        "id": "L54",
+        "text": "Fully correct caption.",
+        "bbox": [
+          671,
+          836,
+          776,
+          850
+        ]
+      },
+      {
+        "id": "L55",
+        "text": "Full-stage indiscriminate intervention\n→ on-demand targeted correction;\nplug-and-play with CD methods.",
+        "bbox": [
+          671,
+          861,
+          855,
+          916
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "Original input/logit box (L9)",
+        "target": "Contrastive calculation (L11)",
+        "bbox": [
+          374,
+          294,
+          414,
+          319
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "Distorted copy/biased logit box (L10)",
+        "target": "Contrastive calculation (L11), beside its α explanation (L12)",
+        "bbox": [
+          374,
+          326,
+          414,
+          351
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "Attention features box (L16)",
+        "target": "Gate box (L24)",
+        "bbox": [
+          305,
+          608,
+          333,
+          623
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "Gate box (L24)",
+        "target": "Trend-aware double-threshold hysteresis box (L31)",
+        "bbox": [
+          633,
+          608,
+          661,
+          623
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": true,
+  "inventory_note": "Four drawn source-to-target branches are visible. C2 points into the space between the equation and the α explanation rather than to a bordered target; the distorted-input term in the equation supports reading it as a second input to L11. L47 is counted as one parenthetical annotation, though its two words occupy separate positions on the token axis. The plotted score, threshold guides and prose arrow characters are not connectors.",
+  "defects": [],
+  "clarity_observations": [
+    {
+      "id": "O1",
+      "bbox": [
+        286,
+        789,
+        308,
+        813
+      ],
+      "location": "Score plot, left edge of the CD ON band",
+      "evidence": "At the left edge of the pink band the rising purple trace is still below the upper dashed guide. It crosses the guide slightly to the right, whereas L32 associates switching ON with exceeding the high threshold while rising.",
+      "possible_reading": "The band may indicate an approximate token segment rather than the exact threshold-crossing position. The ON rule is legible; it is the timing of the band's start that is uncertain.",
+      "uncertain": true
+    }
+  ]
+}

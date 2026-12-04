@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1142" viewBox="0 0 1600 1142">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#192d40}.title{font-size:38px;font-weight:bold}.sub{font-size:21px}.head{font-size:23px;font-weight:bold}.body{font-size:19px}.small{font-size:17px}.mono{font-family:monospace;font-size:21px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1.3px}.line{fill:none;stroke:#506476;stroke-width:2.4;marker-end:url(#arrow)}.node{fill:white;stroke:#a0afbc;stroke-width:1.5}.b{fill:#daeafa;stroke:#447eaf}.g{fill:#dff2e8;stroke:#408769}.o{fill:#ffead5;stroke:#c78342}.p{fill:#ede4fa;stroke:#8c64af}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 1L9 5L0 9Z" fill="#506476"/></marker>
+</defs>
+<rect width="1600" height="1142" fill="white"/>
+<text x="48" y="62" class="title">Prompt Generation: feature types and processing pipelines</text>
+<text x="50" y="101" class="sub">A named feature is processed according to its type; its output embeddings occupy the matching prompt placeholder.</text>
+<path d="M48 126H1552" stroke="#bbc8d2"/>
+<text x="50" y="162" class="mono">prompt_feature.json</text>
+<text x="365" y="162" class="body">Type-specific processing</text>
+<text x="1315" y="162" class="tag">FEATURE OUTPUT</text>
+
+<rect x="48" y="182" width="1504" height="113" rx="12" fill="#f2f7fc"/>
+<rect x="48" y="182" width="8" height="113" rx="4" fill="#447eaf"/>
+<text x="73" y="218" class="tag" style="fill:#316794">TEXT</text><text x="73" y="257" class="mono">query</text>
+<g text-anchor="middle">
+<rect x="252" y="206" width="170" height="65" rx="8" class="b"/><text x="337" y="234" class="body">Raw string</text><text x="337" y="257" class="small">user query</text>
+<path d="M423 238H463" class="line"/>
+<rect x="467" y="206" width="199" height="65" rx="8" class="node"/><text x="566" y="234" class="body">Preprocessor</text><text x="566" y="257" class="small">optional</text>
+<path d="M667 238H707" class="line"/>
+<rect x="711" y="206" width="199" height="65" rx="8" class="node"/><text x="810" y="245" class="body">LLM tokenizer</text>
+<path d="M911 238H951" class="line"/>
+<rect x="955" y="206" width="279" height="65" rx="8" class="node"/><text x="1094" y="245" class="body">LLM embedding layer</text>
+<path d="M1235 238H1296" class="line"/>
+<rect x="1300" y="206" width="230" height="65" rx="8" class="b"/><text x="1415" y="245" class="head">2 embeddings</text></g>
+
+<rect x="48" y="308" width="1504" height="143" rx="12" fill="#f1f8f4"/><rect x="48" y="308" width="8" height="143" rx="4" fill="#408769"/>
+<text x="73" y="350" class="tag" style="fill:#297453">EMBEDDING</text><text x="73" y="389" class="mono">user_emb</text>
+<g text-anchor="middle">
+<rect x="252" y="323" width="308" height="70" rx="8" class="g"/><text x="406" y="352" class="body">Pre-computed vectors [N, D]</text><text x="406" y="378" class="small">inline or external table lookup</text>
+<path d="M561 358H668" class="line"/>
+<rect x="672" y="323" width="391" height="70" rx="8" class="node"/><text x="867" y="352" class="body">Optional projector (typically an MLP)</text><text x="867" y="378" class="small">align to hidden size or adapt to task</text>
+<path d="M1064 358H1296" class="line"/>
+<rect x="1300" y="323" width="230" height="70" rx="8" class="g"/><text x="1415" y="366" class="head">1 embedding</text></g>
+<text x="253" y="428" class="small">N = number of vectors; D = vector dimension. Dense inputs bypass the LLM tokenizer and embedding layer.</text>
+
+<rect x="48" y="465" width="1504" height="174" rx="12" fill="#fff7ef"/><rect x="48" y="465" width="8" height="174" rx="4" fill="#c78342"/>
+<text x="73" y="510" class="tag" style="fill:#95531f">COMBO</text><text x="73" y="550" class="mono">profile</text>
+<text x="252" y="492" class="small">Sub-features can be text, embedding or combo; each is processed before fusion.</text>
+<g text-anchor="middle">
+<rect x="252" y="506" width="203" height="46" rx="7" class="b"/><text x="353" y="536" class="body">Level (text)</text>
+<rect x="252" y="574" width="203" height="46" rx="7" class="g"/><text x="353" y="604" class="body">User embedding</text>
+<path d="M456 529H494 M456 597H494" class="line"/>
+<rect x="498" y="506" width="254" height="46" rx="7" class="b"/><text x="625" y="536" class="body">Text pipeline</text>
+<rect x="498" y="574" width="254" height="46" rx="7" class="g"/><text x="625" y="604" class="body">Embedding pipeline</text>
+<path d="M753 529H803L844 548H890" class="line"/><path d="M753 597H803L844 578H890" class="line"/>
+<rect x="894" y="522" width="341" height="82" rx="8" class="o"/><text x="1064" y="555" class="head">Required merger</text><text x="1064" y="583" class="small">concatenation or learned fusion</text>
+<path d="M1236 563H1296" class="line"/><rect x="1300" y="528" width="230" height="70" rx="8" class="o"/><text x="1415" y="571" class="head">1 embedding</text></g>
+
+<rect x="48" y="653" width="1504" height="167" rx="12" fill="#f8f4fc"/><rect x="48" y="653" width="8" height="167" rx="4" fill="#8c64af"/>
+<text x="73" y="700" class="tag" style="fill:#714493">SEQUENCE</text><text x="73" y="740" class="mono">click_seq</text>
+<text x="252" y="682" class="small">All items have the same type. Choose one sub-pipeline and apply it to every item in order.</text>
+<g text-anchor="middle">
+<rect x="252" y="701" width="220" height="91" rx="8" class="p"/><text x="362" y="738" class="body">L ordered items</text><text x="362" y="769" class="small">item 1, …, item L</text>
+<path d="M473 746H513" class="line"/>
+<rect x="517" y="701" width="310" height="91" rx="8" class="node"/><text x="672" y="734" class="body">Shared item pipeline</text>
+<rect x="529" y="747" width="55" height="32" rx="5" class="b"/><rect x="593" y="747" width="128" height="32" rx="5" class="g"/><rect x="730" y="747" width="85" height="32" rx="5" class="o"/>
+<text x="556" y="769" class="small">text</text><text x="657" y="769" class="small">embedding</text><text x="772" y="769" class="small">combo</text>
+<path d="M828 746H923" class="line"/>
+<rect x="927" y="701" width="308" height="91" rx="8" class="p"/><text x="1081" y="739" class="body">Merge item results</text><text x="1081" y="770" class="small">M embeddings per item</text>
+<path d="M1236 746H1296" class="line"/>
+<rect x="1300" y="701" width="230" height="91" rx="8" class="p"/><text x="1415" y="754" class="head">L × M embeddings</text>
+</g>
+<text x="51" y="851" class="small">Merger components can also be used outside combo features for optional token compression.</text>
+
+<rect x="48" y="874" width="1504" height="234" rx="12" fill="#f5f7f9" stroke="#bac7d1"/>
+<text x="72" y="910" class="mono">prompt_template.json</text><text x="390" y="910" class="body">Each placeholder matches one feature name in the configuration.</text>
+<text x="72" y="962" class="tag">TEMPLATE</text>
+<text x="72" y="1034" class="tag">ASSEMBLED</text>
+<g text-anchor="middle">
+<text x="324" y="962" class="mono">{{query}}</text><text x="611" y="962" class="mono">{{user_emb}}</text><text x="904" y="962" class="mono">{{profile}}</text><text x="1282" y="962" class="mono">{{click_seq}}</text>
+<path d="M324 970V992" class="line"/><path d="M611 970V992" class="line"/><path d="M904 970V992" class="line"/><path d="M1282 970V992" class="line"/>
+<g stroke-width="1.5">
+<rect x="207" y="998" width="55" height="45" fill="#e3e8ed"/><rect x="265" y="998" width="57" height="45" class="b"/><rect x="325" y="998" width="57" height="45" class="b"/>
+<rect x="385" y="998" width="190" height="45" fill="#e3e8ed"/><rect x="578" y="998" width="66" height="45" class="g"/><rect x="647" y="998" width="221" height="45" fill="#e3e8ed"/><rect x="871" y="998" width="66" height="45" class="o"/><rect x="940" y="998" width="162" height="45" fill="#e3e8ed"/>
+<rect x="1105" y="998" width="65" height="45" class="p"/><rect x="1173" y="998" width="65" height="45" class="p"/><rect x="1241" y="998" width="82" height="45" class="p"/><rect x="1326" y="998" width="65" height="45" class="p"/><rect x="1394" y="998" width="65" height="45" class="p"/><rect x="1462" y="998" width="68" height="45" fill="#e3e8ed"/>
+</g>
+<g class="small"><text x="235" y="1027">text</text><text x="480" y="1027">template text</text><text x="758" y="1027">template text</text><text x="1021" y="1027">template text</text><text x="1282" y="1027">…</text><text x="1495" y="1027">text</text></g></g>
+<text x="72" y="1083" class="body">Tokenize template text. Reserve one <tspan font-family="monospace">pg_pad_id</tspan> per inferred output embedding, then replace each reserved token with its feature embedding.</text>
+</svg>

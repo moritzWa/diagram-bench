@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1035" viewBox="0 0 1600 1035">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#475569"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#15803d"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172033}
+    .stage{font-size:23px;font-weight:700;letter-spacing:.5px}
+    .head{font-size:19px;font-weight:700}
+    .body{font-size:17px}
+    .small{font-size:16px}
+    .box{stroke-width:2}
+    .arrow{fill:none;stroke:#475569;stroke-width:2.5;marker-end:url(#arrow)}
+    .blue{fill:none;stroke:#2563eb;stroke-width:2.6;marker-end:url(#blueArrow)}
+    .green{fill:none;stroke:#15803d;stroke-width:2.6;marker-end:url(#greenArrow)}
+    .dash{stroke-dasharray:7 6}
+  </style>
+</defs>
+<rect width="1600" height="1035" fill="#ffffff"/>
+<text x="800" y="45" text-anchor="middle" font-size="27" font-weight="700">Three-stage training pipeline for unified dynamic coronary roadmapping</text>
+
+<!-- stage panels -->
+<rect x="35" y="75" width="1530" height="225" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="35" y="320" width="1530" height="250" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<rect x="35" y="590" width="1530" height="410" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<circle cx="66" cy="108" r="20" fill="#1d4ed8"/><text x="66" y="115" text-anchor="middle" fill="white" class="head">1</text>
+<text x="100" y="115" class="stage">SPATIO-TEMPORAL ENCODER PRETRAINING</text>
+<circle cx="66" cy="353" r="20" fill="#7c3aed"/><text x="66" y="360" text-anchor="middle" fill="white" class="head">2</text>
+<text x="100" y="360" class="stage">CATHETER TIP TRACKER TRAINING AND PSEUDO-LABEL GENERATION</text>
+<circle cx="66" cy="623" r="20" fill="#0f766e"/><text x="66" y="630" text-anchor="middle" fill="white" class="head">3</text>
+<text x="100" y="630" class="stage">JOINT DRM TRAINING</text>
+
+<!-- stage 1 -->
+<rect x="78" y="140" width="355" height="125" rx="12" fill="#fff" stroke="#94a3b8" class="box"/>
+<text x="255" y="169" text-anchor="middle" class="head">Unlabeled coronary X-ray dataset</text>
+<text x="255" y="199" text-anchor="middle" class="body">Angiography + fluoroscopy sequences</text>
+<text x="255" y="229" text-anchor="middle" class="body">241,362 sequences · 21,589 patients</text>
+<text x="255" y="253" text-anchor="middle" class="body">16,342,992 frames</text>
+<path d="M433 202 H530" class="arrow"/>
+<rect x="535" y="145" width="390" height="115" rx="14" fill="#dbeafe" stroke="#2563eb" class="box"/>
+<text x="730" y="180" text-anchor="middle" class="head">Spatio-temporal transformer encoder</text>
+<text x="730" y="211" text-anchor="middle" class="body">Self-supervised pretraining</text>
+<text x="730" y="239" text-anchor="middle" class="body">shared feature backbone · up to 10 frames</text>
+<path d="M925 202 H1040" class="arrow"/>
+<rect x="1045" y="150" width="340" height="105" rx="12" fill="#ecfdf5" stroke="#16a34a" class="box"/>
+<text x="1215" y="184" text-anchor="middle" class="head">Pretrained encoder weights</text>
+<text x="1215" y="215" text-anchor="middle" class="body">reused in stages 2 and 3</text>
+<text x="1215" y="242" text-anchor="middle" class="small">two downstream uses</text>
+
+<!-- weight reuse routes -->
+<path d="M1215 255 V293 H475 V390" class="green"/>
+<path d="M1215 255 V306 H790 V690" class="green"/>
+<text x="781" y="291" class="small" fill="#15803d">encoder weights</text>
+
+<!-- stage 2 -->
+<rect x="70" y="390" width="270" height="105" rx="12" fill="#fff" stroke="#94a3b8" class="box"/>
+<text x="205" y="425" text-anchor="middle" class="head">Separate tip dataset</text>
+<text x="205" y="456" text-anchor="middle" class="body">catheter tip tracking</text>
+<path d="M340 443 H396" class="arrow"/>
+<rect x="402" y="390" width="275" height="105" rx="12" fill="#ede9fe" stroke="#7c3aed" class="box"/>
+<text x="539" y="425" text-anchor="middle" class="head">Pretrained encoder</text>
+<text x="539" y="456" text-anchor="middle" class="body">features for tip tracker</text>
+<path d="M677 443 H726" class="arrow"/>
+<rect x="732" y="390" width="295" height="105" rx="12" fill="#f3e8ff" stroke="#7c3aed" class="box"/>
+<text x="879" y="425" text-anchor="middle" class="head">Train catheter tip tracker</text>
+<text x="879" y="456" text-anchor="middle" class="body">HiFT pseudo-label generation</text>
+<path d="M1027 443 H1077" class="arrow"/>
+<rect x="1083" y="390" width="400" height="105" rx="12" fill="#fffbeb" stroke="#d97706" class="box"/>
+<text x="1283" y="425" text-anchor="middle" class="head">Catheter tip pseudo labels</text>
+<text x="1283" y="456" text-anchor="middle" class="body">generated for ECG-labeled sequences</text>
+<path d="M1283 495 V540 H1280 V675" class="blue"/>
+<text x="1300" y="535" class="small" fill="#2563eb">pseudo tip targets</text>
+
+<!-- stage 3 inputs -->
+<rect x="65" y="675" width="285" height="180" rx="12" fill="#fff" stroke="#94a3b8" class="box"/>
+<text x="207" y="710" text-anchor="middle" class="head">ECG-labeled dataset</text>
+<text x="207" y="743" text-anchor="middle" class="body">angiography sequence Sₐ</text>
+<text x="207" y="773" text-anchor="middle" class="body">fluoroscopy sequence Sғ</text>
+<text x="207" y="810" text-anchor="middle" class="body">ECG R-peak labels</text>
+<text x="207" y="837" text-anchor="middle" class="body">+ pseudo tip labels</text>
+
+<!-- enc + feature stream -->
+<rect x="420" y="682" width="270" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" class="box"/>
+<text x="555" y="718" text-anchor="middle" class="head">Pretrained encoder Eθ</text>
+<text x="555" y="747" text-anchor="middle" class="body">shared for Sₐ and Sғ</text>
+<path d="M350 737 H415" class="arrow"/>
+<path d="M690 727 H730" class="arrow"/>
+<rect x="735" y="682" width="225" height="90" rx="12" fill="#eff6ff" stroke="#3b82f6" class="box"/>
+<text x="847" y="718" text-anchor="middle" class="head">CNN Cφ</text>
+<text x="847" y="747" text-anchor="middle" class="body">frame embeddings</text>
+<path d="M960 727 H995" class="arrow"/>
+<rect x="1000" y="672" width="320" height="110" rx="12" fill="#ecfeff" stroke="#0891b2" class="box"/>
+<text x="1160" y="706" text-anchor="middle" class="head">Joint sequence embeddings</text>
+<text x="1160" y="736" text-anchor="middle" class="body">positional encodings + MHA</text>
+<text x="1160" y="765" text-anchor="middle" class="body">angiography and fluoroscopy</text>
+
+<!-- outputs -->
+<path d="M1320 725 H1360 V690 H1385" class="arrow"/>
+<path d="M1360 725 V774 H1385" class="arrow"/>
+<path d="M1360 774 V862 H1385" class="arrow"/>
+<rect x="1388" y="656" width="155" height="72" rx="10" fill="#e0f2fe" stroke="#0284c7" class="box"/>
+<text x="1465" y="685" text-anchor="middle" class="head">Phase match</text>
+<text x="1465" y="712" text-anchor="middle" class="small">triplet loss</text>
+<rect x="1388" y="741" width="155" height="72" rx="10" fill="#fef3c7" stroke="#d97706" class="box"/>
+<text x="1465" y="770" text-anchor="middle" class="head">R-peak output</text>
+<text x="1465" y="797" text-anchor="middle" class="small">auxiliary</text>
+<rect x="1388" y="829" width="155" height="72" rx="10" fill="#dcfce7" stroke="#16a34a" class="box"/>
+<text x="1465" y="858" text-anchor="middle" class="head">Tip heatmap</text>
+<text x="1465" y="885" text-anchor="middle" class="small">auxiliary</text>
+
+<!-- target links -->
+<path d="M350 800 H380 V918 H1350 V865 H1383" class="blue"/>
+<path d="M350 810 H390 V930 H1350 V777 H1383" class="blue"/>
+<text x="581" y="955" class="small" fill="#2563eb">ECG dataset supplies its own R-peak labels and tracker-generated catheter tip pseudo labels</text>
+
+<!-- phase pair detail -->
+<rect x="420" y="810" width="900" height="125" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="870" y="838" text-anchor="middle" class="head">Phase-matching supervision</text>
+<rect x="465" y="855" width="250" height="55" rx="9" fill="#eff6ff" stroke="#60a5fa"/>
+<text x="590" y="889" text-anchor="middle" class="body">Fluoroscopy anchor eᶠₐ</text>
+<rect x="760" y="855" width="250" height="55" rx="9" fill="#eff6ff" stroke="#60a5fa"/>
+<text x="885" y="889" text-anchor="middle" class="body">Angiography positive eᴬₚ</text>
+<path d="M715 882 H755" class="blue"/>
+<text x="735" y="866" text-anchor="middle" class="small" fill="#2563eb">same phase</text>
+<rect x="1050" y="855" width="240" height="55" rx="9" fill="#fff1f2" stroke="#fb7185"/>
+<text x="1170" y="889" text-anchor="middle" class="body">Different-phase negative eᴬₙ</text>
+<path d="M1010 882 H1045" fill="none" stroke="#be123c" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="870" y="926" text-anchor="middle" class="small">Triplet objective pulls same-phase angiography and fluoroscopy embeddings together</text>
+
+</svg>

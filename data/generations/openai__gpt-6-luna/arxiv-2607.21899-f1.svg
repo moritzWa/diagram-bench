@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="622" viewBox="0 0 1600 622">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#40556b"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#3978a8"/>
+  </marker>
+  <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#c87b2c"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #203247; }
+    .head { font-size: 21px; font-weight: 700; }
+    .label { font-size: 18px; }
+    .small { font-size: 16px; }
+    .box { fill: #fff; stroke: #60758a; stroke-width: 2; }
+    .blue { fill: #edf5fa; stroke: #3978a8; stroke-width: 2; }
+    .orange { fill: #fff4e8; stroke: #c87b2c; stroke-width: 2; }
+    .purple { fill: #f3eff8; stroke: #79599c; stroke-width: 2; }
+    .line { fill: none; stroke: #40556b; stroke-width: 2.5; marker-end: url(#arrow); }
+    .lineB { fill: none; stroke: #3978a8; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+    .lineO { fill: none; stroke: #c87b2c; stroke-width: 2.5; marker-end: url(#arrowOrange); }
+  </style>
+</defs>
+<rect x="0" y="0" width="1600" height="622" fill="#ffffff"/>
+
+<!-- Inputs and audio encoder -->
+<rect x="28" y="42" width="250" height="83" rx="12" class="blue"/>
+<text x="153" y="72" text-anchor="middle" class="head">Audio stream</text>
+<text x="153" y="101" text-anchor="middle" class="small">22,050 Hz · STFT 2048 · hop 1102</text>
+<text x="153" y="121" text-anchor="middle" class="small">78-bin log-filterbank · 60 Hz–6 kHz</text>
+
+<path d="M278 83 H319" class="lineB"/>
+<rect x="322" y="42" width="269" height="83" rx="12" class="blue"/>
+<text x="456" y="73" text-anchor="middle" class="head">Causal Mamba encoder</text>
+<text x="456" y="101" text-anchor="middle" class="small">2 layers · hidden 64 · state 16</text>
+<text x="456" y="121" text-anchor="middle" class="small">convolution 4 · expansion 2</text>
+
+<path d="M591 83 H629 V53 H658" class="lineB"/>
+<path d="M629 83 V143 H658" class="lineB"/>
+<rect x="662" y="27" width="231" height="57" rx="10" class="blue"/>
+<text x="777" y="52" text-anchor="middle" class="label">Global audio vector zₜ</text>
+<text x="777" y="74" text-anchor="middle" class="small">128-D · history through frame t</text>
+<rect x="662" y="115" width="231" height="57" rx="10" class="blue"/>
+<text x="777" y="140" text-anchor="middle" class="label">Recent audio buffer Hₜ</text>
+<text x="777" y="162" text-anchor="middle" class="small">last L outputs · 64 frames</text>
+
+<!-- Visual stream -->
+<rect x="28" y="206" width="250" height="77" rx="12" class="orange"/>
+<text x="153" y="238" text-anchor="middle" class="head">Score page image</text>
+<text x="153" y="266" text-anchor="middle" class="small">grayscale · fixed width 416 px</text>
+<path d="M278 244 H319" class="lineO"/>
+<rect x="322" y="206" width="269" height="77" rx="12" class="orange"/>
+<text x="456" y="238" text-anchor="middle" class="head">Shared CNN backbone</text>
+<text x="456" y="266" text-anchor="middle" class="small">FiLM conditioning at deeper stages</text>
+<path d="M777 84 V192 H548 V202" class="lineB"/>
+<text x="665" y="187" text-anchor="middle" class="small" fill="#3978a8">zₜ conditions via FiLM</text>
+<path d="M591 244 H627" class="lineO"/>
+<rect x="631" y="206" width="262" height="77" rx="12" class="orange"/>
+<text x="762" y="238" text-anchor="middle" class="head">Feature Pyramid Network</text>
+<text x="762" y="266" text-anchor="middle" class="small">shared F · stride 8</text>
+
+<!-- Cascade area -->
+<rect x="925" y="24" width="646" height="408" rx="18" fill="#fbfcfd" stroke="#a9b6c2" stroke-width="2"/>
+<text x="1248" y="55" text-anchor="middle" class="head">Cascaded visual selection</text>
+
+<path d="M893 244 H921 V130 H949" class="lineO"/>
+<text x="914" y="224" text-anchor="end" class="small" fill="#c87b2c">shared F</text>
+
+<!-- audio connections to stages -->
+<path d="M893 55 H910 V105 H949" class="lineB"/>
+<path d="M893 143 H921 V123 H949" class="lineB"/>
+<path d="M893 55 H916 V240 H949" class="lineB"/>
+<path d="M893 143 H908 V258 H949" class="lineB"/>
+<path d="M893 55 H916 V365 H949" class="lineB"/>
+
+<rect x="950" y="78" width="267" height="99" rx="12" class="blue"/>
+<text x="1083" y="108" text-anchor="middle" class="head">1 · System selection</text>
+<text x="1083" y="136" text-anchor="middle" class="small">F + zₜ + Hₜ</text>
+<text x="1083" y="160" text-anchor="middle" class="small">cross-attention · 4 heads</text>
+
+<path d="M1217 128 H1252" class="line"/>
+<rect x="1256" y="78" width="282" height="99" rx="12" class="purple"/>
+<text x="1397" y="109" text-anchor="middle" class="head">System candidates</text>
+<text x="1397" y="139" text-anchor="middle" class="label">k = 3 per frame</text>
+<text x="1397" y="163" text-anchor="middle" class="small">system scores</text>
+
+<path d="M1397 177 V204 H1084 V209" class="line"/>
+<rect x="950" y="210" width="267" height="99" rx="12" class="blue"/>
+<text x="1083" y="240" text-anchor="middle" class="head">2 · Bar selection</text>
+<text x="1083" y="268" text-anchor="middle" class="small">within selected system</text>
+<text x="1083" y="292" text-anchor="middle" class="small">F + zₜ + Hₜ · 4 heads</text>
+
+<path d="M1217 259 H1252" class="line"/>
+<rect x="1256" y="210" width="282" height="99" rx="12" class="purple"/>
+<text x="1397" y="241" text-anchor="middle" class="head">Bar candidates</text>
+<text x="1397" y="271" text-anchor="middle" class="label">m = 3 per system</text>
+<text x="1397" y="295" text-anchor="middle" class="small">bar scores</text>
+
+<path d="M1397 309 V337 H1084 V342" class="line"/>
+<rect x="950" y="343" width="267" height="72" rx="12" class="blue"/>
+<text x="1083" y="373" text-anchor="middle" class="head">3 · Note localization</text>
+<text x="1083" y="401" text-anchor="middle" class="small">F + zₜ only · no buffer</text>
+
+<path d="M1217 379 H1252" class="line"/>
+<rect x="1256" y="343" width="282" height="72" rx="12" class="orange"/>
+<text x="1397" y="373" text-anchor="middle" class="head">Winning bar → note coordinates</text>
+<text x="1397" y="401" text-anchor="middle" class="small">predicted position</text>
+
+<!-- Beam decoding -->
+<rect x="254" y="343" width="639" height="135" rx="14" class="purple"/>
+<text x="573" y="374" text-anchor="middle" class="head">Beam search over time</text>
+<text x="573" y="405" text-anchor="middle" class="label">Ranks system and bar scores together</text>
+<text x="573" y="433" text-anchor="middle" class="small">learned temporal priors · retain k = 3 systems, m = 3 bars</text>
+<path d="M1397 177 H1552 V463 H896" fill="none" stroke="#79599c" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M1397 309 H1561 V450 H896" fill="none" stroke="#79599c" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+<!-- Decoder to note selection and output -->
+<path d="M893 410 H923 V379 H946" class="line"/>
+<path d="M893 410 H928 V511 H1252" class="line"/>
+<rect x="1256" y="478" width="282" height="73" rx="12" class="orange"/>
+<text x="1397" y="508" text-anchor="middle" class="head">Predicted position</text>
+<text x="1397" y="536" text-anchor="middle" class="small">note coordinates in winning bar</text>
+
+<!-- Break mode annotation -->
+<rect x="28" y="493" width="865" height="103" rx="14" fill="#f7f8fa" stroke="#97a5b2" stroke-width="2"/>
+<text x="52" y="524" class="head">Silence-driven break mode</text>
+<text x="52" y="553" class="small">Normalized energy: onset 0.1 · release 0.25 · hysteresis gap</text>
+<text x="52" y="580" class="small">3 low-energy frames (~150 ms) · 8-frame (~400 ms) grace window</text>
+<text x="626" y="524" class="small">During break: priors zeroed</text>
+<text x="626" y="553" class="small">search all systems · m = 3 bars/system</text>
+</svg>

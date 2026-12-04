@@ -1,0 +1,73 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Instantaneous quantum polynomial-time (IQP) Born machines are attractive quantum generative models, as certain IQP circuit families are conjectured to be hard to sample, yet they can be trained classically. Previously proposed conditional IQP Born machines make the parameters of the diagonal layer condition dependent. We introduce conditional IQP Born machines, in which the condition is encoded in the input state and a single IQP unitary is shared across conditions. Efficient sampling and amplitude-ratio evaluation for the reference state entering the diagonal layer suffice to obtain unbiased classical estimates of a conditional maximum mean discrepancy objective and its gradients. We show that input conditioning can represent conditional families that no diagonally conditioned IQP model with the same number of qubits can reproduce. For the sixteen-qubit Curie–Weiss spin model, a single conditional model captures the magnetization transition at held-out temperatures. Its mean total variation distance is six times lower than that of diagonal conditioning under the same protocol and comparable to that of classical generative models with up to seven times as many parameters. We also train conditional models classically with up to 2048 qubits, which reproduce the mean squared magnetization of the target away from the crossover. These results extend classically trained IQP Born machines to conditional generation.
+
+## Caption of the target figure
+
+Figure 1: Proposed framework for classical training and quantum inference of conditional instantaneous quantum polynomial-time (IQP) Born machines. An encoder V ⁡ ( c i ) V(c_{i}) maps each condition c i c_{i} to an input state | ϕ ⁡ ( c i ) ⟩ \ket{\phi(c_{i})} . (a) Classical training. Reference samples and amplitude ratios from H ⊗ n ​ | ϕ ⁡ ( c i ) ⟩ H^{\otimes n}\ket{\phi(c_{i})} are combined with phase differences and derivatives from the diagonal layer D ⁡ ( 𝜽 ) D(\bm{\theta}) to estimate conditional Pauli- Z Z expectation values and their gradients. These estimates update the parameters 𝜽 \bm{\theta} by minimizing the squared maximum mean discrepancy ( MMD 2 \mathrm{MMD}^{2} ) averaged over the training conditions. (b) Quantum deployment. After training, the parameters 𝜽 ⋆ \bm{\theta}^{\star} define the quantum circuit. Applying the trained IQP unitary, shared across all conditions, to | ϕ ⁡ ( c i ) ⟩ \ket{\phi(c_{i})} and measuring in the computational basis yields samples from the learned conditional distribution q 𝜽 ⋆ ( ⋅ ∣ c i ) q_{\bm{\theta}^{\star}}(\cdot\mid c_{i}) .
+
+## S1: I Introduction
+
+Conditional generative models approximate a family of target distributions p(\cdot\mid c) with a single model. They capture how a distribution depends on one or more conditioning variables, such as the temperature of a physical system or a class label in image generation. Learning across conditions aims to capture structure shared by the family, which in turn supports generation at conditions not encountered during training. In classical machine learning, examples include conditional variational autoencoders [ 52 , 56 , 59 ] , generative adversarial networks [ 41 , 42 , 27 ] , and diffusion models [ 24 , 17 ] . Among quantum generative models, a widely studied architecture is the quantum circuit Born machine (QCBM), which represents a probability distribution through the measurement statistics of a parameterized circuit [ 6 , 37 ] . QCBMs have been extended to conditional generation through input-state preparation, conditional registers, and postselection [ 21 , 30 , 61 , 60 , 14 ] .
+
+Training QCBMs at scale requires quantum hardware, as the cost of classical simulation generally grows exponentially. However, training on hardware is also costly. Gradients are typically estimated with the parameter-shift rule, which requires a number of circuit evaluations that grows linearly with the number of parameters [ 58 ] . Circuits with commuting generators reduce this overhead to backpropagation-like scaling [ 7 ] , but training on noisy intermediate-scale quantum hardware [ 44 ] still faces noise-induced optimization issues, such as barren plateaus [ 57 ] .
+
+Instantaneous quantum polynomial-time (IQP) circuits [ 50 ] offer a way around some of these limitations. They are attractive architectures for QCBMs [ 16 ] , because sampling from certain IQP circuit families is conjectured to be classically hard under standard complexity-theoretic assumptions [ 8 , 9 , 10 , 38 ] , yet their Pauli- Z expectation values can be estimated classically to additive accuracy [ 54 ] . Objectives expressed through these expectation values, such as the maximum mean discrepancy (MMD) with a Gaussian kernel [ 19 , 47 ] , can therefore be estimated and optimized classically for circuits far beyond the reach of exact simulation [ 47 , 46 ] . Recio-Armengol et al. combined these ingredients into a framework in which IQP Born machines are trained classically and require quantum hardware only for sampling [ 46 ] , an approach since extended to non-binary discrete data [ 25 ] .
+
+In this framework, the IQP unitary acts on a fixed input state, typically \ket{0}^{\otimes n} , and represents a single distribution. Existing conditional IQP Born machines make part of the diagonal layer condition dependent. Liu et al. train a circuit core at a reference condition, freeze it, and then adapt a block of low-order diagonal parameters sequentially at each further condition, interpolating the adapted blocks to unseen conditions [ 36 , 35 ] . ConQuER instead fits a separate controller layer of diagonal gates, added to a pretrained generator, to data filtered by each target condition [ 62 ] . In both approaches, no parameters are trained jointly across conditions, and the dependence on the condition is not learned from the family as a whole. Outside the IQP setting, Kiss et al. conditioned a QCBM through its input state and trained a single circuit across conditions with an MMD loss and gradients estimated with the parameter-shift rule from circuit samples [ 30 ] . Conditioning the input state while training a shared IQP unitary jointly across conditions and estimating the objective and its gradients classically has not been studied.
+
+In this work, we encode the condition in the input state of an IQP Born machine and share a single IQP unitary across conditions, so that the dependence on the condition is learned from the whole family (Fig. 1 ). This extends the framework of Recio-Armengol et al. to condition-dependent inputs while retaining classical training [ 46 ] . The underlying estimators require only sampling and amplitude ratios of the reference state, the input after the first Hadamard layer of the IQP unitary [ 54 , 20 ] , so the encoder may include non-diagonal operations while the trainable block remains an IQP unitary (Sec. II.1 ). Matrix product and permutation-symmetric states, for example, support both operations efficiently.
+
+Input conditioning also enlarges the conditional families that the model can represent. An IQP unitary cannot change the output’s distribution in the X basis, which is therefore fixed by the input state. As a result, input conditioning can represent families that diagonal conditioning on a fixed input cannot reproduce with the same number of qubits (Sec. II.3 , Proposition 1 ), and it can impose output symmetries, such as global spin-flip invariance, on every member of the family (Sec. II.4 ).
+
+We test the framework at sixteen qubits on two target families, with diagonal conditioning as the main baseline (Secs. IV – V ). On a family of Hamming-weight distributions with tunable mean and width, a model trained with each coordinate varied separately generalizes to their combinations, with about one third of the total variation distance (TVD) of diagonal conditioning. On the Curie–Weiss spin model, a single model captures the transition from a unimodal to a bimodal magnetization profile at held-out temperatures, and the encoder matters: an encoder that conditions only through input-state phases already lowers the TVD 2.7 times relative to diagonal conditioning, and adding a one-axis-twisting step lowers it more than twofold further, to one sixth of diagonal conditioning. This shared model is, on average, as accurate as circuits trained at each evaluation temperature and comparable to classical generative models with up to seven times as many parameters.
+
+Because Curie–Weiss observables remain classically tractable at any size, we also train conditional models classically with up to 2048 qubits and check that they reproduce the mean squared magnetization away from the crossover. Finally, we sample models with up to 30 qubits on real quantum hardware (Appendix B.6 ).
+
+## S2: II Conditional IQP Born machines
+
+Consider a target family of distributions \{p(\cdot\mid c):c\in\mathcal{C}\} over n -bit strings, which we model using n qubits. A conditional IQP Born machine consists of two components: an encoder that maps each condition c to an input state \ket{\phi(c)} , and a parameterized IQP unitary U_{\bm{\theta}} with parameters \bm{\theta} . The model represents the distribution family as
+
+Training aims to find a single unitary U_{\bm{\theta}} that maps each input state \ket{\phi(c)} to a distribution q_{\bm{\theta}}(\cdot\mid c) that closely approximates the target p(\cdot\mid c) for all c\in\mathcal{C} .
+
+The IQP unitary has the form
+
+where the diagonal layer
+
+is parameterized by a phase \theta_{g} for each generator in a set \mathcal{G} of polynomially many Pauli- Z strings of length n . Because the Hadamard layers exchange the Z and X bases, U_{\bm{\theta}} is diagonal in the X basis. The diagonal layer acts on the reference state \ket{\psi_{c}}=H^{\otimes n}\ket{\phi(c)} , whose amplitudes we write \psi_{c}(z) . We include the initial Hadamard layer in U_{\bm{\theta}} so that the input \ket{0}^{\otimes n} recovers the standard IQP Born machine.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Training is entirely classical and needs no quantum device; the quantum device is used only afterwards, to sample.
+- The parameters learned by averaging over all training conditions are the very same ones that fix the single shared circuit used at deployment.
+- Each condition has its own reference state; its Pauli-Z moments and gradients come from that state's sampling and amplitude ratios, phase differences and diagonal-layer derivatives.
+- At deployment one condition is given at a time, and each condition yields its own stream of bit-string samples, whereas training compares against samples collected at every training condition.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="945" viewBox="0 0 1600 945">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 945 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

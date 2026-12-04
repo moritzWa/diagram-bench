@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">
+<defs>
+<style>
+text{font:16px sans-serif;fill:#1b3342}.title{font-size:25px;font-weight:bold}.head{font-size:19px;font-weight:bold}.tag{font-weight:bold;fill:#146a69}.sub{font-size:12px}.box{fill:#f4f8fb;stroke:#afc4cf}.green{fill:#edf8f5;stroke:#98c5b9}.gold{fill:#fff7e8;stroke:#d9bd83}.arrow{fill:none;stroke:#395b69;stroke-width:2;marker-end:url(#a)}.rule{stroke:#bdcdd2}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#395b69"/></marker>
+</defs>
+<rect width="1600" height="533" fill="white"/>
+<text x="22" y="32" class="title">Multi-sample synthetic supervision for accent conversion</text>
+<text x="1578" y="31" text-anchor="end">t  source transcript     •     a  target accent     •     x  source waveform</text>
+
+<rect x="20" y="46" width="1560" height="98" rx="9" class="box"/>
+<text x="35" y="72" class="tag">01   INITIAL SUPERVISION</text>
+<text x="35" y="99">t + accent reference r<tspan dy="4" class="sub">a</tspan><tspan dy="-4"> and</tspan></text>
+<text x="35" y="122">its transcript t<tspan dy="4" class="sub">a</tspan><tspan dy="-10" class="sub">r</tspan></text>
+<path d="M251 102h34" class="arrow"/>
+<text x="300" y="76" class="head">Pretrained Vevo2</text>
+<text x="300" y="101">Reference-conditioned tokens;</text>
+<text x="300" y="124">frozen synthesis uses timbre from x.</text>
+<path d="M572 100h35" class="arrow"/>
+<text x="622" y="88" class="head">Selected tokens</text>
+<text x="622" y="115">Initial training targets</text>
+<path d="M787 100h35" class="arrow"/>
+<text x="838" y="74" class="head">Adapt categorical generator G<tspan dy="4" class="sub">ϕ</tspan></text>
+<text x="838" y="100">Replace reference with label a. Train accent embeddings first, then jointly with LoRA.</text>
+<text x="838" y="124">Autoregressive token cross-entropy; fix G<tspan dy="4" class="sub">ϕ</tspan><tspan dy="-4"> after development-set checkpoint selection.</tspan></text>
+
+<text x="22" y="174" class="tag">02   CONSTRUCT SUPERVISION</text>
+<text x="314" y="174">One source–accent condition (t, a) → eight paired realizations → one retained token target if feasible</text>
+
+<rect x="20" y="189" width="263" height="191" rx="8" class="box"/>
+<text x="34" y="217" class="head">Fixed generator G<tspan dy="4" class="sub">ϕ</tspan></text>
+<text x="34" y="246">Sample z<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ∼ G</tspan><tspan dy="4" class="sub">ϕ</tspan><tspan dy="-4">(z | t, a), N = 8.</tspan></text>
+<text x="34" y="272">Discrete codes carry content,</text>
+<text x="34" y="294">prosody and speaking style.</text>
+<line x1="34" y1="309" x2="268" y2="309" class="rule"/>
+<text x="34" y="335">Top-k = 25, top-p = 0.8</text>
+<text x="34" y="359">Temperature = 1.0</text>
+<path d="M284 282h21" class="arrow"/>
+
+<rect x="307" y="189" width="248" height="191" rx="8" class="box"/>
+<text x="321" y="217" class="head">Frozen synthesis</text>
+<text x="321" y="246">Each z<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> + x (source timbre)</tspan></text>
+<text x="321" y="272">Flow Matching (32 steps)</text>
+<text x="321" y="294">→ Vocos → waveform x̃<tspan dy="4" class="sub">i</tspan></text>
+<line x1="321" y1="309" x2="540" y2="309" class="rule"/>
+<text x="321" y="335">Keep waveform and tokens</text>
+<text x="321" y="359">paired: (x̃<tspan dy="4" class="sub">i</tspan><tspan dy="-4">, z</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4">), i = 1, …, 8.</tspan></text>
+<path d="M556 282h21" class="arrow"/>
+
+<rect x="579" y="189" width="377" height="191" rx="8" class="green"/>
+<text x="593" y="217" class="head">Assess each waveform</text>
+<text x="593" y="243">Fixed scorer: p<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> = q(a | x̃</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4">), Δp</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> = p</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> − q(a | x).</tspan></text>
+<text x="593" y="267">h<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> = 1 if q predicts a. Gain cutoff: 0.02.</tspan></text>
+<line x1="593" y1="282" x2="942" y2="282" class="rule"/>
+<text x="593" y="307">Content: WER w<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ≤ 0.08</tspan></text>
+<text x="593" y="332">Speaker: ECAPA cosine s<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ≥ 0.60 vs. x</tspan></text>
+<text x="593" y="357">Duration ratio: ρ ∈ [0.75, 1.45]</text>
+<path d="M957 282h21" class="arrow"/>
+
+<rect x="980" y="189" width="263" height="191" rx="8" class="green"/>
+<text x="994" y="217" class="head">Select feasible pair</text>
+<text x="994" y="244">Rank lexicographically:</text>
+<text x="994" y="270">p<tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ↓, Δp</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ↓, h</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ↓, s</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ↓, w</tspan><tspan dy="4" class="sub">i</tspan><tspan dy="-4"> ↑</tspan></text>
+<text x="994" y="294">(↓ descending, ↑ ascending)</text>
+<line x1="994" y1="309" x2="1229" y2="309" class="rule"/>
+<text x="994" y="335">Keep top pair’s tokens z<tspan dy="-6" class="sub">∗</tspan><tspan dy="6">.</tspan></text>
+<text x="994" y="359">None feasible? Drop condition.</text>
+<path d="M1244 282h21" class="arrow"/>
+
+<rect x="1267" y="189" width="313" height="191" rx="8" class="gold"/>
+<text x="1281" y="217" class="head">03   Adapt converter p<tspan dy="4" class="sub">θ</tspan></text>
+<text x="1281" y="244">Seed-specific warm-start from G<tspan dy="4" class="sub">ϕ</tspan><tspan dy="-4">.</tspan></text>
+<text x="1281" y="270">Train on (t, a, z<tspan dy="-6" class="sub">∗</tspan><tspan dy="6">) with causal token</tspan></text>
+<text x="1281" y="294">negative log-likelihood only.</text>
+<line x1="1281" y1="309" x2="1565" y2="309" class="rule"/>
+<text x="1281" y="335">Learn p<tspan dy="4" class="sub">θ</tspan><tspan dy="-4">(z | t, a); the waveform</tspan></text>
+<text x="1281" y="359">selects the target, not the input.</text>
+
+<text x="22" y="405"><tspan font-weight="bold">Shared adaptation design</tspan>   32 embeddings per accent + rank-32 LoRA on query, key, value and output projections; remaining autoregressive backbone frozen.</text>
+
+<rect x="20" y="422" width="1560" height="97" rx="9" class="gold"/>
+<text x="35" y="450" class="tag">04   INFERENCE</text>
+<text x="35" y="480">Transcript t + label a</text>
+<path d="M200 475h43" class="arrow"/>
+<text x="259" y="458" class="head">Trained converter p<tspan dy="4" class="sub">θ</tspan></text>
+<text x="259" y="486">Sample once: ẑ ∼ p<tspan dy="4" class="sub">θ</tspan><tspan dy="-4">(z | t, a)</tspan></text>
+<path d="M472 475h52" class="arrow"/>
+<text x="540" y="458" class="head">Frozen Flow Matching → Vocos</text>
+<text x="540" y="486">Single sequence ẑ + source waveform x for timbre</text>
+<path d="M911 475h42" class="arrow"/>
+<text x="970" y="458" class="head">Converted waveform x̂</text>
+<text x="970" y="486">One output per condition</text>
+<line x1="1215" y1="437" x2="1215" y2="503" class="rule"/>
+<text x="1237" y="460">No target-accent reference speech,</text>
+<text x="1237" y="486">candidate pool or selection.</text>
+</svg>

@@ -1,0 +1,83 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Optical chemical structure recognition (OCSR) turns a picture of a molecule into a machine-readable string, and it stands between decades of printed chemistry and any computational use of it. On real documents the individual models remain unreliable. Over a 1000-molecule sample of MolParser, three recent readers score 46.0\% , 43.4\% and 42.4\% exact match, yet at least one of them is right on 60.8\% of molecules. That gap is an ensembling problem, but not one voting can solve, because the readers seldom agree and seldom err together. We instead place the readers inside a multi-agent scaffold. Four language-model agents with cheminformatics tools argue about a candidate structure, write their findings to an append-only knowledge base, and are held to render-and-compare gates that admit a correction only when it is demonstrably better. The debate reaches 61.9\% , beating the best single reader by 15.9 points and plurality voting by 9.2 points ( p<10^{-9} for both, robust to correction for all 27 tests we report), and is statistically indistinguishable from the any-reader-right ceiling. That aggregate hides two opposing effects. On the 661 molecules carrying no stereochemistry the debate is 3.9 points above the ceiling ( p=0.004 ), constructing structures no reader proposed, while on the 339 stereochemical ones it falls below. We then swap the arbitrating model. A stronger arbitrator adds 2.2 points (nominal p=0.039 ; neither this nor the +3.9 survives Bonferroni correction over all 27 tests, so we treat both as suggestive), and its mechanism is visible: it opens a correction on 423 of 1000 molecules against 120 , and an interaction test indicates that it depends less on the individual readers (nominal p=0.018 , not correction-robust). Our conclusion is that the useful unit of progress here is the arbitration policy rather than the reader, and that OCSR accuracy is better read against the union oracle than against the best single model.
+
+## Caption of the target figure
+
+Figure 1: The arbitration scaffold. Three frozen readers propose candidate SMILES; four tool-using agents adjudicate against the image through an append-only knowledge base; procedural stages contribute targeted evidence; gates admit a correction only if it survives re-rendering. Only the arbitrating model changes between our two experimental conditions. The diagram draws the write edges of the three debating agents plus the Supervisor’s read edge, and collapses the three procedural stages into one box.
+
+## S7: 3.1 Readers
+
+Figure 1 gives the whole scaffold. Three OCSR models run once per image and are never fine-tuned or otherwise adapted: MolScribe ( Qian et al., 2023 ) , DECIMER ( Rajan et al., 2021 ) and MolSight ( Zhang et al., 2026 ) . Their outputs are the only structural hypotheses that enter the system. The agents may propose others, but always with the readers’ proposals on the table. A cheap up-front filter drops degenerate outputs, such as empty strings and unparseable fragments, so that the debate is not seeded with noise.
+
+## S8: 3.2 Agents, tools and the knowledge base
+
+Four agents are instantiated as tool-using sessions over a shared, append-only knowledge base. Every message an agent emits is published to the base with an author, a topic and a round index, and no entry is ever deleted or rewritten; the base is the full audit trail of a decision, and it is what we mine in Section 5.4 .
+
+StructuralAnalyst looks at the image itself and describes what it sees: ring systems, atom counts, functional groups, stereo annotations. It is not shown a preferred answer first.
+
+Validator re-derives those properties from each candidate SMILES with RDKit and reports where a candidate contradicts the image description.
+
+Chemist may propose a corrected structure, but only against a specific, stated defect.
+
+Supervisor issues the final decision, which is either to keep the incumbent candidate or to adopt a proposed replacement.
+
+Rather than assert chemistry from memory, the agents call deterministic cheminformatics tools: SMILES validation, atom and ring counts, functional-group and stereocentre extraction, pairwise property comparison, and rendering a SMILES back to an image. That last tool is what makes the gates below possible.
+
+Three further roles are procedural rather than conversational. Each has fixed control flow, issues its own narrowly scoped vision queries, and publishes evidence to the knowledge base, but takes no turn in the debate. A StereoSpecialist resolves stereocentres by zooming into the relevant region of the image, a LocalRefiner zooms into the region where the readers disagree, and a Generator regenerates a structure from a maximum-common-substructure scaffold when no candidate is credible. We spell this split out because it is easy to overstate how much of a system like this is really agentic. Four roles argue; three follow a script.
+
+## S9: 3.3 The loop and its gates
+
+The Validator and Chemist alternate for up to four rounds, after which the Supervisor decides. Debate by itself is no safeguard, since a fluent argument for a wrong structure is still wrong. Admission is therefore governed by gates that can veto a change however well it was argued:
+
+Render-and-compare on consensus. When the readers agree, the agreed structure is rendered and checked against the original image before being accepted.
+
+Render-and-compare on corrections. A Chemist fix must be re-rendered and compared to the image; a fix that does not visibly match is discarded.
+
+Protected unanimity. The Chemist may not overturn a structure that all readers agreed on. This gate exists because, in development, overturning unanimous agreement degraded results without ever rescuing a wrong answer.
+
+Markush pass-through. A reader’s R-group wildcard short-circuits the debate instead of being argued away into a concrete structure. This gate is nearly inert here, since our readers emit a wildcard on only 17 of the 163 Markush molecules.
+
+Each of these components is individually switchable, which is how we ablate them.
+
+## S12: Data.
+
+We sample 1000 molecules uniformly at random from the MolParser corpus ( Fang et al., 2025 ) , which is drawn from real documents and therefore retains the properties that make OCSR hard: varied drawing conventions, salts, explicit stereochemistry, and Markush R-group wildcards. 163 of the 1000 ground-truth structures contain a wildcard and 339 carry stereochemistry. One ground-truth string does not parse under RDKit; we retain it and count it wrong for every system rather than silently dropping it.
+
+## S18: 5.1 Arbitration beats selection and matches the ceiling
+
+Both arbitrated systems sit well above all of that. Opus 4.8 reaches 61.9\% and Sonnet 4.6 59.7\% . Against the best single reader those are gains of 15.9 and 13.7 points, and against plurality voting 9.2 and 7.0 points, all at p<10^{-9} (Table 2 ). The discordance counts confirm this is not a wash. Opus 4.8 rescues 189 molecules that MolScribe gets wrong, and loses 30 that it gets right.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- When reader consensus fails the render-and-compare check, the molecule skips the debate and goes to scaffold regeneration; only a pass seeds the debate.
+- Within each debate round the analyst's reading feeds the validator, then the chemist, and a render-and-compare check keeps a fix only if closer, before the next round starts.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1162" viewBox="0 0 1600 1162">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1162 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

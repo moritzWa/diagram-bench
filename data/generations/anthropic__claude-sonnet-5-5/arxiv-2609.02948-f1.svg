@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1561" viewBox="0 0 1600 1561">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:26px;font-weight:bold}.b{font-weight:bold}</style>
+<rect width="1600" height="1561" fill="white"/>
+<text x="40" y="45" class="t">(a) FrOGS model architecture</text>
+
+<rect x="40" y="70" width="520" height="330" rx="12" fill="#f1e8f7" stroke="#7d3c98" stroke-width="2"/>
+<text x="60" y="100" class="b">Autoregressive network (prior)</text>
+<rect x="70" y="130" width="460" height="100" rx="8" fill="#fff" stroke="#7d3c98" stroke-width="2"/>
+<text x="90" y="165">ρ₀(σ|c) = ∏ᵢ p(σᵢ | σ&lt;ᵢ, c)</text>
+<text x="90" y="198">causal-masked 3D conv, FiLM(c)</text>
+<circle cx="520" cy="140" r="9" fill="#fff" stroke="#c0392b" stroke-width="3"/>
+<text x="70" y="280">Normalized: Z₀ = 1</text>
+<text x="70" y="315">Input: condition c = (Δμ, T)</text>
+<text x="70" y="350">Extra loss term: λ L_sym, λ = 0.1</text>
+<text x="70" y="380">(acts on the prior only)</text>
+
+<rect x="620" y="70" width="560" height="330" rx="12" fill="#e6f0fa" stroke="#2471a3" stroke-width="2"/>
+<text x="640" y="100" class="b">CTMC transport (LEAPS-based)</text>
+<text x="640" y="140">X₀ ~ ρ₀  →  X_t  →  X₁ ~ ρ₁ = p_c</text>
+<text x="640" y="175">annealing path ρ_t = e^(−U_t)/Z_t, t∈[0,1]</text>
+<rect x="650" y="205" width="500" height="70" rx="8" fill="#fff" stroke="#2471a3" stroke-width="2"/>
+<text x="665" y="236">Rate matrix network Q^θ_t</text>
+<text x="665" y="262">(single-site moves; see (b))</text>
+<circle cx="1140" cy="215" r="9" fill="#fff" stroke="#c0392b" stroke-width="3"/>
+<text x="640" y="310">Log-weights A_t (importance sampling)</text>
+<text x="640" y="345">Z₁ estimate (unbiased); observables by reweighting</text>
+<text x="640" y="380">k = 125 steps from t = 0 to 1</text>
+
+<rect x="1240" y="70" width="320" height="150" rx="12" fill="#e6f0fa" stroke="#2471a3" stroke-width="2"/>
+<text x="1260" y="105" class="b">Free-energy network</text>
+<text x="1260" y="140">F^φ_t (inputs t, Δμ, T)</text>
+<text x="1260" y="170">training-time only</text>
+<circle cx="1550" cy="80" r="9" fill="#fff" stroke="#c0392b" stroke-width="3"/>
+
+<line x1="560" y1="180" x2="620" y2="180" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<text x="470" y="428">output = starting distribution ρ₀</text>
+
+<rect x="620" y="450" width="940" height="110" rx="12" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+<text x="640" y="485" class="b">Single shared loss: physics-informed residual (PINN)</text>
+<text x="640" y="520">between transport Q^θ_t and free-energy network F^φ_t; one backward pass</text>
+<text x="640" y="548">returns gradients for (θ, φ, ψ)</text>
+<line x1="1000" y1="450" x2="1000" y2="402" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<line x1="1400" y1="450" x2="1400" y2="222" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<path d="M620 505 H300 V402" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#r)"/>
+<text x="40" y="475">gradient to autoregressive network (ψ)</text>
+<text x="40" y="505">Red circle = neural-network-parametrized</text>
+<text x="40" y="530">part</text>
+<line x1="1180" y1="300" x2="1240" y2="300" stroke="#333" stroke-width="2"/>
+
+<text x="40" y="640" class="t">(b) Rate matrix network for the CTMC transport</text>
+<text x="40" y="675">Input: lattice σ → U-net pyramid; condition c enters every block via FiLM; time t enters every block via state-dependent convolutions</text>
+
+<rect x="40" y="710" width="190" height="70" rx="8" fill="#eee" stroke="#333" stroke-width="2"/>
+<text x="60" y="752">Lattice σ</text>
+<rect x="300" y="700" width="200" height="90" rx="8" fill="#e6f0fa" stroke="#2471a3" stroke-width="2"/>
+<text x="320" y="740">Encoder 1</text><text x="320" y="768">(finest)</text>
+<rect x="580" y="880" width="200" height="90" rx="8" fill="#e6f0fa" stroke="#2471a3" stroke-width="2"/>
+<text x="600" y="920">Encoder 2</text><text x="600" y="948">(avg-pooled)</text>
+<rect x="860" y="1060" width="220" height="90" rx="8" fill="#e6f0fa" stroke="#2471a3" stroke-width="2"/>
+<text x="880" y="1100">Encoder 3</text><text x="880" y="1128">(coarsest)</text>
+<line x1="230" y1="745" x2="300" y2="745" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M500 760 H540 V925 H580" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="350" y="835">average pool</text>
+<path d="M780 940 H820 V1105 H860" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="640" y="1010">average pool</text>
+
+<rect x="1140" y="880" width="200" height="90" rx="8" fill="#f9ebd5" stroke="#b9770e" stroke-width="2"/>
+<text x="1160" y="920">Decoder 2</text><text x="1160" y="948">(refine)</text>
+<rect x="1140" y="700" width="200" height="90" rx="8" fill="#f9ebd5" stroke="#b9770e" stroke-width="2"/>
+<text x="1160" y="740">Decoder 1</text><text x="1160" y="768">(finest)</text>
+<path d="M1080 1105 H1240 V972" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1100" y="1050">upsample</text>
+<line x1="1240" y1="880" x2="1240" y2="792" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1255" y="838">upsample</text>
+<path d="M780 910 H1140" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#a)"/>
+<text x="850" y="895" style="fill:#2e7d32">skip (same level)</text>
+<path d="M500 730 H1140" fill="none" stroke="#2e7d32" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#a)"/>
+<text x="700" y="718" style="fill:#2e7d32">skip (same level)</text>
+<text x="1020" y="1190">Decoder input: concat(upsampled coarse, skip) → 1×1×1 conv (16 ch) → FiLM</text>
+
+<rect x="1380" y="700" width="190" height="90" rx="8" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1395" y="738">Output head H^θ_t</text><text x="1395" y="765">per-site flux</text>
+<line x1="1340" y1="745" x2="1380" y2="745" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1380" y="830">Flux = P^θ_t projector</text>
+<text x="1380" y="858">× invariant head H^θ_t</text>
+<text x="1380" y="886">→ rate Q^θ_t</text>
+
+<rect x="40" y="1270" width="1520" height="230" rx="10" fill="#fafafa" stroke="#999"/>
+<text x="60" y="1305" class="b">Legend</text>
+<text x="60" y="1340">Blue: CTMC transport networks · Purple: autoregressive network · Orange: decoders · Green dashed: skip connections</text>
+<text x="60" y="1375">Red circle: neural-network-parametrized part · Red arrows: gradients of the shared loss</text>
+<text x="60" y="1410">FiLM(c): γ(c)⊙h + β(c) conditioning in every encoder and decoder block</text>
+<text x="60" y="1445">Encoder blocks: locally equivariant convolutions with FiLM after each convolution</text>
+<text x="60" y="1480">Pyramid: 3 encoders + 2 decoders, 16 channels</text>
+</svg>

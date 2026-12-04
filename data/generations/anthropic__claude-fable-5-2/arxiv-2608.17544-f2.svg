@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="904" viewBox="0 0 1600 904">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<marker id="o" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b35400"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.b{font-weight:bold}
+.l{text-anchor:start}
+.s{font-size:12px}
+.ar{stroke:#222;stroke-width:1.8;fill:none;marker-end:url(#a)}
+.ctx{fill:#dbe9fb;stroke:#2b5c9e;stroke-width:1.5}
+.lat{fill:#ffe3c2;stroke:#b35400;stroke-width:1.5}
+.q{fill:#dcf2dc;stroke:#2e7d32;stroke-width:1.5}
+.h{fill:#ece0f7;stroke:#6a3a9a;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="904" fill="#fff"/>
+<text x="800" y="34" class="b" style="font-size:22px">Channel2World architecture: environment encoder and environment-conditioned estimation heads</text>
+
+<!-- panels -->
+<rect x="20" y="56" width="740" height="828" rx="10" fill="#f7f9fc" stroke="#667" stroke-width="1.5"/>
+<text x="390" y="82" class="b" style="font-size:19px">Environment encoder Enc<tspan dy="5" class="s">Θ</tspan></text>
+<rect x="800" y="56" width="780" height="828" rx="10" fill="#f8fbf7" stroke="#667" stroke-width="1.5"/>
+<text x="1190" y="82" class="b" style="font-size:19px">Estimation heads (query side)</text>
+
+<!-- ENCODER -->
+<rect x="40" y="100" width="380" height="65" rx="6" class="ctx"/>
+<text x="230" y="126" class="b">Input: context channel-position pairs</text>
+<text x="230" y="150">(p̂<tspan dy="5" class="s">e,i</tspan><tspan dy="-5">, ℙ̂</tspan><tspan dy="5" class="s">e,i</tspan><tspan dy="-5">), i ∈ 𝒞</tspan><tspan dy="5" class="s">e</tspan><tspan dy="-5"> · 128 context channels</tspan></text>
+
+<path d="M230,165 V195" class="ar"/>
+<rect x="40" y="195" width="380" height="90" rx="6" class="ctx"/>
+<text x="230" y="220" class="b">Context path token x<tspan dy="-6" class="s">ctx</tspan><tspan dy="11" class="s">e,i,ℓ</tspan><tspan dy="-5"> (one per path ℓ)</tspan></text>
+<text x="230" y="246">relative delay · BS-centered AoA ·</text>
+<text x="230" y="270">relative path gain · UE position</text>
+
+<path d="M230,285 V315" class="ar"/>
+<rect x="40" y="315" width="380" height="45" rx="6" class="ctx"/>
+<text x="230" y="343">Shared linear projection → D<tspan dy="5" class="s">m</tspan><tspan dy="-5"> = 128</tspan></text>
+
+<path d="M230,360 V390" class="ar"/>
+<rect x="40" y="390" width="380" height="70" rx="6" class="ctx"/>
+<text x="230" y="418" class="b">Per-channel path self-attention × 4 layers</text>
+<text x="230" y="444">within the path tokens of each context channel</text>
+
+<rect x="470" y="315" width="270" height="130" rx="6" class="lat"/>
+<text x="605" y="341" class="b">Trainable latent tokens</text>
+<text x="605" y="370">Z<tspan dy="-6" class="s">(0)</tspan><tspan dy="6"> = [z</tspan><tspan dy="-6" class="s">(0)</tspan><tspan dy="11" class="s">1</tspan><tspan dy="-5">, …, z</tspan><tspan dy="-6" class="s">(0)</tspan><tspan dy="11" class="s">Kz</tspan><tspan dy="-5">]</tspan></text>
+<text x="605" y="398">K<tspan dy="5" class="s">z</tspan><tspan dy="-5"> = 16 aggregation slots</tspan></text>
+<text x="605" y="424">shared across all environments</text>
+
+<!-- aggregation container -->
+<rect x="34" y="492" width="712" height="278" rx="8" fill="#fffdf2" stroke="#8a7a2a" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="250" y="515" class="b l">Global aggregation · × 6 alternating layers</text>
+<path d="M230,460 V528" class="ar"/>
+<path d="M600,445 V528" class="ar"/>
+<rect x="50" y="528" width="680" height="90" rx="6" fill="#efe6fa" stroke="#6a3a9a" stroke-width="1.5"/>
+<text x="390" y="552" class="b">Bidirectional cross-attention</text>
+<text x="390" y="578">latent tokens attend to context path tokens (collect environment information);</text>
+<text x="390" y="602">context path tokens attend back to latent tokens</text>
+<path d="M230,618 V660" class="ar"/>
+<path d="M600,618 V660" class="ar"/>
+<rect x="50" y="660" width="360" height="70" rx="6" class="ctx"/>
+<text x="230" y="688" class="b">Self-attention</text>
+<text x="230" y="714">within the context-token set</text>
+<rect x="470" y="660" width="260" height="70" rx="6" class="lat"/>
+<text x="600" y="688" class="b">Self-attention</text>
+<text x="600" y="714">within the latent-token set</text>
+
+<path d="M600,730 V790" class="ar"/>
+<rect x="440" y="790" width="300" height="80" rx="6" fill="#ffc98a" stroke="#b35400" stroke-width="2.5"/>
+<text x="590" y="814" class="b">Wireless world embedding</text>
+<text x="590" y="838">Z<tspan dy="5" class="s">e</tspan><tspan dy="-5"> = Enc</tspan><tspan dy="5" class="s">Θ</tspan><tspan dy="-5">(𝒳</tspan><tspan dy="-6" class="s">ctx</tspan><tspan dy="11" class="s">e</tspan><tspan dy="-5">)</tspan></text>
+<text x="590" y="861">processed latent tokens</text>
+
+<text x="40" y="800" class="l b">All attention blocks (encoder and heads):</text>
+<text x="40" y="824" class="l">Transformer structure, residual connections,</text>
+<text x="40" y="848" class="l">4 attention heads, FFN expansion ratio 4,</text>
+<text x="40" y="872" class="l">no dropout</text>
+
+<!-- Z_e to heads -->
+<path d="M740,830 H784 V432 H830" fill="none" stroke="#b35400" stroke-width="2.5" marker-end="url(#o)"/>
+<text transform="translate(776,630) rotate(-90)" class="b" style="fill:#8a3f00">environment tokens Z<tspan dy="5" class="s">e</tspan><tspan dy="-5"> condition the heads</tspan></text>
+
+<!-- HEADS main column -->
+<rect x="830" y="100" width="320" height="65" rx="6" class="q"/>
+<text x="990" y="126" class="b">Input: query channels j ∈ 𝒬<tspan dy="5" class="s">e</tspan><tspan dy="-5"> ⊆ ℐ</tspan><tspan dy="-6" class="s">LoS</tspan><tspan dy="11" class="s">e</tspan></text>
+<text x="990" y="150">32 query channels · 𝒬<tspan dy="5" class="s">e</tspan><tspan dy="-5"> ∩ 𝒞</tspan><tspan dy="5" class="s">e</tspan><tspan dy="-5"> = ∅</tspan></text>
+
+<path d="M990,165 V195" class="ar"/>
+<rect x="830" y="195" width="320" height="90" rx="6" class="q"/>
+<text x="990" y="220" class="b">Query path token x<tspan dy="-6" class="s">qry</tspan><tspan dy="11" class="s">e,j,ℓ</tspan></text>
+<text x="990" y="246">calibrated propagation delay τ̂<tspan dy="-6" class="s">prop</tspan><tspan dy="6">,</tspan></text>
+<text x="990" y="270">BS-centered AoA</text>
+
+<path d="M990,285 V315" class="ar"/>
+<rect x="830" y="315" width="320" height="45" rx="6" class="q"/>
+<text x="990" y="343">Linear projection → D<tspan dy="5" class="s">m</tspan></text>
+
+<path d="M990,360 V395" class="ar"/>
+<rect x="830" y="395" width="320" height="75" rx="6" fill="#efe6fa" stroke="#6a3a9a" stroke-width="1.5"/>
+<text x="990" y="423" class="b">Bidirectional cross-attention with Z<tspan dy="5" class="s">e</tspan></text>
+<text x="990" y="451">Dec<tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">Θ</tspan><tspan dy="-5"> · × 8 layers</tspan></text>
+
+<path d="M990,470 V540" class="ar"/>
+<text x="1002" y="511" class="l">r<tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">e,j,ℓ</tspan></text>
+<rect x="830" y="540" width="320" height="70" rx="6" class="q"/>
+<text x="990" y="568" class="b">Intra-channel path self-attention</text>
+<text x="990" y="594">Ref<tspan dy="5" class="s">Θ</tspan><tspan dy="-5"> · × 2 layers</tspan></text>
+
+<path d="M990,610 V680" class="ar"/>
+<text x="1002" y="651" class="l">r̃<tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">e,j,ℓ</tspan><tspan dy="-5"> (refined)</tspan></text>
+<rect x="830" y="680" width="320" height="65" rx="6" class="q"/>
+<text x="990" y="706" class="b">Attention pooling over paths</text>
+<text x="990" y="730">trainable pooling vector w<tspan dy="5" class="s">p</tspan></text>
+
+<!-- targets -->
+<rect x="1250" y="100" width="310" height="90" rx="6" fill="#fff" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1405" y="124" class="b">Supervised targets</text>
+<text x="1405" y="148">(not included in the query token)</text>
+<text x="1405" y="174">UE position p̂<tspan dy="5" class="s">e,j</tspan><tspan dy="-5"> · relative path gains</tspan></text>
+<path d="M1150,132 H1250" class="ar" stroke-dasharray="6 4"/>
+
+<!-- head branches -->
+<path d="M1150,432 H1250" class="ar"/>
+<text x="1198" y="422">r<tspan dy="-6" class="s">path</tspan></text>
+<rect x="1250" y="385" width="310" height="105" rx="6" class="h"/>
+<text x="1405" y="408" class="b">Per-path position head</text>
+<text x="1405" y="431">MLP (1 hidden layer) → GMM</text>
+<text x="1405" y="456">density p<tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">Θ</tspan><tspan dy="-5">(p | r</tspan><tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">e,j,ℓ</tspan><tspan dy="-5">)</tspan></text>
+<text x="1405" y="480">target: p̂<tspan dy="5" class="s">e,j</tspan></text>
+
+<path d="M1150,575 H1250" class="ar"/>
+<text x="1198" y="565">r̃<tspan dy="-6" class="s">path</tspan></text>
+<rect x="1250" y="525" width="310" height="105" rx="6" class="h"/>
+<text x="1405" y="548" class="b">Relative path-gain head</text>
+<text x="1405" y="571">shared MLP (1 hidden layer)</text>
+<text x="1405" y="596">predicted gain = f<tspan dy="-6" class="s">g</tspan><tspan dy="11" class="s">Θ</tspan><tspan dy="-5">(r̃</tspan><tspan dy="-6" class="s">path</tspan><tspan dy="11" class="s">e,j,ℓ</tspan><tspan dy="-5">)</tspan></text>
+<text x="1405" y="620">target: relative path gain (dB)</text>
+
+<path d="M1150,712 H1250" class="ar"/>
+<text x="1198" y="702">r<tspan dy="-6" class="s">ch</tspan><tspan dy="11" class="s">e,j</tspan></text>
+<rect x="1250" y="660" width="310" height="105" rx="6" class="h"/>
+<text x="1405" y="683" class="b">Per-channel position head</text>
+<text x="1405" y="706">MLP (1 hidden layer) → GMM</text>
+<text x="1405" y="731">density p<tspan dy="-6" class="s">ch</tspan><tspan dy="11" class="s">Θ</tspan><tspan dy="-5">(p | r</tspan><tspan dy="-6" class="s">ch</tspan><tspan dy="11" class="s">e,j</tspan><tspan dy="-5">)</tspan></text>
+<text x="1405" y="755">target: p̂<tspan dy="5" class="s">e,j</tspan></text>
+
+<!-- notes -->
+<text x="830" y="800" class="l">Per-path head reads tokens directly after cross-attention; the gain head and</text>
+<text x="830" y="824" class="l">pooling read tokens refined by self-attention. p ∈ ℝ³: BS-centered UE position.</text>
+<path d="M830,852 H890" stroke="#222" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="900" y="857" class="l">supervision only</text>
+<path d="M1060,852 H1120" stroke="#b35400" stroke-width="2.5"/>
+<text x="1130" y="857" class="l">wireless world embedding Z<tspan dy="5" class="s">e</tspan></text>
+</svg>

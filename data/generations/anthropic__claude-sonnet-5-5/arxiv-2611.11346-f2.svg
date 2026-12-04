@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="824" viewBox="0 0 1600 824">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:20px;font-weight:bold}.b{fill:#fff;stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="824" fill="#fff"/>
+<text x="800" y="32" class="t" text-anchor="middle">IntentLens inference pipeline</text>
+
+<rect x="20" y="60" width="190" height="150" rx="10" class="b" fill="#eef"/>
+<text x="115" y="95" class="t" text-anchor="middle">Input</text>
+<text x="115" y="130" text-anchor="middle">Reference image</text>
+<text x="115" y="155" text-anchor="middle">+ fuzzy language</text>
+<text x="115" y="180" text-anchor="middle">query</text>
+
+<rect x="270" y="60" width="500" height="330" rx="12" fill="#f4f8ff" stroke="#36c" stroke-width="2"/>
+<text x="520" y="88" class="t" text-anchor="middle">Stage 1: MLLM π_θ (tool-augmented reasoning)</text>
+<rect x="290" y="105" width="460" height="75" rx="8" class="b"/>
+<text x="520" y="132" text-anchor="middle">Round 1: ordered user-side tool plan a_k</text>
+<text x="520" y="158" text-anchor="middle">+ predicts item-side tool set 𝒯_item ⊆ 𝒯_all</text>
+<rect x="290" y="200" width="460" height="75" rx="8" class="b" fill="#ffe"/>
+<text x="520" y="225" text-anchor="middle">User-side tools 𝒯_user = {T_vis, T_hist}</text>
+<text x="520" y="250" text-anchor="middle">T_vis: query image · T_hist: history ℋ_u</text>
+<text x="520" y="268" text-anchor="middle" font-size="16">→ observations 𝒪_q</text>
+<rect x="290" y="295" width="460" height="80" rx="8" class="b"/>
+<text x="520" y="322" text-anchor="middle">Round 2: observations appended;</text>
+<text x="520" y="348" text-anchor="middle">synthesize grounded query (no candidates)</text>
+<path d="M520 180V198M520 275V293" class="l"/>
+<path d="M210 135H268" class="l"/>
+
+<rect x="270" y="440" width="500" height="140" rx="12" fill="#fff6e8" stroke="#c80" stroke-width="2"/>
+<text x="520" y="468" class="t" text-anchor="middle">Item-side tool execution (not an MLLM call)</text>
+<text x="520" y="500" text-anchor="middle">Reads attribute cache + BM25 index</text>
+<text x="520" y="526" text-anchor="middle">Selected tools 𝒯_item only; decoupled pass</text>
+<text x="520" y="552" text-anchor="middle">over candidate pool 𝒞</text>
+<path d="M115 210V510H268" class="l"/>
+<text x="125" y="440">image + query feed item plan directly</text>
+<path d="M750 135H830V400H600V438" class="l" stroke-dasharray="6 4"/>
+<text x="840" y="270">item-side tool</text><text x="840" y="292">selection</text>
+
+<rect x="270" y="620" width="500" height="150" rx="10" class="b"/>
+<text x="520" y="648" class="t" text-anchor="middle">Candidate pool 𝒞 + cached fields</text>
+<text x="520" y="680" text-anchor="middle">base description &amp; attributes, cached tool outputs,</text>
+<text x="520" y="706" text-anchor="middle">precomputed candidate-image color features</text>
+<text x="520" y="740" text-anchor="middle">Render_item (fixed textual order)</text>
+<path d="M520 620V582" class="l"/>
+
+<rect x="900" y="620" width="270" height="150" rx="10" class="b" fill="#efe"/>
+<text x="1035" y="650" class="t" text-anchor="middle">Fine-grained item</text>
+<text x="1035" y="676" class="t" text-anchor="middle">description</text>
+<text x="1035" y="710" text-anchor="middle">location, amenities, price,</text>
+<text x="1035" y="734" text-anchor="middle">ratings and reviews</text>
+<path d="M520 582V600H880V700H898M770 695H898" class="l"/>
+
+<rect x="1000" y="150" width="580" height="400" rx="12" fill="#f6f0ff" stroke="#639" stroke-width="2"/>
+<text x="1290" y="180" class="t" text-anchor="middle">Stage 2: dual-encoder ranker</text>
+<text x="1290" y="205" text-anchor="middle">shared Enc_φ: BGE-M3, CLS pooling, L2 norm</text>
+<rect x="1030" y="240" width="220" height="70" rx="8" class="b"/>
+<text x="1140" y="270" text-anchor="middle">Query encoder</text>
+<text x="1140" y="293" text-anchor="middle">→ query embedding</text>
+<rect x="1030" y="400" width="220" height="70" rx="8" class="b"/>
+<text x="1140" y="430" text-anchor="middle">Item encoder</text>
+<text x="1140" y="453" text-anchor="middle">→ item embeddings</text>
+<rect x="1310" y="310" width="250" height="90" rx="8" class="b" fill="#ffe"/>
+<text x="1435" y="348" text-anchor="middle">Inner-product score</text>
+<text x="1435" y="372" text-anchor="middle">rank candidates</text>
+<path d="M1250 275H1435V308M1250 435H1435V402" class="l"/>
+<path d="M750 335H900V275H1028" class="l"/>
+<text x="860" y="320" text-anchor="end" font-size="16"></text>
+<text x="905" y="260">grounded query</text>
+<path d="M1035 618V472H1028" class="l"/>
+<path d="M1035 618V500H1140V472" class="l" stroke="none"/>
+<rect x="1380" y="460" width="190" height="60" rx="8" class="b" fill="#eef" stroke="none"/>
+<text x="1475" y="595" class="t" text-anchor="middle">Output</text>
+<text x="1475" y="622" text-anchor="middle">Ranked</text>
+<text x="1475" y="646" text-anchor="middle">recommendations</text>
+<path d="M1435 400V560" class="l" stroke="none"/>
+<path d="M1475 402V570" class="l"/>
+</svg>

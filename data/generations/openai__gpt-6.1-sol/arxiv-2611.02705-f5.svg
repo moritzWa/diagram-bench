@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1416" viewBox="0 0 1600 1416">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#34485b"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203548;font-size:20px}
+    .title{font-size:32px;font-weight:bold}
+    .head{font-size:24px;font-weight:bold}
+    .small{font-size:18px}
+    .tiny{font-size:16px}
+    .line{fill:none;stroke:#34485b;stroke-width:2.3;marker-end:url(#arrow)}
+    .box{fill:#fff;stroke:#8da2b3;stroke-width:1.8}
+    .num{fill:#203548;font-weight:bold;font-size:21px}
+  </style>
+</defs>
+<rect width="1600" height="1416" fill="white"/>
+<text x="40" y="48" class="title">Rose: runtime-aware overlap and GPU resource management</text>
+
+<!-- Exposed hierarchy -->
+<rect x="40" y="78" width="1520" height="296" rx="14" fill="#f4f7fb" stroke="#a8b8c8" stroke-width="2"/>
+<text x="62" y="111" class="num">①</text>
+<text x="98" y="111" class="head">Wrap code to expose execution hierarchy and state accesses</text>
+<text x="65" y="157" class="small">Original sequence</text>
+<rect x="285" y="129" width="280" height="44" rx="6" class="box"/>
+<text x="425" y="158" text-anchor="middle">Policy inference</text>
+<path d="M565 151 H635" class="line"/>
+<rect x="635" y="129" width="280" height="44" rx="6" class="box"/>
+<text x="775" y="158" text-anchor="middle">Simulation</text>
+<path d="M915 151 H985" class="line"/>
+<rect x="985" y="129" width="280" height="44" rx="6" class="box"/>
+<text x="1125" y="158" text-anchor="middle">Model training</text>
+<path d="M425 174 V203 M775 174 V203 M1125 174 V203" class="line"/>
+<text x="65" y="231" class="small">Nested graphs</text>
+<text x="65" y="258" class="tiny">Stages → sub-steps</text>
+<text x="65" y="282" class="tiny">→ loop iterations</text>
+
+<g>
+<rect x="285" y="207" width="280" height="102" rx="7" fill="#e5eef9" stroke="#6e94be"/>
+<text x="300" y="232" class="small">Inference graph</text>
+<rect x="300" y="246" width="108" height="44" rx="5" class="box"/>
+<rect x="442" y="246" width="108" height="44" rx="5" class="box"/>
+<text x="354" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<text x="496" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<path d="M408 268 H440" class="line"/>
+<rect x="635" y="207" width="280" height="102" rx="7" fill="#e5eef9" stroke="#6e94be"/>
+<text x="650" y="232" class="small">Simulation graph</text>
+<rect x="650" y="246" width="108" height="44" rx="5" class="box"/>
+<rect x="792" y="246" width="108" height="44" rx="5" class="box"/>
+<text x="704" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<text x="846" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<path d="M758 268 H790" class="line"/>
+<rect x="985" y="207" width="280" height="102" rx="7" fill="#e5eef9" stroke="#6e94be"/>
+<text x="1000" y="232" class="small">Training graph</text>
+<rect x="1000" y="246" width="108" height="44" rx="5" class="box"/>
+<rect x="1142" y="246" width="108" height="44" rx="5" class="box"/>
+<text x="1054" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<text x="1196" y="274" text-anchor="middle" class="tiny">Sub-step</text>
+<path d="M1108 268 H1140" class="line"/>
+</g>
+<text x="1290" y="226" class="small">State annotations</text>
+<text x="1290" y="254" class="small">read · update</text>
+<text x="1290" y="282" class="small">refresh</text>
+<text x="285" y="346" class="small">Invocation bindings: inputs / outputs, parent, iteration and state objects</text>
+
+<!-- Runtime -->
+<rect x="40" y="427" width="620" height="624" rx="14" fill="#f4f7fb" stroke="#a8b8c8" stroke-width="2"/>
+<text x="62" y="463" class="head">Runtime / data plane</text>
+<path d="M350 375 V490" class="line"/>
+<rect x="369" y="383" width="240" height="31" fill="white"/>
+<text x="380" y="405" class="small">② Register original graph</text>
+
+<rect x="70" y="490" width="560" height="142" rx="8" class="box"/>
+<text x="90" y="520" class="head">Graph table</text>
+<text x="90" y="547" class="small">Multiple callable graph versions + scheduling metadata</text>
+<rect x="90" y="563" width="145" height="46" rx="5" fill="#e5eef9" stroke="#6e94be"/>
+<rect x="251" y="563" width="165" height="46" rx="5" fill="#e5eef9" stroke="#6e94be"/>
+<rect x="432" y="563" width="176" height="46" rx="5" fill="#e5eef9" stroke="#6e94be"/>
+<text x="162" y="592" text-anchor="middle" class="small">Original</text>
+<text x="333" y="592" text-anchor="middle" class="small">Transformed v1</text>
+<text x="520" y="592" text-anchor="middle" class="small">Transformed …</text>
+<path d="M350 632 V663" class="line"/>
+<rect x="70" y="666" width="560" height="72" rx="8" fill="#e5eef9" stroke="#6e94be"/>
+<text x="90" y="695"><tspan font-weight="bold">③ Invocation hook</tspan> → dispatch selected callable</text>
+<text x="90" y="722" class="small">Native OR replacement; never both</text>
+<path d="M350 738 V766" class="line"/>
+<rect x="70" y="769" width="560" height="72" rx="8" class="box"/>
+<text x="90" y="797" font-weight="bold">Dependency-driven execution on workers</text>
+<text x="90" y="824" class="small">Wait for input, state and device-output readiness</text>
+<path d="M350 841 V868" class="line"/>
+<rect x="70" y="871" width="560" height="153" rx="8" fill="#e8f3f0" stroke="#74a99b"/>
+<text x="90" y="902" font-weight="bold">④ Collect dependencies and execution metrics</text>
+<text x="90" y="932" class="small">Data + state dependencies; loop independence</text>
+<text x="90" y="960" class="small">Host-call duration; device time when available</text>
+<text x="90" y="988" class="small">Device-wide SM activity trace</text>
+<text x="90" y="1012" class="tiny">Parent / child scopes are not counted as additive work.</text>
+
+<!-- Graph optimization -->
+<rect x="820" y="427" width="720" height="245" rx="14" fill="#edf3fb" stroke="#6e94be" stroke-width="2"/>
+<text x="842" y="463" class="head">⑤ Stage 1 · Graph optimizer</text>
+<text x="845" y="506">Identify low-activity windows</text>
+<text x="845" y="538">Find complementary work across components / loops</text>
+<text x="845" y="570">Transform graphs to overlap independent work</text>
+<text x="845" y="610" font-weight="bold">Profile locally → validate end-to-end throughput</text>
+<text x="845" y="642" class="small">Retain validated graphs; repeat for multiple rounds</text>
+<!-- Graph retrieval and registration -->
+<path d="M630 508 H820" class="line"/>
+<text x="672" y="494" class="tiny">Retrieve</text>
+<path d="M820 449 H684 V545 H630" class="line"/>
+<text x="688" y="435" class="tiny">Register back</text>
+
+<!-- Metrics shared bus -->
+<path d="M630 945 H720 V590 H820" class="line"/>
+<path d="M720 945 H820" class="line"/>
+<circle cx="720" cy="945" r="5" fill="#34485b"/>
+<text x="740" y="855" transform="rotate(-90 740 855)" class="small">Dependencies + metrics to both stages</text>
+
+<!-- Resource manager -->
+<rect x="820" y="720" width="720" height="331" rx="14" fill="#fff5e7" stroke="#c6a16a" stroke-width="2"/>
+<text x="842" y="757" class="head">⑥ Stage 2 · Slack-aware resource manager</text>
+<text x="845" y="793">Fix the best graph; select a process with synchronization slack</text>
+<text x="845" y="824">Tune its SM quota to reduce critical-path interference</text>
+<rect x="846" y="845" width="668" height="103" rx="8" fill="#fff" stroke="#c6a16a"/>
+<text x="863" y="871" class="small" font-weight="bold">NVIDIA MPS · processes share GPU SMs</text>
+<rect x="862" y="886" width="294" height="43" rx="5" fill="#f8e4c6" stroke="#c6a16a"/>
+<text x="1009" y="914" text-anchor="middle" class="small">Selected process: 100% → 50%</text>
+<rect x="1174" y="886" width="322" height="43" rx="5" fill="#e5eef9" stroke="#6e94be"/>
+<text x="1335" y="914" text-anchor="middle" class="small">Other process: 100% quota</text>
+<text x="845" y="985" font-weight="bold">Profile locally → validate end-to-end throughput</text>
+<text x="845" y="1020" class="small">Keep the best validated SM quota</text>
+
+<!-- Retained plan buffer and feedback -->
+<path d="M1540 623 H1580 V1150 H1540" class="line"/>
+<text x="1565" y="1015" transform="rotate(-90 1565 1015)" class="tiny">Validated graphs</text>
+<path d="M1260 1051 V1108" class="line"/>
+<text x="1276" y="1088" class="small">Best quota</text>
+
+<rect x="820" y="1111" width="720" height="155" rx="14" fill="#e8f3f0" stroke="#74a99b" stroke-width="2"/>
+<text x="845" y="1148" class="head">Validated-plan buffer</text>
+<text x="845" y="1178" class="small">Validated graphs and validated quotas retained together</text>
+<rect x="845" y="1195" width="314" height="48" rx="6" class="box"/>
+<rect x="1179" y="1195" width="335" height="48" rx="6" class="box"/>
+<text x="1002" y="1226" text-anchor="middle">Best execution graph</text>
+<text x="1346" y="1226" text-anchor="middle">Best process SM quota</text>
+<path d="M820 1208 H779 V1010 H820" class="line"/>
+<text x="765" y="1188" transform="rotate(-90 765 1188)" class="tiny">Retrieve best graph</text>
+
+<rect x="40" y="1111" width="620" height="155" rx="12" fill="#fafbfd" stroke="#a8b8c8"/>
+<text x="64" y="1146" class="head">Optimization contract</text>
+<text x="64" y="1180">Preserve synchronous training semantics</text>
+<text x="64" y="1210" class="small">Replacement preserves complete work, outputs and state effects.</text>
+<text x="64" y="1239" class="small">Local validation does not mutate ongoing training state.</text>
+
+<path d="M1180 1266 V1311" class="line"/>
+<rect x="820" y="1314" width="720" height="68" rx="10" fill="#203548"/>
+<text x="845" y="1342" style="fill:white;font-size:22px;font-weight:bold">⑦ Final plan → subsequent RL training</text>
+<text x="845" y="1368" style="fill:white;font-size:19px">Best graph + best SM quota</text>
+</svg>

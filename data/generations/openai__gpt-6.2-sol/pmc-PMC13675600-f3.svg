@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1104" viewBox="0 0 1600 1104">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#36546a"/>
+    </marker>
+    <marker id="violetArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#72538e"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#172f42}
+      .title{font-size:38px;font-weight:bold}
+      .subtitle{font-size:20px;fill:#426075}
+      .stage{font-size:16px;font-weight:bold;letter-spacing:1.5px}
+      .head{font-size:25px;font-weight:bold}
+      .body{font-size:19px}
+      .note{font-size:17px;fill:#385469}
+      .small{font-size:16px}
+      .bold{font-weight:bold}
+      .box{stroke-width:1.5}
+      .flow{fill:none;stroke:#36546a;stroke-width:2.4;marker-end:url(#arrow)}
+      .static{fill:none;stroke:#72538e;stroke-width:2.4;stroke-dasharray:7 5;marker-end:url(#violetArrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="1104" fill="#fff"/>
+  <text class="title" x="48" y="61">Analysis workflow</text>
+  <text class="subtitle" x="49" y="94">European Alpine grasslands · Annual plot time series, 2017–2024 · Approximately 10,000 plots</text>
+  <path d="M48 114H1552" stroke="#cbd7df"/>
+
+  <!-- Data inputs -->
+  <rect class="box" x="48" y="137" width="550" height="300" rx="14" fill="#eff8f5" stroke="#9bc5b9"/>
+  <rect class="box" x="622" y="137" width="453" height="300" rx="14" fill="#eef5fa" stroke="#a0bdd3"/>
+  <rect class="box" x="1099" y="137" width="453" height="300" rx="14" fill="#f6f1fa" stroke="#c7b3d7"/>
+
+  <text class="stage" x="69" y="164" fill="#245f51">01 / SATELLITE</text>
+  <text class="head" x="69" y="196">Sentinel-2</text>
+  <text class="body bold" x="69" y="227">Spectral-trait composition</text>
+  <text class="note" x="69" y="251">80th percentile of valid April–October observations</text>
+  <text class="body" x="69" y="278"><tspan class="bold">CCI</tspan> · Chlorophyll-to-carotenoid pigment balance</text>
+  <text class="body" x="69" y="302"><tspan class="bold">CIre</tspan> · Canopy chlorophyll content</text>
+  <text class="body" x="69" y="326"><tspan class="bold">NDII</tspan> · Canopy water status</text>
+  <path d="M69 340H577" stroke="#b8d5cd"/>
+  <text class="body" x="69" y="365"><tspan class="bold">FRic</tspan> · Within-plot spectral functional heterogeneity</text>
+  <text class="note" x="69" y="389">Functional richness of retained pixels in trait space, per plot-year</text>
+  <text class="body" x="69" y="417"><tspan class="bold">NIRv</tspan> · Near-infrared reflectance of vegetation (productivity)</text>
+
+  <text class="stage" x="643" y="164" fill="#285878">01 / ANNUAL CLIMATE</text>
+  <text class="head" x="643" y="196">ERA5-Land &amp; TerraClimate</text>
+  <text class="body" x="643" y="232"><tspan class="bold">GDD</tspan> · Growing degree days above 5°C</text>
+  <text class="note" x="643" y="256">April–October · ERA5-Land hourly, ~9 km</text>
+  <path d="M643 273H1054" stroke="#c2d5e3"/>
+  <text class="body" x="643" y="300"><tspan class="bold">CWD</tspan> · Climatic water deficit</text>
+  <text class="note" x="643" y="324">April–October · TerraClimate monthly, ~4 km</text>
+  <path d="M643 341H1054" stroke="#c2d5e3"/>
+  <text class="body" x="643" y="368"><tspan class="bold">SWE</tspan> · Maximum snow water equivalent</text>
+  <text class="note" x="643" y="392">Preceding winter · TerraClimate monthly, ~4 km</text>
+
+  <text class="stage" x="1120" y="164" fill="#644682">01 / BASELINE ENVIRONMENT</text>
+  <text class="head" x="1120" y="196">Static environment grids</text>
+  <text class="body" x="1120" y="235">Long-term climate</text>
+  <text class="body" x="1120" y="265">Topography · Copernicus GLO-30</text>
+  <text class="body" x="1120" y="295">Soils · OpenLandMap</text>
+  <path d="M1120 315H1531" stroke="#d7c9e0"/>
+  <text class="note" x="1120" y="343">Harmonized on a 100 × 100 m Alpine grid</text>
+  <text class="note" x="1120" y="370">Held constant over 2017–2024</text>
+  <text class="note" x="1120" y="397">Used as effect modifiers, not direct drivers</text>
+
+  <!-- Within-plot preprocessing and base model -->
+  <path class="flow" d="M323 437V481"/>
+  <path class="flow" d="M849 437V481"/>
+  <rect class="box" x="48" y="481" width="1027" height="94" rx="14" fill="#f3f7fa" stroke="#adbfcc"/>
+  <text class="stage" x="69" y="509">02 / WITHIN-PLOT PREPROCESSING</text>
+  <text class="body" x="69" y="546">For each time-varying variable: subtract its plot mean from each yearly value, then apply asinh.</text>
+  <path class="flow" d="M562 575V607"/>
+  <rect class="box" x="48" y="607" width="1027" height="102" rx="14" fill="#e8f1f7" stroke="#9ab5c8"/>
+  <text class="stage" x="69" y="634">03 / WITHIN-PLOT INFERENCE</text>
+  <text class="head" x="69" y="664">Linear mixed-effects models (LMMs)</text>
+  <text class="note" x="69" y="690">Fit yearly anomalies with plot and year effects to estimate within-plot responses.</text>
+
+  <!-- Model branches -->
+  <path class="flow" d="M562 709V741H423V775"/>
+  <path class="flow" d="M562 741H1050V775"/>
+  <path class="static" d="M1326 437V775"/>
+  <text class="note" x="1342" y="737">Slope modifiers</text>
+
+  <rect class="box" x="48" y="775" width="750" height="287" rx="14" fill="#f3f7fa" stroke="#adbfcc"/>
+  <text class="stage" x="69" y="803">04A / DIRECT AND INDIRECT PATHWAYS</text>
+  <text class="head" x="69" y="833">Piecewise structural equation models</text>
+  <text class="note" x="69" y="860">Combine LMM fits to separate direct and canopy-mediated effects.</text>
+
+  <path class="flow" d="M130 959V908H708V959"/>
+  <rect x="379" y="895" width="92" height="24" rx="5" fill="#f3f7fa"/>
+  <text class="small bold" x="425" y="913" text-anchor="middle">Direct</text>
+  <text class="small bold" x="418" y="948" text-anchor="middle">Indirect via canopy functional properties</text>
+  <path class="flow" d="M191 990H237"/>
+  <path class="flow" d="M600 990H641"/>
+  <rect x="69" y="960" width="122" height="62" rx="8" fill="#e5eff7" stroke="#a0bdd3"/>
+  <rect x="237" y="960" width="363" height="62" rx="8" fill="#e4f3ed" stroke="#9bc5b9"/>
+  <rect x="641" y="960" width="136" height="62" rx="8" fill="#e4f3ed" stroke="#9bc5b9"/>
+  <text class="small bold" x="130" y="984" text-anchor="middle">Climate</text>
+  <text class="small" x="130" y="1006" text-anchor="middle">GDD, CWD, SWE</text>
+  <text class="small" x="418" y="984" text-anchor="middle">Spectral-trait composition (CCI, CIre, NDII)</text>
+  <text class="small" x="418" y="1006" text-anchor="middle">Within-plot spectral heterogeneity (FRic)</text>
+  <text class="small bold" x="709" y="984" text-anchor="middle">Productivity</text>
+  <text class="small" x="709" y="1006" text-anchor="middle">NIRv</text>
+
+  <rect class="box" x="822" y="775" width="730" height="127" rx="14" fill="#f6f1fa" stroke="#c7b3d7"/>
+  <text class="stage" x="843" y="803" fill="#644682">04B / SPATIAL HETEROGENEITY</text>
+  <text class="head" x="843" y="833">Varying-coefficient LMMs</text>
+  <text class="body" x="843" y="870">Allow climate slopes to vary with baseline environment.</text>
+  <path class="flow" d="M1187 902V938"/>
+  <rect class="box" x="822" y="938" width="730" height="124" rx="14" fill="#edf5f8" stroke="#aac4d2"/>
+  <text class="stage" x="843" y="966">05 / SPATIAL PROJECTION</text>
+  <text class="head" x="843" y="997">Effect and uncertainty maps</text>
+  <text class="body" x="843" y="1032">Project fitted effects over the Alpine raster stack.</text>
+</svg>

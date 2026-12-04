@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{font-weight:bold}.r{stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="817" fill="#fff"/>
+<text x="800" y="32" text-anchor="middle" class="b" style="font-size:24px">DAMM-Net++ overview</text>
+
+<text x="20" y="75" class="b">Input: T=5 axial CT slices</text>
+<text x="20" y="97">B×T×3×512×512</text>
+<g class="r" fill="#eef"><rect x="30" y="130" width="110" height="46"/><rect x="30" y="200" width="110" height="46"/><rect x="30" y="270" width="110" height="46"/></g>
+<text x="85" y="159" text-anchor="middle">I<tspan dy="5" font-size="12">1</tspan></text>
+<text x="85" y="229" text-anchor="middle">I<tspan dy="5" font-size="12">t</tspan></text>
+<text x="85" y="299" text-anchor="middle">I<tspan dy="5" font-size="12">T</tspan></text>
+<path class="l" d="M140 153H190M140 223H190M140 293H190"/>
+
+<rect x="190" y="110" width="250" height="230" fill="#e8f4e8" class="r"/>
+<text x="315" y="140" text-anchor="middle" class="b">Shared ConvNeXt encoder</text>
+<text x="315" y="165" text-anchor="middle">(weight-shared, per slice)</text>
+<text x="315" y="195" text-anchor="middle">4×4 stem, stages (2,2,6,2)</text>
+<text x="315" y="225" text-anchor="middle">H/4: 48 ch (skip)</text>
+<text x="315" y="250" text-anchor="middle">H/8: 96 ch (skip)</text>
+<text x="315" y="275" text-anchor="middle">H/16: 192 ch (skip)</text>
+<text x="315" y="300" text-anchor="middle">H/32: 384 ch (bottleneck F<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">)</tspan></text>
+
+<rect x="520" y="90" width="270" height="130" fill="#fff3e0" class="r"/>
+<text x="655" y="118" text-anchor="middle" class="b">Multi-Scale Inter-Slice Transition</text>
+<text x="655" y="146" text-anchor="middle">ΔF<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> − F</tspan><tspan dy="5" font-size="12">t−1</tspan><tspan dy="-5">, ΔF</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">=0</tspan></text>
+<text x="655" y="172" text-anchor="middle">native / half / quarter scales</text>
+<text x="655" y="198" text-anchor="middle">channel + spatial attention → ΔE<tspan dy="5" font-size="12">t</tspan></text>
+
+<rect x="520" y="260" width="270" height="140" fill="#fde8f0" class="r"/>
+<text x="655" y="288" text-anchor="middle" class="b">Bidirectional Selective SSM Memory</text>
+<text x="655" y="314" text-anchor="middle">X<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> + ΔE</tspan><tspan dy="5" font-size="12">t</tspan></text>
+<text x="655" y="340" text-anchor="middle">forward + backward SSM</text>
+<text x="655" y="366" text-anchor="middle">Gate → fused memory M<tspan dy="5" font-size="12">t</tspan></text>
+
+<rect x="860" y="260" width="200" height="100" fill="#f0e8fa" class="r"/>
+<text x="960" y="292" text-anchor="middle" class="b">Cross-attention</text>
+<text x="960" y="318" text-anchor="middle">Q: F<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">; K,V: M</tspan><tspan dy="5" font-size="12">t</tspan></text>
+<text x="960" y="344" text-anchor="middle">residual scaled by γ<tspan dy="5" font-size="12">a</tspan></text>
+
+<path class="l" d="M440 200H480V155H520"/>
+<path class="l" d="M440 300H520"/>
+<path class="l" d="M655 220V260"/>
+<path class="l" d="M790 310H860"/>
+
+<rect x="860" y="440" width="420" height="250" fill="#e6f0fa" class="r"/>
+<text x="1070" y="470" text-anchor="middle" class="b">Memory-Guided Boundary-Aware Decoder</text>
+<text x="1070" y="505" text-anchor="middle">3 upsampling levels, l ∈ {3,2,1}</text>
+<text x="1070" y="533" text-anchor="middle">Memory-Guided Skip Attention (MGSA)</text>
+<text x="1070" y="561" text-anchor="middle">boundary-aware refinement per level</text>
+<text x="1070" y="589" text-anchor="middle">deep-supervised boundary maps, fused</text>
+<text x="1070" y="617" text-anchor="middle">H/32 → H/4, then 4× upsample</text>
+<text x="1070" y="645" text-anchor="middle">output: Ŷ<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> (48 channels)</tspan></text>
+<path class="l" d="M960 360V440"/>
+<text x="975" y="410">F̃<tspan dy="5" font-size="12">t</tspan></text>
+<path class="l" d="M655 400V565H860"/>
+<text x="670" y="540">M<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> (MGSA)</tspan></text>
+<path class="l" d="M315 340V740H1070V690" stroke-dasharray="6"/>
+<text x="330" y="765">skip features F<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">⁽¹⁾,⁽²⁾,⁽³⁾ → MGSA</tspan></text>
+
+<path class="l" d="M1280 565H1330"/>
+<g class="r" fill="#fffbe0"><rect x="1330" y="370" width="250" height="44"/><rect x="1330" y="430" width="250" height="44"/><rect x="1330" y="490" width="250" height="44"/><rect x="1330" y="550" width="250" height="44"/><rect x="1330" y="610" width="250" height="44"/></g>
+<text x="1455" y="398" text-anchor="middle">Segmentation Ŝ<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1455" y="458" text-anchor="middle">Boundary B̂<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1455" y="518" text-anchor="middle">Signed distance D̂<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1455" y="578" text-anchor="middle">Presence</text>
+<text x="1455" y="638" text-anchor="middle">Uncertainty → Ĉ<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1455" y="350" text-anchor="middle" class="b">Outputs</text>
+</svg>

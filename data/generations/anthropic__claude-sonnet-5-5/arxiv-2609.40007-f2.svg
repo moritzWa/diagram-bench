@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="528" viewBox="0 0 1600 528">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{font-weight:bold}rect{stroke:#333;stroke-width:1.5}</style>
+<text x="20" y="28" class="b" style="font-size:20px">Shield: perception and control at distinct cadences</text>
+
+<rect x="10" y="45" width="500" height="250" rx="8" fill="#eef4fb"/>
+<text x="20" y="68" class="b">Perception (AEGIS + new tracking)</text>
+<rect x="25" y="82" width="460" height="90" rx="6" fill="#fff"/>
+<text x="35" y="104" class="b">(a) At reset</text>
+<text x="35" y="126">VLM names hazard → open-vocab detector</text>
+<text x="35" y="148">→ depth crop, filters → MVEE ellipsoid fit</text>
+<text x="35" y="166" style="font-size:16px">(from AEGIS)</text>
+<rect x="25" y="190" width="460" height="92" rx="6" fill="#fff"/>
+<text x="35" y="212" class="b">(b) Tracker (new): LK optical flow, every 5 steps</text>
+<text x="35" y="234">p₀(t) = p₀⁰ + (c(t) − c⁰)</text>
+<text x="35" y="256">R₀, Q₀ held at reset values; center held</text>
+<text x="35" y="274">between measurements</text>
+
+<rect x="560" y="45" width="500" height="250" rx="8" fill="#fbf3e6"/>
+<text x="570" y="68" class="b">Control</text>
+<rect x="575" y="82" width="470" height="90" rx="6" fill="#fff"/>
+<text x="585" y="104" class="b">(c) Frozen π₀.₅ policy (trimmed, new)</text>
+<text x="585" y="126">10 actions per call (chunk)</text>
+<text x="585" y="148">prefix 968 → 576, steps 10 → 5</text>
+<rect x="575" y="190" width="470" height="92" rx="6" fill="#fff"/>
+<text x="585" y="212" class="b">(d) Barrier filter (CBF-QP), 20 Hz</text>
+<text x="585" y="234">5 guarded ellipsoids: gripper, wrist,</text>
+<text x="585" y="256">forearm ×3 (multi-link, new)</text>
+<text x="585" y="274">each command filtered; α = 10</text>
+
+<rect x="1110" y="45" width="470" height="250" rx="8" fill="#f1f1f1"/>
+<text x="1120" y="68" class="b">Inputs / output</text>
+<text x="1125" y="105">Depth camera (RGB-D, external)</text>
+<text x="1125" y="135">Wrist camera</text>
+<text x="1125" y="165">Language instruction</text>
+<text x="1125" y="215" class="b">Output: safe command u* to robot</text>
+
+<path d="M255 172V190" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="265" y="184" style="font-size:16px">seed</text>
+<path d="M485 140H520V236H575" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M485 236H540V250H575" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)" transform="translate(0,12)"/>
+<text x="400" y="320">initial ellipsoid → filter and tracker; updated ellipsoid → filter</text>
+<path d="M810 172V190" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="820" y="184">actions</text>
+<path d="M1120 100H1090V120H1045" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1120 130H1095V140H1045" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1120 160H1100V150H1045" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1110 100H530V110H485" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)" opacity="0"/>
+<path d="M1045 236H1110" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="10" y="350" width="1570" height="150" rx="8" fill="#fff"/>
+<text x="25" y="380" class="b">Cadence and device</text>
+<text x="25" y="410">Reset: once — perception names, detects, fits ellipsoid</text>
+<text x="25" y="440">Flow update: every 5 control steps (CPU)</text>
+<text x="25" y="470">Barrier program: every nominal 50 ms step, 20 Hz (CPU); policy call: once per 10-action chunk (iGPU/NPU)</text>
+<text x="25" y="492">Perception and control exchange only the hazard ellipsoid. Depth camera feeds perception and policy.</text>
+</svg>

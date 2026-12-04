@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#34536d"/></marker>
+  <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#117263"/></marker>
+  <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#95521e"/></marker>
+  <style>
+    text{font-family:sans-serif;font-size:17px;fill:#182e42}
+    .title{font-size:36px;font-weight:700}
+    .section{font-size:20px;font-weight:700}
+    .label{font-weight:700}
+    .small{font-size:16px}
+    .center{text-anchor:middle}
+    .frame{fill:#f5f8fc;stroke:#c5d3e0;stroke-width:1.4}
+    .box{fill:white;stroke:#9cb2c7;stroke-width:1.4}
+    .block{fill:#e1edff;stroke:#7299c5;stroke-width:1.5}
+    .head{fill:#edf9f5;stroke:#78a99c;stroke-width:1.5}
+    .training{fill:#fff8ee;stroke:#c38d61;stroke-width:1.5;stroke-dasharray:6 4}
+    .line,.teal,.dash{fill:none;stroke:#34536d;stroke-width:1.8;stroke-linejoin:round}
+    .teal{stroke:#117263}
+    .dash{stroke:#95521e;stroke-dasharray:6 5}
+    .ar{marker-end:url(#a)}
+    .ta{marker-end:url(#b)}
+    .da{marker-end:url(#c)}
+    .green{fill:#116658}
+    .orange{fill:#824719}
+  </style>
+</defs>
+<rect width="1600" height="1066" fill="#fff"/>
+<text x="42" y="52" class="title">Adaptive-WAM</text>
+<text x="43" y="81">Single-trajectory planning with quality-guided exits from a shared video backbone</text>
+
+<!-- Observation, conditioning, and shared backbone -->
+<rect x="42" y="101" width="372" height="110" rx="12" class="box"/>
+<text x="60" y="130" class="section">Observation at deployment</text>
+<text x="60" y="157">Front camera I · navigation command</text>
+<text x="60" y="182">Current and historical ego states</text>
+
+<rect x="459" y="101" width="668" height="110" rx="12" class="box"/>
+<text x="478" y="129" class="section">Conditional Wan input</text>
+<text x="478" y="155">Current-image latent slice + scheduler noise in future latent slots</text>
+<text x="478" y="181">Text d(o) from observation o · cached T5 embeddings</text>
+<path d="M414 155H459" class="line ar"/>
+<path d="M793 211V231" class="line ar"/>
+
+<rect x="42" y="231" width="1085" height="352" rx="14" class="frame"/>
+<text x="60" y="260" class="section">Wan2.2-TI2V-5B · 30 video DiT blocks</text>
+<text x="60" y="286">One conditional feature pass at fixed video-noise index s<tspan dy="-6" font-size="11">★</tspan><tspan dy="6"> = 17 on the 40-step schedule</tspan></text>
+<text x="60" y="311" class="small">Deployment uses no observed future latent, iterative video denoising, unconditional CFG branch, or video VAE decoding.</text>
+
+<path d="M214 367H238 M389 367H413 M564 367H588 M739 367H763 M914 367H938" class="line ar"/>
+<path d="M1089 367H1151" class="dash da"/>
+<g class="center">
+  <rect x="63" y="337" width="151" height="60" rx="8" class="block"/>
+  <rect x="238" y="337" width="151" height="60" rx="8" class="block"/>
+  <rect x="413" y="337" width="151" height="60" rx="8" class="block"/>
+  <rect x="588" y="337" width="151" height="60" rx="8" class="block"/>
+  <rect x="763" y="337" width="151" height="60" rx="8" class="block"/>
+  <rect x="938" y="337" width="151" height="60" rx="8" class="block"/>
+  <text x="138" y="362" class="label">Blocks 1–5</text>
+  <text x="313" y="362" class="label">Blocks 6–9</text>
+  <text x="488" y="362" class="label">Blocks 10–15</text>
+  <text x="663" y="362" class="label">Blocks 16–18</text>
+  <text x="838" y="362" class="label">Blocks 19–22</text>
+  <text x="1013" y="362" class="label">Blocks 23–30</text>
+  <text x="138" y="384">h<tspan dy="4" font-size="12">5</tspan></text>
+  <text x="313" y="384">h<tspan dy="4" font-size="12">9</tspan></text>
+  <text x="488" y="384">h<tspan dy="4" font-size="12">15</tspan></text>
+  <text x="663" y="384">h<tspan dy="4" font-size="12">18</tspan></text>
+  <text x="838" y="384">h<tspan dy="4" font-size="12">22</tspan></text>
+  <text x="1013" y="384">h<tspan dy="4" font-size="12">30</tspan></text>
+</g>
+<rect x="516" y="326" width="48" height="21" rx="5" fill="#fff0db" stroke="#c38d61"/>
+<rect x="866" y="326" width="48" height="21" rx="5" fill="#fff0db" stroke="#c38d61"/>
+<text x="540" y="342" class="small center orange">LoRA</text>
+<text x="890" y="342" class="small center orange">LoRA</text>
+<path d="M138 397V428 M313 397V428 M488 397V428 M663 397V428 M838 397V428 M1013 397V428" class="line ar"/>
+<g class="center">
+  <rect x="63" y="428" width="151" height="76" rx="8" class="head"/>
+  <rect x="238" y="428" width="151" height="76" rx="8" class="head"/>
+  <rect x="413" y="428" width="151" height="76" rx="8" class="head"/>
+  <rect x="588" y="428" width="151" height="76" rx="8" class="head"/>
+  <rect x="763" y="428" width="151" height="76" rx="8" class="head"/>
+  <rect x="938" y="428" width="151" height="76" rx="8" class="head"/>
+  <text x="138" y="454" class="label">Exit 5</text>
+  <text x="313" y="454" class="label">Exit 9</text>
+  <text x="488" y="454" class="label">Exit 15</text>
+  <text x="663" y="454" class="label">Exit 18</text>
+  <text x="838" y="454" class="label">Exit 22</text>
+  <text x="1013" y="454" class="label">Exit 30</text>
+  <text x="138" y="482">P<tspan dy="4" font-size="12">5</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">5</tspan></text>
+  <text x="313" y="482">P<tspan dy="4" font-size="12">9</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">9</tspan></text>
+  <text x="488" y="482">P<tspan dy="4" font-size="12">15</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">15</tspan></text>
+  <text x="663" y="482">P<tspan dy="4" font-size="12">18</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">18</tspan></text>
+  <text x="838" y="482">P<tspan dy="4" font-size="12">22</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">22</tspan></text>
+  <text x="1013" y="482">P<tspan dy="4" font-size="12">30</tspan><tspan dy="-4"> → G</tspan><tspan dy="4" font-size="12">30</tspan></text>
+</g>
+<text x="61" y="535">Each P<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> projects to conditioning tokens; each independent ReCogDrive-style G</tspan><tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> uses five action DDIM steps.</tspan></text>
+<text x="61" y="560" class="small">Heads share architecture, not parameters, features, or predictions. Repeated heads and LoRA locations are schematic.</text>
+
+<!-- Training branches -->
+<rect x="1151" y="231" width="407" height="272" rx="13" class="training"/>
+<text x="1170" y="262" class="section orange">Future-scene supervision</text>
+<text x="1170" y="288" class="small orange">TRAINING ONLY · shared conditional forward</text>
+<rect x="1170" y="309" width="369" height="49" rx="7" fill="#fff" stroke="#c38d61"/>
+<text x="1354" y="340" class="center">Wan video prediction</text>
+<rect x="1170" y="382" width="369" height="42" rx="7" fill="#fff" stroke="#c38d61"/>
+<text x="1354" y="409" class="center">Native video diffusion loss ℒ<tspan dy="4" font-size="12">vid</tspan></text>
+<path d="M1354 358V382 M1354 449V424" class="dash da"/>
+<text x="1354" y="470" class="center">Current frame + eight future frames</text>
+<text x="1354" y="491" class="center small">Nine-frame clip at 2 Hz · 1280 × 704</text>
+
+<rect x="1151" y="517" width="407" height="116" rx="12" class="training"/>
+<path d="M1127 549H1151" class="dash da"/>
+<text x="1170" y="545" class="label orange">Logged-trajectory diffusion loss at each exit</text>
+<text x="1170" y="572" class="small">Projections and heads are fully optimized.</text>
+<text x="1170" y="597" class="small">Video and trajectory losses train shared Wan LoRA</text>
+<text x="1170" y="619" class="small">without a second backbone forward.</text>
+
+<!-- One head output at a time, collected by the scoring path -->
+<path d="M138 504V516H51V629H461V748H220V768" class="teal ta"/>
+<path d="M313 504V516 M488 504V516 M663 504V516 M838 504V516 M1013 504V516H51" class="teal"/>
+<rect x="146" y="599" width="303" height="24" rx="4" fill="white"/>
+<text x="152" y="617" class="small green label">One new trajectory per attempted exit</text>
+
+<!-- Image-only side input -->
+<path d="M42 177H23V803H66" class="line ar"/>
+<text x="18" y="676" transform="rotate(-90 18 676)" class="small">Current image I only</text>
+
+<!-- Scorer and controller -->
+<rect x="42" y="653" width="800" height="311" rx="14" class="frame"/>
+<rect x="866" y="653" width="692" height="311" rx="14" class="frame"/>
+<text x="62" y="682" class="section">Lightweight trajectory-quality scorer</text>
+<text x="62" y="708">Inputs: current image and candidate trajectory only</text>
+<text x="62" y="731" class="small">No ego-state or navigation-command input</text>
+
+<rect x="66" y="768" width="308" height="70" rx="8" class="box"/>
+<text x="220" y="793" class="center">Flatten eight poses</text>
+<text x="220" y="820" class="center label">Trajectory embedding MLP</text>
+<rect x="66" y="851" width="308" height="77" rx="8" class="box"/>
+<text x="220" y="878" class="center">Front-camera image I</text>
+<text x="220" y="905" class="center label">Fine-tuned DINOv2-Small</text>
+<path d="M47 803V889H66" class="line ar"/>
+<rect x="414" y="822" width="117" height="50" rx="8" class="box"/>
+<text x="472" y="853" class="center small label">Concatenate</text>
+<path d="M374 803H392V834H414 M374 889H392V860H414 M531 847H553" class="line ar"/>
+<rect x="553" y="770" width="266" height="154" rx="8" class="head"/>
+<text x="686" y="798" class="center label">Six independent two-layer MLPs</text>
+<text x="686" y="826" class="center">NC · DAC · DDC · TTC · EP · Comf</text>
+<path d="M575 844H797" stroke="#78a99c"/>
+<text x="686" y="871" class="center">Compose predicted PDMS</text>
+<text x="686" y="899" class="center">q̂(τ) = 100 Γ(r̂(τ)) ∈ [0, 100]</text>
+<path d="M819 847H854V758H892" class="teal ta"/>
+
+<text x="889" y="682" class="section">Adaptive exit controller</text>
+<text x="889" y="709">Start at block 5 and check quality at each attempted exit.</text>
+<rect x="892" y="726" width="641" height="70" rx="8" class="box"/>
+<text x="912" y="752" class="label">Cache component predictions and keep the best candidate so far</text>
+<text x="912" y="778">𝒜<tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> = {τ</tspan><tspan dy="4" font-size="12">1</tspan><tspan dy="-4">, …, τ</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4">}, j ≤ 6     ·     q̂</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> = max {q̂(τ) : τ ∈ 𝒜</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4">}</tspan></text>
+<path d="M1212 796V814" class="line ar"/>
+<rect x="892" y="814" width="641" height="44" rx="8" class="box"/>
+<text x="1212" y="842" class="center label">Is q̂<tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> ≥ η, or is this the final exit (block 30)?</tspan></text>
+<path d="M1212 858V870H1043V891 M1212 870H1373V891" class="line ar"/>
+<text x="1054" y="886" class="small">No</text>
+<text x="1385" y="886" class="small">Yes</text>
+<rect x="892" y="891" width="303" height="55" rx="8" class="box"/>
+<text x="1043" y="914" class="center label">Resume from cached h<tspan dy="4" font-size="12">ℓ</tspan></text>
+<text x="1043" y="935" class="center small">Run only the next unevaluated blocks</text>
+<rect x="1213" y="891" width="320" height="55" rx="8" class="head"/>
+<text x="1373" y="914" class="center label">Return highest-scoring accumulated τ</text>
+<text x="1373" y="935" class="center small">Eight poses (x, y, θ) · 0.5 s apart · 4 s</text>
+<path d="M1043 946V981H1569V641H1109V369" class="teal ta"/>
+<text x="1222" y="1003" class="small green">Continue to the next exit, reusing the prefix</text>
+
+<!-- Legend and threshold note -->
+<path d="M42 1001H82" class="dash da"/>
+<text x="94" y="1007" class="small">Training supervision only</text>
+<text x="42" y="1037" class="small">η ∈ [0, 100] is selected on validation to trade off trajectory quality and computation.</text>
+</svg>

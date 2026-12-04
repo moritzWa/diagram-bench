@@ -1,0 +1,72 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Diffusion language models (DLMs) enable parallel token generation through iterative denoising, yet their inference remains costly due to repeated attention over a growing historical prefix and repeated processing of the entire current generation block. Historical attention becomes increasingly expensive as generation progresses, while all current-block positions are propagated through the Transformer at every denoising step even though only a small fraction are typically resolved at that step. In this paper, we introduce Duet, a training-free dual-sparse inference framework that addresses these challenges through prefix Key-Value (KV) sparsity and early query sparsity, respectively. Specifically, Duet exploits the concentration and cross-step stability of historical attention within each generation block to construct a compact historical KV subset that is reused across denoising steps. For query sparsity, Duet predicts update positions from shallow representations and propagates only the corresponding queries through the suffix Transformer layers, avoiding deep computation at positions unlikely to be updated in the current step. Experiments show that Duet maintains competitive accuracy while achieving 1.34 \times /2.83 \times end-to-end/per-step speedups on LLaDA2.1-mini and 2.41 \times /4.72 \times on SDAR-8B-Chat-b32 at a 32K context length.
+
+## Caption of the target figure
+
+Figure 2: Overview of Duet. (A) Block-level prefix selection: After the first dense step, Duet selects a compact historical prefix subset for each sparse suffix layer and reuses the resulting KV cache within the generation block. (B) Step-wise query selection: in subsequent denoising steps, Duet identifies active query rows at an early selection layer and propagates only these rows through the remaining Transformer layers, reducing redundant computation in both attention and FFN/MoE. Active and bypassed states are then recombined for the next denoising step.
+
+## S4: 3.1 Overview
+
+As shown in Figure 2 , Duet applies two complementary forms of sparsity to a generation block of B positions conditioned on a prefix of length P . The first denoising step ( s=0 ) runs densely, providing the block queries and the full historical KV states needed for prefix selection. Duet then constructs a compact prefix cache from these states without an additional dense model forward. In subsequent steps, it processes the block densely through an early query-selection layer l_{Q} and propagates only active positions through the remaining layers. We use zero-based indices for layers and denoising steps.
+
+For each suffix layer l>l_{Q} , prefix KV sparsity uses block queries and historical keys to construct a subset \mathcal{S}_{P}^{(l)}\subseteq\{1,\ldots,P\} . This subset remains fixed within the current block; at the next block, selection is repeated over the full historical KV cache. Layers 0,\ldots,l_{Q} retain the full prefix KV states. At each subsequent step s\geq 1 , early query sparsity identifies an active set \mathcal{S}_{Q}^{(s)}\subseteq\{1,\ldots,B\} at layer l_{Q} . Only these Q_{s} rows traverse layers l_{Q}+1,\ldots,L-1 , while the other rows bypass the suffix computation.
+
+Within the sparse suffix, active queries attend to the selected historical KV states together with the current block KVs. Restricting the suffix to \mathcal{S}_{Q}^{(s)} also avoids attention projections and FFN/MoE computation for inactive rows. The resulting active states are scattered back to their original block positions and combined with the bypassed states. The process repeats until the block is resolved, after which it is appended to the historical prefix.
+
+## S5: 3.2 Prefix KV Sparsity
+
+Design intuition. Within a generation block, the historical prefix remains fixed while the current block is iteratively refined. Empirically, we observe that block queries concentrate a large fraction of their prefix-attention mass on a compact subset of historical tokens, and that this subset remains largely stable throughout the denoising steps within the same block. This motivates selecting a compact historical context once at the beginning of each generation block and reusing the resulting KV cache throughout that block. We validate this block-level stability in Section 4.3 .
+
+Query–prefix similarity. Prefix selection is performed for each suffix layer l>l_{Q} , using queries captured during the first dense step. Let \mathbf{q}_{h,i}^{(l,0)}\in\mathbb{R}^{d_{h}} be the attention-space query at block position i and query head h , and let \mathbf{k}_{g(h),j}^{(l)}\in\mathbb{R}^{d_{h}} be the historical key at position j in its corresponding KV head g(h) under grouped-query attention. We measure their similarity by
+
+Block-shared prefix selection. Rather than constructing a separate historical context for each query, Duet selects one prefix subset shared across the block and query heads. Given a target budget B_{P} , each of the BH_{q} query-head rows selects its m=\max(1,\lceil B_{P}/(BH_{q})\rceil) highest-scoring historical positions, and the candidates are merged. We score each historical position across all block queries and query heads by
+
+which captures the strongest match to any query-head row. If the candidate union contains fewer than \min(B_{P},P) distinct positions, we fill it with the highest-scoring remaining positions according to r_{j}^{(l)} ; if it contains more, we retain the \min(B_{P},P) highest-scoring candidates. Thus, under a strict prefix budget, the shared set has size K_{l}=|\mathcal{S}_{P}^{(l)}|=\min(B_{P},P) . Ranking by the unscaled dot product is equivalent to ranking by the scaled attention logit for a fixed head dimension. Scoring the full prefix costs O(BPd_{h}) per suffix layer, suppressing head counts, and is performed once per generation block.
+
+The selected indices gather the cached keys and values, \widetilde{\mathbf{K}}_{P}^{(l)}=\mathbf{K}_{P}^{(l)}[\mathcal{S}_{P}^{(l)}] and \widetilde{\mathbf{V}}_{P}^{(l)}=\mathbf{V}_{P}^{(l)}[\mathcal{S}_{P}^{(l)}] . This compact cache is reused throughout the current block; the full historical cache remains available for selection at the next block.
+
+## S6: 3.3 Early Query Sparsity
+
+Design intuition. At each denoising step, standard BDLM inference propagates all positions in the current generation block through every Transformer layer, even though only a subset of unresolved positions are ultimately selected for the current update. We observe that these update positions can already be predicted from early Transformer representations. This suggests that query selection can be performed before the final layer, allowing Duet to avoid redundant deep computation on positions unlikely to be updated. Accordingly, Duet designates an early Transformer layer l_{Q} as the selection layer and propagates only the predicted active query rows through the remaining deep layers. We empirically validate this early predictability in Section 4.3 .
+
+Early prediction of query positions. At a subsequent denoising step s\geq 1 , Duet evaluates layers 0,\ldots,l_{Q} densely over the current block, including attention to the full historical prefix, and obtains the intermediate representations \mathbf{H}^{(l_{Q},s)} . The model’s original decoding rule is then applied to \mathbf{H}^{(l_{Q},s)} to estimate which masked positions are likely to be selected for the current update. Let \mathcal{U}^{(s)} denote the unresolved positions at step s . The query retention ratio \rho_{Q} sets a nominal target of \lceil\rho_{Q}|\mathcal{U}^{(s)}|\rceil active unresolved queries, selected according to the model’s decoding policy (confidence-based for LLaDA and in block order for sequential SDAR); previously resolved positions are always retained as well. Together, these positions form \mathcal{S}_{Q}^{(s)} , whose Q_{s} rows are propagated through the suffix layers. In this way, the retention ratio controls the amount of deep computation devoted to unresolved positions, while reusing the original decoding rule keeps early query selection consistent with the underlying BDLM inference procedure without introducing an additional learned predictor.
+
+Sparse suffix computation. For s\geq 1 and l>l_{Q} , only the Q_{s} active query rows attend to the compact historical KV cache indexed by \mathcal{S}_{P}^{(l)} and the B current-block KV positions. The first dense step initializes the current-block KV cache at all B positions. Subsequent sparse steps update the selected entries and reuse the others, so active queries still attend to all B block positions. Using the cost conventions of Equation 2 , the per-layer sparse costs are
+
+Compared with dense computation, the suffix attends over K_{l}+B rather than P+B KV positions and processes Q_{s} rather than B rows through attention projections and FFN/MoE. These expressions apply only after the first dense step and beyond l_{Q} ; the first step and the preceding layers retain the dense costs of Equation 2 . Because selection at the next block revisits the full prefix, the shorter attended KV sequence does not imply a reduction in the stored full historical KV cache.
+
+Position-preserving update. Sparse suffix computation preserves the original block indices of all active query rows, allowing their updated representations to be written back to the corresponding positions after the deep layers. At the final decoding stage, the original decoding rule is applied only to the active unresolved positions \mathcal{S}_{Q}^{(s)}\cap\mathcal{U}^{(s)} . Unselected unresolved positions bypass the suffix computation, remain masked at this step, and are reconsidered at the next step. Thus, the per-step update set may differ from dense decoding. The updated active rows, bypassed unresolved rows, and previously resolved rows are recombined to reconstruct the full block state for the next denoising step. Query selection is repeated until all positions are resolved. Once the current block is fully decoded, it is appended to the historical context, and Duet proceeds to the next generation block with an updated prefix.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each sparse deep layer chooses its own subset of prefix KV entries, independently of the other layers, once per block; the subset is then reused across denoising steps.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="899" viewBox="0 0 1600 899">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 899 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

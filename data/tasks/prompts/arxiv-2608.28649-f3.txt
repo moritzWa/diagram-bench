@@ -1,0 +1,57 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Touchpoint selection in conversion attribution, namely identifying meaningful touchpoints contributing to conversions, is essential for e-commerce recommendation and online advertising. Current selection methods rely heavily on collaborative-filtering-based heuristics, which fail to align with user-perceived semantic intent. Through human annotation, we reveal a significant semantic gap : many implicitly-related, semantically relevant touchpoints remain undetected by existing rules. Therefore, we systematically evaluate the capability of Large Language Models ( LLMs ) in identifying these hidden associations. Our evaluation shows that while LLMs effectively uncover a substantial portion of implicitly-related touchpoints, significant room for improvement remains in their selection performance. Furthermore, we analyze the impact of different prompting strategies and foundation model choices on identification performance, providing valuable insights into their reasoning patterns and effectiveness. These insights offer a new roadmap for transitioning conversion attribution from mechanical rule-matching to human-aligned semantic reasoning. Moreover, we leverage the LLM-attributed conversion labels for enhancing industrial CVR model training and achieve significant offline performance gains, showing the potential of LLMs in conversion attribution.
+
+## Caption of the target figure
+
+Figure 3. Schematic comparison of pairwise and listwise prompting protocols for LLM-based touchpoint selection. A schematic comparison of pairwise and listwise prompting protocols, showing the inputs, LLM calls, output labels, and shared selection criteria.
+
+## S4: 3.1. Problem Formulation
+
+Touchpoint selection aims to identify whether a historical interaction contributed to a conversion. Formally, given a conversion C and its preceding touchpoints \{t_{1},t_{2},\dots,t_{n}\} , we assign a label l_{i}\in\{\text{Irrelevant, Explicit, Implicit}\} to each t_{i} . In the e-commerce context, meaningful touchpoints are categorized as:
+
+Explicitly-Related : Interactions sharing metadata-driven or statistical associations with C : (1) Taxonomy Matching , such as identical item, shop, brand, or leaf category; (2) CF-based Similarity , involving similar leaf categories determined by collaborative-filtering signals ( 23 ) .
+
+Implicitly-Related : Touchpoints with semantic-driven associations that elude explicit rules, including: (1) Functional Complementarity (e.g., camera and memory card); and (2) Scenario/Audience Alignment (e.g., shared anime IPs).
+
+## S7: 4.1. Experimental Setup
+
+Foundation models. We evaluate eight representative LLMs: GPT-5.5 ( 17 ) , Gemini-3.1-Pro ( 8 ) , Claude-Opus-4.7 ( 1 ) , GLM-5.1 ( 7 ) , DeepSeek-V4-Pro and DeepSeek-V4-Flash ( 5 ) , and Qwen3.5-27B and Qwen3.5-30B-A3B ( 18 ) . For models supporting switching thinking on or off, we use the thinking mode; otherwise, we use the default setting.
+
+Prompting protocols. We compare pairwise and listwise prompting. In the pairwise protocol, the model receives the user profile, one candidate touchpoint, and the final conversion, and judges whether the touchpoint is irrelevant, explicitly related, or implicitly related. In the listwise protocol, the model receives the user profile, the full behavior log, and the final conversion, and returns the relevant touchpoints with their relation types. Figure 3 compares the two protocols. The same criteria are listed in the prompts in both protocols: explicit relevance is based on shop/brand matching, leaf-category matching, and CF-based similar-category matching, while implicit relevance covers functional complementarity and scenario or audience consistency.
+
+Evaluation metrics. We evaluate each conversion separately and then macro-average across conversions. For each conversion j and class c\in\{\mathrm{Exp.},\mathrm{Imp.}\} , we compute the precision P_{c,j} , the recall R_{c,j} , and the F1 score F1_{c,j}=2P_{c,j}R_{c,j}/(P_{c,j}+R_{c,j}) from the touchpoints in that conversion. Table 1 reports the averaged \overline{P}_{c} , \overline{R}_{c} , and \overline{F1}_{c} . The reported Overall F1 is computed as (\overline{F1}_{\mathrm{Exp.}}+\overline{F1}_{\mathrm{Imp.}})/2 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Pairwise prompting repeats the model call once per touchpoint, so a conversion with n touchpoints costs n calls; listwise prompting labels all of them in one call.
+- In the listwise protocol the model returns its labels for the touchpoints as structured JSON.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="987" viewBox="0 0 1600 987">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 987 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Accurate recognition of pig behavior plays a critical role in enhancing animal welfare and management efficiency for precision livestock farming. Nevertheless, existing methods are commonly limited by rigid feature fusion strategies, insufficient preservation of spatial details, and weak interactions across hierarchical features, which severely compromise recognition performance in complex farm scenarios. To address these challenges, we present a novel deep learning architecture termed MMBs_TransNeXt for pig behavior recognition. This model establishes a unified, hierarchical and adaptive feature learning framework. It employs Multi-stage Adaptive Feature Fusion (MAFF) to adaptively integrate semantic and fine-grained information across different network stages. It enhances the representation of subtle behavioral traits through Multi-scale Detail Fusion Convolution (MDFC). Meanwhile, it facilitates effective information communication and interaction among multi-level features via Bidirectional Modulation Feature Fusion (BMFF). Extensive experiments on a real-world pig behavior dataset validate that MMBs_TransNeXt attains state-of-the-art performance with 95.77% accuracy, substantially outperforming representative CNN and Transformer baselines. This work offers a robust technical foundation for intelligent visual monitoring and welfare evaluation in modern precision pig farming systems.
+
+## Caption of the target figure
+
+The BMFF architecture diagram. (a) Self-modulation branch. (b) Cross-modulation branch.
+
+## S7: Bidirectional Modulation Feature Fusion: BMFF
+
+Following the MDFC module within each stage ( Figure 3 ), the Bidirectional Modulation Feature Fusion (BMFF) mechanism is proposed to enhance cross-level feature interactions. It takes the output of MDFC as its primary input. However, this limitation makes it challenging to fully integrate the features extracted at various levels, ultimately hindering the model's performance in recognizing pig behavior. To address this issue, we propose a Bidirectional Modulation Feature Fusion (BMFF) mechanism. This mechanism constructs cross-component interaction paths through three modules: Aggregated Attention ( 27 )/Multi-Head Self-Attention ( 33 ) (Att), Multi-scale Detail Fusion Convolution (MDFC), and Convolutional Gated Linear Unit (CGLU) ( 28 ). The details of the BMFF architecture are illustrated in Figure 5 .
+
+The BMFF processes the input feature map F i through two pathways: a self-modulation branch and a cross-modulation branch. The self-modulation branch applies sequential transformations to F i to produce a base feature F ¯ i , as shown in Figure 5a . The cross-modulation branch then utilizes intermediate outputs from this process to generate a modulated feature Y via cross-modulation operations, as depicted in Figure 5b . Finally, the output feature map F ¯ ¯ i is obtained by summing F ¯ i and the modulated Y , as described in Equation 6 :
+
+The calculation process of the self-modulation branch can be formally expressed in Equations 7 and 8 :
+
+where F i C G L U is denoted as the output feature map from the CGLU module. F i M D F C represents the output feature map from the MDFC module. F i A t t is defined as the output feature map from the Att module.
+
+The computational process of the cross-modulation branch is expressed as Equation 9 .
+
+where Conv fuse is implemented as a 3 × 3 convolutional layer, which is used to fuse the Concatenated features. Concat denotes channel-wise Concatenation. F i A t t , F i M D F C , and F i C G L U represent the weighted features from the Att, MDFC, and CGLU modules, respectively. Definitions are provided in Equation 10 .
+
+where M i A t t , M i M D F C and M i C G L U act as modulation weights for F i A t t , F i M D F C , and F i C G L U .
+
+Equation 10 embodies the core modulation mechanism of BMFF: cross-modulation and self-modulation. For cross-modulation, the spatial attention distribution is focused by the Att module, while the MDFC module emphasizes multi-scale texture fusion. The output features from both modules are weighted by modulation weights M i A t t and M i M D F C generated from each other. Spatial attention provides weighted guidance for multi-scale features, which in turn enhances the representation of details by the attention region. For self-modulation, the CGLU acts as a gating unit, controlling the information flow. It weights the output features via self-generated M i C G L U . Gating intensity is adaptively adjusted to avoid modulation interference from the Att and MDFC modules, ensuring stability and maintaining feature information flow efficiency. The mutual collaboration between the two modulations enhances cross-feature complementarity and gating control, ultimately improving the representation capability of pig behavior.
+
+The generation of the modulation weights is defined in Equation 11 :
+
+where Conv d 0 , Conv d 1 and Conv d 2 are implemented as three separate convolutional layers with 3 × 3 kernel sizes. This process extracts information from the corresponding module outputs, generating the modulation weights M .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The modulation weights from the attention output rescale the multi-scale convolution features, and the weights from the multi-scale convolution output rescale the attention features: each swaps onto the other.
+- The gated unit's own output generates the weights that rescale that same output, so it modulates itself rather than another module.
+- Each of the three modules in sequence (attention, multi-scale convolution, gated unit) is preceded by layer normalization and wrapped in a residual addition.
+- Each weight map is made from its module output by a 3x3 convolution followed by a sigmoid-like activation.
+- The three reweighted features are concatenated and fused by a 3x3 convolution into Y, which is added to the self-modulation output to give the final feature.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1242" viewBox="0 0 1600 1242">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1242 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

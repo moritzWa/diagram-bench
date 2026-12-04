@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="955" viewBox="0 0 1600 955">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#eef4fb;stroke:#2c5d8f;stroke-width:2}.o{fill:#fdf1e0;stroke:#b86e00;stroke-width:2}.g{fill:#eaf6ea;stroke:#2e7d32;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-weight:bold;font-size:18px}</style>
+<text x="20" y="28" class="t" style="font-size:22px">Embedded multi-timescale cardiorespiratory monitoring on the AWR1843</text>
+<rect x="10" y="40" width="1580" height="500" fill="none" stroke="#2c5d8f" stroke-dasharray="8 4" stroke-width="2"/>
+<text x="20" y="62" class="t">On the radar device: signal processing and HR/RR estimation (20 Hz frame rate)</text>
+<rect class="b" x="20" y="80" width="150" height="90"/><text x="30" y="105">Radar frame</text><text x="30" y="127">48 chirps, 4 Rx,</text><text x="30" y="149">256 IF samples</text>
+<rect class="b" x="205" y="80" width="170" height="90"/><text x="215" y="105">Range FFT</text><text x="215" y="127">(HW accelerator)</text><text x="215" y="149">1 chirp/frame, Hann</text>
+<rect class="b" x="410" y="80" width="190" height="90"/><text x="420" y="105">Range-bin tracking</text><text x="420" y="127">P[k,m]=Σ|X_q[k,m]|²</text><text x="420" y="149">best-SNR Rx channel</text>
+<rect class="b" x="635" y="80" width="190" height="90"/><text x="645" y="105">Phase extraction</text><text x="645" y="127">atan2, unwrap,</text><text x="645" y="149">ΔR = λ/(4π)·Δφ</text>
+<rect class="b" x="860" y="80" width="200" height="90"/><text x="870" y="105">Chest displacement</text><text x="870" y="127">DC/drift removed</text><text x="870" y="149">20 Hz (shared)</text>
+<rect class="o" x="1100" y="80" width="230" height="90"/><text x="1110" y="105">Phase continuity &amp;</text><text x="1110" y="127">reference-free SQI</text><text x="1110" y="149">range 0 to 1</text>
+<path class="l" d="M170 125H205"/><path class="l" d="M375 125H410"/><path class="l" d="M600 125H635"/><path class="l" d="M825 125H860"/>
+<path class="l" d="M1060 125H1100"/>
+<rect class="b" x="400" y="215" width="330" height="100"/><text x="410" y="240">HR: 10 s window, 200 samples</text><text x="410" y="263">Butterworth 4th-order BP</text><text x="410" y="286">0.7–3.5 Hz, normalize z</text>
+<rect class="b" x="400" y="335" width="330" height="120"/><text x="410" y="360">RR: 30 s window</text><text x="410" y="383">BP 0.1–0.7 Hz, decimate 20→5 Hz</text><text x="410" y="406">150 samples, normalize z</text><text x="410" y="429">(biquad SOS filters)</text>
+<path class="l" d="M960 170V265H730"/><path class="l" d="M960 265V395H730"/>
+<rect class="g" x="790" y="215" width="250" height="100"/><text x="800" y="245">Tiny 1D CNN (HR)</text><text x="800" y="270">INT8, C674x DSP</text><text x="800" y="293">GAP → HR regression</text>
+<rect class="g" x="790" y="355" width="250" height="100"/><text x="800" y="385">Tiny 1D CNN (RR)</text><text x="800" y="410">INT8, C674x DSP</text><text x="800" y="433">GAP → RR regression</text>
+<path class="l" d="M730 265H790" transform="translate(0,0)"/><path class="l" d="M730 395H790"/>
+<rect class="o" x="1160" y="260" width="250" height="150"/><text x="1170" y="285">Output packet, every 1 s</text><text x="1170" y="310">timestamp, HR, RR,</text><text x="1170" y="333">SQI values,</text><text x="1170" y="356">diagnostic status</text><text x="1170" y="395">(no raw data sent)</text>
+<path class="l" d="M1040 265H1100V300H1160"/><path class="l" d="M1040 405H1100V370H1160"/>
+<path class="l" d="M1215 170V260"/><text x="1225" y="225">SQI bypass</text>
+<rect x="1440" y="270" width="140" height="130" fill="#f3f3f3" stroke="#666" stroke-width="2"/><text x="1450" y="300">Host computer</text><text x="1450" y="325">visualization</text><text x="1450" y="348">and data</text><text x="1450" y="371">logging only</text>
+<path class="l" d="M1410 335H1440"/>
+<text x="20" y="500">Cortex-R4F: radar config, data flow, timing, host link. Weights and buffers in on-chip memory.</text>
+<rect x="10" y="570" width="1580" height="370" fill="none" stroke="#2e7d32" stroke-dasharray="8 4" stroke-width="2"/>
+<text x="20" y="595" class="t">Offline (outside the radar): model preparation and deployment</text>
+<rect class="g" x="20" y="620" width="250" height="110"/><text x="30" y="648">Synchronized radar +</text><text x="30" y="671">reference: ECG R-R (HR),</text><text x="30" y="694">respiration belt (RR)</text>
+<rect class="g" x="310" y="620" width="270" height="110"/><text x="320" y="648">Float training, 20 epochs</text><text x="320" y="671">Huber δ=1, Adam 10⁻³,</text><text x="320" y="694">batch 64, standardized targets</text>
+<rect class="g" x="620" y="620" width="270" height="110"/><text x="630" y="648">Quantization-aware</text><text x="630" y="671">fine-tuning, INT8 W/A,</text><text x="630" y="694">per-channel, BN folded</text>
+<rect class="g" x="930" y="620" width="250" height="110"/><text x="940" y="648">INT8 weights</text><text x="940" y="671">verified: offline vs</text><text x="940" y="694">AWR1843 outputs</text>
+<path class="l" d="M270 675H310"/><path class="l" d="M580 675H620"/><path class="l" d="M890 675H930"/>
+<rect class="o" x="930" y="790" width="400" height="90"/><text x="940" y="820">Deployed on AWR1843 SoC:</text><text x="940" y="845">INT8 weights in on-chip memory</text>
+<path class="l" d="M1055 730V790"/>
+<path class="l" d="M1330 835H1370V500H915V455" /><path class="l" d="M1370 500H915V315" />
+<text x="20" y="900">Participant-level 5-fold CV; training only offline.</text>
+</svg>

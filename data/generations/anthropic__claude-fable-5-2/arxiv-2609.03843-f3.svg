@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1259" viewBox="0 0 1600 1259">
+<defs>
+<marker id="a" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,5 L0,10 z" fill="#222"/></marker>
+<marker id="g" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,5 L0,10 z" fill="#666"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.h{font-size:20px;font-weight:bold}
+.b{font-weight:bold;font-size:17px}
+.c{text-anchor:middle}
+.s{stroke:#222;stroke-width:2.2;fill:none}
+.d{stroke:#666;stroke-width:2;fill:none;stroke-dasharray:7 5}
+.dl{fill:#ffe9a8;stroke:#8a6d00;stroke-width:1.5}
+.blk{fill:#ffffff;stroke:#2b4f81;stroke-width:1.5}
+.log{fill:#f1f1f1;stroke:#666;stroke-width:1.5;stroke-dasharray:5 4}
+.red{fill:#fde3e1;stroke:#c81e1e;stroke-width:2.5}
+.oth{fill:#ffffff;stroke:#555;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="1259" fill="#fff"/>
+<text x="800" y="44" class="c" style="font-size:26px;font-weight:bold">ATLAS simulation and software architecture</text>
+
+<!-- GNC -->
+<rect x="40" y="70" width="1520" height="240" rx="10" fill="#e4eefb" stroke="#2b4f81" stroke-width="2.5"/>
+<text x="60" y="102" class="h">GNC — flight software</text>
+<g>
+<rect class="blk" x="60" y="130" width="230" height="140" rx="6"/>
+<text x="175" y="156" class="b c">Mission &amp; vehicle manager</text>
+<text x="175" y="184" class="c">system state machine:</text>
+<text x="175" y="206" class="c">mission phases, vehicle</text>
+<text x="175" y="228" class="c">configurations, active</text>
+<text x="175" y="250" class="c">units, leg transitions</text>
+
+<rect class="blk" x="330" y="130" width="230" height="140" rx="6"/>
+<text x="445" y="156" class="b c">Navigation</text>
+<text x="445" y="184" class="c">6-DoF error-state</text>
+<text x="445" y="206" class="c">Schmidt–Kalman filter;</text>
+<text x="445" y="228" class="c">mass-property estimation;</text>
+<text x="445" y="250" class="c">landing-site frame</text>
+
+<rect class="blk" x="600" y="130" width="230" height="140" rx="6"/>
+<text x="715" y="156" class="b c">Guidance</text>
+<text x="715" y="184" class="c">reference position,</text>
+<text x="715" y="206" class="c">velocity, attitude, rate;</text>
+<text x="715" y="228" class="c">feed-forward main-engine</text>
+<text x="715" y="250" class="c">thrust and RCS torque</text>
+
+<rect class="blk" x="870" y="130" width="230" height="140" rx="6"/>
+<text x="985" y="156" class="b c">Control</text>
+<text x="985" y="184" class="c">4 SISO channels:</text>
+<text x="985" y="206" class="c">vertical, roll,</text>
+<text x="985" y="228" class="c">2 lateral (cascaded</text>
+<text x="985" y="250" class="c">position → attitude)</text>
+
+<rect class="blk" x="1140" y="130" width="230" height="140" rx="6"/>
+<text x="1255" y="156" class="b c">Command</text>
+<text x="1255" y="184" class="c">main-engine thrust levels,</text>
+<text x="1255" y="206" class="c">RCS on-times</text>
+<text x="1255" y="228" class="c">(simplex-based</text>
+<text x="1255" y="250" class="c">allocation)</text>
+
+<rect class="dl" x="1410" y="170" width="90" height="60" rx="5"/>
+<text x="1455" y="206" class="c b">Delay</text>
+</g>
+<path class="s" d="M290,200 H328" marker-end="url(#a)"/>
+<path class="s" d="M560,200 H598" marker-end="url(#a)"/>
+<path class="s" d="M830,200 H868" marker-end="url(#a)"/>
+<path class="s" d="M1100,200 H1138" marker-end="url(#a)"/>
+<path class="s" d="M1370,200 H1408" marker-end="url(#a)"/>
+
+<!-- GNC -> ACT -->
+<path class="s" d="M1455,230 V398" marker-end="url(#a)"/>
+<text x="1443" y="362" text-anchor="end">actuator commands</text>
+
+<!-- ACT -->
+<rect x="1100" y="400" width="460" height="320" rx="10" fill="#fdeedd" stroke="#b5651d" stroke-width="2.5"/>
+<text x="1120" y="430" class="h">ACT — actuator chain</text>
+<text x="1120" y="453">commanded at 4 Hz</text>
+<rect class="dl" x="1120" y="490" width="80" height="60" rx="5"/>
+<text x="1160" y="526" class="c b">Delay</text>
+<path class="s" d="M1200,520 H1228" marker-end="url(#a)"/>
+<rect x="1230" y="465" width="310" height="110" rx="6" fill="#fff" stroke="#b5651d" stroke-width="1.5"/>
+<text x="1385" y="489" class="c b">Main engines (×3)</text>
+<text x="1385" y="512" class="c">throttle &amp; throttle-rate limits,</text>
+<text x="1385" y="534" class="c">on/off delays, thrust errors,</text>
+<text x="1385" y="556" class="c">propellant use &amp; gauging</text>
+<rect class="dl" x="1120" y="620" width="80" height="60" rx="5"/>
+<text x="1160" y="656" class="c b">Delay</text>
+<path class="s" d="M1200,650 H1228" marker-end="url(#a)"/>
+<rect x="1230" y="600" width="310" height="100" rx="6" fill="#fff" stroke="#b5651d" stroke-width="1.5"/>
+<text x="1385" y="626" class="c b">RCS (24 thrusters)</text>
+<text x="1385" y="650" class="c">thruster dynamics;</text>
+<text x="1385" y="672" class="c">PWM or PAM modulation</text>
+
+<!-- ACT -> DKE -->
+<path class="s" d="M1330,720 V778" marker-end="url(#a)"/>
+<text x="1342" y="755">continuous thrust profiles</text>
+
+<!-- DKE -->
+<rect x="1100" y="780" width="460" height="310" rx="10" fill="#e3f4e3" stroke="#2e7d32" stroke-width="2.5"/>
+<text x="1120" y="812" class="h">DKE — dynamics, kinematics,</text>
+<text x="1120" y="838" class="h">environment</text>
+<text x="1120" y="876">• high-fidelity 6-DoF vehicle dynamics</text>
+<text x="1120" y="904">• propagated with DifferentialEquations.jl</text>
+<text x="1120" y="932">• realistic propellant depletion</text>
+<text x="1120" y="960">• time-varying mass properties</text>
+<text x="1120" y="988">• sloshing models, 4 main-engine tanks</text>
+<text x="1120" y="1030" style="font-style:italic">no delay — propagates the true state</text>
+
+<!-- DKE -> SEN -->
+<path class="s" d="M1330,1090 V1160 H280 V1112" marker-end="url(#a)"/>
+<text x="800" y="1150" class="c">true physical state</text>
+
+<!-- SEN -->
+<rect x="40" y="400" width="480" height="710" rx="10" fill="#f0ecf7" stroke="#5b3f8c" stroke-width="2.5"/>
+<text x="60" y="430" class="h">SEN — sensor suite</text>
+<text x="60" y="458" style="fill:#b01515;font-weight:bold">Baseline sensors — each at its own rate</text>
+
+<g>
+<rect class="red" x="60" y="468" width="320" height="56" rx="6"/>
+<text x="220" y="491" class="c b">IMU</text>
+<text x="220" y="513" class="c">inertial measurement units</text>
+<rect class="red" x="60" y="554" width="320" height="56" rx="6"/>
+<text x="220" y="577" class="c b">RelNav (relative vision-based)</text>
+<text x="220" y="599" class="c">2-point visual odometry, key-frames</text>
+<rect class="red" x="60" y="624" width="320" height="56" rx="6"/>
+<text x="220" y="647" class="c b">AbsNav (absolute vision-based)</text>
+<text x="220" y="669" class="c">crater-bearing measurements</text>
+<rect class="red" x="60" y="694" width="320" height="56" rx="6"/>
+<text x="220" y="728" class="c b">Star trackers</text>
+<rect class="red" x="60" y="764" width="320" height="56" rx="6"/>
+<text x="220" y="787" class="c b">LIDAR-based HDA</text>
+<text x="220" y="809" class="c">random safe landing-site selection</text>
+</g>
+<text x="60" y="852" style="font-weight:bold">Additional sensors (trade-off studies)</text>
+<g>
+<rect class="oth" x="60" y="864" width="320" height="56" rx="6"/>
+<text x="220" y="887" class="c b">LCNS receiver</text>
+<text x="220" y="909" class="c">Lunar Comm. &amp; Navigation Services</text>
+<rect class="oth" x="60" y="934" width="320" height="56" rx="6"/>
+<text x="220" y="968" class="c b">Multi-beam Doppler radar</text>
+<rect class="oth" x="60" y="1004" width="320" height="56" rx="6"/>
+<text x="220" y="1038" class="c b">Radar altimeter</text>
+</g>
+<!-- IMU -> RelNav -->
+<path class="s" d="M150,524 V552" marker-end="url(#a)"/>
+<text x="162" y="545">IMU output</text>
+
+<!-- delays -->
+<g>
+<rect class="dl" x="410" y="474" width="70" height="44" rx="5"/><text x="445" y="502" class="c">Delay</text>
+<rect class="dl" x="410" y="560" width="70" height="44" rx="5"/><text x="445" y="588" class="c">Delay</text>
+<rect class="dl" x="410" y="630" width="70" height="44" rx="5"/><text x="445" y="658" class="c">Delay</text>
+<rect class="dl" x="410" y="700" width="70" height="44" rx="5"/><text x="445" y="728" class="c">Delay</text>
+<rect class="dl" x="410" y="770" width="70" height="44" rx="5"/><text x="445" y="798" class="c">Delay</text>
+<rect class="dl" x="410" y="870" width="70" height="44" rx="5"/><text x="445" y="898" class="c">Delay</text>
+<rect class="dl" x="410" y="940" width="70" height="44" rx="5"/><text x="445" y="968" class="c">Delay</text>
+<rect class="dl" x="410" y="1010" width="70" height="44" rx="5"/><text x="445" y="1038" class="c">Delay</text>
+</g>
+<g>
+<path class="s" d="M380,496 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,582 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,652 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,722 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,792 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,892 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,962 H408" marker-end="url(#a)"/>
+<path class="s" d="M380,1032 H408" marker-end="url(#a)"/>
+<path class="s" d="M480,496 H500 M480,582 H500 M480,652 H500 M480,722 H500 M480,792 H500 M480,892 H500 M480,962 H500 M480,1032 H500"/>
+</g>
+<g fill="#222">
+<circle cx="500" cy="496" r="4"/><circle cx="500" cy="582" r="4"/><circle cx="500" cy="652" r="4"/><circle cx="500" cy="722" r="4"/><circle cx="500" cy="792" r="4"/><circle cx="500" cy="892" r="4"/><circle cx="500" cy="962" r="4"/>
+</g>
+<!-- bus to GNC Navigation -->
+<path class="s" d="M500,1032 V272" marker-end="url(#a)"/>
+<text x="514" y="345">delayed, noisy measurements → Navigation;</text>
+<text x="514" y="368">HDA landing-site target → Guidance</text>
+
+<!-- Logs -->
+<rect class="log" x="880" y="330" width="160" height="46" rx="5"/>
+<text x="960" y="359" class="c b">GNC log</text>
+<path class="d" d="M1120,310 V353 H1042" marker-end="url(#g)"/>
+
+<rect class="log" x="590" y="500" width="160" height="46" rx="5"/>
+<text x="670" y="529" class="c b">SEN log</text>
+<path class="d" d="M520,523 H588" marker-end="url(#g)"/>
+
+<rect class="log" x="880" y="500" width="160" height="46" rx="5"/>
+<text x="960" y="529" class="c b">ACT log</text>
+<path class="d" d="M1100,523 H1042" marker-end="url(#g)"/>
+
+<rect class="log" x="880" y="792" width="160" height="46" rx="5"/>
+<text x="960" y="821" class="c b">DKE log</text>
+<path class="d" d="M1100,815 H1042" marker-end="url(#g)"/>
+
+<!-- simStep note -->
+<rect x="570" y="620" width="480" height="130" rx="8" fill="#fafafa" stroke="#888" stroke-width="1.5" stroke-dasharray="2 4"/>
+<text x="810" y="648" class="c b">simStep! (PeriodicCallback)</text>
+<text x="810" y="674" class="c">runs the modules in a fixed order at each step;</text>
+<text x="810" y="698" class="c">step = GCD of all module rates and delays;</text>
+<text x="810" y="722" class="c">trigger counters + FIFO buffers set rates and delays</text>
+
+<!-- Event monitors -->
+<rect x="640" y="880" width="360" height="220" rx="10" fill="#fff6d6" stroke="#8a6d00" stroke-width="2.5"/>
+<text x="820" y="910" class="c h">Event monitors</text>
+<text x="660" y="940" style="font-weight:bold">ContinuousCallbacks (stop the run):</text>
+<text x="672" y="966">• out of fuel</text>
+<text x="672" y="990">• landing (touchdown)</text>
+<text x="672" y="1014">• sloshing stability limit</text>
+<text x="660" y="1046" style="font-weight:bold">SavingCallback:</text>
+<text x="672" y="1072">• logging</text>
+<path class="s" d="M1100,965 H1002" marker-end="url(#a)"/>
+<path class="s" d="M1000,1005 H1098" marker-end="url(#a)"/>
+
+<!-- Legend -->
+<g>
+<rect class="red" x="60" y="1205" width="40" height="26" rx="4"/>
+<text x="110" y="1224">baseline descent &amp; landing sensor</text>
+<rect class="dl" x="400" y="1205" width="40" height="26" rx="4"/>
+<text x="450" y="1224">delay (FIFO buffer)</text>
+<path class="s" d="M640,1218 H698" marker-end="url(#a)"/>
+<text x="710" y="1224">closed-loop signal</text>
+<path class="d" d="M890,1218 H948" marker-end="url(#g)"/>
+<rect class="log" x="960" y="1205" width="40" height="26" rx="4"/>
+<text x="1010" y="1224">per-module log, outside the closed loop</text>
+</g>
+</svg>

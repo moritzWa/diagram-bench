@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="886" viewBox="0 0 1600 886">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{font-weight:bold}.r{fill:#fff;stroke:#333;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="886" fill="#fff"/>
+<text x="20" y="30" class="b" style="font-size:22px">Dual-path Encoding with Attention-enhanced Fusion (DAF)</text>
+
+<rect x="20" y="360" width="90" height="50" class="r"/>
+<text x="38" y="391">Input X</text>
+
+<rect x="150" y="60" width="440" height="270" rx="8" fill="#eaf3ff" stroke="#369"/>
+<text x="160" y="85" class="b">CNN branch (ImageNet-pretrained ResNet-50)</text>
+<rect x="150" y="440" width="440" height="400" rx="8" fill="#fff0e0" stroke="#963"/>
+<text x="160" y="465" class="b">MaxViT branch (same input X)</text>
+
+<g class="r" fill="#fff">
+<rect x="170" y="110" width="90" height="60" fill="#fff" stroke="#333"/><rect x="280" y="110" width="90" height="60" stroke="#333"/><rect x="390" y="110" width="90" height="60" stroke="#333"/><rect x="500" y="110" width="80" height="60" stroke="#333"/>
+</g>
+<text x="190" y="145">Stage 1</text><text x="300" y="145">Stage 2</text><text x="410" y="145">Stage 3</text><text x="518" y="145">Stage 4</text>
+<text x="160" y="205">CNN stage design: Conv → BatchNorm → ReLU</text>
+<text x="160" y="240">Local feature pyramid {F</text><text x="333" y="245" style="font-size:12px">l</text><text x="340" y="240">}, l=1..4</text>
+<text x="160" y="275">F</text><text x="170" y="280" style="font-size:12px">l</text><text x="178" y="275">∈ ℝ^(H/2ˡ × W/2ˡ × C</text><text x="330" y="280" style="font-size:12px">l</text><text x="338" y="275">)</text>
+<text x="160" y="310">Preserves fine boundaries, small lesions</text>
+
+<rect x="170" y="490" width="400" height="60" class="r"/><text x="180" y="525">MBConv + Squeeze-Excitation</text>
+<rect x="170" y="565" width="400" height="60" class="r"/><text x="180" y="590">Block attention (local) → FFN</text><text x="180" y="612">(residual)</text>
+<rect x="170" y="640" width="400" height="60" class="r"/><text x="180" y="665">Grid attention (global) → FFN</text><text x="180" y="687">(residual)</text>
+<path d="M370 550V565M370 625V640" class="l"/>
+<text x="160" y="730">Each of 4 MaxViT stages repeats this sequence</text>
+<text x="160" y="765">Global features {f</text><text x="285" y="770" style="font-size:12px">l</text><text x="292" y="765">}, f</text><text x="322" y="770" style="font-size:12px">l</text><text x="330" y="765">∈ ℝ^(H/2ˡ × W/2ˡ × D</text><text x="478" y="770" style="font-size:12px">l</text><text x="486" y="765">)</text>
+<text x="160" y="800">Window-grid attention for global context</text>
+
+<path d="M110 385L130 385V190H150M130 385V600H150" class="l"/>
+<path d="M590 140H680M590 600H640V320H680" class="l"/>
+<text x="600" y="130">F</text><text x="610" y="135" style="font-size:12px">l</text><text x="600" y="590">f</text><text x="607" y="595" style="font-size:12px">l</text>
+
+<rect x="680" y="60" width="620" height="780" rx="8" fill="#f4f4f4" stroke="#555"/>
+<text x="700" y="90" class="b">Merge Block (at each scale l)</text>
+<rect x="710" y="110" width="270" height="50" class="r"/><text x="720" y="141">1×1 conv projections → C (C=512)</text>
+<rect x="710" y="190" width="270" height="50" class="r"/><text x="720" y="221">Concat: F_cat ∈ ℝ^(h×w×2C)</text>
+<rect x="710" y="270" width="270" height="110" fill="#fff" stroke="#333"/>
+<text x="720" y="295" class="b">CoordAtt</text>
+<text x="720" y="320">Residual block input U; pool z_h, z_w</text>
+<text x="720" y="345">a_h=σ(f_h W_h), a_w=σ(f_w W_w)</text>
+<text x="720" y="370">U_out = U ⊙ a_h ⊙ a_w (with residual)</text>
+<rect x="710" y="410" width="270" height="60" class="r"/><text x="720" y="436">Conv Block:</text><text x="720" y="458">Conv → BatchNorm → ReLU</text>
+<rect x="710" y="500" width="270" height="130" fill="#fff" stroke="#333"/>
+<text x="720" y="525" class="b">SENetV2</text>
+<text x="720" y="550">s(c)=GAP(V); split into B subsets</text>
+<text x="720" y="575">h_i=δ(s_i W_i+b_i)</text>
+<text x="720" y="600">e=σ([h₁;…;h_B]W_o+b_o)</text>
+<text x="720" y="622">V_out = V ⊙ Expand(e)</text>
+<path d="M845 160V190M845 240V270M845 380V410M845 470V500M845 630V680" class="l"/>
+<rect x="710" y="680" width="270" height="60" fill="#dff5df" stroke="#333"/>
+<text x="720" y="706">F_enh^l = SENetV2(ConvBlock(</text><text x="720" y="728">CoordAtt(F_cat)))</text>
+<text x="1000" y="140">CoordAtt then SENetV2:</text>
+<text x="1000" y="165">spatial-to-channel refinement</text>
+<text x="1000" y="215">Same Merge applied at all</text>
+<text x="1000" y="240">four encoder levels</text>
+
+<path d="M980 710H1340" class="l"/>
+<rect x="1340" y="400" width="240" height="80" class="r"/>
+<text x="1355" y="430">Decoder level l</text><text x="1355" y="455">(skip features)</text>
+<path d="M1340 710H1320V480" class="l" style="display:none"/>
+<path d="M1320 710V440H1340" class="l"/>
+<rect x="1340" y="560" width="240" height="90" fill="#dff5df" stroke="#333"/>
+<text x="1355" y="590">Deepest F_enh^4</text><text x="1355" y="615">→ BRA (bottleneck)</text>
+</svg>

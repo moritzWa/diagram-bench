@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="616" viewBox="0 0 1600 616">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="616" fill="#ffffff"/>
+<g font-family="sans-serif" font-size="16" fill="#111111">
+<text x="20" y="36" font-size="22" font-weight="bold">Style-conditioned trajectory planning in VLA content space</text>
+
+<!-- Inputs -->
+<rect x="20" y="60" width="210" height="140" rx="6" fill="#eef2f7" stroke="#556677" stroke-width="1.5"/>
+<text x="125" y="88" text-anchor="middle" font-weight="bold">Inputs</text>
+<text x="125" y="116" text-anchor="middle">multi-view images I</text>
+<text x="125" y="142" text-anchor="middle">ego state e</text>
+<text x="125" y="168" text-anchor="middle">language instructions</text>
+<text x="125" y="192" text-anchor="middle">navigation command g</text>
+
+<!-- VLA backbone -->
+<rect x="265" y="60" width="200" height="140" rx="6" fill="#dbe9f8" stroke="#446688" stroke-width="1.5"/>
+<text x="365" y="90" text-anchor="middle" font-weight="bold">VLA backbone</text>
+<text x="365" y="116" text-anchor="middle">Qwen2.5-VL-3B</text>
+<text x="365" y="142" text-anchor="middle">frozen θ<tspan font-size="12" dy="4">0</tspan></text>
+<text x="365" y="168" text-anchor="middle">content tokens</text>
+<text x="365" y="192" text-anchor="middle">(scene and command)</text>
+
+<line x1="230" y1="130" x2="265" y2="130" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<line x1="465" y1="130" x2="990" y2="130" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="600" y="120">content tokens h<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">(x)</tspan></text>
+
+<!-- Teacher pool -->
+<rect x="490" y="215" width="470" height="275" rx="8" fill="#f5f7fa" stroke="#778899" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="725" y="240" text-anchor="middle" font-size="17" font-weight="bold">Teacher pool: offline style distillation</text>
+<text x="725" y="262" text-anchor="middle">shared frozen VLA; one LoRA per teacher</text>
+
+<rect x="500" y="280" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="301" text-anchor="middle">GTRS</text>
+<rect x="680" y="280" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="301" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="280" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="301" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="295" x2="680" y2="295" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="295" x2="800" y2="295" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<rect x="500" y="314" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="335" text-anchor="middle">Hydra-MDP</text>
+<rect x="680" y="314" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="335" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="314" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="335" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="329" x2="680" y2="329" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="329" x2="800" y2="329" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<rect x="500" y="348" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="369" text-anchor="middle">WoTe</text>
+<rect x="680" y="348" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="369" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="348" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="369" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="363" x2="680" y2="363" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="363" x2="800" y2="363" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<rect x="500" y="382" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="403" text-anchor="middle">TransFuser</text>
+<rect x="680" y="382" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="403" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="382" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="403" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="397" x2="680" y2="397" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="397" x2="800" y2="397" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<rect x="500" y="416" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="437" text-anchor="middle">GoalFlow</text>
+<rect x="680" y="416" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="437" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="416" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="437" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="431" x2="680" y2="431" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="431" x2="800" y2="431" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<rect x="500" y="450" width="160" height="30" rx="4" fill="#e9e9f7" stroke="#667788"/>
+<text x="580" y="471" text-anchor="middle">DiffusionDriveV2</text>
+<rect x="680" y="450" width="100" height="30" rx="4" fill="#fde8c8" stroke="#aa7744"/>
+<text x="730" y="471" text-anchor="middle">LoRA ΔW<tspan font-size="12" dy="4">p</tspan></text>
+<rect x="800" y="450" width="150" height="30" rx="4" fill="#d8f2de" stroke="#448855"/>
+<text x="875" y="471" text-anchor="middle">Δh<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = h</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> − h</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<line x1="660" y1="465" x2="680" y2="465" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<line x1="780" y1="465" x2="800" y2="465" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- Blend of style directions -->
+<line x1="960" y1="290" x2="990" y2="290" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="990" y="240" width="280" height="90" rx="6" fill="#ece2f8" stroke="#664488" stroke-width="1.5"/>
+<text x="1130" y="262" text-anchor="middle" font-weight="bold">Blend of style directions</text>
+<text x="1130" y="290" text-anchor="middle">s(x) = Σ<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> β</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> Δh</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4">(x)</tspan></text>
+<text x="1130" y="316" text-anchor="middle">Σ<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> β</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = 1</tspan></text>
+
+<!-- Combine -->
+<line x1="1130" y1="240" x2="1130" y2="176" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="1142" y="212">× α</text>
+<rect x="990" y="95" width="280" height="80" rx="6" fill="#fff1c2" stroke="#997722" stroke-width="1.5"/>
+<text x="1130" y="121" text-anchor="middle" font-weight="bold">Style-conditioned tokens</text>
+<text x="1130" y="150" text-anchor="middle">c = h<tspan font-size="12" dy="4">0</tspan><tspan dy="-4">(x) + α·s(x)</tspan></text>
+
+<!-- Decoder -->
+<line x1="1270" y1="139" x2="1330" y2="139" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="1299" y="128" text-anchor="middle">c</text>
+<rect x="1310" y="60" width="270" height="280" rx="8" fill="#e4eefb" stroke="#446688" stroke-width="1.5"/>
+<text x="1445" y="84" text-anchor="middle" font-weight="bold">Flow-matching decoder</text>
+<text x="1445" y="106" text-anchor="middle">DiT / AdaLN head</text>
+<rect x="1330" y="118" width="230" height="42" rx="4" fill="#ffffff" stroke="#446688"/>
+<text x="1445" y="144" text-anchor="middle">Cross-attention</text>
+<line x1="1445" y1="160" x2="1445" y2="200" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="1330" y="200" width="230" height="40" rx="4" fill="#ffffff" stroke="#446688"/>
+<text x="1445" y="225" text-anchor="middle">AdaLN modulated norm</text>
+<line x1="1270" y1="292" x2="1330" y2="292" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1330" y="268" width="110" height="40" rx="4" fill="#ffffff" stroke="#664488"/>
+<text x="1385" y="293" text-anchor="middle">MLP</text>
+<line x1="1385" y1="268" x2="1385" y2="241" stroke="#333" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1398" y="262">scale, shift</text>
+<line x1="1550" y1="240" x2="1550" y2="400" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<text x="1540" y="382" text-anchor="end">velocity v</text>
+
+<!-- Sampling and output chain -->
+<rect x="1000" y="400" width="250" height="70" rx="6" fill="#f0f0f0" stroke="#666"/>
+<text x="1125" y="428" text-anchor="middle">Noise z<tspan font-size="12" dy="4">0</tspan><tspan dy="-4"> ~ N(0, I)</tspan></text>
+<text x="1125" y="454" text-anchor="middle">N = 16 samples</text>
+<line x1="1250" y1="435" x2="1310" y2="435" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1310" y="400" width="270" height="70" rx="6" fill="#e3f4e6" stroke="#338844"/>
+<text x="1445" y="428" text-anchor="middle">Euler steps, K = 100</text>
+<text x="1445" y="454" text-anchor="middle">dz/dt = v<tspan font-size="12" dy="4">φ</tspan><tspan dy="-4">(z, t; c)</tspan></text>
+<line x1="1445" y1="470" x2="1445" y2="510" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1310" y="510" width="270" height="65" rx="6" fill="#f0f0f0" stroke="#666"/>
+<text x="1445" y="537" text-anchor="middle">Controls u<tspan font-size="12" dy="4">k</tspan><tspan dy="-4"> = (a</tspan><tspan font-size="12" dy="4">k</tspan><tspan dy="-4">, ω</tspan><tspan font-size="12" dy="4">k</tspan><tspan dy="-4">)</tspan></text>
+<text x="1445" y="561" text-anchor="middle">a ≤ 5 m/s<tspan font-size="12" dy="-6">2</tspan><tspan dy="6">, ω ≤ 1 rad/s</tspan></text>
+<line x1="1310" y1="542" x2="1250" y2="542" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1000" y="510" width="250" height="65" rx="6" fill="#e8e8f5" stroke="#667788"/>
+<text x="1125" y="537" text-anchor="middle">Unicycle model</text>
+<text x="1125" y="561" text-anchor="middle">10 poses, Δt = 0.5 s</text>
+<line x1="1000" y1="542" x2="950" y2="542" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="690" y="510" width="260" height="65" rx="6" fill="#ece2f8" stroke="#664488"/>
+<text x="820" y="537" text-anchor="middle">PDM selector</text>
+<text x="820" y="561" text-anchor="middle">ranks N candidates</text>
+<line x1="690" y1="542" x2="652" y2="542" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="340" y="510" width="310" height="65" rx="6" fill="#d4f0d4" stroke="#338844" stroke-width="1.5"/>
+<text x="495" y="537" text-anchor="middle" font-weight="bold">Selected trajectory τ</text>
+<text x="495" y="561" text-anchor="middle">final planner output</text>
+
+<!-- Notes -->
+<rect x="20" y="250" width="440" height="210" rx="6" fill="#fafafa" stroke="#999999"/>
+<text x="36" y="276" font-weight="bold">Training targets for the decoder</text>
+<text x="36" y="302">Target trajectories are inverted through</text>
+<text x="36" y="326">the unicycle model into controls (a, ω).</text>
+<text x="36" y="356">• Base training: human trajectories</text>
+<text x="36" y="380">• Style distillation: teacher trajectories</text>
+<text x="36" y="412">Rectified flow: target velocity z<tspan font-size="12" dy="4">1</tspan><tspan dy="-4"> − z</tspan><tspan font-size="12" dy="4">0</tspan></text>
+<text x="36" y="436">with source z<tspan font-size="12" dy="4">0</tspan><tspan dy="-4"> ~ N(0, I)</tspan></text>
+</g>
+</svg>

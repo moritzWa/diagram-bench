@@ -1,0 +1,98 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract First-order Ambisonics (FOA) signals exhibit exact \mathrm{O}(3) symmetry: The rotation or reflection of the FOA signal modifies the direction of arrival of the sound sources, while preserving the sound sources themselves. Prior attempts to utilize this spatial symmetry of FOA to improve the efficiency and robustness of sound event detection and localization (SELD) systems either learned only an approximation of the symmetry through rotation-based augmentation or relied on computationally expensive methods to integrate equivariance. Furthermore, prior work focused exclusively on \mathrm{SO}(3) equivariance , leaving the potential of incorporating \mathrm{O}(3) equivariance for SELD tasks unclear. To address these limitations, we developed EquiSELD . This equivariant attention network processes first-order Ambisonics as paired streams of \mathrm{O}(3) -invariant scalars and equivariant intensity vectors, producing an invariant activity magnitude and an equivariant DOA with a Multi-ACCDOA readout. To compare the impact of \mathrm{O}(3) versus \mathrm{SO}(3) -equivariance, we designed a matched \mathrm{SO}(3) -only variant. EquiSELD outperforms prior equivariant networks on both simulated scenes with measured RIRs and recordings of real-world sound scenes at a fraction of the training cost. EquiSELD additionally surpasses the performance of non-equivariant SELD networks of a similar size on the simulated real-world sound scenes and achieves competitive performance on the real-world sound scenes.
+
+## Caption of the target figure
+
+Figure 1: EquiSELD architecture. Five invariant scalar features (orange) and two equivariant intensity vectors (blue) are processed with frequency attention, attention pooling, and attention across time and tracks. The network produces multi-ACCDOA outputs for C C sound classes for K K tracks of which direction estimates are equivariant. ISAB = induced set attention block; PMA = pooling by multihead attention [ 10 ] .
+
+## S3: 2.1 Invariant and Equivariant FOA Features
+
+First-order Ambisonics (FOA) comprises an omnidirectional channel W and three directional channels \mathbf{B}=[X,Y,Z]^{\top} . Under rotations or reflections Q\in O(3) , W is unchanged and \mathbf{B}\mapsto Q\mathbf{B} .
+
+For each time–frequency bin of an STFT (1024-sample window, 20 ms hop), we compute the complex intensity \mathbf{i}=W^{*}\mathbf{B} , its active and reactive components \mathbf{i}_{a}=\Re\{\mathbf{i}\} and \mathbf{i}_{r}=\Im\{\mathbf{i}\} , and channel powers E_{W}=|W|^{2} and E_{B}=\lVert\mathbf{B}\rVert^{2} .
+
+Features are pooled to 64 mel bands, with \langle\cdot\rangle_{m} denoting the weighted frequency sum under the m -th mel filter. The normalized intensities are
+
+where \bar{E}_{m}=\bigl\langle\tfrac{1}{2}(E_{W}+\tfrac{1}{3}E_{B})\bigr\rangle_{m} is the mean band energy and \epsilon=10^{-8} is used throughout for numerical stability.
+
+Each time–mel bin contains two equivariant vectors, stacked as rows, and five invariant scalars:
+
+Here \ell_{X}=\log(\langle E_{X}\rangle_{m}+\epsilon) , X\in\{W,B\} , are log band energies, and c_{m} is the cosine similarity between \mathbf{I}_{a,m} and \mathbf{I}_{r,m}
+
+## S4: 2.2 Equivariant Token Blocks
+
+A token (\mathbf{s},\mathbf{V}) pairs d_{s} scalar channels with d_{v} vector channels, stored as rows \mathbf{v}_{j}^{\top} of \mathbf{V} . The group action is Q\cdot(\mathbf{s},\mathbf{V})=(\mathbf{s},\mathbf{V}Q^{\top}) . A block F is equivariant if F(Q\cdot\mathcal{T})=Q\cdot F(\mathcal{T}) for every Q\in O(3) and every token collection \mathcal{T} .
+
+Input tokens ( d_{s}=5 , d_{v}=2 ) are mapped to higher dimension by a scalar linear layer and a vector map ( 3 ). Throughout, \mathbf{W}_{(\cdot)} and \mathbf{U} are learnable real matrices; \sigma(\cdot) , \diag(\cdot) , [\,\cdot\,;\,\cdot\,] , and \lVert\cdot\rVert_{F} denote the logistic sigmoid, a diagonal matrix, vertical concatenation, and the Frobenius norm.
+
+Vector linear maps. Vector channels are mixed without bias:
+
+The same weights act on all three spatial coordinates, giving \mathcal{L}_{v}(\mathbf{V}Q^{\top})=\mathcal{L}_{v}(\mathbf{V})Q^{\top} .
+
+Channel norms. The per-channel norms
+
+satisfy \bm{\nu}(\mathbf{V}Q^{\top})=\bm{\nu}(\mathbf{V}) . Within the token blocks, vector information enters the scalar stream only through these invariant norms.
+
+Normalization. Scalars use LayerNorm [ 2 ] , denoted \operatorname{LN} . Vectors are normalized by their RMS channel norm [ 7 ] and rescaled by learnable channel gains \bm{\gamma} :
+
+Since \lVert\mathbf{V}Q^{\top}\rVert_{F}=\lVert\mathbf{V}\rVert_{F} , the denominator is invariant and \mathcal{N}_{v}(\mathbf{V}Q^{\top})=\mathcal{N}_{v}(\mathbf{V})Q^{\top} .
+
+Gated feed-forward block. An MLP produces scalar updates and one gate per vector channel:
+
+where \mathcal{L}_{v,1},\mathcal{L}_{v,2} follow ( 3 ), and \mathbf{b}_{1},\mathbf{b}_{2} are learnable scalar biases. Both \Delta\mathbf{s} and \mathbf{g} are invariant. Applying each gate uniformly to a vector’s three coordinates therefore preserves equivariance, as do the vector maps and residual addition.
+
+Equivariant attention. Following equivariant attention networks [ 5 ] , we compute attention weights from invariant token descriptors:
+
+For one head with query/key width d_{h} , let \mathbf{q}_{i}=\mathbf{W}_{q}\bm{\phi}_{i} and \mathbf{k}_{j}=\mathbf{W}_{k}\bm{\phi}_{j} . The attention weights are
+
+Here i indexes query tokens and j indexes key/value tokens. The same weights update both streams:
+
+The matrices \mathbf{W}_{v}^{s},\mathbf{W}_{o}^{s} are scalar value and output projections, and \mathcal{L}_{v}^{v},\mathcal{L}_{o}^{v} are their vector counterparts ( 3 ).
+
+Because \bm{\phi}_{i} is invariant, queries, keys, and attention weights are unchanged under Q . For vector values \mathbf{Z}_{j}=\mathcal{L}_{v}^{v}\bigl(\mathcal{N}_{v}(\mathbf{V}_{j})\bigr) , aggregation satisfies the equivariance constraint. Channel concatenation, residual addition, and composition preserve this property, so all blocks above are equivariant to rotations and reflections.
+
+## S5: 2.3 SELD Architecture
+
+EquiSELD adapts Set Transformer attention [ 10 ] to paired scalar–vector features, using d_{s}=128 , d_{v}=32 , and 2.25M parameters. Figure 1 specifies layer order, token counts, and block repetitions. Temporal vector convolutions are bias-free and share kernels across Cartesian components. We add learnable mel-band positional embeddings to the scalar stream, shared across time. Frequency attention and pooling follow the induced set attention block (ISAB) and pooling by multihead attention (PMA), respectively. ISAB/PMA seeds have learnable scalar components only, with seed vectors fixed at zero. Time–track attention operates across time within each track and across tracks within each frame. Output heads combine invariant activities with normalized equivariant directions into multi-ACCDOA outputs [ 18 ] for C classes and K tracks per class.
+
+## S7: 3.1 Setup
+
+Training and evaluation. We adopted the Multi-ACCDOA output format with K=3 tracks for each of C sound classes and trained models on 5 s segments using the ADPIT loss [ 18 ] and a detection threshold of 0.5 . We trained models for 100 epochs on TAU2021 and for 200 epochs for STARSS23. We used a longer training regime for STARSS23 to avoid underfitting.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Scalar and vector features stay as two paired streams through the whole network and separate only at the output: scalars give detection, vectors give localization.
+- Both input streams enter at the same first block; a temporal convolution and a 5-to-1 mean pool follow before the frequency attention stage.
+- Frequency attention first summarizes 64 bands into 16 query tokens, then updates the 64 band tokens; this block repeats twice.
+- Attention pooling reduces the 64 band tokens to 3 track tokens, which time-track attention then processes; this block repeats four times.
+- Detection activity from the scalar stream scales the normalized direction from the vector stream to give each track and class its Multi-ACCDOA output.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="457" viewBox="0 0 1600 457">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 457 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

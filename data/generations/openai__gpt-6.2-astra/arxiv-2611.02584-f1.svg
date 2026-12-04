@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1237" viewBox="0 0 1600 1237">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#192e40}.title{font-size:43px;font-weight:bold}.sub{font-size:23px;fill:#506070}.tag{font-size:18px;font-weight:bold;letter-spacing:1.3px}.head{font-size:27px;font-weight:bold}.body{font-size:22px}.small{font-size:19px}.num{font-size:43px;font-weight:bold}.arrow,.line{fill:none;stroke:#465966;stroke-width:3;stroke-linejoin:round}.arrow{marker-end:url(#a)}.box{stroke-width:2}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.8" markerHeight="3.8" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#465966"/></marker>
+</defs>
+<rect width="1600" height="1237" fill="white"/>
+<text x="65" y="66" class="title">crystALL <tspan font-weight="normal">| From database structures to a candidate ensemble</tspan></text>
+<text x="67" y="108" class="sub">Workflow for a fixed stoichiometry: ABCD<tspan dy="6" font-size="16">3</tspan></text>
+
+<!-- Database and ordered construction -->
+<g fill="#fff4e5" stroke="#d48b38" class="box">
+<rect x="65" y="172" width="222" height="154" rx="14"/>
+<rect x="439" y="172" width="227" height="154" rx="14"/>
+<rect x="708" y="172" width="215" height="154" rx="14"/>
+<rect x="965" y="172" width="271" height="154" rx="14"/>
+<rect x="1278" y="172" width="251" height="154" rx="14" fill="#ffdfaf"/>
+</g>
+<text x="439" y="157" class="tag" style="fill:#9b560b">01   CANDIDATE GENERATION</text>
+<text x="89" y="210" class="head">MPDD</text><text x="89" y="262" class="num">5M</text><text x="89" y="296" class="small">relaxed structures</text>
+<path d="M287 249H436M666 249H705M923 249H962M1236 249H1275" class="arrow"/>
+<text x="360" y="233" text-anchor="middle" class="small">OPTIMADE</text>
+<text x="461" y="218" class="tag">FILTER</text><text x="461" y="259" class="body">Keep four-component</text><text x="461" y="289" class="body">configurations</text>
+<text x="730" y="218" class="tag">FILTER</text><text x="730" y="259" class="body">Keep component</text><text x="730" y="289" class="body">ratio 1:1:1:3</text>
+<text x="987" y="218" class="tag">SUBSTITUTE</text><text x="987" y="259" class="body">Permute elements</text><text x="987" y="289" class="body">across sites (6 ways)</text>
+<text x="1300" y="225" class="num">≈50k</text><text x="1300" y="265" class="body">ABCD<tspan dy="5" font-size="15">3</tspan><tspan dy="-5"> candidates</tspan></text><text x="1300" y="298" class="small">≈6× expansion</text>
+
+<!-- Candidate structures split to independent model branches -->
+<path d="M1404 326V365H411V403" class="arrow"/><path d="M1199 365V403" class="arrow"/>
+<rect x="186" y="405" width="673" height="154" rx="14" fill="#eaf4ff" stroke="#598cb7" class="box"/>
+<rect x="948" y="405" width="505" height="154" rx="14" fill="#f4edfb" stroke="#9b77b6" class="box"/>
+<text x="212" y="440" class="tag" style="fill:#286391">02   pySIPFENN</text>
+<text x="212" y="491" class="head">Vector featurization</text><path d="M470 483H539" class="arrow"/><text x="560" y="491" class="head">Energy models</text>
+<text x="212" y="528" class="small">Structure descriptors</text><text x="560" y="528" class="small">Formation energies</text>
+<text x="976" y="440" class="tag" style="fill:#754a95">PARALLEL COMMUNITY ML MODELS</text><text x="976" y="484" class="head">ALIGNN  ·  CHGNet</text><text x="976" y="525" class="body">No vector featurization required</text>
+
+<!-- The community pathway bypasses feature-space filtering -->
+<path d="M335 559V620M657 559V620" class="arrow"/>
+<rect x="186" y="623" width="673" height="127" rx="14" fill="#eaf4ff" stroke="#598cb7" class="box"/>
+<text x="212" y="658" class="tag" style="fill:#286391">FEATURE-SPACE ANALYSIS</text>
+<text x="212" y="699" class="head">Remove high-energy candidates</text>
+<text x="212" y="731" class="body">Retain the lowest-energy tenth: ≈5k structures</text>
+<path d="M500 750V801" class="arrow"/>
+<path d="M1200 559V801" class="arrow"/>
+<text x="1220" y="652" class="small">Model energies</text><text x="1220" y="680" class="small">direct to selection</text>
+
+<!-- Clustering and model-aware selection -->
+<rect x="186" y="804" width="1267" height="179" rx="14" fill="#edf7f0" stroke="#62997b" class="box"/>
+<text x="212" y="840" class="tag" style="fill:#33704d">03   CLUSTERING AND CANDIDATE SELECTION</text>
+<text x="212" y="882" class="head">500 clusters</text><text x="212" y="917" class="small">Group the retained structures</text><text x="212" y="945" class="small">by distinct energy basins.</text>
+<path d="M478 904H529" class="arrow"/>
+<text x="553" y="882" class="head">Cluster representatives</text><text x="553" y="917" class="small">Keep one lowest-energy</text><text x="553" y="945" class="small">representative per cluster.</text>
+<path d="M855 904H906" class="arrow"/>
+<text x="929" y="882" class="head">Rank clusters across models</text><text x="929" y="913" class="small">Absolute formation energies differ by model.</text><text x="929" y="939" class="small">Rank by each cluster’s lowest energy, using the</text><text x="929" y="965" class="small">mean (or min/max) across models.</text>
+<path d="M1200 983V1020" class="arrow"/>
+
+<!-- Final cascade runs toward the return line -->
+<g fill="#fff0ed" stroke="#bf776c" class="box">
+<rect x="1003" y="1023" width="450" height="106" rx="14"/>
+<rect x="572" y="1023" width="371" height="106" rx="14"/>
+<rect x="186" y="1023" width="325" height="106" rx="14"/>
+</g>
+<text x="1029" y="1060" class="tag" style="fill:#a0493e">04   DFT RELAXATIONS</text><text x="1029" y="1101" class="head">Top 50 cluster representatives</text>
+<path d="M1003 1077H946M572 1077H514" class="arrow"/>
+<text x="598" y="1069" class="head">Approximately ergodic</text><text x="598" y="1102" class="head">ensemble</text>
+<text x="212" y="1069" class="head">Match experimental</text><text x="212" y="1102" class="head">observations</text>
+<path d="M349 1129V1186H95V329" class="arrow"/>
+<rect x="378" y="1162" width="1038" height="46" rx="23" fill="#f2f5f7"/>
+<text x="402" y="1192" class="body"><tspan font-weight="bold">Feedback to MPDD</tspan>  ·  Results and local candidate structure files return through OPTIMADE.</text>
+</svg>

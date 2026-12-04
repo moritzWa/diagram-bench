@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1142" viewBox="0 0 1600 1142">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.h{font-weight:bold;font-size:18px}
+.b{font-weight:bold}
+.m{font-family:monospace}
+.c{text-anchor:middle}
+.ar{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}
+.bx{fill:#fff;stroke-width:2}
+</style>
+</defs>
+<rect width="1600" height="1142" fill="#fff"/>
+<text x="20" y="42" style="font-size:24px;font-weight:bold">Prompt Generation: four feature types and their processing pipelines</text>
+
+<!-- lanes -->
+<rect x="20" y="70" width="1280" height="190" rx="10" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<rect x="20" y="274" width="1280" height="190" rx="10" fill="#e8f6ea" stroke="#237a35" stroke-width="2"/>
+<rect x="20" y="478" width="1280" height="290" rx="10" fill="#fdf0e0" stroke="#b9620a" stroke-width="2"/>
+<rect x="20" y="782" width="1280" height="300" rx="10" fill="#f1eafa" stroke="#6a35a8" stroke-width="2"/>
+
+<!-- template column -->
+<rect x="1330" y="70" width="250" height="1012" rx="10" fill="#f6f6f6" stroke="#555" stroke-width="2"/>
+<text x="1455" y="96" class="h c">Prompt template</text>
+<text x="1455" y="120" class="c">with {{feature_name}} slots</text>
+<g fill="#d9d9d9" stroke="#777">
+<rect x="1360" y="255" width="200" height="30" rx="4"/>
+<rect x="1360" y="470" width="200" height="30" rx="4"/>
+<rect x="1360" y="730" width="200" height="30" rx="4"/>
+<rect x="1360" y="1000" width="200" height="30" rx="4"/>
+</g>
+<text x="1460" y="276" class="c">template text tokens</text>
+<text x="1460" y="491" class="c">template text tokens</text>
+<text x="1460" y="751" class="c">template text tokens</text>
+<text x="1460" y="1021" class="c">template text tokens</text>
+<text x="1455" y="1062" class="c">slot = pg_pad_id token</text>
+
+<!-- LANE 1 text -->
+<text x="40" y="100" class="h" fill="#1f5fae" style="fill:#1f5fae">TEXT FEATURE — raw string input, embedded by the LLM's own embedding layer</text>
+<rect class="bx" stroke="#1f5fae" x="40" y="145" width="210" height="70" rx="6"/>
+<text x="145" y="174" class="c b m">query</text>
+<text x="145" y="198" class="c">raw string</text>
+<rect class="bx" stroke="#1f5fae" x="300" y="145" width="200" height="70" rx="6" stroke-dasharray="7 4"/>
+<text x="400" y="174" class="c b">Preprocessor</text>
+<text x="400" y="198" class="c">(optional)</text>
+<rect class="bx" stroke="#1f5fae" x="550" y="145" width="210" height="70" rx="6"/>
+<text x="655" y="186" class="c b">LLM tokenizer</text>
+<rect class="bx" stroke="#1f5fae" x="810" y="145" width="230" height="70" rx="6"/>
+<text x="925" y="186" class="c b">LLM embedding layer</text>
+<path class="ar" d="M250 180 H298"/><path class="ar" d="M500 180 H548"/><path class="ar" d="M760 180 H808"/><path class="ar" d="M1040 180 H1146"/>
+<rect x="1150" y="163" width="34" height="34" fill="#5b9be0" stroke="#1f5fae" stroke-width="2"/>
+<rect x="1190" y="163" width="34" height="34" fill="#5b9be0" stroke="#1f5fae" stroke-width="2"/>
+<text x="1187" y="228" class="c">2 embeddings</text>
+<path class="ar" d="M1228 180 H1354"/>
+<text x="1360" y="152" class="m b">{{query}}</text>
+<rect x="1360" y="165" width="30" height="30" fill="#5b9be0" stroke="#1f5fae" stroke-width="2"/>
+<rect x="1394" y="165" width="30" height="30" fill="#5b9be0" stroke="#1f5fae" stroke-width="2"/>
+<text x="1436" y="186">2 slots</text>
+
+<!-- LANE 2 embedding -->
+<text x="40" y="304" class="h" style="fill:#237a35">EMBEDDING FEATURE — pre-computed dense vectors; bypasses the LLM tokenizer and embedding layer</text>
+<rect class="bx" stroke="#237a35" x="40" y="335" width="300" height="90" rx="6"/>
+<text x="190" y="360" class="c b m">user_emb</text>
+<text x="190" y="384" class="c">pre-computed dense vectors</text>
+<text x="190" y="408" class="c">shape [N, D]: N vectors, dim D</text>
+<text x="190" y="449" class="c">inline or external table lookup</text>
+<rect class="bx" stroke="#237a35" x="480" y="335" width="340" height="90" rx="6" stroke-dasharray="7 4"/>
+<text x="650" y="360" class="c b">Projector (optional)</text>
+<text x="650" y="384" class="c">typically an MLP; aligns to the</text>
+<text x="650" y="408" class="c">LLM hidden size / target task</text>
+<path class="ar" d="M340 380 H478"/><path class="ar" d="M820 380 H1166"/>
+<rect x="1170" y="363" width="34" height="34" fill="#5fbf73" stroke="#237a35" stroke-width="2"/>
+<text x="1187" y="428" class="c">1 embedding</text>
+<path class="ar" d="M1208 380 H1354"/>
+<text x="1360" y="352" class="m b">{{user_emb}}</text>
+<rect x="1360" y="365" width="30" height="30" fill="#5fbf73" stroke="#237a35" stroke-width="2"/>
+<text x="1402" y="386">1 slot</text>
+
+<!-- LANE 3 combo -->
+<text x="40" y="508" class="h" style="fill:#b9620a">COMBO FEATURE — several sub-features, each processed by its own type, then merged</text>
+<rect class="bx" stroke="#1f5fae" x="40" y="538" width="230" height="64" rx="6"/>
+<text x="155" y="564" class="c b m">level</text>
+<text x="155" y="588" class="c">text sub-feature</text>
+<rect x="330" y="538" width="350" height="64" rx="6" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="505" y="564" class="c b">Text pipeline</text>
+<text x="505" y="588" class="c">preprocess → tokenize → embed</text>
+<rect class="bx" stroke="#237a35" x="40" y="648" width="230" height="64" rx="6"/>
+<text x="155" y="674" class="c b">user embedding</text>
+<text x="155" y="698" class="c">embedding sub-feature</text>
+<rect x="330" y="648" width="350" height="64" rx="6" fill="#e8f6ea" stroke="#237a35" stroke-width="2"/>
+<text x="505" y="674" class="c b">Embedding pipeline</text>
+<text x="505" y="698" class="c">optional projector</text>
+<path class="ar" d="M270 570 H328"/><path class="ar" d="M270 680 H328"/>
+<path class="ar" d="M680 570 L788 608"/><path class="ar" d="M680 680 L788 642"/>
+<rect class="bx" stroke="#b9620a" x="790" y="580" width="240" height="90" rx="6"/>
+<text x="910" y="618" class="c b">Merger (required)</text>
+<text x="910" y="644" class="c">concat or learned fusion</text>
+<path class="ar" d="M1030 625 H1166"/>
+<rect x="1170" y="608" width="34" height="34" fill="#f0a04a" stroke="#b9620a" stroke-width="2"/>
+<text x="1187" y="673" class="c">1 embedding</text>
+<path class="ar" d="M1208 625 H1354"/>
+<text x="1360" y="597" class="m b">{{profile}}</text>
+<rect x="1360" y="610" width="30" height="30" fill="#f0a04a" stroke="#b9620a" stroke-width="2"/>
+<text x="1402" y="631">1 slot</text>
+<text x="40" y="748">Sub-features may be of any type (text, embedding or combo).</text>
+
+<!-- LANE 4 sequence -->
+<text x="40" y="812" class="h" style="fill:#6a35a8">SEQUENCE FEATURE — ordered collection; all items must be of the same type</text>
+<rect class="bx" stroke="#6a35a8" x="60" y="835" width="170" height="36" rx="5"/>
+<text x="145" y="859" class="c">item 1</text>
+<rect class="bx" stroke="#6a35a8" x="60" y="879" width="170" height="36" rx="5"/>
+<text x="145" y="903" class="c">item 2</text>
+<text x="145" y="942" class="c b">⋮</text>
+<rect class="bx" stroke="#6a35a8" x="60" y="955" width="170" height="36" rx="5"/>
+<text x="145" y="979" class="c">item L</text>
+<text x="145" y="1020" class="c"><tspan class="m b">click_seq</tspan>: L items</text>
+<text x="145" y="1044" class="c">(all of the same type)</text>
+<path class="ar" d="M230 853 H318"/><path class="ar" d="M230 897 H318"/><path class="ar" d="M230 973 H318"/>
+<rect class="bx" stroke="#6a35a8" x="320" y="833" width="380" height="160" rx="6"/>
+<text x="510" y="860" class="c b">Same sub-pipeline for every item</text>
+<text x="510" y="886" class="c">choose one:</text>
+<rect x="340" y="898" width="100" height="36" rx="5" fill="#eaf2fc" stroke="#1f5fae" stroke-width="2"/>
+<text x="390" y="922" class="c">text</text>
+<rect x="450" y="898" width="120" height="36" rx="5" fill="#e8f6ea" stroke="#237a35" stroke-width="2"/>
+<text x="510" y="922" class="c">embedding</text>
+<rect x="580" y="898" width="100" height="36" rx="5" fill="#fdf0e0" stroke="#b9620a" stroke-width="2"/>
+<text x="630" y="922" class="c">combo</text>
+<text x="510" y="970" class="c">→ M embeddings per item</text>
+<path class="ar" d="M700 913 H778"/>
+<rect class="bx" stroke="#6a35a8" x="780" y="873" width="240" height="80" rx="6"/>
+<text x="900" y="906" class="c b">Merger</text>
+<text x="900" y="932" class="c">merges all item results</text>
+<path class="ar" d="M1020 913 H1071"/>
+<g fill="#a57bd8" stroke="#6a35a8" stroke-width="2">
+<rect x="1075" y="898" width="30" height="30"/><rect x="1109" y="898" width="30" height="30"/><rect x="1143" y="898" width="30" height="30"/><rect x="1177" y="898" width="30" height="30"/>
+</g>
+<text x="1213" y="918" class="b">…</text>
+<text x="1160" y="956" class="c">L × M embeddings</text>
+<text x="1160" y="980" class="c">(L items × M each)</text>
+<path class="ar" d="M1240 913 H1354"/>
+<text x="1360" y="886" class="m b">{{click_seq}}</text>
+<g fill="#a57bd8" stroke="#6a35a8" stroke-width="2">
+<rect x="1360" y="898" width="30" height="30"/><rect x="1394" y="898" width="30" height="30"/><rect x="1428" y="898" width="30" height="30"/><rect x="1462" y="898" width="30" height="30"/><rect x="1496" y="898" width="30" height="30"/>
+</g>
+<text x="1534" y="918" class="b">…</text>
+<text x="1360" y="954">L × M slots</text>
+
+<!-- legend -->
+<rect x="20" y="1100" width="22" height="22" fill="#5b9be0" stroke="#1f5fae" stroke-width="2"/><text x="50" y="1117">text feature</text>
+<rect x="170" y="1100" width="22" height="22" fill="#5fbf73" stroke="#237a35" stroke-width="2"/><text x="200" y="1117">embedding feature</text>
+<rect x="370" y="1100" width="22" height="22" fill="#f0a04a" stroke="#b9620a" stroke-width="2"/><text x="400" y="1117">combo feature</text>
+<rect x="540" y="1100" width="22" height="22" fill="#a57bd8" stroke="#6a35a8" stroke-width="2"/><text x="570" y="1117">sequence feature</text>
+<rect x="740" y="1100" width="50" height="22" fill="#fff" stroke="#333" stroke-width="2" stroke-dasharray="7 4"/><text x="800" y="1117">optional component</text>
+<text x="990" y="1117">Coloured squares: processed embeddings that fill the reserved template slots</text>
+</svg>

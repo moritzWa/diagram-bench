@@ -1,0 +1,70 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Background Deep learning (DL) methods have shown strong performance in predicting dose distributions from patient anatomy and target structures; however, accurate dose prediction does not guarantee a deliverable plan after conversion into machine parameters and dose recalculation in the treatment planning system (TPS), motivating training objectives that explicitly couple prediction to deliverability. Lymphoma presents substantial clinical heterogeneity in target location, extent, and prescription/fractionation, so fast automated methods that produce deliverable plans are particularly valuable. Purpose To investigate whether a deliverability‐aware training framework improves the end‐to‐end deliverability of DL‐generated intensity‐modulated radiotherapy (IMRT) plans for lymphoma. Methods A retrospective single‐institution dataset of 619 plans (571 patients; 2009–2021) was used. Clinical volumetric modulated arc therapy (VMAT) plans were converted to standardized 15‐field coplanar sliding‐window IMRT reference plans in Eclipse using automated scripting. Two DL approaches were compared: a baseline dose‐only objective model (DL‐DO) and a multi‐objective model (DL‐MO) trained with dose supervision, fluence supervision, and a dose–fluence–dose cycle‐consistency constraint implemented via fixed inverse and forward networks. Predicted fluence maps were imported into the TPS, leaf‐sequenced, and recalculated with AcurosXB without further optimization; plan quality was evaluated on a held‐out test set ( n = 61) using planning target volume (PTV) D 98 , D 2 , and D max with paired Wilcoxon testing and Holm correction. Results DL‐MO produced significantly better machine‐deliverable plans than DL‐DO, improving coverage and reducing hotspots (median paired differences: +12.31 percentage points (pp) in D 98 , −3.43 pp in D 2 , and −3.18 pp in D max ; Holm‐corrected p < 0.0001 for all). Mean ± SD PTV metrics were D 98 = 90.10 ± 3.74% vs. 78.59 ± 5.92%, D 2 = 106.28 ± 1.13% vs. 109.65 ± 2.40%, and D max = 110.32 ± 2.20% vs. 113.27 ± 3.03% (DL‐MO vs. DL‐DO). DL‐MO approached the TPS reference IMRT plans ( D 98 = 91.62 ± 3.45%) with residual hotspot elevation. Conclusions Cycle‐consistency training improves the end‐to‐end deliverability of DL‐generated IMRT plans for heterogeneous lymphoma, yielding substantially better TPS‐recalculated, machine‐deliverable plans than conventional dose‐only supervision while maintaining sub‐second fluence‐map generation. However, statistically significant differences from the TPS reference remained for D 98 , D 2 , and D max .
+
+## Caption of the target figure
+
+Overview of the deliverability‐aware training framework and network architectures. (a) Workflow overview showing the dose–fluence–dose loop and the three training losses, L dose , L FM , and L cyc , which are used to update the generator G. (b) Shared 3D encoder–decoder architecture used by G and M 3 . (c) 3D encoder–2D decoder architecture of M 1 . Numbers indicate the number of feature channels. CT, computed tomography; PTV, planning target volume; BEV, beam's‐eye view; FM, fluence map; GT, ground truth.
+
+## S3: Methods overview and study design
+
+We compared TPS reference IMRT plans with plans generated using two DL models: a baseline DL‐DO and a DL‐MO trained with dose supervision, fluence supervision, and cycle consistency. Figure 1 summarizes the proposed framework. The primary endpoint was the final machine‐deliverable TPS plan obtained by importing the predicted fluence maps for leaf sequencing followed by AcurosXB dose recalculation for both DL methods.
+
+## S5: Data pre‐processing
+
+All DICOM modalities (CTs, structures, field doses, and fluences) were exported from the TPS on an isotropic 2.5 mm grid, matching the resolution of the fluence maps. Volumes were rigidly aligned to the treatment isocentre to provide a common geometric reference across channels. Each modality was then cropped or padded to a fixed tensor size of 128 × 256 × 256 to enable batch training. For each beam, CT and field dose were transformed into beam's eye view (BEV) using a cone‐beam projection with a 100 cm source‐to‐axis distance. This representation accounts for beam divergence and makes the relationship between fluence modulation and deposited field dose more direct, aligning naturally with ray‐based physical interpretations of dose deposition. Field doses were stored in relative units, divided by the target prescription dose. CTs, field doses, and fluence maps were standardized using z‐scores with statistics computed on the training set. Patient‐level splits were applied prior to model development (train/validation/test: 495/63/61 plans), and the same pre‐processing was applied across all splits.
+
+## S6: Model framework
+
+The proposed framework comprises three neural networks that form a dose–fluence–dose loop. A generator G predicts the full set of beam‐wise field doses from patient anatomy, an inverse model M 1 maps a single predicted field dose to a corresponding fluence map, and a forward model M 3 maps that fluence map back to field dose.
+
+To decompose the learning problem, we adopted a two‐stage approach, motivated by previous work. 14 , 19 , 25 Predicting field doses as an intermediate representation enables direct dose‐domain supervision and allows the planning and physics components to be learned independently. The generator learns how anatomy and target structures relate to beam‐wise field doses, while the dose‐to‐fluence model learns the physical relationship between field dose and fluence. This separation is useful because clinical planning protocols may change over time, whereas the underlying physics is comparatively stable. The design also supports voxel‐wise or structure‐specific dosimetric losses and provides an interpretable intermediate output that can be inspected for anatomically and physically plausible dose‐deposition patterns. Finally, the field‐dose representation provides the basis for the dose–fluence–dose consistency constraint.
+
+The models M 1 and M 3 operate in two modes. In the first mode, they are trained and evaluated on field doses and corresponding fluence maps optimized and derived from the TPS. In the second mode, they are used for cycle‐consistency training, where the input is the G prediction rather than the TPS‐optimized input. During this phase, the models remain frozen, while gradients are propagated through them to compute the training losses for G .
+
+## S8: Dose‐to‐fluence model M 1
+
+M 1 maps field dose to fluence. For each beam, it takes the planning CT and field dose, both in BEV, and predicts a 2D fluence map. It is trained to approximate the dose to fluence relationship realized by the TPS planning process within the fixed IMRT geometry, providing a differentiable estimate of the fluence implied by a predicted field dose.
+
+M 1 used a five‐stage 3D encoder with 64, 128, 256, 512, and 1024 feature channels and a 2048‐channel bottleneck. Each encoder block contained two 3 × 3 × 3 convolutions with ReLU activation, with 2 × 2 × 2 max pooling between stages. The beam‐depth dimension was reduced at the bottleneck using a 1 × 1 × 8 convolution with stride 1 × 1 × 8, while the corresponding skip features were reduced using 1 × 1 × k convolutions, with k = 16, 32, 64, 128, and 256. The resulting features were processed by a five‐stage 2D decoder using 2 × 2 transposed convolutions with stride 2, skip concatenations, and blocks of two 3 × 3 convolutions. A final 1 × 1 convolution produced the fluence map. The network contained approximately 341.3 million parameters.
+
+## S9: Fluence‐to‐dose model M 3
+
+M 3 maps fluence to field dose. For each beam, it takes the BEV CT together with a fluence map and predicts a 3D BEV field dose. The fluence map is repeated along the beam axis to form a 3D volume with the same spatial dimensions as the field dose. Conceptually, M 3 serves as a learned analogue of photon dose calculation, approximating the mapping from fluence to deposited dose through anatomy in the BEV coordinate system. 26 , 27
+
+M 3 used the same five‐stage 3D encoder–decoder architecture and convolutional configuration as G , but with a single output channel representing the reconstructed field dose. The network contained approximately 361.9 million parameters.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Dose loss compares the generator's predicted dose with the ground-truth dose; fluence loss compares the fluence map M1 derives from that predicted dose with the ground-truth fluence map.
+- Cycle loss compares the generator's predicted dose with the dose M3 reconstructs from M1's fluence map, closing the dose-fluence-dose loop without any ground truth.
+- The generator takes CT and PTV and outputs 15 field doses, which are converted to beam's-eye view before entering the M1 and M3 loop.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1633" viewBox="0 0 1600 1633">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1633 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

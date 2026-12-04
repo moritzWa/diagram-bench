@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="903" viewBox="0 0 1600 903">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:20px;font-weight:bold}.s{font-size:16px}.m{font-family:serif;font-size:18px}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="34" text-anchor="middle" class="t">AccentCL: model architecture</text>
+<!-- shared backbone -->
+<rect x="20" y="60" width="1560" height="300" rx="10" fill="#f4f6fa" stroke="#99a"/>
+<text x="36" y="86" class="t">Shared backbone (used in both phases)</text>
+<rect x="40" y="170" width="120" height="70" rx="6" fill="#fff" stroke="#333"/><text x="100" y="200" text-anchor="middle">Utterance</text><text x="100" y="222" text-anchor="middle" class="m">xᵢ</text>
+<line x1="160" y1="205" x2="200" y2="205"/>
+<rect x="200" y="100" width="260" height="240" rx="6" fill="#dde6f3" stroke="#336"/>
+<text x="330" y="124" text-anchor="middle" font-weight="bold">Whisper-Large-v3 encoder</text>
+<text x="330" y="146" text-anchor="middle" class="s">❄ frozen throughout</text>
+<g fill="#fff" stroke="#336"><rect x="230" y="160" width="200" height="34"/><rect x="230" y="210" width="200" height="34"/><rect x="230" y="260" width="200" height="34"/></g>
+<text x="330" y="183" text-anchor="middle" class="s">intermediate layer</text><text x="330" y="233" text-anchor="middle" class="s">intermediate layer</text><text x="330" y="283" text-anchor="middle" class="s">intermediate layer</text>
+<text x="330" y="322" text-anchor="middle" class="s">⋮ multi-layer features</text>
+<line x1="430" y1="177" x2="500" y2="177"/><line x1="430" y1="227" x2="500" y2="227"/><line x1="430" y1="277" x2="500" y2="277"/>
+<rect x="500" y="160" width="170" height="134" rx="6" fill="#fff" stroke="#333"/><text x="585" y="215" text-anchor="middle">Layer-wise</text><text x="585" y="238" text-anchor="middle">projection</text>
+<line x1="670" y1="227" x2="710" y2="227"/>
+<rect x="710" y="190" width="150" height="74" rx="6" fill="#fff" stroke="#333"/><text x="785" y="232" text-anchor="middle">Concatenation</text>
+<line x1="860" y1="227" x2="900" y2="227"/>
+<rect x="900" y="180" width="190" height="94" rx="6" fill="#fff" stroke="#333"/><text x="995" y="220" text-anchor="middle">Attentive statistics</text><text x="995" y="243" text-anchor="middle">pooling</text>
+<line x1="1090" y1="227" x2="1130" y2="227"/>
+<rect x="1130" y="190" width="100" height="74" rx="6" fill="#fff" stroke="#333"/><text x="1180" y="232" text-anchor="middle">MLP</text>
+<line x1="1230" y1="227" x2="1270" y2="227"/>
+<rect x="1270" y="170" width="290" height="114" rx="6" fill="#fde9c8" stroke="#a60"/><text x="1415" y="205" text-anchor="middle" font-weight="bold">Accent embedding <tspan class="m">zᵢ</tspan></text><text x="1415" y="232" text-anchor="middle" class="s">space where domain mean</text><text x="1415" y="254" text-anchor="middle" class="s">alignment (DMA) acts</text>
+<!-- phase1 -->
+<rect x="20" y="385" width="700" height="500" rx="10" fill="#eef7ee" stroke="#5a5"/>
+<text x="36" y="412" class="t">Phase 1: Base training (regional classifier)</text>
+<path class="c" d="M1330,284 L1330,370 L370,370 L370,440"/>
+<rect x="210" y="440" width="320" height="66" rx="6" fill="#fff" stroke="#333"/><text x="370" y="467" text-anchor="middle">Classifier head (|𝒴<tspan dy="4" font-size="12">base</tspan><tspan dy="-4">| outputs)</tspan></text><text x="370" y="492" text-anchor="middle" class="m">logits aᵢ</text>
+<text x="40" y="545" font-weight="bold">Logit-adjusted cross-entropy ℒ<tspan dy="4" font-size="12">cls</tspan></text>
+<text x="40" y="570" class="s">π: empirical class prior; τ: adjustment strength (τ=0 → standard CE)</text>
+<text x="40" y="612" font-weight="bold">Domain mean alignment ℒ<tspan dy="4" font-size="12">align</tspan> (on zᵢ)</text>
+<text x="40" y="638" class="s">μ<tspan dy="4" font-size="12">y,d</tspan><tspan dy="-4">: mean embedding of class y in domain d; μ</tspan><tspan dy="4" font-size="12">y</tspan><tspan dy="-4">: class mean in batch</tspan></text>
+<text x="40" y="662" class="s">pulls μ<tspan dy="4" font-size="12">y,d</tspan><tspan dy="-4"> toward μ</tspan><tspan dy="4" font-size="12">y</tspan><tspan dy="-4"> over active groups 𝒢</tspan></text>
+<text x="40" y="686" class="s">𝒢: groups with ≥ m samples, class in ≥ 2 domains (m = 2)</text>
+<rect x="40" y="720" width="640" height="56" rx="6" fill="#fff" stroke="#5a5"/>
+<text x="360" y="755" text-anchor="middle" class="m">ℒ<tspan dy="4" font-size="12">base</tspan><tspan dy="-4"> = ℒ</tspan><tspan dy="4" font-size="12">cls</tspan><tspan dy="-4"> + β</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4"> ℒ</tspan><tspan dy="4" font-size="12">align</tspan></text>
+<text x="40" y="815" class="s">Training data: (xᵢ, yᵢ, dᵢ) from multiple corpora (domains d)</text>
+<text x="40" y="845" class="s">Result: base model f<tspan dy="4" font-size="12">base</tspan></text>
+<!-- arrow -->
+<line x1="720" y1="560" x2="760" y2="560"/>
+<!-- phase2 -->
+<rect x="760" y="385" width="820" height="500" rx="10" fill="#f6eef8" stroke="#859"/>
+<text x="776" y="412" class="t">Phase 2: Continual expansion (add y<tspan dy="4" font-size="13">new</tspan><tspan dy="-4">)</tspan></text>
+<path class="c" d="M1450,284 L1450,440"/>
+<rect x="1250" y="440" width="310" height="96" rx="6" fill="#fff" stroke="#333"/><text x="1405" y="465" text-anchor="middle">Expanded head f<tspan dy="4" font-size="12">θ</tspan></text><text x="1405" y="490" text-anchor="middle" class="s">|𝒴<tspan dy="4" font-size="12">old</tspan><tspan dy="-4">|+1 outputs: old weights</tspan></text><text x="1405" y="512" text-anchor="middle" class="s">copied, new weights random</text>
+<rect x="780" y="440" width="280" height="96" rx="6" fill="#fff" stroke="#333"/><text x="920" y="465" text-anchor="middle">Training data</text><text x="920" y="490" text-anchor="middle" class="m">𝒟<tspan dy="4" font-size="12">train</tspan><tspan dy="-4"> = 𝒟</tspan><tspan dy="4" font-size="12">new</tspan><tspan dy="-4"> ∪ 𝒟</tspan><tspan dy="4" font-size="12">mem</tspan></text><text x="920" y="514" text-anchor="middle" class="s">new class + replay memory</text>
+<rect x="1080" y="550" width="220" height="70" rx="6" fill="#e6e6e6" stroke="#333"/><text x="1190" y="578" text-anchor="middle">Frozen base model</text><text x="1190" y="602" text-anchor="middle" class="s">f<tspan dy="4" font-size="11">base</tspan><tspan dy="-4"> (teacher) ❄</tspan></text>
+<path class="c" d="M920,536 L920,585 L1080,585"/><text x="930" y="568" class="s">replay ℬ<tspan dy="4" font-size="11">mem</tspan></text>
+<text x="780" y="660" font-weight="bold">ℒ<tspan dy="4" font-size="12">CE</tspan><tspan dy="-4"> : cross-entropy over 𝒴 = 𝒴</tspan><tspan dy="4" font-size="12">old</tspan><tspan dy="-4"> ∪ {y</tspan><tspan dy="4" font-size="12">new</tspan><tspan dy="-4">}</tspan></text>
+<text x="780" y="692" font-weight="bold">ℒ<tspan dy="4" font-size="12">ret</tspan><tspan dy="-4"> : temperature-τ distillation, a</tspan><tspan dy="-6" font-size="12">old</tspan><tspan dy="6"> vs a</tspan><tspan dy="-6" font-size="12">base</tspan><tspan dy="6"> on replay</tspan></text>
+<text x="780" y="724" font-weight="bold">ℒ<tspan dy="4" font-size="12">old,new</tspan><tspan dy="-4"> : true old-class logit &gt; new-class logit + m</tspan></text>
+<text x="780" y="750" class="s">(suppresses new-class overprediction on replay samples)</text>
+<text x="780" y="776" class="s">ℒ<tspan dy="4" font-size="11">align</tspan><tspan dy="-4"> : domain mean alignment on zᵢ (as in Phase 1)</tspan></text>
+<path class="c" d="M1300,585 L1405,585 L1405,640"/><path class="c" d="M1405,536 L1405,640"/>
+<rect x="1320" y="640" width="170" height="40" rx="6" fill="#fff" stroke="#859"/><text x="1405" y="666" text-anchor="middle" class="s">→ ℒ<tspan dy="4" font-size="11">ret</tspan><tspan dy="-4">, ℒ</tspan><tspan dy="4" font-size="11">old,new</tspan></text>
+<rect x="780" y="800" width="780" height="60" rx="6" fill="#fff" stroke="#859"/>
+<text x="1170" y="837" text-anchor="middle" class="m">ℒ<tspan dy="4" font-size="12">CL</tspan><tspan dy="-4"> = ℒ</tspan><tspan dy="4" font-size="12">CE</tspan><tspan dy="-4"> + β</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4">ℒ</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4"> + β</tspan><tspan dy="4" font-size="12">ret</tspan><tspan dy="-4">ℒ</tspan><tspan dy="4" font-size="12">ret</tspan><tspan dy="-4"> + β</tspan><tspan dy="4" font-size="12">old,new</tspan><tspan dy="-4">ℒ</tspan><tspan dy="4" font-size="12">old,new</tspan></text>
+</svg>

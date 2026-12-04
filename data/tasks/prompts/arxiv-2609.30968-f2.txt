@@ -1,0 +1,114 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language models are increasingly used as personalized writing assistants, but adapting a model across many authors can compromise individual writing style by pulling author-specific signals toward a shared register. Federated parameter-efficient fine-tuning (PEFT) offers a data-local setting for this multi-author adaptation problem: clients keep author text local while sharing compact adapter updates. However, we show that standard aggregation can preserve continuation utility while making different authors’ generations less distinguishable in style space, a failure mode we define as author-style homogenization . We evaluate author-style retention with Angular Style Classification Encoder (ASCE)-based diagnostics on our main BlogText benchmark and ASCE-independent external authorship verification. Using this protocol, we find that common federated PEFT baselines can preserve semantic utility while averaging out author-specific signals. To address this homogenization, we instantiate FAVoR (Federated Authorial Voice Retention), an author-style residual mechanism for federated PEFT. FAVoR uses a shared–private adapter design: clients upload shared-adapter updates while retaining author-specific residual corrections locally. Across BlogText and external Mythos-Reddit validation, FAVoR improves author-style retention over standard and personalized federated PEFT baselines. These gains come with small continuation-utility trade-offs and are supported by component ablations, external verification, and cold-start transfer.
+
+## Caption of the target figure
+
+Figure 2: FAVoR workflow. Clients upload only shared-adapter deltas for aggregation; author targets, hidden states, and private residual packs remain local. Private updates use task loss plus style alignment.
+
+## S6: 3 Method
+
+We study data-local federated personalized held-out continuation under author-non-IID data. There are N clients, where each client i\in\{1,\dots,N\} corresponds to one author with a local training corpus \mathcal{D}_{i}^{\mathrm{train}} . The goal is to improve shared continuation competence across clients while preserving author-specific style, so that collaboration does not homogenize outputs across authors. Each client also keeps a local author-reference set \mathcal{D}_{i}^{\mathrm{ref}}\subseteq\mathcal{D}_{i}^{\mathrm{train}} for style estimation. FAVoR imposes a shared–private aggregation boundary: the shared adapter is the only federated component, whereas private residual packs remain local and are never aggregated. Figure 2 gives the workflow; Algorithm 1 summarizes one round.
+
+## S7: 3.1 Mechanism Constraint: Shared Competence and Private Style
+
+FAVoR stores the private adapter as a residual pack relative to the shared endpoint (Eq. ( 2 )) and trains it against a local author target. Together with this residual structure, the shared–private boundary separates shared continuation competence from author-specific stylistic variation, limiting author-style homogenization.
+
+Starting from a frozen base language model with parameters \theta , FAVoR uses two PEFT artifacts with asymmetric communication roles:
+
+a shared adapter A^{(g)} , which is communicated and aggregated across clients to learn transferable continuation competence; and
+
+a private residual pack \Delta A_{i,\tau_{i}}^{(p)} , where \tau_{i} is client i ’s latest private-update round; it remains local and stores the author-specific correction from the shared endpoint.
+
+Throughout, A denotes any serialized LoRA adapter-shaped state—including shared, personalized, and residual/delta states—i.e., a set of factor tensors (U_{\ell},V_{\ell}) for each layer \ell , not the LoRA factor conventionally called A . With LoRA rank r and scaling \alpha , the effective per-layer update is \Delta W_{\ell}(A)=(\alpha/r)V_{\ell}U_{\ell} . The personalized model for client i at its latest private update \tau_{i} is
+
+where \mathrm{LM}(y\mid x;\cdot) denotes the autoregressive likelihood of response tokens y conditioned on x , \oplus attaches an adapter to the frozen base, and A^{(g)}+\Delta A^{(p)} denotes factor-wise reconstruction of the LoRA adapter state. The private residual pack is defined at the LoRA-factor level, relative to the client’s shared endpoint:
+
+At inference, reconstructing the LoRA factors as U^{(g)}_{\ell}+\Delta U^{(p)}_{\ell} and V^{(g)}_{\ell}+\Delta V^{(p)}_{\ell} exactly recovers the locally trained rank- r adapter A_{i,\tau_{i}}^{(p)} , so the personalized rank is preserved by construction. Thus, Eq. ( 2 ) defines how the personalized adapter is stored locally and reconstructed, rather than assuming a linear decomposition of the effective LoRA weight update. We do not assume effective-weight additivity ( \Delta W_{\ell}(A^{(g)}+\Delta A^{(p)})\!\neq\!\Delta W_{\ell}(A^{(g)})+\Delta W_{\ell}(\Delta A^{(p)}) in general); cross terms remain local during reconstruction. The operative shared–private boundary lies in the aggregation policy and the shared-endpoint coupling of Sec. 3.3 : only A^{(g)} updates are uploaded, so aggregation never averages residual packs across authors.
+
+## S8: 3.2 Angular Style Classification Encoder
+
+To make author preservation trainable and measurable, FAVoR uses a fixed style encoder, which we call the Angular Style Classification Encoder (ASCE). ASCE maps a text x to a normalized style embedding:
+
+Here E_{\phi} is the ASCE text encoder and \operatorname{norm}(v)=v/\|v\|_{2} .
+
+ASCE is trained to make texts from the same author compact and texts from different authors separable. Concretely, we train it with an angular-margin authorship classification objective, inspired by angular-margin metric learning in face recognition ( Deng et al., 2019 ) . Let K_{\mathrm{ASCE}} be the number of ASCE-training authors, a the author index of text x , and \{w_{k}\}_{k=1}^{K_{\mathrm{ASCE}}} the learned normalized classifier prototypes, with w_{a} selecting the positive-author prototype. These prototypes are discarded with the classifier head after ASCE training. We first define the positive-author angle \theta_{a}(x) and logits s_{a}(x) and s_{k}(x) as
+
+The ASCE training loss is the cross-entropy loss over these logits:
+
+Here s_{a} is the margin-adjusted target-author logit, s_{k} are non-target logits, Z_{a} is the softmax normalizer, m_{s} is the angular margin, and \gamma rescales normalized cosine logits. After ASCE training, the classification head is discarded and the encoder E_{\phi} is fixed.
+
+## S9: Training-time status.
+
+ASCE is trained once before the federated procedure, and its encoder E_{\phi} is then frozen. During FL, clients use this fixed encoder only as a local style-measurement module: each client computes its author target from its local reference set and computes private-stage alignment signals from local minibatches on the device.
+
+For each client i , FAVoR constructs the local author target in Eq. ( 6 ) from the deterministic local author-reference set \mathcal{D}_{i}^{\mathrm{ref}} :
+
+This target remains local and serves as the client’s private style anchor in the private-stage alignment loss in Eq. ( 11 ).
+
+## S10: 3.3 Local Shared and Private Updates
+
+Each sampled client performs a shared-stage update followed by a private-stage update, as shown in Algorithm 1 , lines 4 – 5 .
+
+For a local minibatch B_{i} , both the shared-stage update and the private-stage update use the same task loss:
+
+In Eq. ( 7 ), p_{i} is evaluated under the adapter being updated: the local shared copy (the client’s copy of the broadcast shared adapter) in the shared stage and the composed personalized model in Eq. ( 1 ) in the private stage.
+
+The local shared copy is trained with the objective in Eq. ( 8 ), combining the task loss with a proximal stabilization term around the current server adapter:
+
+This term discourages local shared updates from drifting too far from the round- t global adapter; the norm sums squared Frobenius norms over LoRA factor tensors. Because the shared-stage update produces the communicated adapter delta, the explicit style-alignment signal is not applied here; it is reserved for the local private-stage update.
+
+The private-stage update uses an additional style-alignment objective. Rather than sampling generations during training, FAVoR uses teacher-forced hidden states from the personalized model. Let H_{i}(B_{i})\in\mathbb{R}^{|B_{i}|\times L\times d} denote the final-layer hidden states produced on minibatch B_{i} . Let M_{i}(B_{i})\in\{0,1\}^{|B_{i}|\times L} be the supervised-response-token mask, set to 1 at positions whose label is not the ignore index and 0 otherwise (i.e., prompt and padding positions are excluded). The pooled style state in Eq. ( 9 ) is the mask-weighted mean of H_{i} over response tokens:
+
+The projected style representation in Eq. ( 10 ) is then obtained with a lightweight projection head P_{\psi} :
+
+P_{\psi} is a lightweight 2-layer MLP from the LM hidden size to the ASCE embedding dimension. It is randomly initialized at the start of each client’s private stage, optimized jointly with the private adapter under \mathcal{L}^{\mathrm{align}}_{i} , and discarded afterwards. It is therefore per-client and per-round, is never uploaded or aggregated, and is not used at inference; because it is discarded after training, only gradients propagated through it to the private adapter can have a persistent effect.
+
+The private-stage style-alignment loss in Eq. ( 11 ) measures cosine distance to the local author target from Eq. ( 6 ):
+
+The private-stage objective in Eq. ( 12 ) combines the task loss from Eq. ( 7 ) with the style-alignment loss from Eq. ( 11 ):
+
+where \lambda_{\mathrm{align}} controls the strength of style alignment and \kappa_{t}\in[0,1] is a warmup coefficient. In our experiments, \kappa_{t} linearly ramps from 0 to 1 over the first 5\% of private-stage steps in each round and is held at 1 thereafter. We set \lambda_{\mathrm{align}}=0.3 . In the private stage, forward passes use the composed personalized model in Eq. ( 1 ); gradients are stopped through the shared endpoint A_{i,t}^{(g)} and applied only to the private adapter/residual parameters. This isolates the author-specific correction as a residual relative to the shared endpoint rather than as another contribution to the public aggregation space. The resulting personalized adapter is stored as the private residual pack via Eq. ( 2 ).
+
+## S11: 3.4 Federated Aggregation
+
+At communication round t , the server samples a subset of clients \mathcal{S}_{t} and broadcasts the current shared adapter A_{t}^{(g)} . Each sampled client performs its local shared update and uploads only the shared-adapter delta in Eq. ( 13 ):
+
+Only \Delta A_{i,t}^{(g)} is uploaded; all residuals, author targets, hidden states, references, and style-control signals remain local.
+
+The server aggregates sampled client deltas using Eq. ( 14 ):
+
+Because each client represents one author, we use uniform sampled-client weighting in the main experiments, i.e., \omega_{i}^{(t)}=1/|\mathcal{S}_{t}| . The shared adapter is then updated according to Eq. ( 15 ):
+
+where \eta_{g} is the server learning rate.
+
+## S12: Data-locality boundary.
+
+FAVoR follows the standard federated-learning data-locality boundary (Figure 2 , Algorithms 1 – 2 ). The server receives and aggregates only shared-adapter deltas \Delta A_{i,t}^{(g)} . Client training corpora \mathcal{D}_{i}^{\mathrm{train}} , local author-reference sets \mathcal{D}_{i}^{\mathrm{ref}} , author targets q_{i} , private residual packs \Delta A_{i,t}^{(p)} , style-alignment hidden states, and local style-control signals remain on device and outside aggregation. This is a data-locality claim rather than a formal privacy guarantee: shared-adapter deltas may still encode memorized text or author-identifying information, and we do not implement secure aggregation, differential privacy, or update-level leakage auditing. The fixed ASCE encoder in Eq. ( 3 ) is a centralized pre-training artifact, frozen during FL. For BlogText, its training authors are disjoint from the FL roster, and during FL, client data are used only to compute local style-control signals.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="821" viewBox="0 0 1600 821">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 821 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

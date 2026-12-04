@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="753" viewBox="0 0 1600 753">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.b{font-weight:bold}
+.t{font-size:19px;font-weight:bold;text-anchor:start}
+.bx{stroke:#333;stroke-width:1.5}
+.ln{stroke:#222;stroke-width:1.8;fill:none}
+.sub{font-size:12px}
+</style>
+</defs>
+<rect x="10" y="10" width="895" height="733" fill="#fafafa" stroke="#999"/>
+<rect x="915" y="10" width="675" height="733" fill="#fafafa" stroke="#999"/>
+<text class="t" x="24" y="38">(a) Pipeline: syndrome extraction → logit output</text>
+<text class="t" x="930" y="38">(b) Causal transformer block</text>
+
+<!-- (a) row 1 -->
+<rect class="bx" x="25" y="150" width="170" height="140" rx="6" fill="#e3eefc"/>
+<text class="b" x="110" y="176">Syndrome</text>
+<text class="b" x="110" y="198">extraction, round r</text>
+<text x="110" y="224">X, Z detectors</text>
+<text x="110" y="246">and flags grouped</text>
+<text x="110" y="268">into a vector</text>
+
+<rect class="bx" x="230" y="150" width="200" height="140" rx="6" fill="#e2f4e2"/>
+<text class="b" x="330" y="176">MLP encoder</text>
+<text x="330" y="199">(or optionally a graph)</text>
+<text x="330" y="222">same weights every round</text>
+<text x="330" y="248">d=5: W<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> = (512, 20),</tspan></text>
+<text x="330" y="272">W<tspan class="sub" dy="4">2</tspan><tspan dy="-4"> = (384, 512)</tspan></text>
+
+<rect class="bx" x="380" y="52" width="210" height="72" rx="6" fill="#fdeccf"/>
+<text class="b" x="485" y="73">Learned start embedding</text>
+<text x="485" y="94">round distance from start,</text>
+<text x="485" y="114">clipped to 4</text>
+
+<circle class="bx" cx="485" cy="220" r="18" fill="#fff"/>
+<path class="ln" d="M473,220 H497 M485,208 V232"/>
+<text x="448" y="208">t<tspan class="sub" dy="4">r</tspan></text>
+
+<rect class="bx" x="540" y="150" width="130" height="140" rx="6" fill="#f3e6fa"/>
+<text class="b" x="605" y="190">Round token</text>
+<text x="605" y="222">one token per</text>
+<text x="605" y="244">syndrome</text>
+<text x="605" y="266">extraction round</text>
+
+<rect class="bx" x="715" y="140" width="190" height="140" rx="6" fill="#fbdcdc" transform="translate(-20,0)"/>
+<rect class="bx" x="700" y="145" width="190" height="140" rx="6" fill="#fbdcdc"/>
+<rect class="bx" x="705" y="150" width="190" height="140" rx="6" fill="#fde9e9"/>
+<text class="b" x="800" y="174">Stack of causal</text>
+<text class="b" x="800" y="195">transformer blocks</text>
+<text x="800" y="217">(detail in b)</text>
+<text x="800" y="240">only present-round</text>
+<text x="800" y="261">token attended;</text>
+<text x="800" y="282">future masked</text>
+
+<path class="ln" d="M195,220 H229" marker-end="url(#ar)"/>
+<path class="ln" d="M430,220 H466" marker-end="url(#ar)"/>
+<path class="ln" d="M485,124 V201" marker-end="url(#ar)"/>
+<path class="ln" d="M503,220 H539" marker-end="url(#ar)"/>
+<path class="ln" d="M670,220 H704" marker-end="url(#ar)"/>
+<path class="ln" d="M800,290 V340 H80 V379" marker-end="url(#ar)"/>
+<text x="400" y="331">tokens h<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> after the final transformer block</tspan></text>
+
+<!-- (a) row 2 -->
+<rect class="bx" x="25" y="380" width="110" height="160" rx="6" fill="#eeeeee"/>
+<text class="b" x="80" y="455">Layer</text>
+<text class="b" x="80" y="477">norm</text>
+
+<rect class="bx" x="155" y="380" width="180" height="160" rx="6" fill="#fdeccf"/>
+<text class="b" x="245" y="405">Gating layer</text>
+<text x="245" y="428">token h<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> → gate</tspan></text>
+<text x="245" y="451">g<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> ∈ (0, 1)</tspan></text>
+<text x="245" y="474">from its own token,</text>
+<text x="245" y="496">no softmax over</text>
+<text x="245" y="518">the sequence</text>
+
+<rect class="bx" x="355" y="380" width="210" height="160" rx="6" fill="#e2f4e2"/>
+<text class="b" x="460" y="405">Running accumulators</text>
+<text x="460" y="429">G = Σ<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> g</tspan><tspan class="sub" dy="4">j</tspan></text>
+<text x="460" y="452">A = Σ<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> g</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4"> h</tspan><tspan class="sub" dy="4">j</tspan></text>
+<text x="460" y="475">M = Σ<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> h</tspan><tspan class="sub" dy="4">j</tspan></text>
+<text x="460" y="498">n = number of tokens</text>
+<text x="460" y="522">fixed-size memory</text>
+
+<rect class="bx" x="585" y="380" width="180" height="160" rx="6" fill="#e3eefc"/>
+<text class="b" x="675" y="405">Summary vector</text>
+<text x="675" y="429">gated average</text>
+<text x="675" y="450">(from A and G)</text>
+<text x="675" y="473">concatenated with</text>
+<text x="675" y="496">plain average</text>
+<text x="675" y="517">(from M and n)</text>
+
+<rect class="bx" x="785" y="380" width="110" height="160" rx="6" fill="#f3e6fa"/>
+<text class="b" x="840" y="440">Output</text>
+<text class="b" x="840" y="462">head</text>
+<text x="840" y="490">small MLP</text>
+
+<path class="ln" d="M135,460 H154" marker-end="url(#ar)"/>
+<path class="ln" d="M335,460 H354" marker-end="url(#ar)"/>
+<path class="ln" d="M565,460 H584" marker-end="url(#ar)"/>
+<path class="ln" d="M765,460 H784" marker-end="url(#ar)"/>
+<path class="ln" d="M840,540 V584" marker-end="url(#ar)"/>
+
+<rect class="bx" x="560" y="585" width="335" height="85" rx="6" fill="#fff7c9"/>
+<text class="b" x="727" y="610">Output: single logit</text>
+<text x="727" y="633">→ normalized probability that the</text>
+<text x="727" y="655">logical observable has flipped</text>
+
+<!-- (b) -->
+<rect class="bx" x="990" y="56" width="300" height="34" rx="6" fill="#f3e6fa"/>
+<text class="b" x="1140" y="79">Token of present round (input)</text>
+
+<rect class="bx" x="990" y="110" width="300" height="34" rx="6" fill="#eeeeee"/>
+<text x="1140" y="133">Layer norm</text>
+
+<rect class="bx" x="990" y="164" width="300" height="50" rx="6" fill="#e3eefc"/>
+<text x="1140" y="185">Compute Q, K, V for the new token</text>
+<text x="1140" y="206">(Q and K normalized)</text>
+
+<rect class="bx" x="990" y="238" width="300" height="90" rx="6" fill="#fde9e9"/>
+<text class="b" x="1140" y="262">Multi-head causal self-attention</text>
+<text x="1140" y="287">new Q attends to all cached K, V,</text>
+<text x="1140" y="309">including the present ones</text>
+
+<rect class="bx" x="990" y="352" width="300" height="38" rx="6" fill="#e2f4e2"/>
+<text x="1140" y="377">Concatenate heads, project out</text>
+
+<circle class="bx" cx="1140" cy="420" r="14" fill="#fff"/>
+<path class="ln" d="M1131,420 H1149 M1140,411 V429"/>
+
+<rect class="bx" x="990" y="458" width="300" height="34" rx="6" fill="#eeeeee"/>
+<text x="1140" y="481">Layer norm</text>
+
+<rect class="bx" x="990" y="512" width="300" height="38" rx="6" fill="#e2f4e2"/>
+<text x="1140" y="537">Narrow feed-forward MLP</text>
+
+<circle class="bx" cx="1140" cy="582" r="14" fill="#fff"/>
+<path class="ln" d="M1131,582 H1149 M1140,573 V591"/>
+
+<rect class="bx" x="990" y="618" width="300" height="34" rx="6" fill="#f3e6fa"/>
+<text class="b" x="1140" y="641">Updated token (output)</text>
+
+<path class="ln" d="M1140,90 V109" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,144 V163" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,214 V237" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,328 V351" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,390 V405" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,434 V457" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,492 V511" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,550 V567" marker-end="url(#ar)"/>
+<path class="ln" d="M1140,596 V617" marker-end="url(#ar)"/>
+
+<!-- residuals -->
+<circle cx="1140" cy="100" r="3.5" fill="#222"/>
+<path class="ln" d="M1140,100 H955 V420 H1125" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<circle cx="1140" cy="446" r="3.5" fill="#222"/>
+<path class="ln" d="M1140,446 H955 V582 H1125" marker-end="url(#ar)" stroke-dasharray="6 4"/>
+<text transform="translate(946,260) rotate(-90)">residual connection</text>
+<text transform="translate(946,514) rotate(-90)">residual</text>
+
+<!-- cache -->
+<rect class="bx" x="1340" y="140" width="235" height="85" rx="6" fill="#fff7c9"/>
+<text class="b" x="1457" y="164">K, V cache (memory)</text>
+<text x="1457" y="187">current K, V stored</text>
+<text x="1457" y="209">alongside earlier tokens'</text>
+<path class="ln" d="M1290,189 H1339" marker-end="url(#ar)"/>
+<path class="ln" d="M1457,225 V265 H1291" marker-end="url(#ar)"/>
+
+<rect class="bx" x="1340" y="296" width="235" height="110" rx="6" fill="#fdeccf"/>
+<text class="b" x="1457" y="320">Learned time bias</text>
+<text x="1457" y="344">β<tspan class="sub" dy="4">h</tspan><tspan dy="-4">(j − t) added to</tspan></text>
+<text x="1457" y="367">attention scores (current</text>
+<text x="1457" y="389">token t, source token j)</text>
+<path class="ln" d="M1340,312 H1291" marker-end="url(#ar)"/>
+
+<text x="1250" y="690">Keys and values are cached at each round and reused,</text>
+<text x="1250" y="712">giving the block memory of past round tokens.</text>
+</svg>

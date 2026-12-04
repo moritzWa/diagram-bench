@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1154" viewBox="0 0 1600 1154">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.t{font-size:22px;font-weight:bold}</style>
+</defs>
+<rect width="1600" height="1154" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">ACTS: action-conditioned visuo-tactile world model</text>
+
+<!-- legend -->
+<rect x="40" y="56" width="22" height="18" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="72" y="72">Frozen</text>
+<rect x="160" y="56" width="22" height="18" fill="#fde7c7" stroke="#c2410c" stroke-width="2"/><text x="192" y="72">Trainable</text>
+<rect x="300" y="56" width="22" height="18" fill="#e5e7eb" stroke="#555" stroke-width="2"/><text x="332" y="72">Clean history token</text>
+<rect x="520" y="56" width="22" height="18" fill="#fecaca" stroke="#b91c1c" stroke-width="2"/><text x="552" y="72">Noisy future token</text>
+<rect x="740" y="56" width="22" height="18" fill="#d1fae5" stroke="#047857" stroke-width="2"/><text x="772" y="72">Action token (input only)</text>
+
+<!-- observations -->
+<text x="40" y="115" class="b">Observation streams</text>
+<g stroke="#333" stroke-width="2" fill="#f3f4f6">
+<rect x="40" y="130" width="190" height="60"/><rect x="40" y="210" width="190" height="60"/><rect x="40" y="290" width="190" height="60"/><rect x="40" y="370" width="190" height="60"/><rect x="40" y="450" width="190" height="60"/></g>
+<text x="135" y="166" text-anchor="middle">Scene V</text>
+<text x="135" y="246" text-anchor="middle">Left wrist W<tspan dy="-6" font-size="12">L</tspan></text>
+<text x="135" y="326" text-anchor="middle">Right wrist W<tspan dy="-6" font-size="12">R</tspan></text>
+<text x="135" y="406" text-anchor="middle">Tactile T<tspan dy="-6" font-size="12">L</tspan></text>
+<text x="135" y="486" text-anchor="middle">Tactile T<tspan dy="-6" font-size="12">R</tspan></text>
+
+<!-- encoders -->
+<rect x="280" y="130" width="200" height="220" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="380" y="225" text-anchor="middle" class="b">Wan2.2 causal</text><text x="380" y="250" text-anchor="middle" class="b">VAE encoder</text><text x="380" y="275" text-anchor="middle">(shared, frozen)</text>
+<rect x="280" y="370" width="200" height="140" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="380" y="428" text-anchor="middle" class="b">Tactile VAE</text><text x="380" y="453" text-anchor="middle">(adapted, shared,</text><text x="380" y="476" text-anchor="middle">frozen)</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M230,160H280"/><path d="M230,240H280"/><path d="M230,320H280"/><path d="M230,400H280"/><path d="M230,480H280"/></g>
+
+<!-- projectors -->
+<rect x="530" y="130" width="190" height="220" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="625" y="225" text-anchor="middle" class="b">RGB input</text><text x="625" y="250" text-anchor="middle" class="b">projector P<tspan dy="-6" font-size="12">in</tspan><tspan dy="12" font-size="12">V</tspan></text>
+<text x="625" y="285" text-anchor="middle" font-size="16">frozen, shared</text>
+<rect x="530" y="370" width="190" height="140" fill="#fde7c7" stroke="#c2410c" stroke-width="2"/>
+<text x="625" y="425" text-anchor="middle" class="b">Tactile input</text><text x="625" y="450" text-anchor="middle" class="b">projector P<tspan dy="-6" font-size="12">in</tspan><tspan dy="12" font-size="12">T</tspan></text>
+<text x="625" y="485" text-anchor="middle" font-size="16">trainable, shared</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M480,240H530"/><path d="M480,440H530"/></g>
+<text x="505" y="122" text-anchor="middle" font-size="16">latents Z</text>
+
+<!-- actions -->
+<text x="40" y="570" class="b">Actions (inputs only)</text>
+<rect x="40" y="585" width="440" height="70" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
+<text x="260" y="615" text-anchor="middle">Force-aware sensor actions</text><text x="260" y="640" text-anchor="middle" font-size="16">motion + force change, both hands</text>
+<rect x="40" y="675" width="440" height="70" fill="#d1fae5" stroke="#047857" stroke-width="2"/>
+<text x="260" y="705" text-anchor="middle">View-aligned actions</text><text x="260" y="730" text-anchor="middle" font-size="16">scene-view sensor geometry</text>
+<rect x="530" y="585" width="190" height="160" fill="#fde7c7" stroke="#c2410c" stroke-width="2"/>
+<text x="625" y="655" text-anchor="middle" class="b">Two action</text><text x="625" y="680" text-anchor="middle" class="b">projections</text><text x="625" y="705" text-anchor="middle" font-size="16">9-dim, trainable</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M480,620H530"/><path d="M480,710H530"/></g>
+
+<!-- generator -->
+<rect x="780" y="120" width="360" height="650" rx="10" fill="#fff" stroke="#333" stroke-width="3"/>
+<text x="960" y="152" text-anchor="middle" class="b">Generator (Cosmos3-Nano init.)</text>
+<text x="960" y="178" text-anchor="middle" font-size="16">36 layers, hidden dim 4,096</text>
+<rect x="800" y="200" width="320" height="110" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="960" y="235" text-anchor="middle">Pretrained base weights</text><text x="960" y="262" text-anchor="middle">(frozen)</text>
+<rect x="800" y="330" width="320" height="110" fill="#fde7c7" stroke="#c2410c" stroke-width="2"/>
+<text x="960" y="365" text-anchor="middle">LoRA adapters</text><text x="960" y="392" text-anchor="middle" font-size="16">rank 16, α = 32, all 36 layers</text>
+<text x="960" y="418" text-anchor="middle" font-size="16">trainable</text>
+<text x="960" y="480" text-anchor="middle" class="b">Joint token sequence</text>
+<text x="960" y="508" text-anchor="middle" font-size="16">MRoPE time alignment</text>
+<text x="960" y="534" text-anchor="middle" font-size="16">Attention: all tokens see full action</text>
+<text x="960" y="558" text-anchor="middle" font-size="16">window; observations see same/earlier time</text>
+<text x="960" y="584" text-anchor="middle" font-size="16">Noise-level embedding on future only</text>
+
+<!-- token sequence -->
+<g stroke-width="2">
+<rect x="800" y="610" width="90" height="40" fill="#e5e7eb" stroke="#555"/><rect x="900" y="610" width="90" height="40" fill="#fecaca" stroke="#b91c1c"/><rect x="1000" y="610" width="120" height="40" fill="#d1fae5" stroke="#047857"/></g>
+<text x="845" y="636" text-anchor="middle" font-size="16">history</text><text x="945" y="636" text-anchor="middle" font-size="16">future</text><text x="1060" y="636" text-anchor="middle" font-size="16">actions</text>
+<text x="960" y="685" text-anchor="middle" font-size="16">history: clean · future: noisy</text>
+<text x="960" y="710" text-anchor="middle" font-size="16">actions are never predicted</text>
+
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M720,240H800"/><path d="M720,440H800"/><path d="M720,665H800" /></g>
+
+<!-- output projectors -->
+<rect x="1190" y="130" width="190" height="220" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1285" y="225" text-anchor="middle" class="b">RGB output</text><text x="1285" y="250" text-anchor="middle" class="b">projector P<tspan dy="-6" font-size="12">out</tspan><tspan dy="12" font-size="12">V</tspan></text>
+<text x="1285" y="285" text-anchor="middle" font-size="16">frozen (scene + wrists)</text>
+<rect x="1190" y="370" width="190" height="140" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1285" y="425" text-anchor="middle" class="b">Tactile output</text><text x="1285" y="450" text-anchor="middle" class="b">projector P<tspan dy="-6" font-size="12">out</tspan><tspan dy="12" font-size="12">T</tspan></text>
+<text x="1285" y="485" text-anchor="middle" font-size="16">shared (both tactile)</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M1140,240H1190"/><path d="M1140,440H1190"/></g>
+
+<!-- outputs -->
+<rect x="1420" y="130" width="160" height="380" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1500" y="190" text-anchor="middle" class="b">Latent velocity</text><text x="1500" y="215" text-anchor="middle" class="b">predictions</text>
+<text x="1500" y="260" text-anchor="middle" font-size="16">future latents only</text>
+<text x="1500" y="320" text-anchor="middle" font-size="16">Training: compared</text><text x="1500" y="342" text-anchor="middle" font-size="16">with latents,</text><text x="1500" y="364" text-anchor="middle" font-size="16">no decoding</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><path d="M1380,240H1420"/><path d="M1380,440H1420"/></g>
+
+<!-- sampling -->
+<path d="M1500,510V800" stroke="#333" stroke-width="2" stroke-dasharray="6" marker-end="url(#a)" fill="none"/>
+<text x="1490" y="640" text-anchor="end" font-size="16">sampling only:</text><text x="1490" y="662" text-anchor="end" font-size="16">update future latents</text>
+<rect x="1180" y="810" width="400" height="90" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="1380" y="850" text-anchor="middle" class="b">Frozen decoders</text><text x="1380" y="877" text-anchor="middle" font-size="16">used only at sampling</text>
+<path d="M1380,900V950" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1000" y="950" width="580" height="150" fill="#f3f4f6" stroke="#333" stroke-width="2"/>
+<text x="1290" y="990" text-anchor="middle" class="b">Synchronized multimodal predictions</text>
+<text x="1290" y="1025" text-anchor="middle">Future scene video · left/right wrist views</text>
+<text x="1290" y="1055" text-anchor="middle">Future left/right tactile observations</text>
+
+<!-- history note -->
+<rect x="40" y="800" width="900" height="260" fill="#fff" stroke="#999" stroke-width="2" stroke-dasharray="6"/>
+<text x="60" y="835" class="b">Per stream m ∈ {V, W<tspan dy="-6" font-size="12">L</tspan><tspan dy="6">, W</tspan><tspan dy="-6" font-size="12">R</tspan><tspan dy="6">, T</tspan><tspan dy="-6" font-size="12">L</tspan><tspan dy="6">, T</tspan><tspan dy="-6" font-size="12">R</tspan><tspan dy="6">}</tspan></text>
+<text x="60" y="875">Z<tspan dy="-6" font-size="12">m</tspan><tspan dy="6"> = encoder(X</tspan><tspan dy="-6" font-size="12">m</tspan><tspan dy="6">), history X</tspan><tspan dy="-6" font-size="12">m</tspan><tspan dy="6" font-size="12"> </tspan><tspan dy="6" font-size="12">H</tspan><tspan dy="-6"> + future X</tspan><tspan dy="6" font-size="12">F</tspan></text>
+<text x="60" y="915">Future latent blocks Z<tspan dy="6" font-size="12">F</tspan><tspan dy="-6"> = (z</tspan><tspan dy="6" font-size="12">1</tspan><tspan dy="-6">, …, z</tspan><tspan dy="6" font-size="12">Q</tspan><tspan dy="-6">); patches → tokens e</tspan><tspan dy="6" font-size="12">q,p</tspan></text>
+<text x="60" y="955">Learned stream embeddings added to tokens</text>
+<text x="60" y="995">Scene + both wrists share RGB projector pair (P<tspan dy="6" font-size="12">V</tspan><tspan dy="-6">)</tspan></text>
+<text x="60" y="1035">Both tactile streams share tactile pair (P<tspan dy="6" font-size="12">T</tspan><tspan dy="-6">)</tspan></text>
+</svg>

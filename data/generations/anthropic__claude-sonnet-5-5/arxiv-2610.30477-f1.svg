@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#222"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f6fd0"/></marker>
+<marker id="o" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e8820c"/></marker>
+</defs>
+<g font-family="sans-serif" font-size="18" text-anchor="middle" fill="#111">
+<rect x="0" y="0" width="1600" height="496" fill="#fff"/>
+<!-- inputs -->
+<rect x="20" y="40" width="120" height="50" fill="#eef"  stroke="#333"/><text x="80" y="71">Text t</text>
+<rect x="20" y="210" width="120" height="50" fill="#eef" stroke="#333"/><text x="80" y="241">Face f</text>
+<rect x="20" y="400" width="120" height="50" fill="#eef" stroke="#333"/><text x="80" y="431">Reference r</text>
+<!-- encoders -->
+<rect x="190" y="195" width="170" height="80" fill="#fde" stroke="#333"/><text x="275" y="228">enc<tspan dy="5" font-size="12">f</tspan><tspan dy="-5"> ResNet-50</tspan></text><text x="275" y="254">frozen</text>
+<rect x="190" y="385" width="170" height="80" fill="#fde" stroke="#333"/><text x="275" y="418">enc<tspan dy="5" font-size="12">r</tspan><tspan dy="-5"> ECAPA-TDNN</tspan></text><text x="275" y="444">frozen</text>
+<text x="400" y="222">e<tspan dy="5" font-size="12">f</tspan></text>
+<text x="400" y="412">z</text>
+<!-- style -->
+<rect x="430" y="270" width="130" height="90" fill="#ffe" stroke="#333"/><text x="495" y="308">Concat +</text><text x="495" y="332">linear: s</text>
+<!-- G -->
+<rect x="610" y="20" width="560" height="190" fill="#f4f4f4" stroke="#333" stroke-dasharray="2 3"/><text x="890" y="45">FastSpeech2 backbone G</text>
+<rect x="630" y="70" width="140" height="90" fill="#dfd" stroke="#333"/><text x="700" y="110">Phoneme</text><text x="700" y="134">encoder</text>
+<rect x="805" y="70" width="140" height="90" fill="#dfd" stroke="#333"/><text x="875" y="110">Variance</text><text x="875" y="134">adaptor</text>
+<rect x="980" y="70" width="170" height="90" fill="#dfd" stroke="#333"/><text x="1065" y="110">Mel decoder</text><text x="1065" y="134">m = G(t, s)</text>
+<!-- R -->
+<rect x="1000" y="290" width="220" height="90" fill="#fed" stroke="#333"/><text x="1110" y="322">Refinement R</text><text x="1110" y="348">m′ (skipped if ℓ̂ &lt; 2)</text>
+<rect x="640" y="400" width="250" height="60" fill="#fde" stroke="#333"/><text x="765" y="425">h<tspan dy="5" font-size="12">int</tspan><tspan dy="-5">(W</tspan><tspan dy="5" font-size="12">f</tspan><tspan dy="-5">e</tspan><tspan dy="5" font-size="12">f</tspan><tspan dy="-5">) → level ℓ̂</tspan></text><text x="765" y="448">frozen head</text>
+<!-- vocoder -->
+<rect x="1280" y="290" width="150" height="90" fill="#eee" stroke="#333"/><text x="1355" y="328">Frozen</text><text x="1355" y="352">HiFi-GAN</text>
+<rect x="1470" y="290" width="110" height="90" fill="#eef" stroke="#333"/><text x="1525" y="330">Speech</text><text x="1525" y="354">x̂</text>
+<rect x="1280" y="140" width="300" height="70" fill="#ffd" stroke="#e8820c"/><text x="1430" y="170">Feature matching (wav2vec 2.0 φ)</text><text x="1430" y="195">vs real mel m⋆ (training only)</text>
+<!-- solid arrows -->
+<g stroke="#222" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M140 65H630"/><path d="M770 115H805"/><path d="M945 115H980"/>
+<path d="M1065 160V290"/><path d="M1220 335H1280"/><path d="M1430 335H1470"/>
+<path d="M140 235H190"/><path d="M140 425H190"/>
+<path d="M360 235H430V290"/><path d="M360 425H430V345"/>
+</g>
+<!-- blue conditioning -->
+<g stroke="#1f6fd0" stroke-width="2.5" fill="none" stroke-dasharray="8 5" marker-end="url(#b)">
+<path d="M560 315H600V115H630"/><path d="M600 115V60H1065V70"/><path d="M600 315H1000"/>
+<path d="M275 275V300"/>
+<path d="M360 250H400V430H640"/>
+<path d="M890 430H1110V380"/>
+</g>
+<!-- orange -->
+<g stroke="#e8820c" stroke-width="3" fill="none" marker-end="url(#o)">
+<path d="M1355 290V210"/>
+</g>
+<text x="1500" y="250" fill="#e8820c">m⋆ real mel</text>
+<text x="1000" y="478" font-size="16">Solid: signal · blue dashed: conditioning · orange: feature-matching loss (training only) · level predicted from face at inference</text>
+</g>
+</svg>

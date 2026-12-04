@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="886" viewBox="0 0 1600 886">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#40536a"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#3979a8"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #233248; }
+    .heading { font-size: 21px; font-weight: 700; }
+    .label { font-size: 17px; font-weight: 600; }
+    .body { font-size: 16px; }
+    .small { font-size: 16px; }
+    .formula { font-size: 16px; font-family: sans-serif; }
+    .panel { fill: #f7f9fc; stroke: #8da0b5; stroke-width: 1.5; }
+    .cnn { fill: #e8f2fa; stroke: #5790b5; stroke-width: 1.5; }
+    .max { fill: #f2edfa; stroke: #8a6cab; stroke-width: 1.5; }
+    .merge { fill: #fff8e8; stroke: #bc9844; stroke-width: 1.5; }
+    .decoder { fill: #eef5ee; stroke: #6d9874; stroke-width: 1.5; }
+    .arrow { fill: none; stroke: #40536a; stroke-width: 2; marker-end: url(#arrow); }
+    .bluearrow { fill: none; stroke: #3979a8; stroke-width: 2; marker-end: url(#arrowBlue); }
+    .line { fill: none; stroke: #6c7d8d; stroke-width: 1.5; }
+  </style>
+</defs>
+<rect x="0" y="0" width="1600" height="886" fill="#ffffff"/>
+<text x="800" y="36" text-anchor="middle" class="heading">Dual-path encoding and attention-enhanced fusion (DAF)</text>
+
+<!-- Input and parallel encoders -->
+<rect x="24" y="77" width="112" height="64" rx="10" class="panel"/>
+<text x="80" y="104" text-anchor="middle" class="label">Input</text>
+<text x="80" y="127" text-anchor="middle" class="body">X ∈ ℝᴴ×ᵂ×ᶜ</text>
+
+<path d="M136 109 H155 V216 H170" class="arrow"/>
+<path d="M155 109 V455 H170" class="arrow"/>
+
+<rect x="170" y="72" width="1406" height="285" rx="14" fill="#f7fbfe" stroke="#a7c2d6" stroke-width="1.5"/>
+<text x="192" y="102" class="heading" fill="#316d94">CNN branch · local feature pyramid</text>
+<text x="192" y="127" class="body">ImageNet-pretrained ResNet-50 · four hierarchical levels</text>
+
+<rect x="170" y="391" width="1406" height="254" rx="14" fill="#fbf9fe" stroke="#c3b0d7" stroke-width="1.5"/>
+<text x="192" y="421" class="heading" fill="#70538d">MaxViT branch · global-context feature pyramid</text>
+<text x="192" y="446" class="body">Same input X · four hierarchical levels · window-grid attention</text>
+
+<!-- CNN stages -->
+<g>
+  <rect x="190" y="160" width="244" height="96" rx="10" class="cnn"/>
+  <text x="312" y="185" text-anchor="middle" class="label">CNN stage 1</text>
+  <text x="312" y="210" text-anchor="middle" class="body">Conv → BatchNorm → ReLU</text>
+  <text x="312" y="237" text-anchor="middle" class="body">F₁ ∈ ℝᴴ⁄²×ᵂ⁄²×ᶜ₁</text>
+  <rect x="472" y="160" width="244" height="96" rx="10" class="cnn"/>
+  <text x="594" y="185" text-anchor="middle" class="label">CNN stage 2</text>
+  <text x="594" y="210" text-anchor="middle" class="body">Conv → BatchNorm → ReLU</text>
+  <text x="594" y="237" text-anchor="middle" class="body">F₂ ∈ ℝᴴ⁄⁴×ᵂ⁄⁴×ᶜ₂</text>
+  <rect x="754" y="160" width="244" height="96" rx="10" class="cnn"/>
+  <text x="876" y="185" text-anchor="middle" class="label">CNN stage 3</text>
+  <text x="876" y="210" text-anchor="middle" class="body">Conv → BatchNorm → ReLU</text>
+  <text x="876" y="237" text-anchor="middle" class="body">F₃ ∈ ℝᴴ⁄⁸×ᵂ⁄⁸×ᶜ₃</text>
+  <rect x="1036" y="160" width="244" height="96" rx="10" class="cnn"/>
+  <text x="1158" y="185" text-anchor="middle" class="label">CNN stage 4</text>
+  <text x="1158" y="210" text-anchor="middle" class="body">Conv → BatchNorm → ReLU</text>
+  <text x="1158" y="237" text-anchor="middle" class="body">F₄ ∈ ℝᴴ⁄¹⁶×ᵂ⁄¹⁶×ᶜ₄</text>
+  <path d="M434 208 H472 M716 208 H754 M998 208 H1036" class="arrow"/>
+</g>
+
+<!-- MaxViT stages -->
+<g>
+  <rect x="190" y="465" width="244" height="148" rx="10" class="max"/>
+  <text x="312" y="489" text-anchor="middle" class="label">MaxViT stage 1</text>
+  <text x="312" y="513" text-anchor="middle" class="body">Conv + squeeze-excitation</text>
+  <text x="312" y="537" text-anchor="middle" class="body">Local block attention</text>
+  <text x="312" y="559" text-anchor="middle" class="body">FFN + residual connection</text>
+  <text x="312" y="581" text-anchor="middle" class="body">Grid attention → FFN + residual</text>
+  <text x="312" y="603" text-anchor="middle" class="body">f₁ ∈ ℝᴴ⁄²×ᵂ⁄²×ᴰ₁</text>
+
+  <rect x="472" y="465" width="244" height="148" rx="10" class="max"/>
+  <text x="594" y="489" text-anchor="middle" class="label">MaxViT stage 2</text>
+  <text x="594" y="513" text-anchor="middle" class="body">Conv + squeeze-excitation</text>
+  <text x="594" y="537" text-anchor="middle" class="body">Local block attention</text>
+  <text x="594" y="559" text-anchor="middle" class="body">FFN + residual connection</text>
+  <text x="594" y="581" text-anchor="middle" class="body">Grid attention → FFN + residual</text>
+  <text x="594" y="603" text-anchor="middle" class="body">f₂ ∈ ℝᴴ⁄⁴×ᵂ⁄⁴×ᴰ₂</text>
+
+  <rect x="754" y="465" width="244" height="148" rx="10" class="max"/>
+  <text x="876" y="489" text-anchor="middle" class="label">MaxViT stage 3</text>
+  <text x="876" y="513" text-anchor="middle" class="body">Conv + squeeze-excitation</text>
+  <text x="876" y="537" text-anchor="middle" class="body">Local block attention</text>
+  <text x="876" y="559" text-anchor="middle" class="body">FFN + residual connection</text>
+  <text x="876" y="581" text-anchor="middle" class="body">Grid attention → FFN + residual</text>
+  <text x="876" y="603" text-anchor="middle" class="body">f₃ ∈ ℝᴴ⁄⁸×ᵂ⁄⁸×ᴰ₃</text>
+
+  <rect x="1036" y="465" width="244" height="148" rx="10" class="max"/>
+  <text x="1158" y="489" text-anchor="middle" class="label">MaxViT stage 4</text>
+  <text x="1158" y="513" text-anchor="middle" class="body">Conv + squeeze-excitation</text>
+  <text x="1158" y="537" text-anchor="middle" class="body">Local block attention</text>
+  <text x="1158" y="559" text-anchor="middle" class="body">FFN + residual connection</text>
+  <text x="1158" y="581" text-anchor="middle" class="body">Grid attention → FFN + residual</text>
+  <text x="1158" y="603" text-anchor="middle" class="body">f₄ ∈ ℝᴴ⁄¹⁶×ᵂ⁄¹⁶×ᴰ₄</text>
+
+  <path d="M434 539 H472 M716 539 H754 M998 539 H1036" class="arrow"/>
+</g>
+
+<!-- Merge block outputs and arrows -->
+<text x="1385" y="91" text-anchor="middle" class="label">Merge Block at each level l</text>
+<text x="1385" y="117" text-anchor="middle" class="body">same spatial resolution</text>
+<g>
+  <path d="M1280 208 H1304 M1280 539 H1304" class="line"/>
+  <path d="M1304 208 V539 M1304 208 H1320 M1304 539 H1320" class="line"/>
+  <rect x="1320" y="144" width="235" height="154" rx="12" class="merge"/>
+  <text x="1437" y="168" text-anchor="middle" class="label">Merge Block 1</text>
+  <text x="1437" y="191" text-anchor="middle" class="body">1×1 projections → C=512</text>
+  <text x="1437" y="213" text-anchor="middle" class="body">Concatenate: Fcat ∈ ℝʰ×ʷ×²ᶜ</text>
+  <text x="1437" y="235" text-anchor="middle" class="body">CoordAtt → Conv Block</text>
+  <text x="1437" y="257" text-anchor="middle" class="body">→ SENetV2</text>
+  <text x="1437" y="280" text-anchor="middle" class="body">F enh₁ → decoder level 1</text>
+
+  <path d="M1280 208 H1304 M1280 539 H1304" class="line"/>
+  <path d="M1304 208 V539 M1304 208 H1320 M1304 539 H1320" class="line"/>
+  <rect x="1320" y="309" width="235" height="154" rx="12" class="merge"/>
+  <text x="1437" y="333" text-anchor="middle" class="label">Merge Block 2</text>
+  <text x="1437" y="356" text-anchor="middle" class="body">1×1 projections → C=512</text>
+  <text x="1437" y="378" text-anchor="middle" class="body">Concatenate: Fcat ∈ ℝʰ×ʷ×²ᶜ</text>
+  <text x="1437" y="400" text-anchor="middle" class="body">CoordAtt → Conv Block</text>
+  <text x="1437" y="422" text-anchor="middle" class="body">→ SENetV2</text>
+  <text x="1437" y="445" text-anchor="middle" class="body">F enh₂ → decoder level 2</text>
+
+  <path d="M1280 208 H1304 M1280 539 H1304" class="line"/>
+  <path d="M1304 208 V539 M1304 208 H1320 M1304 539 H1320" class="line"/>
+  <rect x="1320" y="474" width="235" height="154" rx="12" class="merge"/>
+  <text x="1437" y="498" text-anchor="middle" class="label">Merge Block 3</text>
+  <text x="1437" y="521" text-anchor="middle" class="body">1×1 projections → C=512</text>
+  <text x="1437" y="543" text-anchor="middle" class="body">Concatenate: Fcat ∈ ℝʰ×ʷ×²ᶜ</text>
+  <text x="1437" y="565" text-anchor="middle" class="body">CoordAtt → Conv Block</text>
+  <text x="1437" y="587" text-anchor="middle" class="body">→ SENetV2</text>
+  <text x="1437" y="610" text-anchor="middle" class="body">F enh₃ → decoder level 3</text>
+
+  <path d="M1280 208 H1304 M1280 539 H1304" class="line"/>
+  <path d="M1304 208 V539 M1304 208 H1320 M1304 539 H1320" class="line"/>
+  <rect x="1320" y="639" width="235" height="154" rx="12" class="merge"/>
+  <text x="1437" y="663" text-anchor="middle" class="label">Merge Block 4</text>
+  <text x="1437" y="686" text-anchor="middle" class="body">1×1 projections → C=512</text>
+  <text x="1437" y="708" text-anchor="middle" class="body">Concatenate: Fcat ∈ ℝʰ×ʷ×²ᶜ</text>
+  <text x="1437" y="730" text-anchor="middle" class="body">CoordAtt → Conv Block</text>
+  <text x="1437" y="752" text-anchor="middle" class="body">→ SENetV2</text>
+  <text x="1437" y="775" text-anchor="middle" class="body">F enh₄ → BRA bottleneck</text>
+</g>
+
+<!-- Decoder targets -->
+<g>
+  <rect x="1285" y="803" width="270" height="48" rx="10" class="decoder"/>
+  <text x="1420" y="833" text-anchor="middle" class="label">Corresponding decoder levels</text>
+  <path d="M1555 221 H1581 V827 H1555" class="arrow"/>
+  <path d="M1555 386 H1568 V827" class="line"/>
+  <path d="M1555 551 H1575 V827" class="line"/>
+  <path d="M1437 793 V803" class="arrow"/>
+</g>
+
+<!-- Merge block detail -->
+<rect x="28" y="674" width="1225" height="178" rx="14" fill="#fffdf7" stroke="#bc9844" stroke-width="1.5"/>
+<text x="50" y="704" class="heading">Merge Block detail · operations shared across all four scales</text>
+
+<rect x="50" y="722" width="168" height="92" rx="9" class="merge"/>
+<text x="134" y="750" text-anchor="middle" class="label">Branch features</text>
+<text x="134" y="776" text-anchor="middle" class="body">Fₗ and fₗ</text>
+<text x="134" y="800" text-anchor="middle" class="body">1×1 Conv → C=512</text>
+<path d="M218 768 H244" class="arrow"/>
+
+<rect x="244" y="722" width="126" height="92" rx="9" class="merge"/>
+<text x="307" y="750" text-anchor="middle" class="label">Concatenate</text>
+<text x="307" y="779" text-anchor="middle" class="body">Fcat, 2C</text>
+<path d="M370 768 H396" class="arrow"/>
+
+<rect x="396" y="716" width="386" height="112" rx="10" fill="#fffaf0" stroke="#c9a957" stroke-width="1.3"/>
+<text x="589" y="740" text-anchor="middle" class="label">Coordinate Attention</text>
+<text x="414" y="765" class="body">U → residual block → directional pooling</text>
+<text x="414" y="788" class="formula">zₕ(i,c)=1/w Σⱼ U(i,j,c)   zᵥ(j,c)=1/h Σᵢ U(i,j,c)</text>
+<text x="414" y="812" class="formula">[fₕ;fᵥ]=Split(δ([zₕ;zᵥ]W₁)); aₕ=σ(fₕWₕ), aᵥ=σ(fᵥWᵥ)</text>
+<text x="414" y="833" class="formula">Recombine: U ⊙ Expand(aₕ) ⊙ Expand(aᵥ) with residual input</text>
+
+<path d="M782 768 H803" class="arrow"/>
+<rect x="803" y="722" width="194" height="92" rx="9" class="cnn"/>
+<text x="900" y="748" text-anchor="middle" class="label">Conv Block</text>
+<text x="900" y="776" text-anchor="middle" class="body">Conv → BatchNorm</text>
+<text x="900" y="800" text-anchor="middle" class="body">→ ReLU</text>
+<path d="M997 768 H1018" class="arrow"/>
+
+<rect x="1018" y="716" width="214" height="112" rx="10" class="merge"/>
+<text x="1125" y="740" text-anchor="middle" class="label">SENetV2</text>
+<text x="1032" y="765" class="body">Global average pooling</text>
+<text x="1032" y="788" class="body">Split s into B subsets;</text>
+<text x="1032" y="811" class="formula">hᵢ=δ(sᵢWᵢ+bᵢ)</text>
+<text x="1032" y="833" class="formula">e=σ([h₁;…;hᴮ]Wₒ+bₒ); V⊙Expand(e)</text>
+</svg>

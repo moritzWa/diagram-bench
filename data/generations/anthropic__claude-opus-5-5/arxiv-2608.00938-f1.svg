@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1005" viewBox="0 0 1600 1005">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:22px;font-weight:bold}.s{font-size:16px}.h{font-size:20px;font-weight:bold}</style>
+<text x="800" y="36" text-anchor="middle" class="t">GRACE serving path</text>
+<rect x="20" y="60" width="1560" height="230" rx="10" fill="#f3f6fb" stroke="#7a8fb0" stroke-dasharray="6 4"/>
+<text x="40" y="88" class="h">Offline (periodic, asynchronous index build)</text>
+<rect x="50" y="130" width="220" height="110" rx="8" fill="#fff" stroke="#333"/>
+<text x="160" y="190" text-anchor="middle" class="h">Ads source data</text>
+<rect x="400" y="105" width="360" height="165" rx="8" fill="#e6f0ff" stroke="#2b5797"/>
+<text x="580" y="132" text-anchor="middle" class="h">GTM SID trie (GPU)</text>
+<text x="415" y="160" class="s">Constrained decoding trie (STATIC)</text>
+<text x="415" y="185" class="s">+ targeting matchers on SID prefixes</text>
+<text x="415" y="205" class="s">and full SIDs:</text>
+<text x="415" y="230" class="s">• bitmask: country, age, gender</text>
+<text x="415" y="255" class="s">• Bloom filter: fine-grained locations</text>
+<rect x="800" y="130" width="330" height="110" rx="8" fill="#fff3e0" stroke="#b36b00"/>
+<text x="965" y="165" text-anchor="middle" class="h">SID-to-ad index (CPU)</text>
+<text x="965" y="195" text-anchor="middle" class="s">map: completed SID → ad ids</text>
+<rect x="1170" y="130" width="390" height="110" rx="8" fill="#fff3e0" stroke="#b36b00"/>
+<text x="1365" y="165" text-anchor="middle" class="h">Ads targeting index (CPU)</text>
+<text x="1365" y="195" text-anchor="middle" class="s">exact ad-level target matcher</text>
+<text x="1365" y="218" text-anchor="middle" class="s">(same bitmask + Bloom filter semantics)</text>
+<path d="M270,170 L398,170" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M270,200 Q330,275 790,250 L860,242" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M270,215 Q340,290 1200,275 L1260,243" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="20" y="310" width="1560" height="680" rx="10" fill="#fafafa" stroke="#888" stroke-dasharray="6 4"/>
+<text x="40" y="338" class="h">Online serving (real-time, per request)</text>
+<rect x="40" y="370" width="170" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="125" y="402" text-anchor="middle">User features</text><text x="125" y="425" text-anchor="middle" class="s">(Input)</text>
+<rect x="40" y="480" width="170" height="60" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="125" y="516" text-anchor="middle" class="h">Encoder</text>
+<path d="M125,440 L125,478" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="580" width="170" height="60" rx="8" fill="#fff" stroke="#2e7d32"/>
+<text x="125" y="606" text-anchor="middle" class="s">Encoder context</text><text x="125" y="627" text-anchor="middle" class="s">tokens</text>
+<path d="M125,540 L125,578" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="800" width="170" height="80" rx="8" fill="#fff" stroke="#6a1b9a"/>
+<text x="125" y="832" text-anchor="middle" class="s">User-side targeting</text><text x="125" y="855" text-anchor="middle" class="s">attributes</text>
+<path d="M125,440 Q15,620 40,830" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="300" y="370" class="h">Four-step beam search decoding (one step per SID position)</text>
+<line x1="230" y1="700" x2="1060" y2="700" stroke="#2e7d32" stroke-width="2"/>
+<path d="M210,610 L230,610 L230,700" stroke="#2e7d32" stroke-width="2" fill="none"/>
+<line x1="230" y1="760" x2="1060" y2="760" stroke="#6a1b9a" stroke-width="2"/>
+<path d="M210,840 L230,840 L230,760" stroke="#6a1b9a" stroke-width="2" fill="none"/>
+<text x="245" y="692" class="s" style="fill:#2e7d32">context tokens → every step</text>
+<text x="245" y="782" class="s" style="fill:#6a1b9a">targeting attributes → every step</text>
+<g>
+<rect x="260" y="390" width="190" height="270" rx="8" fill="#fff" stroke="#333"/><text x="355" y="415" text-anchor="middle" class="h">Position 1</text>
+<rect x="275" y="430" width="160" height="40" fill="#e8f5e9" stroke="#2e7d32"/><text x="355" y="456" text-anchor="middle" class="s">Decoder → logits</text>
+<rect x="275" y="490" width="160" height="62" fill="#e6f0ff" stroke="#2b5797"/><text x="355" y="515" text-anchor="middle" class="s">GTM constrained</text><text x="355" y="537" text-anchor="middle" class="s">top-k (CD + GTM)</text>
+<rect x="275" y="572" width="160" height="70" fill="#fffde7" stroke="#999"/><text x="355" y="595" text-anchor="middle" class="s">score += log p</text><text x="355" y="615" text-anchor="middle" class="s">beam top-k,</text><text x="355" y="635" text-anchor="middle" class="s">reorder beams</text>
+<path d="M355,470 L355,488 M355,552 L355,570" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M300,700 L300,662 M410,760 L410,662" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+</g>
+<g transform="translate(205,0)"><rect x="260" y="390" width="190" height="270" rx="8" fill="#fff" stroke="#333"/><text x="355" y="415" text-anchor="middle" class="h">Position 2</text><rect x="275" y="430" width="160" height="40" fill="#e8f5e9" stroke="#2e7d32"/><text x="355" y="456" text-anchor="middle" class="s">Decoder → logits</text><rect x="275" y="490" width="160" height="62" fill="#e6f0ff" stroke="#2b5797"/><text x="355" y="515" text-anchor="middle" class="s">GTM constrained</text><text x="355" y="537" text-anchor="middle" class="s">top-k (CD + GTM)</text><rect x="275" y="572" width="160" height="70" fill="#fffde7" stroke="#999"/><text x="355" y="595" text-anchor="middle" class="s">score += log p</text><text x="355" y="615" text-anchor="middle" class="s">beam top-k,</text><text x="355" y="635" text-anchor="middle" class="s">reorder beams</text><path d="M355,470 L355,488 M355,552 L355,570" stroke="#333" stroke-width="2" marker-end="url(#a)"/><path d="M300,700 L300,662 M410,760 L410,662" stroke="#555" stroke-width="2" marker-end="url(#a)"/></g>
+<g transform="translate(410,0)"><rect x="260" y="390" width="190" height="270" rx="8" fill="#fff" stroke="#333"/><text x="355" y="415" text-anchor="middle" class="h">Position 3</text><rect x="275" y="430" width="160" height="40" fill="#e8f5e9" stroke="#2e7d32"/><text x="355" y="456" text-anchor="middle" class="s">Decoder → logits</text><rect x="275" y="490" width="160" height="62" fill="#e6f0ff" stroke="#2b5797"/><text x="355" y="515" text-anchor="middle" class="s">GTM constrained</text><text x="355" y="537" text-anchor="middle" class="s">top-k (CD + GTM)</text><rect x="275" y="572" width="160" height="70" fill="#fffde7" stroke="#999"/><text x="355" y="595" text-anchor="middle" class="s">score += log p</text><text x="355" y="615" text-anchor="middle" class="s">beam top-k,</text><text x="355" y="635" text-anchor="middle" class="s">reorder beams</text><path d="M355,470 L355,488 M355,552 L355,570" stroke="#333" stroke-width="2" marker-end="url(#a)"/><path d="M300,700 L300,662 M410,760 L410,662" stroke="#555" stroke-width="2" marker-end="url(#a)"/></g>
+<g transform="translate(615,0)"><rect x="260" y="390" width="190" height="270" rx="8" fill="#fff" stroke="#333"/><text x="355" y="415" text-anchor="middle" class="h">Position 4</text><rect x="275" y="430" width="160" height="40" fill="#e8f5e9" stroke="#2e7d32"/><text x="355" y="456" text-anchor="middle" class="s">Decoder → logits</text><rect x="275" y="490" width="160" height="62" fill="#e6f0ff" stroke="#2b5797"/><text x="355" y="515" text-anchor="middle" class="s">GTM constrained</text><text x="355" y="537" text-anchor="middle" class="s">top-k (CD + GTM)</text><rect x="275" y="572" width="160" height="70" fill="#fffde7" stroke="#999"/><text x="355" y="595" text-anchor="middle" class="s">score += log p</text><text x="355" y="615" text-anchor="middle" class="s">beam top-k,</text><text x="355" y="635" text-anchor="middle" class="s">reorder beams</text><path d="M355,470 L355,488 M355,552 L355,570" stroke="#333" stroke-width="2" marker-end="url(#a)"/><path d="M300,700 L300,662 M410,760 L410,662" stroke="#555" stroke-width="2" marker-end="url(#a)"/></g>
+<path d="M450,525 L463,525 M655,525 L668,525 M860,525 L873,525" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M580,272 L580,330 L1040,330 L1040,385" stroke="#2b5797" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#a)"/>
+<text x="600" y="355" class="s" style="fill:#2b5797">GTM SID trie read by GTM kernel at every position</text>
+<rect x="1110" y="420" width="210" height="110" rx="8" fill="#fff" stroke="#333"/>
+<text x="1215" y="448" text-anchor="middle" class="h">Generated SIDs</text>
+<rect x="1130" y="465" width="50" height="40" fill="#e6f0ff" stroke="#2b5797"/><text x="1155" y="492" text-anchor="middle" class="h">B</text>
+<rect x="1190" y="465" width="50" height="40" fill="#e6f0ff" stroke="#2b5797"/><text x="1215" y="492" text-anchor="middle" class="h">M</text>
+<rect x="1250" y="465" width="50" height="40" fill="#e6f0ff" stroke="#2b5797"/><text x="1275" y="492" text-anchor="middle" class="h">L</text>
+<path d="M1065,475 L1108,475" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1350" y="420" class="h">Post-processing (CPU)</text>
+<rect x="1350" y="440" width="210" height="80" rx="8" fill="#fff3e0" stroke="#b36b00"/>
+<text x="1455" y="472" text-anchor="middle" class="s">Expand SIDs → ads</text><text x="1455" y="496" text-anchor="middle" class="s">(SID-to-ad index)</text>
+<path d="M1320,475 L1348,475" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1350" y="580" width="210" height="90" rx="8" fill="#fff3e0" stroke="#b36b00"/>
+<text x="1455" y="610" text-anchor="middle" class="s">Exact ad-level target</text><text x="1455" y="633" text-anchor="middle" class="s">filtering (ads</text><text x="1455" y="655" text-anchor="middle" class="s">targeting index)</text>
+<path d="M1455,520 L1455,578" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M210,860 L1300,860 L1300,640 L1348,640" stroke="#6a1b9a" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="1350" y="730" width="210" height="80" rx="8" fill="#fff" stroke="#333"/>
+<text x="1455" y="762" text-anchor="middle" class="s">Eligible ads → downstream</text><text x="1455" y="786" text-anchor="middle" class="s">retrieval &amp; ranking (Output)</text>
+<path d="M1455,670 L1455,728" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M965,240 Q1340,330 1430,438" stroke="#b36b00" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#a)"/>
+<path d="M1540,240 L1540,578" stroke="#b36b00" stroke-width="2" fill="none" stroke-dasharray="5 3" marker-end="url(#a)"/>
+<text x="260" y="930" class="s">GTM = Generative Target Matching (personalized filtering on SID prefixes); CD = catalog-valid constrained decoding (valid SID transitions).</text>
+<text x="260" y="958" class="s">Post-filtering is still needed: an eligible SID guarantees ≥1 eligible ad in its cluster, not all.</text>
+</svg>

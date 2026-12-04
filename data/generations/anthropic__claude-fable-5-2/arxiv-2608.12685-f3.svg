@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.l{stroke:#333;stroke-width:2;fill:none}
+.d{stroke:#333;stroke-width:2;fill:none;stroke-dasharray:6 4}
+.enc{fill:#dbe9f8;stroke:#2b5c9a;stroke-width:2}
+.dec{fill:#dcf1dc;stroke:#2e7d32;stroke-width:2}
+.brg{fill:#e8def5;stroke:#6a3fa0;stroke-width:2}
+.gate{fill:#ffb347;stroke:#b35c00;stroke-width:2}
+.cc{fill:#fff;stroke:#333;stroke-width:2}
+.op{fill:#fff;stroke:#c62828;stroke-width:1.5}
+.box{fill:#f3f3f3;stroke:#444;stroke-width:1.5}
+.sub{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="1066" fill="#fff"/>
+<text x="800" y="32" class="b c" style="font-size:20px">Attention Residual U-Net for two-component Gamma mixture precipitation forecasting</text>
+
+<text x="420" y="78" class="b c">ENCODER</text>
+<text x="1010" y="78" class="b c">DECODER</text>
+<polygon points="585,62 596,73 585,84 574,73" class="gate"/>
+<text x="602" y="79">A = Attention Gate</text>
+<circle cx="775" cy="73" r="10" class="cc"/>
+<text x="790" y="79">C = concat</text>
+
+<!-- Input panel -->
+<rect x="10" y="60" width="265" height="232" rx="6" fill="#f7f7f7" stroke="#555" stroke-width="2"/>
+<text x="22" y="84" class="b">Input patch 7 × 96 × 96</text>
+<text x="22" y="110">1 GRAF precipitation</text>
+<text x="22" y="133">   (power-transformed)</text>
+<text x="22" y="156">2 terrain elevation deviation</text>
+<text x="22" y="179">3 GFS column-average RH</text>
+<text x="22" y="202">4 precip × terrain</text>
+<text x="22" y="225">5 precip × humidity</text>
+<text x="22" y="248">6 zonal terrain gradient</text>
+<text x="22" y="271">7 meridional terrain gradient</text>
+<path class="l" d="M275,122 H309" marker-end="url(#ar)"/>
+<text x="14" y="330">Each MaxPool 2×2 halves the</text>
+<text x="14" y="352">spatial size; channels double.</text>
+
+<!-- Encoder blocks -->
+<rect x="310" y="90" width="220" height="64" rx="6" class="enc"/>
+<text x="420" y="116" class="b c">inc · ResidualBlock</text>
+<text x="420" y="140" class="c">64 ch · 96×96</text>
+<rect x="310" y="200" width="220" height="64" rx="6" class="enc"/>
+<text x="420" y="226" class="b c">Down 1 · ResidualBlock</text>
+<text x="420" y="250" class="c">128 ch · 48×48</text>
+<rect x="310" y="310" width="220" height="64" rx="6" class="enc"/>
+<text x="420" y="336" class="b c">Down 2 · ResidualBlock</text>
+<text x="420" y="360" class="c">256 ch · 24×24</text>
+<rect x="310" y="420" width="220" height="64" rx="6" class="enc"/>
+<text x="420" y="446" class="b c">Down 3 · ResidualBlock</text>
+<text x="420" y="470" class="c">512 ch · 12×12</text>
+<path class="l" d="M420,154 V199" marker-end="url(#ar)"/>
+<path class="l" d="M420,264 V309" marker-end="url(#ar)"/>
+<path class="l" d="M420,374 V419" marker-end="url(#ar)"/>
+<text x="432" y="183">MaxPool 2×2</text>
+<text x="432" y="293">MaxPool 2×2</text>
+<text x="432" y="403">MaxPool 2×2</text>
+<path class="l" d="M420,484 V562 H594" marker-end="url(#ar)"/>
+<text x="432" y="530">MaxPool 2×2</text>
+
+<!-- Bridge -->
+<rect x="595" y="522" width="250" height="80" rx="6" class="brg"/>
+<text x="720" y="545" class="b c">Bridge · ResidualBlock</text>
+<text x="720" y="567" class="c">1024 ch · 6×6</text>
+<text x="720" y="589" class="c">context ≈ 384 km (full patch)</text>
+<text x="975" y="578">ConvT 2×2 = transposed conv,</text>
+<text x="975" y="600">halves channels</text>
+
+<!-- Decoder blocks -->
+<rect x="900" y="90" width="220" height="64" rx="6" class="dec"/>
+<text x="1010" y="116" class="b c">Up 4 · ResidualBlock</text>
+<text x="1010" y="140" class="c">64 ch · 96×96</text>
+<rect x="900" y="200" width="220" height="64" rx="6" class="dec"/>
+<text x="1010" y="226" class="b c">Up 3 · ResidualBlock</text>
+<text x="1010" y="250" class="c">128 ch · 48×48</text>
+<rect x="900" y="310" width="220" height="64" rx="6" class="dec"/>
+<text x="1010" y="336" class="b c">Up 2 · ResidualBlock</text>
+<text x="1010" y="360" class="c">256 ch · 24×24</text>
+<rect x="900" y="420" width="220" height="64" rx="6" class="dec"/>
+<text x="1010" y="446" class="b c">Up 1 · ResidualBlock</text>
+<text x="1010" y="470" class="c">512 ch · 12×12</text>
+
+<!-- Level 0 skip -->
+<g>
+<path class="l" d="M530,122 H677" marker-end="url(#ar)"/>
+<path class="l" d="M722,122 H845" marker-end="url(#ar)"/>
+<path class="l" d="M874,122 H899" marker-end="url(#ar)"/>
+<path class="l" d="M960,200 V177 H860 V137" marker-end="url(#ar)"/>
+<path class="d" d="M860,177 H700 V145" marker-end="url(#ar)"/>
+<circle cx="860" cy="177" r="4" fill="#333"/>
+<polygon points="700,100 722,122 700,144 678,122" class="gate"/>
+<text x="700" y="128" class="b c">A</text>
+<circle cx="860" cy="122" r="14" class="cc"/>
+<text x="860" y="128" class="b c">C</text>
+<text x="600" y="114" class="c">x</text>
+<text x="783" y="114" class="c">ν·x</text>
+<text x="710" y="170">g</text>
+<text x="970" y="183">ConvT 2×2</text>
+</g>
+<!-- Level 1 -->
+<g>
+<path class="l" d="M530,232 H677" marker-end="url(#ar)"/>
+<path class="l" d="M722,232 H845" marker-end="url(#ar)"/>
+<path class="l" d="M874,232 H899" marker-end="url(#ar)"/>
+<path class="l" d="M960,310 V287 H860 V247" marker-end="url(#ar)"/>
+<path class="d" d="M860,287 H700 V255" marker-end="url(#ar)"/>
+<circle cx="860" cy="287" r="4" fill="#333"/>
+<polygon points="700,210 722,232 700,254 678,232" class="gate"/>
+<text x="700" y="238" class="b c">A</text>
+<circle cx="860" cy="232" r="14" class="cc"/>
+<text x="860" y="238" class="b c">C</text>
+<text x="600" y="224" class="c">x</text>
+<text x="783" y="224" class="c">ν·x</text>
+<text x="710" y="280">g</text>
+<text x="970" y="293">ConvT 2×2</text>
+</g>
+<!-- Level 2 -->
+<g>
+<path class="l" d="M530,342 H677" marker-end="url(#ar)"/>
+<path class="l" d="M722,342 H845" marker-end="url(#ar)"/>
+<path class="l" d="M874,342 H899" marker-end="url(#ar)"/>
+<path class="l" d="M960,420 V397 H860 V357" marker-end="url(#ar)"/>
+<path class="d" d="M860,397 H700 V365" marker-end="url(#ar)"/>
+<circle cx="860" cy="397" r="4" fill="#333"/>
+<polygon points="700,320 722,342 700,364 678,342" class="gate"/>
+<text x="700" y="348" class="b c">A</text>
+<circle cx="860" cy="342" r="14" class="cc"/>
+<text x="860" y="348" class="b c">C</text>
+<text x="600" y="334" class="c">x</text>
+<text x="783" y="334" class="c">ν·x</text>
+<text x="710" y="390">g</text>
+<text x="970" y="403">ConvT 2×2</text>
+</g>
+<!-- Level 3 -->
+<g>
+<path class="l" d="M530,452 H677" marker-end="url(#ar)"/>
+<path class="l" d="M722,452 H845" marker-end="url(#ar)"/>
+<path class="l" d="M874,452 H899" marker-end="url(#ar)"/>
+<path class="l" d="M845,562 H960 V507 H860 V467" marker-end="url(#ar)"/>
+<path class="d" d="M860,507 H700 V475" marker-end="url(#ar)"/>
+<circle cx="860" cy="507" r="4" fill="#333"/>
+<polygon points="700,430 722,452 700,474 678,452" class="gate"/>
+<text x="700" y="458" class="b c">A</text>
+<circle cx="860" cy="452" r="14" class="cc"/>
+<text x="860" y="458" class="b c">C</text>
+<text x="600" y="444" class="c">x</text>
+<text x="783" y="444" class="c">ν·x</text>
+<text x="710" y="500">g</text>
+<text x="970" y="540">ConvT 2×2</text>
+</g>
+
+<!-- Output conv -->
+<path class="l" d="M1120,122 H1149" marker-end="url(#ar)"/>
+<rect x="1150" y="90" width="140" height="64" rx="6" fill="#fde0dc" stroke="#c62828" stroke-width="2"/>
+<text x="1220" y="116" class="b c">Conv 1×1</text>
+<text x="1220" y="140" class="c">64 → 6 logits</text>
+<path class="l" d="M1290,122 H1319" marker-end="url(#ar)"/>
+
+<!-- Output panel -->
+<rect x="1320" y="50" width="272" height="490" rx="6" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+<text x="1456" y="74" class="b c">Per-pixel output</text>
+<text x="1456" y="96" class="c">6 × 96 × 96, after activation</text>
+<rect x="1330" y="108" width="252" height="58" rx="4" class="op"/>
+<text x="1340" y="143" class="b">p<tspan dy="5" class="sub">0</tspan></text>
+<text x="1385" y="131">zero-precip. probability</text>
+<text x="1385" y="153" fill="#555">sigmoid</text>
+<rect x="1330" y="172" width="252" height="58" rx="4" class="op"/>
+<text x="1340" y="207" class="b">w</text>
+<text x="1385" y="195">conditional mixture weight</text>
+<text x="1385" y="217">sigmoid</text>
+<rect x="1330" y="236" width="252" height="58" rx="4" class="op"/>
+<text x="1340" y="271" class="b">α<tspan dy="5" class="sub">1</tspan></text>
+<text x="1385" y="259">light-component shape</text>
+<text x="1385" y="281">softplus</text>
+<rect x="1330" y="300" width="252" height="58" rx="4" class="op"/>
+<text x="1340" y="335" class="b">θ<tspan dy="5" class="sub">1</tspan></text>
+<text x="1385" y="323">light-component scale</text>
+<text x="1385" y="345">softplus</text>
+<rect x="1330" y="364" width="252" height="100" rx="4" class="op"/>
+<text x="1340" y="420" class="b">α<tspan dy="5" class="sub">2</tspan></text>
+<text x="1385" y="387">heavy-component shape</text>
+<text x="1385" y="409">softplus</text>
+<text x="1385" y="431" class="b" fill="#c62828" style="fill:#b71c1c">α<tspan dy="5" class="sub">2</tspan><tspan dy="-5"> ≥ α</tspan><tspan dy="5" class="sub">1</tspan><tspan dy="-5"> + 0.5</tspan></text>
+<text x="1385" y="453">(enforced post-forward)</text>
+<rect x="1330" y="470" width="252" height="58" rx="4" class="op"/>
+<text x="1340" y="505" class="b">θ<tspan dy="5" class="sub">2</tspan></text>
+<text x="1385" y="493">heavy-component scale</text>
+<text x="1385" y="515">softplus</text>
+
+<!-- ResidualBlock inset -->
+<rect x="10" y="650" width="640" height="400" rx="8" fill="#f4f8fd" stroke="#2b5c9a" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="26" y="680" class="b" style="font-size:18px">ResidualBlock (inset)</text>
+<text x="40" y="860" class="c">in</text>
+<path class="l" d="M26,870 H89" marker-end="url(#ar)"/>
+<circle cx="60" cy="870" r="4" fill="#333"/>
+<rect x="90" y="845" width="190" height="50" rx="5" class="enc"/>
+<text x="185" y="876" class="c">Conv 3×3 – BN – ReLU</text>
+<path class="l" d="M280,870 H319" marker-end="url(#ar)"/>
+<rect x="320" y="845" width="190" height="50" rx="5" class="enc"/>
+<text x="415" y="876" class="c">Conv 3×3 – BN – ReLU</text>
+<path class="l" d="M510,870 H545" marker-end="url(#ar)"/>
+<circle cx="560" cy="870" r="14" class="cc"/>
+<path class="l" d="M550,870 H570 M560,860 V880"/>
+<path class="l" d="M574,870 H630" marker-end="url(#ar)"/>
+<text x="604" y="860" class="c">out</text>
+<path class="l" d="M60,870 V770 H560 V855" marker-end="url(#ar)"/>
+<text x="310" y="760" class="c">shortcut connection (mitigates gradient vanishing)</text>
+<circle cx="40" cy="975" r="10" class="cc"/>
+<path class="l" d="M33,975 H47 M40,968 V982"/>
+<text x="58" y="981">= element-wise sum</text>
+
+<!-- AttentionGate inset -->
+<rect x="670" y="650" width="920" height="400" rx="8" fill="#fff8ee" stroke="#b35c00" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="686" y="680" class="b" style="font-size:18px">AttentionGate (inset)</text>
+<text x="690" y="742"><tspan class="b">g</tspan> · decoder query features</text>
+<path class="l" d="M690,760 H879" marker-end="url(#ar)"/>
+<rect x="880" y="740" width="100" height="40" rx="5" class="box"/>
+<text x="930" y="766" class="c">Conv 1×1</text>
+<text x="690" y="882"><tspan class="b">x</tspan> · encoder key features</text>
+<path class="l" d="M690,900 H879" marker-end="url(#ar)"/>
+<rect x="880" y="880" width="100" height="40" rx="5" class="box"/>
+<text x="930" y="906" class="c">Conv 1×1</text>
+<text x="930" y="836" class="c">learned 1×1 projections</text>
+<path class="l" d="M980,760 H1060 V815" marker-end="url(#ar)"/>
+<path class="l" d="M980,900 H1060 V845" marker-end="url(#ar)"/>
+<circle cx="1060" cy="830" r="14" class="cc"/>
+<path class="l" d="M1050,830 H1070 M1060,820 V840"/>
+<path class="l" d="M1074,830 H1099" marker-end="url(#ar)"/>
+<rect x="1100" y="812" width="70" height="36" rx="5" class="box"/>
+<text x="1135" y="836" class="c">ReLU</text>
+<path class="l" d="M1170,830 H1199" marker-end="url(#ar)"/>
+<rect x="1200" y="812" width="100" height="36" rx="5" class="box"/>
+<text x="1250" y="836" class="c">Conv 1×1</text>
+<text x="1250" y="870" class="c">→ scalar channel</text>
+<path class="l" d="M1300,830 H1329" marker-end="url(#ar)"/>
+<rect x="1330" y="812" width="90" height="36" rx="5" class="box"/>
+<text x="1375" y="836" class="c">Sigmoid</text>
+<path class="l" d="M1420,830 H1495" marker-end="url(#ar)"/>
+<text x="1430" y="798" class="c">element-wise gate ν ∈ (0,1)</text>
+<circle cx="1510" cy="830" r="14" class="cc"/>
+<path class="l" d="M1503,823 L1517,837 M1517,823 L1503,837"/>
+<path class="l" d="M1524,830 H1582" marker-end="url(#ar)"/>
+<text x="1552" y="820" class="c b">ν·x</text>
+<text x="1548" y="862" class="c">to concat</text>
+<circle cx="780" cy="900" r="4" fill="#333"/>
+<path class="l" d="M780,900 V980 H1510 V845" marker-end="url(#ar)"/>
+<text x="1140" y="972" class="c">x (skip-connection features to be re-weighted)</text>
+<circle cx="700" cy="1022" r="10" class="cc"/>
+<path class="l" d="M693,1022 H707 M700,1015 V1029"/>
+<text x="718" y="1028">= sum</text>
+<circle cx="800" cy="1022" r="10" class="cc"/>
+<path class="l" d="M795,1017 L805,1027 M805,1017 L795,1027"/>
+<text x="818" y="1028">= element-wise multiply</text>
+</svg>

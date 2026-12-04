@@ -1,0 +1,84 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Intraday electricity markets enable participants to adjust energy positions close to delivery, with price forecasts necessary to support trading and the scheduling of flexible electricity resources as well as increasingly responsive consumers. Forecasting model specifications have progressed from using macro-features, such as renewable generation and load, to the micro-features of continuous orderbooks. A recent advanced deep learning model, OrderFusion, explicitly models micro-level buy–sell orderbook interactions. However, despite its superior comparative forecasting performance, it considers only one delivery product at a time, ignoring neighboring-product information. Moreover, when forecasting aggregated price indices such as the liquid German \mathrm{ID}_{3} , \mathrm{ID}_{2} , and \mathrm{ID}_{1} products, it omits the information contained in price trajectories. In contrast, pretrained time-series foundation models have shown success in financial, renewable-energy, and day-ahead electricity price forecasting. However, their performance on intraday orderbook data remains an open research question of considerable practical importance. In this paper, we propose OrderFusion+, an open-source deep learning model that combines historical orders from the target and neighboring delivery products to forecast probabilistic buy–sell price trajectories. We benchmark OrderFusion+ against forecasting baselines and pretrained foundation models, and investigate dynamic market conditions through the designed dynamic masking mechanism, revealing insights into market efficiency. The implementation and forecasts can be found at: https://runyao-yu.com/OrderFusion/ .
+
+## Caption of the target figure
+
+Figure 3. The structure of OrderFusion+. The computation follows the sequence: (a) (b) (c) embed input features → \rightarrow (d) fuse buy and sell features → \rightarrow (f) aggregate fused features → \rightarrow (e) sample dynamic masks → \rightarrow (d) recompute cross-attention using sampled masks → \rightarrow (f) aggregate updated features → \rightarrow (g) produce probabilistic buy–sell price trajectory forecasts.
+
+## S6: 3. OrderFusion+
+
+We therefore introduce OrderFusion+, an end-to-end model for probabilistic buy–sell price trajectory forecasting, as illustrated in Fig. 3 . For sample i , the side-specific orderbook input is \mathbf{X}_{i}^{(s)}\in\mathbb{R}^{T\times P\times F_{o}} , where T is the number of historical timesteps, P contains the target product and its neighboring products, and F_{o} is the feature dimension, containing price, traded volume, time position, and product position. Calendar features are denoted by \mathbf{X}_{i}^{c}\in\mathbb{R}^{F_{c}} . The model predicts \widehat{\mathbf{Y}}_{i}^{(s)}\in\mathbb{R}^{L\times Q} , where L is the forecasting length and Q is the number of quantiles. Throughout this section, \mathcal{F}_{\mathrm{dense}} and \mathcal{F}_{\mathrm{conv}} denote dense and 2D-convolutional layers, respectively. Separate occurrences have independent parameters unless weight sharing is stated explicitly.
+
+## S7: 3.1. Backbone
+
+Calendar Feature Embedding Layer. As shown in Section 2.2 , intraday prices exhibit periodic patterns. Therefore, the model should be informed of the position of the delivery in time. We describe time of delivery by its quarter-hour index q_{i}\in\{0,\ldots,95\} , day of week by d_{i}\in\{0,\ldots,6\} , and month of year by m_{i}\in\{0,\ldots,11\} . Their periodicity is encoded by \psi(x,r)=[\sin(2\pi x/r),\cos(2\pi x/r)] , while holidays are represented by the indicator h_{i} :
+
+A dense layer maps the calendar features to the dimension of H .
+
+Buy–Sell Fusion Layer. In continuous trading, buyers often form bids in response to sellers’ prices and volumes, and sellers respond analogously to the buy side. Inspired by this, we use cross-attention to produce buy representations contextualized by sell information and sell representations contextualized by buy information. In contrast to OrderFusion, which uses conventional attention and only considers the timestep and feature dimension, OrderFusion+ implements customized cross-attention to model timestep, feature, and product interactions.
+
+Before feeding into cross-attention, we first map the side-specific input from \mathbb{R}^{T\times P\times F_{o}} to \mathbb{R}^{T\times P\times H} via a 2D convolutional layer to increase the expressivity of the raw features:
+
+Its 1\times 1 kernel changes only the feature dimension and leaves the timestep and product dimensions unchanged. This is intentional, as the dynamic mask introduced later will remove noisy timesteps and products.
+
+Next, these hidden representations are fed into cross-attention. Specifically, side s supplies the query, while the opposite side \bar{s} supplies the key and value:
+
+The side-specific contextualized representation is
+
+where d is the dimension of one attention head.
+
+The attention mask \mathbf{M}_{i}^{(s)} determines which timestep–product positions are available to the cross-attention layer. Masked key–value positions receive an attention score of -\infty before the softmax operation, while masked query outputs are set to zero. The mask is defined as
+
+where \mathbf{B}_{i}^{(s)}\in\{0,1\}^{T\times P} denotes the side-specific missing-value mask, with “1” indicating an observed position and “0” indicating that no trade occurred in the corresponding trading interval. In the first pass, only \mathbf{B}_{i}^{(s)} is used as the attention mask to produce the representation used by the Dynamic Mask Sampling Layer . Once \mathbf{D}_{i}^{(s)} has been sampled, the second pass recomputes the cross-attention representation. The two passes share all cross-attention weights. Thus, the dynamic mask changes only the information available to the model and does not introduce additional parameters.
+
+Dynamic Mask Sampling Layer.
+
+The optimal historical window and number of neighboring products can change with the market condition and can differ between the buy and sell sides. Therefore, we define the candidate historical windows as \mathcal{W}=\{15,30,60,120,180\} minutes and the candidate numbers of neighboring products as \mathcal{N}=\{0,1,2,4,8,12\} . Their Cartesian product forms the mask bank \mathcal{D}=\{\mathbf{D}_{1},\ldots,\mathbf{D}_{K}\} , where K=|\mathcal{W}||\mathcal{N}| . The mask \mathbf{D}_{k}\in\{0,1\}^{T\times P} encodes the prior that older observations and more distant products should be included only when they provide additional information. Example masks are
+
+\displaystyle\begin{gathered}\underbrace{\begin{bmatrix}1&0&0&\cdots&0\\ 0&0&0&\cdots&0\\ \vdots&\vdots&\vdots&\ddots&\vdots\\ 0&0&0&\cdots&0\end{bmatrix}}_{\text{{(a)} 15 min, 0 neighbors}}\qquad\underbrace{\begin{bmatrix}1&1&1&\cdots&1\\ 0&0&0&\cdots&0\\ \vdots&\vdots&\vdots&\ddots&\vdots\\ 0&0&0&\cdots&0\end{bmatrix}}_{\text{{(b)} 15 min, 12 neighbors}}\qquad\underbrace{\begin{bmatrix}1&1&0&\cdots&0\\ 1&1&0&\cdots&0\\ \vdots&\vdots&\vdots&\ddots&\vdots\\ 1&1&0&\cdots&0\end{bmatrix}}_{\text{{(c)} 180 min, 1 neighbor}}\\[8.61108pt] \underbrace{\begin{bmatrix}1&1&1&\cdots&1\\ 1&1&1&\cdots&1\\ \vdots&\vdots&\vdots&\ddots&\vdots\\ 1&1&1&\cdots&1\end{bmatrix}}_{\text{{(d)} 180 min, 12 neighbors}}\qquad\underbrace{\begin{bmatrix}0&0&0&\cdots&0\\ 1&1&1&\cdots&1\\ 0&0&0&\cdots&0\\ \vdots&\vdots&\vdots&\ddots&\vdots\end{bmatrix}}_{\text{{(e)} invalid: timestep}}\qquad\underbrace{\begin{bmatrix}0&1&0&\cdots&0\\ 0&1&0&\cdots&0\\ \vdots&\vdots&\vdots&\ddots&\vdots\\ 0&1&0&\cdots&0\end{bmatrix}}_{\text{{(f)} invalid: product}}\end{gathered}
+
+Mask (a) represents a rapidly changing market in which predictive information is highly concentrated in the latest 15-minute window and neighboring products provide no information. Masks (b) and (c) may reflect a buyer or seller splitting a large order across trading intervals or neighboring products to reduce its price impact. Mask (d) retains the full historical and product dimensions (target product with 12 neighboring products). Masks (e) and (f) illustrate invalid structures: mask (e) skips the most recent timestep while retaining an older one, whereas mask (f) excludes the target product while retaining a neighboring product. The masks are broadcast over the hidden dimension when applied to a T\times P\times H representation.
+
+We denote by \mathbf{Z}_{i} the representation obtained from the Aggregation Layer . We apply side-specific dense layers to assign probabilities to the mask bank:
+
+For each side, the dynamic mask \mathbf{D}_{i}^{(s)} is drawn from \mathcal{D} according to \boldsymbol{\pi}_{i}^{(s)} during training. Deterministic prediction uses the candidate with the highest probability.
+
+Aggregation Layer. The cross-attention outputs are aggregated by a mask-normalized average:
+
+The maximum prevents division by zero when no valid position is available. Otherwise, the denominator equals the number of valid positions. Consequently, discarded positions neither contribute to the representation nor alter its scale.
+
+The resulting buy and sell representations are combined with the calendar embedding:
+
+## S8: 3.2. Head
+
+Two dense layers take the aggregated and concatenated representation \mathbf{Z}_{i} as input to generate the side-specific probabilistic trajectories:
+
+Here, L is the forecasting length and Q is the number of quantiles. We define \mathcal{Q}=\{0.1,0.5,0.9\} to demonstrate functionality.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 782 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

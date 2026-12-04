@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193448;font-size:17px}.title{font-size:28px;font-weight:bold}.head{font-size:19px;font-weight:bold}.small{font-size:16px}.center{text-anchor:middle}.wire,.skip{fill:none;stroke:#385566;stroke-width:2;marker-end:url(#arrow)}.panel{fill:#f7fafb;stroke:#b4c6cd}.fixed{fill:#e2ebef;stroke:#77919e}.both{fill:#c1e7db;stroke:#36856e}.extra{fill:#ffe0ac;stroke:#ac792e}.sum{fill:white;stroke:#385566;stroke-width:2}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 0 9Z" fill="#385566"/></marker>
+</defs>
+<rect width="1600" height="559" fill="white"/>
+<text x="28" y="39" class="title">SwinIR adaptation for Landsat-to-Sentinel-2 downscaling</text>
+<text x="28" y="71">Pretrained classic super-resolution model · ×3 scale factor</text>
+<rect x="785" y="54" width="20" height="20" rx="3" class="fixed"/><text x="814" y="70">Frozen</text>
+<rect x="910" y="54" width="20" height="20" rx="3" class="both"/><text x="939" y="70">Trainable in Training 1 and 2</text>
+<rect x="1190" y="54" width="20" height="20" rx="3" class="extra"/><text x="1219" y="70">Additionally trainable in Training 2</text>
+<path d="M28 91H1572" stroke="#bcccd2"/>
+<rect x="203" y="111" width="183" height="134" rx="9" class="panel"/>
+<rect x="420" y="111" width="595" height="134" rx="9" class="panel"/>
+<rect x="1105" y="111" width="229" height="134" rx="9" class="both"/>
+<g class="center">
+<text x="100" y="147" class="head">Landsat</text><text x="100" y="172">Low-resolution input</text>
+<text x="100" y="206" font-style="italic">I<tspan dy="5" font-size="12">LR</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-8" font-size="12">H × W × C</tspan></text>
+<text x="294" y="139" class="head">Shallow feature</text><text x="294" y="162" class="head">extraction</text>
+<rect x="222" y="179" width="145" height="44" rx="5" class="fixed"/><text x="294" y="207">Convolution</text>
+<text x="717" y="140" class="head">Deep feature extraction</text>
+<text x="649" y="168">Residual Swin transformer blocks</text>
+<text x="1219" y="139" class="head">High-quality image</text><text x="1219" y="162" class="head">reconstruction</text>
+<text x="1219" y="196">Sub-pixel convolution</text><text x="1219" y="220">upsampling ×3</text>
+<text x="1468" y="158" class="head">Sentinel-2-like</text><text x="1468" y="184">High-resolution output</text><text x="1468" y="215" font-style="italic">I<tspan dy="5" font-size="12">HR</tspan></text>
+</g>
+<g class="fixed"><rect x="435" y="179" width="50" height="44" rx="5"/><rect x="505" y="179" width="50" height="44" rx="5"/><rect x="575" y="179" width="50" height="44" rx="5"/><rect x="645" y="179" width="50" height="44" rx="5"/><rect x="715" y="179" width="50" height="44" rx="5"/></g>
+<rect x="785" y="179" width="50" height="44" rx="5" class="extra"/>
+<rect x="859" y="179" width="141" height="44" rx="5" class="both"/>
+<g class="center"><text x="460" y="207">1</text><text x="530" y="207">2</text><text x="600" y="207">3</text><text x="670" y="207">4</text><text x="740" y="207">5</text><text x="810" y="207">6</text><text x="929" y="207">Output conv.</text></g>
+<path class="wire" d="M173 201H220 M367 201H433 M485 201H503 M555 201H573 M625 201H643 M695 201H713 M765 201H783 M835 201H857 M1000 201H1044 M1075 201H1103 M1334 201H1374"/>
+<text x="1022" y="182" font-style="italic">F<tspan dy="5" font-size="12">DF</tspan></text>
+<circle cx="1060" cy="201" r="15" class="sum"/><text x="1060" y="207" class="center head">+</text>
+<circle cx="402" cy="201" r="3.5" fill="#385566"/><path class="skip" d="M402 201V276H1060V218"/>
+<text x="715" y="268" class="center">Shallow features F<tspan dy="5" font-size="12">0</tspan></text>
+<text x="1125" y="279" font-style="italic">I<tspan dy="5" font-size="12">HR</tspan><tspan dy="-5"> = H</tspan><tspan dy="5" font-size="12">REC</tspan><tspan dy="-5">(F</tspan><tspan dy="5" font-size="12">DF</tspan><tspan dy="-5"> + F</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">)</tspan></text>
+<rect x="28" y="309" width="656" height="224" rx="10" class="panel"/>
+<rect x="702" y="309" width="870" height="224" rx="10" class="panel"/>
+<text x="49" y="343" class="head">Inside each residual Swin transformer block</text>
+<text x="49" y="370">Six successive Swin transformer layers, then a convolution</text>
+<text x="724" y="343" class="head">Inside each Swin transformer layer</text>
+<text x="724" y="370">Localized shifted-window attention · two residual additions</text>
+<g fill="white" stroke="#7893a0">
+<rect x="91" y="396" width="244" height="57" rx="6"/><rect x="379" y="396" width="145" height="57" rx="6"/>
+<rect x="767" y="396" width="106" height="57" rx="6"/><rect x="899" y="396" width="155" height="57" rx="6"/>
+<rect x="1163" y="396" width="106" height="57" rx="6"/><rect x="1295" y="396" width="104" height="57" rx="6"/>
+</g>
+<g class="center">
+<text x="213" y="421">Swin transformer layer</text><text x="213" y="443">×6 in sequence</text><text x="451" y="431">Convolution</text>
+<text x="820" y="420">Layer</text><text x="820" y="442">normalization</text><text x="977" y="420">Multi-head</text><text x="977" y="442">self-attention</text>
+<text x="1216" y="420">Layer</text><text x="1216" y="442">normalization</text><text x="1347" y="431">MLP</text>
+</g>
+<g class="sum"><circle cx="583" cy="425" r="15"/><circle cx="1094" cy="425" r="15"/><circle cx="1464" cy="425" r="15"/></g>
+<g class="center head"><text x="583" y="431">+</text><text x="1094" y="431">+</text><text x="1464" y="431">+</text></g>
+<path class="wire" d="M45 425H89 M335 425H377 M524 425H566 M598 425H657 M718 425H765 M873 425H897 M1054 425H1077 M1109 425H1161 M1269 425H1293 M1399 425H1447 M1479 425H1549"/>
+<path class="skip" d="M65 425V488H583V442 M744 425V488H1094V442 M1138 425V488H1464V442"/>
+<g fill="#385566"><circle cx="65" cy="425" r="3.5"/><circle cx="744" cy="425" r="3.5"/><circle cx="1138" cy="425" r="3.5"/></g>
+</svg>

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="798" viewBox="0 0 1600 798">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#526477"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878a8"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203044}
+    .title{font-size:24px;font-weight:700}
+    .head{font-size:19px;font-weight:700}
+    .label{font-size:16px}
+    .small{font-size:16px}
+    .panel{fill:#fbfcfe;stroke:#9aaabd;stroke-width:1.6}
+    .box{fill:#eef4fa;stroke:#66809b;stroke-width:1.4}
+    .wave{fill:#e5f2fa;stroke:#4382a8;stroke-width:1.5}
+    .atm{fill:#f3ecfa;stroke:#8569a5;stroke-width:1.5}
+    .cond{fill:#fff3d8;stroke:#b18a31;stroke-width:1.5}
+    .op{fill:#f1f4f7;stroke:#76889a;stroke-width:1.2}
+    .line{fill:none;stroke:#526477;stroke-width:1.8;marker-end:url(#arrow)}
+    .blueLine{fill:none;stroke:#2878a8;stroke-width:1.8;marker-end:url(#arrowBlue)}
+    .skip{fill:none;stroke:#738295;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="798" fill="#ffffff"/>
+<text x="44" y="42" class="title">BridgeCast architecture</text>
+
+<!-- overview -->
+<rect x="34" y="62" width="1532" height="260" rx="12" class="panel"/>
+<text x="54" y="91" class="head">(a) Overview</text>
+
+<rect x="58" y="133" width="142" height="82" rx="8" class="wave"/>
+<text x="129" y="162" text-anchor="middle" class="label">Physical forecast</text>
+<text x="129" y="187" text-anchor="middle" class="label">X (wave sequence)</text>
+<path d="M200 174 H242" class="line"/>
+<rect x="248" y="127" width="182" height="94" rx="8" class="box"/>
+<text x="339" y="155" text-anchor="middle" class="label">Perturbed source</text>
+<text x="339" y="182" text-anchor="middle" class="label">X + σ ε</text>
+<text x="339" y="205" text-anchor="middle" class="small">interpolant at flow time τ</text>
+
+<rect x="58" y="244" width="142" height="54" rx="8" class="atm"/>
+<text x="129" y="268" text-anchor="middle" class="label">Atmosphere Z</text>
+<text x="129" y="289" text-anchor="middle" class="small">exogenous variables</text>
+<path d="M200 270 H466 V207" class="line"/>
+
+<path d="M430 174 H478" class="line"/>
+<rect x="484" y="123" width="266" height="105" rx="10" fill="#f5f9fd" stroke="#5283a5" stroke-width="1.8"/>
+<text x="617" y="151" text-anchor="middle" class="head">BridgeCast block × L</text>
+<text x="617" y="177" text-anchor="middle" class="label">factorized spatiotemporal</text>
+<text x="617" y="200" text-anchor="middle" class="label">attention + feed forward</text>
+<text x="617" y="221" text-anchor="middle" class="small">shared condition modulation</text>
+<path d="M750 174 H791" class="line"/>
+
+<rect x="798" y="112" width="204" height="122" rx="9" class="box"/>
+<text x="900" y="140" text-anchor="middle" class="label">Two-head output</text>
+<text x="900" y="167" text-anchor="middle" class="label">velocity b̂</text>
+<text x="900" y="192" text-anchor="middle" class="label">denoiser η̂</text>
+<text x="900" y="217" text-anchor="middle" class="small">shared trunk</text>
+<path d="M1002 149 H1043" class="line"/>
+<path d="M1002 199 H1043" class="line"/>
+<rect x="1050" y="121" width="212" height="57" rx="8" class="wave"/>
+<text x="1156" y="146" text-anchor="middle" class="label">Velocity head output</text>
+<text x="1156" y="168" text-anchor="middle" class="label">vθ(Ŷτ, Z, τ)</text>
+<rect x="1050" y="188" width="212" height="57" rx="8" class="wave"/>
+<text x="1156" y="213" text-anchor="middle" class="label">Denoiser head output</text>
+<text x="1156" y="235" text-anchor="middle" class="label">sθ(Ŷτ, Z, τ)</text>
+
+<rect x="1290" y="113" width="244" height="132" rx="9" fill="#fffdf6" stroke="#b18a31" stroke-width="1.4"/>
+<text x="1412" y="140" text-anchor="middle" class="label">Condition</text>
+<text x="1412" y="168" text-anchor="middle" class="label">flow time τ</text>
+<text x="1412" y="192" text-anchor="middle" class="label">lead time Tₗ</text>
+<text x="1412" y="222" text-anchor="middle" class="small">sinusoidal embeddings</text>
+<path d="M1412 245 V270 H617 V231" fill="none" stroke="#b18a31" stroke-width="1.7" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="1004" y="293" text-anchor="middle" class="small">Concatenate → 2-layer SiLU MLP → scales γ, shifts β, gates α; shared to every block module and both head projections</text>
+<text x="58" y="298" class="small">Wave sequence: H × W × C; per-pixel tokens</text>
+<text x="1290" y="269" class="small">Ocean mask applied to both heads</text>
+
+<!-- block detail -->
+<rect x="34" y="342" width="1532" height="423" rx="12" class="panel"/>
+<text x="54" y="373" class="head">(b) BridgeCast block: four sequential residual modules</text>
+<text x="54" y="401" class="small">Wave tokens Ỹˡ ∈ ℝᵀˣᴺˣᵈ</text>
+<rect x="52" y="440" width="126" height="75" rx="8" class="wave"/>
+<text x="115" y="469" text-anchor="middle" class="label">Input</text>
+<text x="115" y="493" text-anchor="middle" class="label">Ỹˡ</text>
+<path d="M178 477 H208" class="line"/>
+
+<!-- module 1 -->
+<rect x="214" y="425" width="274" height="193" rx="10" fill="#f7fbfe" stroke="#8ca5b8" stroke-width="1.4"/>
+<text x="351" y="450" text-anchor="middle" class="label" font-weight="700">1 · Spatial attention</text>
+<rect x="240" y="467" width="220" height="54" rx="7" class="op"/>
+<text x="350" y="490" text-anchor="middle" class="small">AdaLN: γ₁, β₁</text>
+<text x="350" y="512" text-anchor="middle" class="small">self-attend over N tokens</text>
+<path d="M208 477 V454 H226 V494 H240" class="skip"/>
+<path d="M460 494 H474 V576 H226 V477" class="skip"/>
+<circle cx="474" cy="535" r="15" fill="#fff" stroke="#738295" stroke-width="1.5"/>
+<text x="474" y="541" text-anchor="middle" class="label">+</text>
+<rect x="242" y="550" width="218" height="42" rx="6" class="cond"/>
+<text x="351" y="577" text-anchor="middle" class="small">gate α₁ · residual add</text>
+<path d="M488 477 H513" class="line"/>
+
+<!-- module 2 -->
+<rect x="519" y="425" width="274" height="193" rx="10" fill="#f7fbfe" stroke="#8ca5b8" stroke-width="1.4"/>
+<text x="656" y="450" text-anchor="middle" class="label" font-weight="700">2 · Temporal attention</text>
+<rect x="545" y="467" width="220" height="54" rx="7" class="op"/>
+<text x="655" y="490" text-anchor="middle" class="small">AdaLN: γ₂, β₂</text>
+<text x="655" y="512" text-anchor="middle" class="small">self-attend over T steps</text>
+<path d="M513 477 V454 H531 V494 H545" class="skip"/>
+<path d="M765 494 H779 V576 H531 V477" class="skip"/>
+<circle cx="779" cy="535" r="15" fill="#fff" stroke="#738295" stroke-width="1.5"/>
+<text x="779" y="541" text-anchor="middle" class="label">+</text>
+<rect x="547" y="550" width="218" height="42" rx="6" class="cond"/>
+<text x="656" y="577" text-anchor="middle" class="small">gate α₂ · residual add</text>
+<path d="M793 477 H818" class="line"/>
+
+<!-- module 3 -->
+<rect x="824" y="425" width="274" height="193" rx="10" fill="#f7fbfe" stroke="#8ca5b8" stroke-width="1.4"/>
+<text x="961" y="450" text-anchor="middle" class="label" font-weight="700">3 · Cross-attention</text>
+<rect x="850" y="467" width="220" height="54" rx="7" class="op"/>
+<text x="960" y="490" text-anchor="middle" class="small">AdaLN: γ₃, β₃</text>
+<text x="960" y="512" text-anchor="middle" class="small">wave Q; atmosphere K, V</text>
+<path d="M818 477 V454 H836 V494 H850" class="skip"/>
+<path d="M1070 494 H1084 V576 H836 V477" class="skip"/>
+<circle cx="1084" cy="535" r="15" fill="#fff" stroke="#738295" stroke-width="1.5"/>
+<text x="1084" y="541" text-anchor="middle" class="label">+</text>
+<rect x="852" y="550" width="218" height="42" rx="6" class="cond"/>
+<text x="961" y="577" text-anchor="middle" class="small">gate α₃ · residual add</text>
+<path d="M1098 477 H1123" class="line"/>
+
+<!-- module 4 -->
+<rect x="1129" y="425" width="274" height="193" rx="10" fill="#f7fbfe" stroke="#8ca5b8" stroke-width="1.4"/>
+<text x="1266" y="450" text-anchor="middle" class="label" font-weight="700">4 · Feed forward</text>
+<rect x="1155" y="467" width="220" height="54" rx="7" class="op"/>
+<text x="1265" y="490" text-anchor="middle" class="small">AdaLN: γ₄, β₄</text>
+<text x="1265" y="512" text-anchor="middle" class="small">MLP</text>
+<path d="M1123 477 V454 H1141 V494 H1155" class="skip"/>
+<path d="M1375 494 H1389 V576 H1141 V477" class="skip"/>
+<circle cx="1389" cy="535" r="15" fill="#fff" stroke="#738295" stroke-width="1.5"/>
+<text x="1389" y="541" text-anchor="middle" class="label">+</text>
+<rect x="1157" y="550" width="218" height="42" rx="6" class="cond"/>
+<text x="1266" y="577" text-anchor="middle" class="small">gate α₄ · residual add</text>
+<path d="M1403 477 H1430" class="line"/>
+<rect x="1436" y="440" width="110" height="75" rx="8" class="wave"/>
+<text x="1491" y="469" text-anchor="middle" class="label">Output</text>
+<text x="1491" y="493" text-anchor="middle" class="label">Ỹˡ⁺¹</text>
+
+<!-- cross attention atmosphere -->
+<rect x="842" y="637" width="238" height="74" rx="8" class="atm"/>
+<text x="961" y="665" text-anchor="middle" class="label">Atmosphere tokens Z̃</text>
+<text x="961" y="690" text-anchor="middle" class="small">2 × 2 convolution; N′ tokens</text>
+<path d="M961 637 V620 H1015 V522" class="blueLine"/>
+<text x="1093" y="647" class="small">Cross-attention at each time t</text>
+
+<!-- shared modulation -->
+<rect x="246" y="674" width="548" height="56" rx="8" class="cond"/>
+<text x="520" y="698" text-anchor="middle" class="label">Shared condition vector: τ + Tₗ → sinusoidal embeddings</text>
+<text x="520" y="720" text-anchor="middle" class="small">concatenate → 2-layer SiLU MLP → α, β, γ for all modules</text>
+<path d="M520 674 V632 H351 V596" fill="none" stroke="#b18a31" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M520 632 H656 V596" fill="none" stroke="#b18a31" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M656 632 H961 V596" fill="none" stroke="#b18a31" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M961 632 H1266 V596" fill="none" stroke="#b18a31" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+<text x="54" y="748" class="small">Sinusoidal temporal position embedding Pₜ; spatial position embedding Pₛ added to tokens. Zero-initialized gates α make each module initially identity.</text>
+<text x="1105" y="748" class="small">Factorized attention avoids O(N²T²) cost.</text>
+</svg>

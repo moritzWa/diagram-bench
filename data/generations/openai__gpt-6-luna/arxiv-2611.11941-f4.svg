@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1321" viewBox="0 0 1600 1321">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#405266"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2878b5"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203040; }
+      .title { font-size: 30px; font-weight: 700; }
+      .section { font-size: 20px; font-weight: 700; }
+      .label { font-size: 18px; }
+      .small { font-size: 16px; }
+      .node { stroke-width: 2.5; rx: 14; }
+      .agent { fill: #e5f3e8; stroke: #42875a; }
+      .robot { fill: #e5f1fb; stroke: #2878b5; }
+      .decision { fill: #fff8df; stroke: #ba963a; stroke-width: 2.5; }
+      .group { fill: #f8fafc; stroke: #9eacb9; stroke-width: 2; stroke-dasharray: 8 6; }
+      .edge { fill: none; stroke: #405266; stroke-width: 2.5; marker-end: url(#arrow); }
+      .blueedge { fill: none; stroke: #2878b5; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1321" fill="#ffffff"/>
+  <text x="800" y="48" text-anchor="middle" class="title">Graph policy</text>
+
+  <!-- Legend -->
+  <rect x="1120" y="24" width="420" height="74" rx="12" fill="#fff" stroke="#c6d0da" stroke-width="1.5"/>
+  <rect x="1140" y="40" width="24" height="22" rx="5" class="robot"/>
+  <text x="1175" y="57" class="small">Camera or robot call</text>
+  <rect x="1140" y="68" width="24" height="22" rx="5" class="agent"/>
+  <text x="1175" y="85" class="small">Agent-written script</text>
+
+  <!-- Outer round loop -->
+  <rect x="95" y="82" width="1410" height="1190" rx="26" class="group"/>
+  <text x="125" y="116" class="section">One flipping round · at most 6 rounds</text>
+
+  <!-- Observe and contact -->
+  <rect x="650" y="139" width="300" height="68" rx="14" class="robot node"/>
+  <text x="800" y="168" text-anchor="middle" class="label">Observe object</text>
+  <text x="800" y="192" text-anchor="middle" class="small">Camera</text>
+
+  <path d="M800 207 L800 235" class="blueedge"/>
+  <rect x="650" y="240" width="300" height="68" rx="14" class="robot node"/>
+  <text x="800" y="268" text-anchor="middle" class="label">Touch object off</text>
+  <text x="800" y="292" text-anchor="middle" class="small">Robot</text>
+
+  <path d="M800 308 L800 335" class="blueedge"/>
+  <rect x="650" y="340" width="300" height="68" rx="14" class="robot node"/>
+  <text x="800" y="368" text-anchor="middle" class="label">Check face</text>
+  <text x="800" y="392" text-anchor="middle" class="small">Camera</text>
+
+  <path d="M800 408 L800 437" class="edge"/>
+  <polygon points="800,438 922,494 800,550 678,494" class="decision"/>
+  <text x="800" y="489" text-anchor="middle" class="label">Classify face</text>
+  <text x="800" y="514" text-anchor="middle" class="small">down / up / side</text>
+
+  <!-- Face outcomes -->
+  <path d="M678 494 L480 494 L480 554" class="edge"/>
+  <text x="554" y="483" text-anchor="middle" class="small">face down</text>
+  <rect x="350" y="558" width="260" height="62" rx="14" class="agent node"/>
+  <text x="480" y="596" text-anchor="middle" class="label">Success</text>
+
+  <path d="M922 494 L1120 494 L1120 554" class="edge"/>
+  <text x="1045" y="483" text-anchor="middle" class="small">face up</text>
+  <rect x="990" y="558" width="260" height="62" rx="14" class="agent node"/>
+  <text x="1120" y="596" text-anchor="middle" class="label">Plan selection</text>
+
+  <path d="M800 550 L800 560" class="edge"/>
+  <text x="820" y="571" class="small">on side</text>
+  <rect x="690" y="578" width="220" height="62" rx="14" class="agent node"/>
+  <text x="800" y="616" text-anchor="middle" class="label">Toppling</text>
+
+  <!-- Planning menu -->
+  <rect x="988" y="646" width="264" height="342" rx="18" class="group"/>
+  <text x="1120" y="676" text-anchor="middle" class="section">Try in turn</text>
+  <rect x="1010" y="690" width="220" height="48" rx="12" class="agent node"/>
+  <text x="1120" y="721" text-anchor="middle" class="label">Handover</text>
+  <rect x="1010" y="748" width="220" height="48" rx="12" class="agent node"/>
+  <text x="1120" y="779" text-anchor="middle" class="label">Edge slide</text>
+  <rect x="1010" y="806" width="220" height="48" rx="12" class="agent node"/>
+  <text x="1120" y="837" text-anchor="middle" class="label">Reposition</text>
+  <rect x="1010" y="864" width="220" height="48" rx="12" class="agent node"/>
+  <text x="1120" y="895" text-anchor="middle" class="label">Pinch-stand</text>
+  <rect x="1010" y="922" width="220" height="48" rx="12" class="agent node"/>
+  <text x="1120" y="953" text-anchor="middle" class="label">Push-stand</text>
+  <path d="M1120 620 L1120 646" class="edge"/>
+
+  <!-- Plan routes to strategies -->
+  <path d="M1010 714 L925 714 L925 748 L850 748" class="edge"/>
+  <rect x="620" y="716" width="230" height="64" rx="14" class="agent node"/>
+  <text x="735" y="743" text-anchor="middle" class="label">Bimanual handover</text>
+  <text x="735" y="766" text-anchor="middle" class="small">strategy</text>
+
+  <path d="M1010 772 L930 772 L930 826 L850 826" class="edge"/>
+  <path d="M1010 830 L930 830" class="edge"/>
+  <rect x="620" y="800" width="230" height="64" rx="14" class="agent node"/>
+  <text x="735" y="839" text-anchor="middle" class="label">Move</text>
+  <text x="900" y="790" class="small">edge slide / reposition</text>
+
+  <path d="M1010 888 L930 888 L930 920 L850 920" class="edge"/>
+  <path d="M1010 946 L930 946" class="edge"/>
+  <rect x="620" y="892" width="230" height="64" rx="14" class="agent node"/>
+  <text x="735" y="931" text-anchor="middle" class="label">Tipping</text>
+  <text x="900" y="908" class="small">pinch-stand / push-stand</text>
+
+  <!-- Handover subgraph -->
+  <rect x="122" y="672" width="450" height="420" rx="18" class="group"/>
+  <text x="347" y="704" text-anchor="middle" class="section">Bimanual handover</text>
+  <rect x="165" y="721" width="364" height="48" rx="12" class="robot node"/>
+  <text x="347" y="752" text-anchor="middle" class="label">First pinch</text>
+  <path d="M347 769 L347 785" class="blueedge"/>
+  <rect x="165" y="789" width="364" height="48" rx="12" class="robot node"/>
+  <text x="347" y="820" text-anchor="middle" class="label">Lift and roll</text>
+  <path d="M347 837 L347 853" class="blueedge"/>
+  <rect x="165" y="857" width="364" height="48" rx="12" class="robot node"/>
+  <text x="347" y="888" text-anchor="middle" class="label">Second pinch</text>
+  <path d="M347 905 L347 921" class="blueedge"/>
+  <rect x="165" y="925" width="364" height="48" rx="12" class="robot node"/>
+  <text x="347" y="956" text-anchor="middle" class="label">First release</text>
+  <path d="M347 973 L347 989" class="blueedge"/>
+  <rect x="165" y="993" width="364" height="48" rx="12" class="robot node"/>
+  <text x="347" y="1024" text-anchor="middle" class="label">Set down</text>
+
+  <path d="M529 813 L555 813 L555 869" class="edge"/>
+  <path d="M529 881 L555 881" class="edge"/>
+  <polygon points="555,850 610,881 555,912 500,881" class="decision"/>
+  <text x="555" y="887" text-anchor="middle" class="small">slip?</text>
+  <path d="M555 912 L555 1049 L347 1049 L347 1041" class="edge"/>
+  <text x="581" y="934" class="small">yes</text>
+  <rect x="405" y="1049" width="164" height="44" rx="12" class="agent node"/>
+  <text x="487" y="1077" text-anchor="middle" class="small">Recovery</text>
+  <path d="M405 1071 L347 1071 L347 1041" class="edge"/>
+  <text x="510" y="846" class="small">No slip: continue</text>
+
+  <!-- Re-observation after strategies -->
+  <path d="M735 780 L735 1016 L800 1016" class="edge"/>
+  <path d="M735 864 L735 1016" class="edge"/>
+  <path d="M735 956 L735 1016" class="edge"/>
+  <path d="M800 640 L800 1016" class="edge"/>
+  <rect x="650" y="1020" width="300" height="66" rx="14" class="robot node"/>
+  <text x="800" y="1048" text-anchor="middle" class="label">Re-observe</text>
+  <text x="800" y="1072" text-anchor="middle" class="small">Camera</text>
+
+  <path d="M800 1086 L800 1105" class="blueedge"/>
+  <rect x="650" y="1110" width="300" height="64" rx="14" class="agent node"/>
+  <text x="800" y="1137" text-anchor="middle" class="label">Classify and</text>
+  <text x="800" y="1161" text-anchor="middle" class="label">update belief</text>
+
+  <path d="M800 1174 L800 1202 L1380 1202 L1380 169 L950 169" class="edge"/>
+  <text x="1120" y="1194" text-anchor="middle" class="small">start new round</text>
+
+  <!-- Failure condition -->
+  <path d="M347 1093 L347 1144 L270 1144" class="edge"/>
+  <rect x="130" y="1112" width="180" height="64" rx="14" class="agent node"/>
+  <text x="220" y="1139" text-anchor="middle" class="label">Object lost</text>
+  <text x="220" y="1163" text-anchor="middle" class="small">Failure</text>
+
+  <!-- Round limit note -->
+  <rect x="1090" y="1100" width="330" height="68" rx="12" fill="#fff" stroke="#9eacb9" stroke-width="1.5"/>
+  <text x="1255" y="1128" text-anchor="middle" class="small">Repeat observation → planning</text>
+  <text x="1255" y="1152" text-anchor="middle" class="small">until success or 6 rounds</text>
+</svg>

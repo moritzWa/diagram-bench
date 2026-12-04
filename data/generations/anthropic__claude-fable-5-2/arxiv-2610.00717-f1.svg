@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="618" viewBox="0 0 1600 618">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.s{font-size:12px}
+.bx{fill:#fff;stroke:#2c5a94;stroke-width:1.5}
+.ox{fill:#fff;stroke:#b06a1c;stroke-width:1.5}
+.n{fill:#eef3ee;stroke:#3d7a4a;stroke-width:1.5}
+.l{stroke:#222;stroke-width:1.6;fill:none}
+</style>
+</defs>
+<rect width="1600" height="618" fill="#fff"/>
+<text x="800" y="20" text-anchor="middle" class="b">FTC overview — sequential compression: the student representation leaving layer l is the input used to compress layer l+1</text>
+<path class="l" stroke-dasharray="6 4" d="M1529 440V32H71V148" marker-end="url(#a)"/>
+
+<rect x="146" y="42" width="1308" height="288" rx="8" fill="#f1f6fd" stroke="#4a78b5" stroke-width="1.5"/>
+<text x="158" y="61" class="b">Joint compression of the Q/K/V projections of layer l under the layer storage budget B<tspan class="s" dy="5">l</tspan><tspan dy="-5"> (no fine-tuning, no gradient-based recovery)</tspan></text>
+
+<rect x="146" y="372" width="1308" height="238" rx="8" fill="#fdf5ea" stroke="#c07a2a" stroke-width="1.5"/>
+<text x="330" y="391" class="b">Separate calibration and compression of the output projection W<tspan class="s" dy="5">O</tspan><tspan dy="-5"> (uses the updated attention representation)</tspan></text>
+
+<!-- left nodes -->
+<rect class="n" x="8" y="150" width="126" height="92" rx="6"/>
+<text x="71" y="174" text-anchor="middle" class="b">Input</text>
+<text x="71" y="198" text-anchor="middle">student stream</text>
+<text x="71" y="226" text-anchor="middle">X<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan></text>
+<path class="l" d="M134 196H154" marker-end="url(#a)"/>
+
+<rect class="n" x="8" y="452" width="126" height="92" rx="6"/>
+<text x="71" y="480" text-anchor="middle" class="b">Pretrained</text>
+<text x="71" y="502" text-anchor="middle" class="b">teacher</text>
+<text x="71" y="528" text-anchor="middle">gives Z<tspan class="s" dy="-7">T</tspan><tspan class="s" dy="12">l</tspan></text>
+<path class="l" d="M134 498H154" marker-end="url(#a)"/>
+
+<!-- top boxes -->
+<rect class="bx" x="156" y="70" width="240" height="252" rx="6"/>
+<rect class="bx" x="418" y="70" width="240" height="252" rx="6"/>
+<rect class="bx" x="680" y="70" width="240" height="252" rx="6"/>
+<rect class="bx" x="942" y="70" width="240" height="252" rx="6"/>
+<rect class="bx" x="1204" y="70" width="240" height="252" rx="6"/>
+<path class="l" d="M396 196H416" marker-end="url(#a)"/>
+<path class="l" d="M658 196H678" marker-end="url(#a)"/>
+<path class="l" d="M920 196H940" marker-end="url(#a)"/>
+<path class="l" d="M1182 196H1202" marker-end="url(#a)"/>
+
+<!-- box 1 -->
+<text x="166" y="92" class="b">1  Activation-induced</text>
+<text x="166" y="112" class="b">metric</text>
+<text x="166" y="138">from current student X<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> :</tspan></text>
+<text x="166" y="160">C<tspan class="s" dy="5">s,l</tspan><tspan dy="-5"> = empirical second</tspan></text>
+<text x="166" y="182">moment of X<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan></text>
+<text x="166" y="204">H<tspan class="s" dy="5">ε,l</tspan><tspan dy="-5"> : C</tspan><tspan class="s" dy="5">s,l</tspan><tspan dy="-5"> damped by</tspan></text>
+<text x="166" y="226">ε<tspan class="s" dy="5">l</tspan><tspan dy="-5"> · t̄</tspan><tspan class="s" dy="5">l</tspan><tspan dy="-5"> (mean diag of C</tspan><tspan class="s" dy="5">s,l</tspan><tspan dy="-5">)</tspan></text>
+<text x="166" y="248">Cholesky: H<tspan class="s" dy="5">ε,l</tspan><tspan dy="-5"> = L</tspan><tspan class="s" dy="5">l</tspan><tspan class="s" dy="-12">T</tspan><tspan dy="7"> L</tspan><tspan class="s" dy="5">l</tspan></text>
+<text x="166" y="270">student-only, unanchored;</text>
+<text x="166" y="292">rebuilt at every layer</text>
+
+<!-- box 2 -->
+<text x="428" y="92" class="b">2  Joint Q/K/V tensor</text>
+<text x="428" y="112" class="b">+ metric whitening</text>
+<text x="428" y="138">stack head-wise slices</text>
+<text x="428" y="160">along mode 3:</text>
+<text x="428" y="182">W<tspan class="s" dy="5">l</tspan><tspan dy="-5"> : d</tspan><tspan class="s" dy="5">model</tspan><tspan dy="-5"> × d</tspan><tspan class="s" dy="5">head</tspan><tspan dy="-5"> × m</tspan><tspan class="s" dy="5">l</tspan></text>
+<text x="428" y="204">all query-head slices +</text>
+<text x="428" y="226">native K and V head slices</text>
+<text x="428" y="248">(shared GQA/MQA K/V once)</text>
+<text x="428" y="270">whitening with L<tspan class="s" dy="5">l</tspan><tspan dy="-5"> :</tspan></text>
+<text x="428" y="292">W̃<tspan class="s" dy="5">l</tspan><tspan dy="-5"> = W</tspan><tspan class="s" dy="5">l</tspan><tspan dy="-5"> ×</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5"> L</tspan><tspan class="s" dy="5">l</tspan></text>
+
+<!-- box 3 -->
+<text x="690" y="92" class="b">3  Shared Tucker with</text>
+<text x="690" y="112" class="b">slice balancing</text>
+<text x="690" y="138">Ŵ<tspan class="s" dy="5">l</tspan><tspan dy="-5"> = G</tspan><tspan class="s" dy="5">l</tspan><tspan dy="-5"> ×</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5"> U</tspan><tspan class="s" dy="5">1,l</tspan><tspan dy="-5"> ×</tspan><tspan class="s" dy="5">2</tspan><tspan dy="-5"> U</tspan><tspan class="s" dy="5">2,l</tspan></text>
+<text x="690" y="160">U<tspan class="s" dy="5">1,l</tspan><tspan dy="-5"> , U</tspan><tspan class="s" dy="5">2,l</tspan><tspan dy="-5"> shared by all</tspan></text>
+<text x="690" y="182">Q/K/V head slices;</text>
+<text x="690" y="204">mode 3 left uncompressed</text>
+<text x="690" y="226">slice weights:</text>
+<text x="690" y="248">w<tspan class="s" dy="5">j,l</tspan><tspan dy="-5"> = ‖W̃</tspan><tspan class="s" dy="5">l,j</tspan><tspan dy="-5">‖</tspan><tspan class="s" dy="5">F</tspan><tspan class="s" dy="-12">−2</tspan></text>
+<text x="690" y="270">→ each slice counts by its</text>
+<text x="690" y="292">relative error, not energy</text>
+
+<!-- box 4 -->
+<text x="952" y="92" class="b">4  Budget-coupled rank–</text>
+<text x="952" y="112" class="b">sparsity allocation</text>
+<text x="952" y="138">layer budget B<tspan class="s" dy="5">l</tspan><tspan dy="-5"> pays for:</tspan></text>
+<text x="952" y="160">• shared factors U<tspan class="s" dy="5">1,l</tspan><tspan dy="-5"> , U</tspan><tspan class="s" dy="5">2,l</tspan></text>
+<text x="952" y="182">• K<tspan class="s" dy="5">l</tspan><tspan dy="-5"> kept core values</tspan></text>
+<text x="952" y="204">• mask: 1 bit / core entry</text>
+<text x="952" y="226">error = D<tspan class="s" dy="5">sub</tspan><tspan dy="-5"> + D</tspan><tspan class="s" dy="5">sp</tspan></text>
+<text x="952" y="248">pick ranks (R<tspan class="s" dy="5">1,l</tspan><tspan dy="-5"> , R</tspan><tspan class="s" dy="5">2,l</tspan><tspan dy="-5">):</tspan></text>
+<text x="952" y="270">min D<tspan class="s" dy="5">sub</tspan><tspan dy="-5"> + β·D</tspan><tspan class="s" dy="5">sp</tspan><tspan dy="-5"> with the</tspan></text>
+<text x="952" y="292">largest K<tspan class="s" dy="5">l</tspan><tspan dy="-5"> the budget allows</tspan></text>
+
+<!-- box 5 -->
+<text x="1214" y="92" class="b">5  Progressive sparse-</text>
+<text x="1214" y="112" class="b">core refinement</text>
+<text x="1214" y="138">repeat until |Ω<tspan class="s" dy="5">l</tspan><tspan dy="-5">| = K</tspan><tspan class="s" dy="5">l</tspan><tspan class="s" dy="-12">★</tspan><tspan dy="7"> :</tspan></text>
+<text x="1214" y="160">→ prune core by magnitude</text>
+<text x="1214" y="182">→ refit factors (2 rounds)</text>
+<text x="1214" y="204">→ project core on support</text>
+<text x="1214" y="226">ranks + support fixed in</text>
+<text x="1214" y="248">refit; factors may change</text>
+<text x="1214" y="270">map back:</text>
+<text x="1214" y="292">U<tspan class="s" dy="5">1,l</tspan><tspan dy="-5"> = L</tspan><tspan class="s" dy="5">l</tspan><tspan class="s" dy="-12">−1</tspan><tspan dy="7"> Ũ</tspan><tspan class="s" dy="5">1,l</tspan></text>
+
+<!-- channel -->
+<path class="l" d="M1324 322V362H230V398" marker-end="url(#a)"/>
+<text x="790" y="355" text-anchor="middle">compressed Q/K/V projections are inserted into the student → updated student attention branch</text>
+
+<!-- bottom boxes -->
+<rect class="ox" x="156" y="400" width="304" height="204" rx="6"/>
+<rect class="ox" x="484" y="400" width="304" height="204" rx="6"/>
+<rect class="ox" x="812" y="400" width="304" height="204" rx="6"/>
+<rect class="ox" x="1140" y="400" width="304" height="204" rx="6"/>
+<path class="l" d="M460 498H482" marker-end="url(#a)"/>
+<path class="l" d="M788 498H810" marker-end="url(#a)"/>
+<path class="l" d="M1116 498H1138" marker-end="url(#a)"/>
+<path class="l" d="M1444 498H1464" marker-end="url(#a)"/>
+
+<!-- A -->
+<text x="166" y="422" class="b">A  Attention-input representations</text>
+<text x="166" y="448">Z<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> : input to W</tspan><tspan class="s" dy="5">O,l</tspan><tspan dy="-5"> from the</tspan></text>
+<text x="166" y="470">updated student attention branch</text>
+<text x="166" y="492">Z<tspan class="s" dy="-7">T</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> : same input from the</tspan></text>
+<text x="166" y="514">pretrained teacher</text>
+<text x="166" y="536">used only for W<tspan class="s" dy="5">O,l</tspan><tspan dy="-5"> , whose input</tspan></text>
+<text x="166" y="558">differs from that of Q/K/V</text>
+
+<!-- B -->
+<text x="494" y="422" class="b">B  Teacher–student calibration</text>
+<text x="494" y="448">calibrated target W<tspan class="s" dy="-7">cal</tspan><tspan class="s" dy="12">O,l</tspan><tspan dy="-5"> :</tspan></text>
+<text x="494" y="470">its output on Z<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> matches the</tspan></text>
+<text x="494" y="492">teacher branch output on Z<tspan class="s" dy="-7">T</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> ,</tspan></text>
+<text x="494" y="514">regularized toward pretrained</text>
+<text x="494" y="536">W<tspan class="s" dy="5">O,l</tspan><tspan dy="-5"> with strength μ</tspan><tspan class="s" dy="5">O</tspan><tspan dy="-5"> &gt; 0</tspan></text>
+<text x="494" y="558">(computed by a linear solve)</text>
+
+<!-- C -->
+<text x="822" y="422" class="b">C  Anchored metric + whitening</text>
+<text x="822" y="448">Gram of Z<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> anchored with</tspan></text>
+<text x="822" y="470">teacher Gram of Z<tspan class="s" dy="-7">T</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5"> , a = 0.5</tspan></text>
+<text x="822" y="492">(anchoring used only for W<tspan class="s" dy="5">O</tspan><tspan dy="-5">)</tspan></text>
+<text x="822" y="514">damped with ε → metric H<tspan class="s" dy="-7">O</tspan><tspan class="s" dy="12">ε,l</tspan></text>
+<text x="822" y="538">H<tspan class="s" dy="-7">O</tspan><tspan class="s" dy="12">ε,l</tspan><tspan dy="-5"> = (L</tspan><tspan class="s" dy="-7">O</tspan><tspan class="s" dy="12">l</tspan><tspan dy="-5">)</tspan><tspan class="s" dy="-7">T</tspan><tspan dy="7"> L</tspan><tspan class="s" dy="-7">O</tspan><tspan class="s" dy="12">l</tspan></text>
+<text x="822" y="562">whiten W<tspan class="s" dy="-7">cal</tspan><tspan class="s" dy="12">O,l</tspan><tspan dy="-5"> with L</tspan><tspan class="s" dy="-7">O</tspan><tspan class="s" dy="12">l</tspan></text>
+
+<!-- D -->
+<text x="1150" y="422" class="b">D  Low-rank compression</text>
+<text x="1150" y="448">SVD of the whitened target</text>
+<text x="1150" y="470">keep leading r<tspan class="s" dy="5">O,l</tspan><tspan dy="-5"> singular</tspan></text>
+<text x="1150" y="492">components (r<tspan class="s" dy="5">O,l</tspan><tspan dy="-5"> set by the</tspan></text>
+<text x="1150" y="514">W<tspan class="s" dy="5">O</tspan><tspan dy="-5"> compression budget)</tspan></text>
+<text x="1150" y="536">map back to original weight</text>
+<text x="1150" y="558">coordinates → compressed W<tspan class="s" dy="5">O,l</tspan></text>
+
+<!-- output -->
+<rect class="n" x="1466" y="440" width="126" height="116" rx="6"/>
+<text x="1529" y="464" text-anchor="middle" class="b">Output</text>
+<text x="1529" y="486" text-anchor="middle">updated</text>
+<text x="1529" y="506" text-anchor="middle">student</text>
+<text x="1529" y="532" text-anchor="middle">X<tspan class="s" dy="-7">S</tspan><tspan class="s" dy="12">l+1</tspan></text>
+<text x="1524" y="250" text-anchor="end">to next</text>
+<text x="1524" y="270" text-anchor="end">layer</text>
+</svg>

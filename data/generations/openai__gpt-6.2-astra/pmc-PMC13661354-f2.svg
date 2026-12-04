@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193348;font-size:17px}.title{font-weight:700;font-size:32px}.head{font-weight:700;font-size:21px}.bold{font-weight:700}.small{font-size:16px}.panel{fill:white;stroke:#bccbd2;stroke-width:1.5}.box{fill:#f1f5f7;stroke:#bacbd2}.one{fill:#e1f0fa;stroke:#81b6d4}.two{fill:#def3ea;stroke:#85bcaa}.three{fill:#f0e8fa;stroke:#b7a0cc}.loss{fill:#fff1d7;stroke:#d9b773}.arrow,.line{fill:none;stroke:#5c7482;stroke-width:1.8}.arrow{marker-end:url(#arr)}.letter{fill:white;font-size:18px;font-weight:bold}.math{font-family:serif;font-style:italic;font-size:20px}
+</style>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#5c7482"/></marker>
+<g id="row"><rect width="28" height="19" rx="3"/><rect x="33" width="28" height="19" rx="3"/><rect x="66" width="28" height="19" rx="3"/></g>
+<g id="mask"><rect width="28" height="19" rx="3" fill="#344a59"/><path d="m10 5 8 9m0-9-8 9" stroke="white" stroke-width="2"/></g>
+</defs>
+<rect width="1600" height="952" fill="#f6f8f9"/>
+<text x="27" y="46" class="title">Molrep-SCF</text><text x="235" y="44" font-size="22">Multimodal molecular pretraining with topology-guided conformational refinement</text>
+<!-- A -->
+<rect class="panel" x="24" y="68" width="466" height="317" rx="12"/>
+<circle cx="48" cy="95" r="15" fill="#26495b"/><text x="48" y="101" text-anchor="middle" class="letter">A</text><text x="74" y="102" class="head">Molecular inputs and encoders</text>
+<text x="42" y="136">PCQM4Mv2 · 3.37 M molecules before filtering</text>
+<text x="42" y="159" class="small">Exclude Ge to match the ChEMBL BPE vocabulary.</text>
+<rect x="42" y="180" width="430" height="44" rx="7" class="one"/>
+<text x="55" y="208" class="bold">1D   SMILES tokens</text><text x="248" y="208">→   Transformer</text>
+<rect x="42" y="233" width="430" height="44" rx="7" class="two"/>
+<text x="55" y="261" class="bold">2D   Molecular graph</text><text x="248" y="261">→   Graph neural net</text>
+<rect x="42" y="286" width="430" height="80" rx="7" class="three"/>
+<text x="55" y="313" class="bold">3D   Three conformers</text><text x="248" y="313">→   Invariant 3D GNN</text>
+<text x="55" y="338" class="small">Original + RDKit views ranked 1st and 5th</text><text x="55" y="358" class="small">by MMFF94 energy among the five lowest.</text>
+<!-- B -->
+<rect class="panel" x="504" y="68" width="385" height="317" rx="12"/>
+<circle cx="528" cy="95" r="15" fill="#26495b"/><text x="528" y="101" text-anchor="middle" class="letter">B</text><text x="553" y="102" class="head">Position-specific masking</text>
+<text x="522" y="137">Columns denote matching atom positions.</text>
+<text x="575" y="177" class="bold">Same atom</text><text x="731" y="177" class="bold">Different atoms</text>
+<text x="524" y="212">1D</text><text x="524" y="240">2D</text><text x="524" y="268">3D</text>
+<g transform="translate(575 196)"><use href="#row" class="one"/><use href="#row" y="28" class="two"/><use href="#row" y="56" class="three"/><use href="#mask" x="33"/><use href="#mask" x="33" y="28"/><use href="#mask" x="33" y="56"/></g>
+<g transform="translate(744 196)"><use href="#row" class="one"/><use href="#row" y="28" class="two"/><use href="#row" y="56" class="three"/><use href="#mask"/><use href="#mask" x="33" y="28"/><use href="#mask" x="66" y="56"/></g>
+<path d="M622 279v22m169-22v22" class="arrow"/><path d="M622 279v22" class="arrow"/>
+<text x="622" y="326" text-anchor="middle" class="bold">Alignment (C)</text><text x="791" y="326" text-anchor="middle" class="bold">Fusion (D)</text>
+<use href="#mask" x="525" y="346"/><text x="563" y="362" class="small">Masked position</text>
+<!-- C -->
+<rect class="panel" x="903" y="68" width="673" height="317" rx="12"/>
+<circle cx="927" cy="95" r="15" fill="#26495b"/><text x="927" y="101" text-anchor="middle" class="letter">C</text><text x="952" y="102" class="head">Cross-modal contrastive alignment</text>
+<text x="922" y="137">Co-masked encoder features → attention pooling per modality</text>
+<g text-anchor="middle"><rect x="929" y="157" width="145" height="40" rx="8" class="one"/><text x="1001" y="183">H<tspan dy="4" font-size="12">1D</tspan><tspan dy="-4"> · sequence</tspan></text>
+<rect x="1121" y="157" width="145" height="40" rx="8" class="two"/><text x="1194" y="183">H<tspan dy="4" font-size="12">2D</tspan><tspan dy="-4"> · topology</tspan></text>
+<rect x="1313" y="157" width="166" height="40" rx="8" class="three"/><text x="1396" y="183">H<tspan dy="4" font-size="12">3D</tspan><tspan dy="-4"> · geometry</tspan></text></g>
+<path d="M1001 198v14h395v-14m-202 0v30" class="line"/><path d="M1194 212v18" class="arrow"/>
+<rect x="925" y="231" width="627" height="82" rx="8" class="loss"/>
+<text x="939" y="256" class="bold">Pairwise InfoNCE · cosine similarity, temperature τ, batch size B</text>
+<text x="940" y="286" class="math">L<tspan dy="5" font-size="13">con</tspan><tspan dy="-5"> = L(1D, 2D) + L(2D, 3D) + L(3D, 1D)</tspan></text>
+<text x="925" y="342">Pull global embeddings of the same molecule together;</text><text x="925" y="365">push different molecules apart.</text>
+<!-- E -->
+<rect class="panel" x="24" y="400" width="739" height="370" rx="12"/>
+<circle cx="48" cy="428" r="15" fill="#26495b"/><text x="48" y="434" text-anchor="middle" class="letter">E</text><text x="74" y="435" class="head">2D-guided conformational consistency refinement (CCR)</text>
+<text x="43" y="470" class="bold">Atom-level 3D embeddings</text>
+<g text-anchor="middle">
+<rect x="43" y="482" width="125" height="38" rx="6" class="three"/><text x="105" y="507">Original</text>
+<rect x="179" y="482" width="109" height="38" rx="6" class="three"/><text x="233" y="507">Rank 1</text>
+<rect x="299" y="482" width="109" height="38" rx="6" class="three"/><text x="354" y="507">Rank 5</text>
+<rect x="498" y="482" width="221" height="38" rx="6" class="two"/><text x="608" y="507">2D molecular topology</text>
+</g>
+<path class="line" d="M105 520v13h249v-13"/><path class="arrow" d="M233 520v27"/>
+<rect x="62" y="548" width="346" height="52" rx="7" class="three"/><text x="235" y="580" text-anchor="middle">Concatenate views → linear projection</text>
+<path class="arrow" d="M408 574h79"/><path class="arrow" d="M608 520v27"/>
+<rect x="489" y="548" width="238" height="52" rx="7" class="two"/><text x="608" y="569" text-anchor="middle" class="bold">2D GNN</text><text x="608" y="591" text-anchor="middle" class="small">Fused 3D node inputs</text>
+<path class="arrow" d="M608 600v34"/><text x="620" y="624" class="bold">K, V</text>
+<path class="arrow" d="M55 520v138h157"/><text x="69" y="645" class="bold">Q · original 3D</text>
+<rect x="215" y="636" width="512" height="51" rx="7" class="box"/><text x="471" y="658" text-anchor="middle" class="bold">2D → 3D cross-attention</text><text x="471" y="679" text-anchor="middle" class="small">Batch mask: attend only to atoms of the same molecule</text>
+<path class="arrow" d="M471 687v16"/>
+<rect x="139" y="705" width="588" height="43" rx="7" class="three"/><text x="433" y="732" text-anchor="middle">Nonlinear projection + LayerNorm → <tspan class="bold">refined 3D features</tspan></text>
+<!-- D -->
+<rect class="panel" x="777" y="400" width="799" height="370" rx="12"/>
+<circle cx="801" cy="428" r="15" fill="#26495b"/><text x="801" y="434" text-anchor="middle" class="letter">D</text><text x="826" y="435" class="head">Cross-modal fusion and masked reconstruction</text>
+<text x="798" y="468">Complementary masking: the missing atom remains visible in the other modalities.</text>
+<g text-anchor="middle">
+<rect x="805" y="485" width="200" height="39" rx="6" class="one"/><text x="905" y="510">1D embeddings</text>
+<rect x="1035" y="485" width="200" height="39" rx="6" class="two"/><text x="1135" y="510">2D embeddings</text>
+<rect x="1265" y="485" width="286" height="39" rx="6" class="three"/><text x="1408" y="510">3D embeddings → CCR (E)</text>
+<path class="line" d="M905 524v12h503v-12"/><path class="arrow" d="M1135 524v24"/>
+<rect x="902" y="550" width="551" height="42" rx="7" class="box"/><text x="1177" y="577" class="bold">Concatenate → shared Transformer encoder</text>
+<path class="line" d="M1177 592v16H915m262 0h259"/>
+<path class="arrow" d="M915 608v15"/><path class="arrow" d="M1177 608v15"/><path class="arrow" d="M1436 608v15"/>
+<rect x="795" y="625" width="240" height="57" rx="7" class="one"/><text x="915" y="649" class="bold">1D decoder</text><text x="915" y="671">Masked SMILES tokens</text>
+<rect x="1053" y="625" width="248" height="57" rx="7" class="two"/><text x="1177" y="649" class="bold">2D decoder</text><text x="1177" y="671">Masked graph atoms</text>
+<rect x="1317" y="625" width="239" height="57" rx="7" class="three"/><text x="1436" y="649" class="bold">3D denoising head</text><text x="1436" y="671">Clean neighbor distances</text>
+<path class="line" d="M915 682v14h521v-14"/><path class="arrow" d="M1177 682v26"/>
+<rect x="922" y="710" width="510" height="38" rx="7" class="loss"/><text x="1177" y="735" class="bold">Custom masked loss combining all three predictions</text>
+</g>
+<!-- F -->
+<rect class="panel" x="24" y="785" width="1552" height="145" rx="12"/>
+<circle cx="48" cy="813" r="15" fill="#26495b"/><text x="48" y="819" text-anchor="middle" class="letter">F</text><text x="74" y="820" class="head">Supervised fine-tuning</text><text x="331" y="819">Transfer the pretrained encoders and fusion module to labeled downstream datasets.</text>
+<g text-anchor="middle">
+<rect x="45" y="843" width="230" height="63" rx="7" class="box"/><text x="160" y="869" class="bold">Downstream molecules</text><text x="160" y="893">No atom masking</text>
+<path class="arrow" d="M275 874h33"/>
+<rect x="310" y="843" width="314" height="63" rx="7" class="box"/><text x="467" y="869" class="bold">1D, 2D and 3D encoders</text><text x="467" y="893">Refine 3D embeddings via CCR (E)</text>
+<path class="arrow" d="M624 874h33"/>
+<rect x="659" y="843" width="354" height="63" rx="7" class="box"/><text x="836" y="869" class="bold">Concatenate embeddings</text><text x="836" y="893">Shared Transformer encoder</text>
+<path class="arrow" d="M1013 874h33"/>
+<rect x="1048" y="843" width="174" height="63" rx="7" class="box"/><text x="1135" y="881" class="bold">Predictor head</text>
+<path class="arrow" d="M1222 874h33"/>
+<rect x="1257" y="843" width="296" height="63" rx="7" class="two"/><text x="1405" y="881" class="bold">Molecular property prediction</text>
+</g></svg>

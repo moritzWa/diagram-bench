@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 Z" fill="#344756"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203442;font-size:18px}
+.title{font-size:29px;font-weight:bold}
+.heading{font-size:21px;font-weight:bold}
+.small{font-size:16px}
+.node{fill:#e7f1f8;stroke:#39749b;stroke-width:2}
+.dec{fill:#e7f4ee;stroke:#37856b;stroke-width:2}
+.line{fill:none;stroke:#344756;stroke-width:2;marker-end:url(#arrow)}
+.skip{fill:none;stroke:#b67823;stroke-width:2;marker-end:url(#arrow)}
+.panel{fill:#fafbfd;stroke:#c4cfd7;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="1066" fill="white"/>
+<text x="40" y="47" class="title">Attention Residual U-Net</text>
+<text x="40" y="78">Per-pixel zero-inflated, two-component Gamma precipitation forecasting</text>
+<text x="365" y="125" class="heading">Encoder</text>
+<text x="990" y="125" class="heading">Decoder</text>
+
+<rect x="30" y="150" width="285" height="385" rx="10" class="panel"/>
+<text x="48" y="181" class="heading">Input · 7 × 96 × 96</text>
+<text x="48" y="217">Seven channels</text>
+<text x="48" y="253" class="small">1  GRAF precipitation</text>
+<text x="68" y="277" class="small">(power-transformed)</text>
+<text x="48" y="311" class="small">2  Terrain elevation deviation</text>
+<text x="48" y="345" class="small">3  GFS column-average RH</text>
+<text x="48" y="379" class="small">4  Precipitation × terrain</text>
+<text x="48" y="413" class="small">5  Precipitation × humidity</text>
+<text x="48" y="447" class="small">6  Zonal terrain gradient</text>
+<text x="48" y="481" class="small">7  Meridional terrain gradient</text>
+
+<g text-anchor="middle">
+<rect x="365" y="170" width="245" height="68" rx="7" class="node"/>
+<text x="487" y="197">inc · Residual Block</text><text x="487" y="222">64 × 96 × 96</text>
+<rect x="365" y="280" width="245" height="68" rx="7" class="node"/>
+<text x="487" y="307">Down 1 · Residual Block</text><text x="487" y="332">128 × 48 × 48</text>
+<rect x="365" y="390" width="245" height="68" rx="7" class="node"/>
+<text x="487" y="417">Down 2 · Residual Block</text><text x="487" y="442">256 × 24 × 24</text>
+<rect x="365" y="500" width="245" height="68" rx="7" class="node"/>
+<text x="487" y="527">Down 3 · Residual Block</text><text x="487" y="552">512 × 12 × 12</text>
+</g>
+<path d="M315 204 H365" class="line"/>
+<path d="M487 238 V280 M487 348 V390 M487 458 V500 M487 568 V625" class="line"/>
+<text x="504" y="265" class="small">2 × 2 max-pool</text>
+<text x="504" y="375" class="small">2 × 2 max-pool</text>
+<text x="504" y="485" class="small">2 × 2 max-pool</text>
+<text x="504" y="600" class="small">2 × 2 max-pool</text>
+
+<rect x="365" y="625" width="835" height="79" rx="9" fill="#eeeafa" stroke="#8271a9" stroke-width="2"/>
+<text x="782" y="655" text-anchor="middle" class="heading">Bridge · Residual Block · 1024 × 6 × 6</text>
+<text x="782" y="684" text-anchor="middle">Broad spatial context across the full ≈ 384 km patch</text>
+
+<g text-anchor="middle">
+<rect x="970" y="157" width="230" height="92" rx="7" class="dec"/>
+<text x="1085" y="180">Up 4 · 64 × 96 × 96</text>
+<text x="1085" y="205" class="small">2 × 2 transposed conv</text>
+<text x="1085" y="231" class="small">Concat → Residual Block</text>
+<rect x="970" y="267" width="230" height="92" rx="7" class="dec"/>
+<text x="1085" y="290">Up 3 · 128 × 48 × 48</text>
+<text x="1085" y="315" class="small">2 × 2 transposed conv</text>
+<text x="1085" y="341" class="small">Concat → Residual Block</text>
+<rect x="970" y="377" width="230" height="92" rx="7" class="dec"/>
+<text x="1085" y="400">Up 2 · 256 × 24 × 24</text>
+<text x="1085" y="425" class="small">2 × 2 transposed conv</text>
+<text x="1085" y="451" class="small">Concat → Residual Block</text>
+<rect x="970" y="487" width="230" height="92" rx="7" class="dec"/>
+<text x="1085" y="510">Up 1 · 512 × 12 × 12</text>
+<text x="1085" y="535" class="small">2 × 2 transposed conv</text>
+<text x="1085" y="561" class="small">Concat → Residual Block</text>
+</g>
+<path d="M1085 625 V579 M1085 487 V469 M1085 377 V359 M1085 267 V249" class="line"/>
+
+<g fill="#ffdfa9" stroke="#bd7b24" stroke-width="2">
+<path d="M800 174 L830 204 L800 234 L770 204 Z"/>
+<path d="M800 284 L830 314 L800 344 L770 314 Z"/>
+<path d="M800 394 L830 424 L800 454 L770 424 Z"/>
+<path d="M800 504 L830 534 L800 564 L770 534 Z"/>
+</g>
+<g text-anchor="middle" font-weight="bold">
+<text x="800" y="210">A</text><text x="800" y="320">A</text><text x="800" y="430">A</text><text x="800" y="540">A</text>
+</g>
+<path d="M610 204 H770 M610 314 H770 M610 424 H770 M610 534 H770" class="skip"/>
+<path d="M830 204 H970 M830 314 H970 M830 424 H970 M830 534 H970" class="skip"/>
+<g class="small">
+<text x="647" y="192">skip x</text><text x="647" y="302">skip x</text><text x="647" y="412">skip x</text><text x="647" y="522">skip x</text>
+<text x="848" y="192">ν ⊙ x</text><text x="848" y="302">ν ⊙ x</text><text x="848" y="412">ν ⊙ x</text><text x="848" y="522">ν ⊙ x</text>
+</g>
+<path d="M970 239 H800 V234 M970 349 H800 V344 M970 459 H800 V454 M970 569 H800 V564" class="line"/>
+<text x="850" y="260" class="small">g (upsampled)</text>
+<text x="850" y="370" class="small">g (upsampled)</text>
+<text x="850" y="480" class="small">g (upsampled)</text>
+<text x="850" y="590" class="small">g (upsampled)</text>
+
+<rect x="1250" y="150" width="320" height="450" rx="10" fill="#fff0ef" stroke="#be5c57" stroke-width="2"/>
+<path d="M1200 180 H1250" class="line"/>
+<text x="1270" y="182" class="heading">Per-pixel output</text>
+<text x="1270" y="216">1 × 1 conv: 64 → 6 logits</text>
+<text x="1270" y="246">6 × 96 × 96</text>
+<path d="M1270 262 H1550" stroke="#dcaaa6"/>
+<text x="1270" y="293">p<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> · sigmoid</tspan></text>
+<text x="1292" y="317" class="small">Zero-precipitation probability</text>
+<text x="1270" y="350">w · sigmoid</text>
+<text x="1292" y="374" class="small">Conditional mixture weight</text>
+<text x="1270" y="410">α<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">, θ</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> · softplus</tspan></text>
+<text x="1292" y="434" class="small">Light Gamma: shape, scale</text>
+<text x="1270" y="470">α<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">, θ</tspan><tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> · softplus</tspan></text>
+<text x="1292" y="494" class="small">Heavy Gamma: shape, scale</text>
+<text x="1270" y="536">Post-forward ordering:</text>
+<text x="1270" y="568" font-weight="bold">α<tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> ≥ α</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> + 0.5</tspan></text>
+
+<rect x="30" y="748" width="650" height="275" rx="10" class="panel"/>
+<text x="50" y="782" class="heading">ResidualBlock</text>
+<text x="50" y="812" class="small">Two Conv 3 × 3 – BN – ReLU layers + shortcut</text>
+<rect x="116" y="850" width="188" height="66" rx="6" class="node"/>
+<rect x="332" y="850" width="188" height="66" rx="6" class="node"/>
+<text x="210" y="877" text-anchor="middle">Conv 3 × 3</text><text x="210" y="902" text-anchor="middle">BN → ReLU</text>
+<text x="426" y="877" text-anchor="middle">Conv 3 × 3</text><text x="426" y="902" text-anchor="middle">BN → ReLU</text>
+<circle cx="569" cy="883" r="20" fill="white" stroke="#39749b" stroke-width="2"/>
+<text x="569" y="889" text-anchor="middle">+</text>
+<path d="M55 883 H116 M304 883 H332 M520 883 H549 M589 883 H650" class="line"/>
+<path d="M82 883 V956 H569 V903" class="line"/>
+<text x="252" y="983" class="small">Shortcut · mitigates gradient vanishing</text>
+
+<rect x="710" y="748" width="860" height="275" rx="10" class="panel"/>
+<text x="730" y="782" class="heading">AttentionGate · A</text>
+<text x="730" y="812" class="small">Decoder query g and encoder key x → spatial weighting map ν</text>
+<text x="732" y="860">g</text><text x="732" y="930">x</text>
+<rect x="770" y="834" width="132" height="43" rx="5" class="node"/>
+<rect x="770" y="904" width="132" height="43" rx="5" class="node"/>
+<text x="836" y="861" text-anchor="middle">1 × 1 proj.</text><text x="836" y="931" text-anchor="middle">1 × 1 proj.</text>
+<circle cx="950" cy="890" r="20" fill="white" stroke="#39749b" stroke-width="2"/>
+<text x="950" y="896" text-anchor="middle">+</text>
+<rect x="993" y="869" width="78" height="43" rx="5" class="node"/>
+<text x="1032" y="896" text-anchor="middle">ReLU</text>
+<rect x="1093" y="860" width="134" height="61" rx="5" class="node"/>
+<text x="1160" y="884" text-anchor="middle">1 × 1 proj.</text><text x="1160" y="908" text-anchor="middle" class="small">scalar channel</text>
+<rect x="1250" y="869" width="100" height="43" rx="5" fill="#ffdfa9" stroke="#bd7b24"/>
+<text x="1300" y="896" text-anchor="middle">Sigmoid</text>
+<text x="1380" y="896">ν ∈ (0, 1)</text>
+<path d="M748 855 H770 M748 925 H770 M902 855 H950 V870 M902 925 H950 V910 M970 890 H993 M1071 890 H1093 M1227 890 H1250 M1350 890 H1372" class="line"/>
+<text x="765" y="985">Attended skip: ν ⊙ x → concatenate with upsampled decoder features</text>
+</svg>

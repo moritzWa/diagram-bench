@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="617" viewBox="0 0 1600 617">
+<defs>
+  <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#38506a"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#172c43}
+    .title{font-size:25px;font-weight:bold}
+    .head{font-size:18px;font-weight:bold}
+    .bold{font-weight:bold}
+    .center{text-anchor:middle}
+    .sub{font-size:11px}
+    .wire,.arrow{fill:none;stroke:#38506a;stroke-width:1.6;stroke-linejoin:round}
+    .arrow{marker-end:url(#arrow)}
+    .panel{fill:#f7f9fc;stroke:#bac9d9}
+    .embed{fill:#e9eff7;stroke:#859cb5}
+    .mdfc{fill:#e3f5f1;stroke:#5b9f94}
+    .bmff{fill:#eee8fc;stroke:#967bb8}
+    .fusion{fill:#fff2db;stroke:#c28a39}
+    .white{fill:#fff;stroke:#859cb5}
+    .dot{fill:#38506a}
+  </style>
+  <g id="stage">
+    <rect class="panel" width="226" height="130" rx="10"/>
+    <rect class="embed" x="12" y="33" width="202" height="45" rx="6"/>
+    <text class="center" x="113" y="51">Patch embedding</text>
+    <rect class="mdfc" x="12" y="92" width="89" height="28" rx="5"/>
+    <rect class="bmff" x="125" y="92" width="89" height="28" rx="5"/>
+    <path class="arrow" d="M56 78V92"/>
+    <path class="arrow" d="M101 106H125"/>
+    <path class="wire" d="M214 106H226"/>
+    <text class="center bold" x="56" y="112">MDFC</text>
+    <text class="center bold" x="170" y="112">BMFF</text>
+  </g>
+  <g id="weight">
+    <rect class="fusion" width="192" height="33" rx="6"/>
+    <text class="center" x="96" y="22">Align H, W, C  →  ⊙ α<tspan class="sub" dy="4">i</tspan></text>
+  </g>
+  <g id="step">
+    <rect class="white" width="41" height="30" rx="5"/>
+    <text class="center" x="20.5" y="21">LN</text>
+  </g>
+</defs>
+
+<rect width="1600" height="617" fill="#fff"/>
+<text class="title" x="29" y="35">MMBs_TransNeXt</text>
+<text x="283" y="35">Four-stage spatial backbone</text>
+<text x="1571" y="35" text-anchor="end">Between stages: H and W halve · C doubles</text>
+
+<!-- Stage sequence -->
+<rect class="white" x="26" y="96" width="91" height="46" rx="7"/>
+<text class="center" x="71.5" y="115"><tspan x="71.5">Input</tspan><tspan x="71.5" dy="18">video clips</tspan></text>
+<rect class="embed" x="136" y="96" width="92" height="46" rx="7"/>
+<text class="center" x="182" y="115"><tspan x="182">Stem</tspan><tspan x="182" dy="18">convolution</tspan></text>
+<path class="arrow" d="M117 119H136"/>
+<path class="arrow" d="M228 119H272"/>
+<text x="238" y="107">F<tspan class="sub" dy="4">0</tspan></text>
+
+<use href="#stage" x="260" y="63"/>
+<use href="#stage" x="532" y="63"/>
+<use href="#stage" x="804" y="63"/>
+<use href="#stage" x="1076" y="63"/>
+<g class="center">
+  <text class="head" x="373" y="86">Stage 1</text><text x="373" y="133">7 × 7 · stride 4</text>
+  <text class="head" x="645" y="86">Stage 2</text><text x="645" y="133">3 × 3 · stride 2</text>
+  <text class="head" x="917" y="86">Stage 3</text><text x="917" y="133">3 × 3 · stride 2</text>
+  <text class="head" x="1189" y="86">Stage 4</text><text x="1189" y="133">3 × 3 · stride 2</text>
+</g>
+<path class="arrow" d="M486 169H505V119H544"/>
+<path class="arrow" d="M758 169H777V119H816"/>
+<path class="arrow" d="M1030 169H1049V119H1088"/>
+<path class="wire" d="M1302 169H1321"/>
+<g>
+  <text x="511" y="156">F<tspan class="sub" dy="4">1</tspan></text>
+  <text x="783" y="156">F<tspan class="sub" dy="4">2</tspan></text>
+  <text x="1055" y="156">F<tspan class="sub" dy="4">3</tspan></text>
+  <text x="1328" y="156">F<tspan class="sub" dy="4">4</tspan></text>
+</g>
+
+<!-- Multi-stage fusion -->
+<rect x="26" y="216" width="1346" height="132" rx="10" fill="#fffaf1" stroke="#d5ad6c"/>
+<text class="head" x="43" y="242">MAFF</text>
+<text x="43" y="263">Multi-stage Adaptive Feature Fusion</text>
+<text x="43" y="285">Stage weights learned with Softmax</text>
+<text x="43" y="307">⊙  Element-wise weighting</text>
+<path class="arrow" d="M505 169V226H392V245"/>
+<path class="arrow" d="M777 169V226H664V245"/>
+<path class="arrow" d="M1049 169V226H936V245"/>
+<path class="arrow" d="M1321 169V226H1208V245"/>
+<circle class="dot" cx="505" cy="169" r="3.5"/><circle class="dot" cx="777" cy="169" r="3.5"/>
+<circle class="dot" cx="1049" cy="169" r="3.5"/>
+<use href="#weight" x="296" y="245"/><use href="#weight" x="568" y="245"/>
+<use href="#weight" x="840" y="245"/><use href="#weight" x="1112" y="245"/>
+<path class="arrow" d="M392 278V302H1303"/>
+<path class="arrow" d="M664 278V311H1303"/>
+<path class="arrow" d="M936 278V320H1303"/>
+<path class="arrow" d="M1208 278V329H1303"/>
+<rect class="fusion" x="1303" y="290" width="48" height="49" rx="7"/>
+<text class="center head" x="1327" y="321">Σ</text>
+<path class="arrow" d="M1351 315H1424"/>
+<text class="center" x="1387" y="303">F<tspan class="sub" dy="4">final</tspan></text>
+<rect class="embed" x="1424" y="287" width="151" height="56" rx="7"/>
+<text class="center bold" x="1499.5" y="310">sLSTM</text>
+<text class="center" x="1499.5" y="331">Temporal modeling</text>
+
+<!-- Intra-stage detail -->
+<text class="head" x="28" y="378">Intra-stage refinement</text>
+<text x="251" y="378">After patch embedding: MDFC → BMFF</text>
+<rect x="26" y="389" width="714" height="214" rx="10" fill="#f3fbf9" stroke="#8dbab2"/>
+<rect x="753" y="389" width="822" height="214" rx="10" fill="#faf7fe" stroke="#b5a1d0"/>
+<text class="head" x="42" y="416">MDFC · Multi-scale Detail Fusion Convolution</text>
+<text class="head" x="769" y="416">BMFF · Bidirectional Modulation Feature Fusion</text>
+
+<!-- MDFC -->
+<text x="119" y="443">Dual-scale receptive-field branch</text>
+<text x="119" y="537">Full-map (H × W) branch · independent channel operations</text>
+<text x="43" y="507">Input</text>
+<path class="wire" d="M83 501H103V467M103 501V565"/>
+<path class="arrow" d="M103 467H119"/>
+<path class="arrow" d="M103 501H119"/>
+<path class="arrow" d="M103 565H119"/>
+<rect class="mdfc" x="119" y="453" width="116" height="28" rx="5"/>
+<rect class="mdfc" x="119" y="487" width="116" height="28" rx="5"/>
+<text class="center" x="177" y="473">3 × 3 conv</text>
+<text class="center" x="177" y="507">7 × 7 conv</text>
+<path class="arrow" d="M235 467H247V479H260"/>
+<path class="arrow" d="M235 501H247V489H260"/>
+<circle class="mdfc" cx="274" cy="484" r="14"/>
+<text class="center head" x="274" y="490">+</text>
+<path class="arrow" d="M288 484H307 M415 484H433 M498 484H515 M603 484H635"/>
+<rect class="mdfc" x="307" y="468" width="108" height="32" rx="5"/>
+<rect class="mdfc" x="433" y="468" width="65" height="32" rx="5"/>
+<rect class="mdfc" x="515" y="468" width="88" height="32" rx="5"/>
+<text class="center" x="361" y="490">1 × 1 conv</text>
+<text class="center" x="465.5" y="490">GELU</text>
+<text class="center" x="559" y="490">Projection</text>
+<rect class="mdfc" x="119" y="549" width="484" height="32" rx="5"/>
+<text class="center" x="361" y="571">H × W convolution branch (1 × 1 conv, 3 × 3 conv, SiLU)</text>
+<path class="arrow" d="M603 565H649V498"/>
+<circle class="mdfc" cx="649" cy="484" r="14"/>
+<text class="center head" x="649" y="490">⊙</text>
+<path class="arrow" d="M663 484H690"/>
+<text class="center" x="691" y="512">To BMFF</text>
+
+<!-- BMFF: transformations, residual paths and modulation -->
+<g>
+  <use href="#step" x="845" y="463"/>
+  <use href="#step" x="1058" y="463"/>
+  <use href="#step" x="1260" y="463"/>
+  <rect class="bmff" x="897" y="463" width="104" height="30" rx="5"/>
+  <rect class="bmff" x="1110" y="463" width="92" height="30" rx="5"/>
+  <rect class="bmff" x="1312" y="463" width="85" height="30" rx="5"/>
+  <text class="center" x="949" y="484">Attention</text>
+  <text class="center" x="1156" y="484">MDFC</text>
+  <text class="center" x="1354.5" y="484">CGLU</text>
+  <text x="769" y="484">From MDFC</text>
+  <path class="arrow" d="M817 489V502H837V478H845 M886 478H897 M1001 478H1015 M1041 478H1058 M1099 478H1110 M1202 478H1216 M1242 478H1260 M1301 478H1312 M1397 478H1413"/>
+  <path class="arrow" d="M837 478V443H1028V465 M1049 478V443H1229V465 M1251 478V443H1426V465"/>
+  <circle class="white" cx="1028" cy="478" r="13"/><circle class="white" cx="1229" cy="478" r="13"/><circle class="white" cx="1426" cy="478" r="13"/>
+  <text class="center head" x="1028" y="484">+</text><text class="center head" x="1229" y="484">+</text><text class="center head" x="1426" y="484">+</text>
+  <path class="arrow" d="M1439 478H1519V514"/>
+  <text x="1457" y="468">Base</text>
+  <rect class="bmff" x="778" y="521" width="704" height="69" rx="7"/>
+  <path class="arrow" d="M949 493V521 M1156 493V521 M1354 493V521"/>
+  <text x="793" y="543"><tspan class="bold">Modulation fusion</tspan><tspan>   ·   Attention ↔ MDFC cross-weighting   ·   CGLU self-gating</tspan></text>
+  <text x="793" y="565">3 × 3 convs generate weights → element-wise weighting → concat → 3 × 3 conv</text>
+  <text x="793" y="584">Attention: aggregated attention or multi-head self-attention</text>
+  <path class="arrow" d="M1482 555H1519V540"/>
+  <text x="1493" y="575">Y</text>
+  <circle class="white" cx="1519" cy="527" r="13"/>
+  <text class="center head" x="1519" y="533">+</text>
+  <path class="arrow" d="M1532 527H1540"/>
+  <text x="1544" y="532">F<tspan class="sub" dy="4">i</tspan></text>
+</g>
+</svg>

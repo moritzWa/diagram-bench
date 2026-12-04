@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="697" viewBox="0 0 1600 697">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#40586a"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#193549}.title{font-size:30px;font-weight:bold}.head{font-size:20px;font-weight:bold}.small{font-size:16px}.math{font-family:serif;font-size:21px}.sub{font-size:13px}.mid{text-anchor:middle}.wire{fill:none;stroke:#40586a;stroke-width:2;marker-end:url(#a)}.d{fill:#e6effb;stroke:#7999bf}.f{fill:#def3ee;stroke:#69a99c}.u{fill:#eeeafa;stroke:#a193bb}.h{fill:#fff2d9;stroke:#c8a65f}.panel{fill:#fafcfd;stroke:#c4d2da}rect{stroke-width:1.3}
+</style>
+<g id="row">
+<rect class="d" x="215" y="-23" width="150" height="46" rx="7"/><rect class="f" x="425" y="-23" width="103" height="46" rx="7"/><rect class="u" x="607" y="-23" width="202" height="46" rx="7"/>
+<path class="wire" d="M365 0H423"/><path class="wire" d="M528 0H605"/>
+</g>
+</defs>
+<rect width="1600" height="697" fill="white"/>
+<text x="30" y="42" class="title">TFINet</text><text x="150" y="40" font-size="22">Time–frequency image neural network</text>
+<rect class="panel" x="20" y="62" width="910" height="467" rx="13"/>
+<text class="head" x="40" y="94">Multiscale feature extraction and reconstruction</text>
+<g class="mid">
+<text x="290" y="134">Downsampling</text><text x="476" y="134">Attention</text><text x="708" y="134">Upsampling</text>
+</g>
+<use href="#row" transform="translate(0 182)"/><use href="#row" transform="translate(0 261)"/><use href="#row" transform="translate(0 340)"/><use href="#row" transform="translate(0 419)"/>
+<g class="mid">
+<text x="290" y="188">Down 1</text><text x="290" y="267">Down 2</text><text x="290" y="346">Down 3</text><text x="290" y="425">Down 4</text>
+<text x="476" y="188">FSA 1</text><text x="476" y="267">FSA 2</text><text x="476" y="346">FSA 3</text><text x="476" y="425">FSA 4</text>
+<text x="708" y="188">Concat → Up 1</text><text x="708" y="267">Concat → Up 2</text><text x="708" y="346">Concat → Up 3</text><text x="708" y="425">Concat → Up 4</text>
+</g>
+<path class="wire" d="M290 205V236"/><path class="wire" d="M290 284V315"/><path class="wire" d="M290 363V394"/>
+<path class="wire" d="M708 396V365"/><path class="wire" d="M708 317V286"/><path class="wire" d="M708 238V207"/>
+<path class="wire" d="M290 442V466H708V444"/>
+<text x="500" y="488" class="math mid">FM<tspan class="sub" dy="4">down</tspan><tspan class="sub" dy="-12">(4)</tspan><tspan dy="8"> = FM</tspan><tspan class="sub" dy="4">up</tspan><tspan class="sub" dy="-12">(4)</tspan></text>
+<text x="190" y="516" class="small">Down: Conv2D → BN → ReLU</text><text x="580" y="516" class="small">Up: transposed Conv2D</text>
+<rect class="d" x="38" y="153" width="132" height="59" rx="7"/>
+<text class="math mid" x="104" y="189">TFI<tspan class="sub" dy="5">MLTS</tspan></text><path class="wire" d="M170 182H213"/>
+<path class="wire" d="M104 212V553"/>
+<text x="118" y="242" class="small">Input</text>
+<path class="wire" d="M809 182H865V555"/>
+<text x="855" y="329" transform="rotate(-90 855 329)" class="math">FM<tspan class="sub" dy="4">up</tspan><tspan class="sub" dy="-12">(0)</tspan></text>
+<rect class="h" x="30" y="555" width="218" height="55" rx="7"/><text class="mid" x="139" y="578">Time-axis projection</text><text class="mid math" x="139" y="600">FR<tspan class="sub" dy="4">MLTS</tspan></text>
+<rect class="h" x="469" y="555" width="459" height="80" rx="7"/>
+<text class="head" x="486" y="581">Frequency representation head</text><text x="486" y="606" class="small">Time projection → Conv1D → Softmax</text>
+<text x="486" y="626" class="small">Two classes per bin: tone / noise</text>
+<path class="wire" d="M469 594H371"/><text class="math mid" x="419" y="579">FR<tspan class="sub" dy="4">NET</tspan><tspan dy="-4">[0,:]</tspan></text>
+<path class="wire" d="M248 594H321"/><circle cx="346" cy="594" r="22" fill="#fff2d9" stroke="#ac8c4f"/><text class="mid" x="346" y="602" style="font-size:28px">×</text>
+<path class="wire" d="M346 616V648"/><text class="math mid" x="346" y="674">FR<tspan class="sub" dy="5">MUL</tspan></text><text x="401" y="674">Noise-suppressed frequency representation</text>
+<rect class="panel" x="949" y="62" width="631" height="618" rx="13"/>
+<text x="972" y="95" class="head">Frequency self-attention</text><text x="972" y="121">Applied independently at each level l = 1, 2, 3, 4</text>
+<rect class="d" x="983" y="145" width="461" height="54" rx="7"/>
+<text class="math mid" x="1213" y="177">FM<tspan class="sub" dy="4">down</tspan><tspan class="sub" dy="-12">(l)</tspan><tspan dy="8">    •    C</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4"> channels × H</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4"> time × W</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4"> bins</tspan></text>
+<path class="wire" d="M1213 199V225"/>
+<rect class="f" x="983" y="227" width="461" height="99" rx="7"/>
+<text x="1002" y="255" class="head">Reshape per channel c</text>
+<text x="1002" y="283">One frequency bin → one time-axis embedding</text>
+<text x="1002" y="309" class="math">X<tspan class="sub" dy="4">c</tspan><tspan dy="-4"> : W</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4"> tokens × H</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4"> features</tspan></text>
+<path class="wire" d="M1213 326V351"/>
+<rect class="f" x="983" y="353" width="461" height="107" rx="7"/>
+<text x="1002" y="382" class="head">Attention across frequency bins</text>
+<text x="1002" y="411" class="math">Q = K = V = X<tspan class="sub" dy="4">c</tspan></text>
+<text x="1002" y="442" class="math">Y<tspan class="sub" dy="4">c</tspan><tspan dy="-4"> = Softmax(QK</tspan><tspan class="sub" dy="-8">T</tspan><tspan dy="8"> / √H</tspan><tspan class="sub" dy="4">l</tspan><tspan dy="-4">) V</tspan></text>
+<path class="wire" d="M1213 460V485"/>
+<rect class="f" x="983" y="487" width="461" height="77" rx="7"/>
+<text x="1002" y="517">Concatenate channels; restore feature-map shape</text>
+<text x="1002" y="546">Scale attended map by learnable scalar <tspan class="math">γ</tspan><tspan class="sub" dy="-7">(l)</tspan></text>
+<path class="wire" d="M1213 564V586"/>
+<path class="wire" d="M1444 172H1517V607H1236"/>
+<text x="1506" y="449" transform="rotate(-90 1506 449)">Original feature map</text>
+<circle cx="1213" cy="607" r="19" fill="#def3ee" stroke="#69a99c"/><text class="mid" x="1213" y="615" style="font-size:26px">+</text>
+<path class="wire" d="M1213 626V641"/><text x="1213" y="664" class="math mid">FM<tspan class="sub" dy="4">FSA</tspan><tspan class="sub" dy="-12">(l)</tspan></text>
+</svg>

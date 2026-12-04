@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="622" viewBox="0 0 1600 622">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#172e40;font-size:17px}.heading{font-size:23px;font-weight:bold}.tag{font-weight:bold;font-size:16px;letter-spacing:1.2px}.small{font-size:16px}.wire{fill:none;stroke:#466173;stroke-width:2.4;marker-end:url(#arrow)}.a{fill:#eaf4fa;stroke:#91b7cd}.v{fill:#e9f5f1;stroke:#87b9a9}.c{fill:#f5f2fb;stroke:#b0a1c8}.d{fill:#fff5e4;stroke:#d6b77c}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#466173"/></marker>
+<g id="staff" fill="none" stroke="#768993" stroke-width="1"><path d="M0 0h128m-128 4h128m-128 4h128m-128 4h128m-128 4h128M0 0v16m43-16v16m43-16v16m42-16v16"/></g>
+<g id="note" fill="#314957" stroke="#314957"><ellipse cx="0" cy="0" rx="3.7" ry="2.5" transform="rotate(-18)"/><path d="M3 -1v-13" fill="none" stroke-width="1.6"/></g>
+</defs>
+<rect width="1600" height="622" fill="white"/>
+<text x="32" y="42" font-weight="bold" font-size="32">CODA</text><text x="148" y="41" font-size="24">Real-time score following from sheet images</text>
+<path d="M32 59H1568" stroke="#c3ced4"/>
+<text x="32" y="85" class="tag" fill="#296484">AUDIO STREAM</text>
+<rect class="a" x="32" y="96" width="348" height="108" rx="10"/>
+<text x="49" y="123" class="heading">Streaming audio</text>
+<text x="49" y="148">22,050 Hz · STFT 2,048 · hop 1,102</text>
+<text x="49" y="172">78-bin log-filterbank · 60 Hz–6 kHz</text>
+<text x="49" y="193">≈ 20 frames/s</text>
+<path class="wire" d="M380 149h35"/>
+<rect class="a" x="418" y="96" width="355" height="108" rx="10"/>
+<text x="436" y="125" class="heading">Two-layer causal Mamba</text>
+<text x="436" y="155">Hidden 64 · state 16 · conv. width 4</text>
+<text x="436" y="183">Expansion factor 2 · recurrent state</text>
+<path class="wire" d="M773 149h35"/>
+<rect class="a" x="811" y="96" width="757" height="108" rx="10"/>
+<text x="832" y="127" class="tag">ENCODER OUTPUTS</text>
+<text x="832" y="157"><tspan font-weight="bold">z<tspan dy="5" font-size="12">t</tspan></tspan><tspan dy="-5">   Global conditioning vector · 128 dimensions · audio history through frame t</tspan></text>
+<text x="832" y="185"><tspan font-weight="bold">H<tspan dy="5" font-size="12">t</tspan></tspan><tspan dy="-5">   Recent audio buffer · sliding window of L = 64 per-frame outputs</tspan></text>
+<text x="32" y="235" class="tag">VISUAL STREAM</text>
+<rect class="v" x="32" y="246" width="348" height="78" rx="10"/>
+<text x="49" y="276" class="heading">Score page image</text><text x="49" y="305">Grayscale · fixed width 416 px</text>
+<path class="wire" d="M380 285h35"/>
+<rect class="v" x="418" y="246" width="355" height="78" rx="10"/>
+<text x="436" y="276" class="heading">Shared CNN backbone</text>
+<text x="436" y="305">FiLM at deeper stages, driven by z<tspan dy="5" font-size="12">t</tspan></text>
+<path class="wire" d="M864 204v18H680v22"/>
+<path class="wire" d="M773 285h35"/>
+<rect class="v" x="811" y="246" width="330" height="78" rx="10"/>
+<text x="830" y="276" class="heading">Feature Pyramid Network</text>
+<text x="830" y="305">FPN output at stride 8</text>
+<path class="wire" d="M1141 285h35"/>
+<rect class="v" x="1179" y="246" width="389" height="78" rx="10"/>
+<text x="1197" y="276" class="heading">Shared feature map F</text>
+<text x="1197" y="305">⅛ page resolution · used by all stages</text>
+<text x="32" y="358" class="tag">PER-FRAME CASCADE</text>
+<text x="272" y="358" class="small">Inputs listed at each stage</text>
+<rect class="c" x="32" y="372" width="310" height="142" rx="10"/>
+<text x="49" y="403" class="heading">1   System selection</text>
+<text x="49" y="433">Page regions · F + z<tspan dy="5" font-size="12">t</tspan></text>
+<text x="49" y="459">4-head cross-attention: H<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> as K, V</tspan></text>
+<text x="49" y="491" font-weight="bold">k = 3 system candidates</text>
+<path class="wire" d="M342 444h29"/>
+<rect class="c" x="374" y="372" width="317" height="142" rx="10"/>
+<text x="391" y="403" class="heading">2   Bar selection</text>
+<text x="391" y="433">Within each system · F + z<tspan dy="5" font-size="12">t</tspan></text>
+<text x="391" y="459">4-head cross-attention: H<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> as K, V</tspan></text>
+<text x="391" y="491" font-weight="bold">m = 3 bars per system</text>
+<path class="wire" d="M691 444h29"/>
+<rect class="d" x="723" y="372" width="292" height="142" rx="10"/>
+<text x="740" y="403" class="heading">Beam search</text>
+<text x="740" y="433">Jointly rank system and bar</text>
+<text x="740" y="456">scores with learned temporal</text>
+<text x="740" y="479">priors across frames.</text>
+<path class="wire" d="M1015 444h29"/>
+<rect class="c" x="1047" y="372" width="281" height="142" rx="10"/>
+<text x="1064" y="403" class="heading">3   Note localization</text>
+<text x="1064" y="433">Within the winning bar</text>
+<text x="1064" y="459">F + z<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> · no audio buffer</tspan></text>
+<text x="1064" y="491" font-weight="bold">Note coordinates</text>
+<path class="wire" d="M1328 444h29"/>
+<rect x="1360" y="372" width="208" height="142" rx="10" fill="#f6f9fa" stroke="#9cb1bc"/>
+<text x="1376" y="403" font-weight="bold">Predicted position</text>
+<g transform="translate(1400 430)"><use href="#staff"/><use href="#staff" y="40"/><use href="#note" x="14" y="12"/><use href="#note" x="33" y="8"/><use href="#note" x="59" y="10"/><use href="#note" x="99" y="8"/><use href="#note" x="20" y="52"/><use href="#note" x="54" y="50"/><use href="#note" x="73" y="46"/><use href="#note" x="109" y="48"/><circle cx="54" cy="50" r="9" fill="none" stroke="#c35e21" stroke-width="3"/></g>
+<path class="wire" d="M869 540v-24"/>
+<rect class="d" x="32" y="541" width="1536" height="62" rx="10"/>
+<text x="49" y="567" class="tag">SILENCE-DRIVEN</text><text x="49" y="589" class="tag">BREAK MODE</text>
+<path d="M222 552v40M691 552v40M1145 552v40" stroke="#d6b77c"/>
+<text x="241" y="566">Enter: 3 low-energy frames (≈ 150 ms)</text><text x="241" y="589">Normalized-energy onset threshold: 0.1</text>
+<text x="710" y="566">During break: zero temporal priors</text><text x="710" y="589">Expand beam to all systems · 3 bars per system</text>
+<text x="1164" y="566">Release threshold: 0.25</text><text x="1164" y="589">Grace: 8 frames (≈ 400 ms) after resumption</text>
+</svg>

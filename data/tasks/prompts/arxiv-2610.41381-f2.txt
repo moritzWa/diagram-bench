@@ -1,0 +1,57 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In continuous spiking keyword spotting, temporally correlated acoustic frames can repeatedly trigger memory access and neural computation at a dense input interface, even when hidden activity is sparse. Predictive processing and sensory adaptation suggest retaining predictable input locally and responding selectively to deviations. Inspired by this mechanism, we propose Predictive Gating Signed-Dyadic Coding (PG) . PG maintains a local prediction for each input channel and transmits an event only when the residual exceeds a learned threshold. Each event carries a sign and a finite power-of-two magnitude, and the receiver reconstructs it with fixed-point shifts and additions. In Mandarin keyword spotting, INPUT-PG reaches 90.00% accuracy while reducing mean SRAM reads by 33.87% and inference cycles by 32.77% . PG provides a hardware interface for research on low-power continuous speech processing and event-based sensory systems.
+
+## Caption of the target figure
+
+Figure 2: Selective PG placement and boundary semantics. DIRECT has no PG, INPUT-PG places PG before the first linear map, and ALL-PG places PG before all learned maps. Small residuals remain silent, whereas significant mismatches emit signed events; hidden LIF transitions are shown schematically.
+
+## S1: 1 Introduction
+
+Existing event encoders expose different trade-offs. Rate coding represents amplitude through repeated events over a time window, and TTFS coding represents it through spike latency [ 13 , 17 ] . Delta-style encoding uses changes from a reference state, but applying the same operation to already thresholded hidden spikes can create events for both rising and falling transitions. The placement of an event code therefore matters as much as the code itself.
+
+## S8: 3.3 Selective placement
+
+We compare three placement schemes. DIRECT encodes every input frame densely and uses ordinary LIF spikes at the hidden boundaries. INPUT-PG applies PG only at the acoustic input. ALL-PG applies PG at both the input and hidden boundaries.
+
+INPUT-PG is the primary design because the input is both temporally correlated and not yet explicitly sparse. Hidden LIF spikes have already undergone a thresholding operation, so encoding their transitions can add traffic. A layer \ell is therefore a candidate for PG only if the expected savings exceed the packet, state, and decoder cost. We express this condition as
+
+Equation ( 5 ) gives the placement criterion used to interpret the three variants. Figure 2 compares the placements and illustrates their different boundary semantics.
+
+## S15: 3.5.2 Networks and fair training
+
+The Deep-SNN has 40\rightarrow 256\rightarrow 256\rightarrow 128\rightarrow 5 linear layers with three streaming LIF hidden layers, \beta=0.9 , threshold 1.0, and subtractive reset (109,841 parameters). The LIF-TCN has four causal residual Conv1d/LIF blocks with dilations 1, 2, 4, and 8, masked temporal pooling, and a five-output classifier (99,284 parameters). DIRECT, INPUT-PG, and ALL-PG are each trained from scratch for 50 epochs with seeds 7, 17, and 27. Training uses batch size 128, learning rate 10^{-3} , weight decay 10^{-4} , six exponent slots, and cross-entropy loss. Validation accuracy selects checkpoints, and the test set is not used for epoch selection. Training runs on the device identified as cuda:0. For each architecture and seed, the corresponding variants share the same initialization fingerprint before PG is applied.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- A single ordinary hidden spike yields two PG events: a positive event when it switches on and a negative event when it switches off.
+- At a correlated input, the local prediction follows the signal; small residuals emit nothing, and one signed event fires at a significant mismatch, after which the prediction catches up.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="866" viewBox="0 0 1600 866">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 866 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

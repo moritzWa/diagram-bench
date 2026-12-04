@@ -1,0 +1,107 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Joint audio-video diffusion models generate synchronized content, but editing existing clips requires target changes without disrupting non-target structure or cross-modal correspondence. We present AV-FlowEdit, a training-free and inversion-free framework for prompt-driven audio-video editing. Our key insight is that source–target flow differences provide both cross-modal editing directions and preservation cues. Under shared perturbations, they jointly update the video and audio branches, supporting visual-only, audio-only, and joint edits while retaining pretrained cross-modal interactions. To suppress drift accumulated during sampling, Cross-Modal Event-Aware Spectral Trajectory Preservation combines flow saliency, aligned audio activity, multiscale low-frequency displacement, and diffusion-stage scheduling. This adaptively preserves unsupported regions while allowing intended audio-visual events. AV-FlowEdit requires no model training, external masks, or optimization-based inversion. Experiments show strong prompt alignment and temporal consistency, together with competitive audio quality and cross-modal coherence.
+
+## Caption of the target figure
+
+Figure 2: Overall AV-FlowEdit framework. Modality-specific encoders produce separate video and audio latents, while frozen dual branches exchange cross-modal information to estimate coupled source–target editing directions. Flow saliency, multiscale spatiotemporal decomposition, and diffusion scheduling jointly guide spectral trajectory preservation.
+
+## S7: Problem Formulation and Overall Framework
+
+Given a source audio-video clip \mathbf{X}_{\mathrm{s}}=(\mathbf{X}_{\mathrm{s}}^{\mathrm{v}},\mathbf{X}_{\mathrm{s}}^{\mathrm{a}}) , its source prompt, and a target editing prompt, our goal is to generate an edited clip \mathbf{X}_{\mathrm{e}}=(\mathbf{X}_{\mathrm{e}}^{\mathrm{v}},\mathbf{X}_{\mathrm{e}}^{\mathrm{a}}) . The output should follow the target prompt while preserving source content outside the intended edit and maintaining temporal correspondence between visual and acoustic events.
+
+As shown in Fig. 2 , our framework addresses two coupled challenges in training-free audio-video editing. First, it must obtain reliable cross-modal editing directions without additional training or diffusion inversion. To this end, we encode audio and video into modality-specific latents and estimate source–target difference flows with a frozen joint audio-video denoiser, followed by trajectory stabilization. Second, it must preserve non-target structure without suppressing the intended edit. We address this challenge with Cross-Modal Event-Aware Spectral Trajectory Preservation, which combines event-aware flow saliency, multiscale structural decomposition, and diffusion-stage scheduling.
+
+## S9: Video, Audio, and Text Representations
+
+We use LTX-2 [ 6 ] as the backbone and retain its modality-specific representation spaces. The pretrained video and audio VAEs, together with their token-packing operations, encode the source clip as
+
+Here, \mathcal{E}_{\mathrm{v}} and \mathcal{E}_{\mathrm{a}} denote the frozen video and audio encoders, respectively. In our notation, \mathbf{X} denotes an observation in the original video or audio space, \mathbf{z} denotes its packed latent representation, the subscript \mathrm{s} identifies the source clip, and the superscripts \mathrm{v} and \mathrm{a} identify the video and audio modalities. Thus, \mathbf{z}_{\mathrm{s}}^{\mathrm{v}} and \mathbf{z}_{\mathrm{s}}^{\mathrm{a}} are the source video and audio latents, respectively; the modality superscripts are labels rather than exponents. The frozen text encoder maps the source and target prompts to the conditions \mathbf{c}_{\mathrm{s}} and \mathbf{c}_{\mathrm{t}} shown in Fig. 2 . The packed video latent retains its spatiotemporal token coordinates, while the audio latent follows the native temporal organization of the audio branch. Video and audio tokens remain in their respective frozen branches and exchange information through cross-attention. We initialize each edited latent from its source counterpart:
+
+Here, the subscript \mathrm{e} denotes the edited trajectory, while m\in\{\mathrm{v},\mathrm{a}\} specifies the video or audio modality. The index 0 marks the initial trajectory state before the first editing update.
+
+## S10: Joint Editing Direction under Shared Perturbations
+
+Following the inversion-free FlowEdit formulation [ 18 ] , we derive the editing direction from the difference between source- and target-conditioned velocity fields. Let
+
+denote the decreasing flow-time schedule, where t_{i} is the flow time at the i -th sampling step.
+
+At step i , we use K_{i} candidate perturbation pairs,
+
+for the video and audio modalities. Here, K_{i} is the number of candidates at step i , and j indexes one candidate pair. Each candidate contains a video perturbation \boldsymbol{\epsilon}_{i,j}^{\mathrm{v}} and an audio perturbation \boldsymbol{\epsilon}_{i,j}^{\mathrm{a}} . The perturbations follow standard Gaussian distributions and are progressively correlated across sampling steps, as described in the next subsection.
+
+For each candidate j and modality m\in\{\mathrm{v},\mathrm{a}\} , we construct paired source- and target-conditioned states as
+
+The source state \mathbf{x}_{\mathrm{s},i,j}^{m} interpolates between the source latent \mathbf{z}_{\mathrm{s}}^{m} and the candidate perturbation \boldsymbol{\epsilon}_{i,j}^{m} at flow time t_{i} . The target state transfers the same perturbation-induced offset, \mathbf{x}_{\mathrm{s},i,j}^{m}-\mathbf{z}_{\mathrm{s}}^{m} , to the current edited latent \mathbf{z}_{\mathrm{e},i}^{m} . Thus, within each modality, the source- and target-conditioned predictions are evaluated under the same perturbation.
+
+For \ell\in\{\mathrm{s},\mathrm{t}\} , let
+
+collect the video and audio states. The frozen joint audio-video denoiser \mathcal{F}_{\boldsymbol{\theta}} , implemented with separate video and audio branches, predicts
+
+where
+
+contains the predicted video and audio velocities, and \mathbf{c}_{\mathrm{s}} and \mathbf{c}_{\mathrm{t}} are the source and target text conditions, respectively.
+
+The candidate editing direction for modality m is defined as
+
+Because the source and target predictions use the same perturbation, their difference primarily captures the change induced by the target condition and the current editing trajectory. Moreover, each forward pass jointly processes the video and audio branches, allowing \Delta\mathbf{u}_{i,j}^{\mathrm{v}} and \Delta\mathbf{u}_{i,j}^{\mathrm{a}} to retain the cross-modal interactions of the pretrained model.
+
+## S11: Trajectory Stabilization
+
+Following DynaEdit [ 19 ] , we stabilize the difference flow using cross-step correlated perturbations and source-consistent candidate aggregation. For candidate j , the perturbation evolves as
+
+where \alpha_{i}\in[0,1] controls cross-step correlation and \boldsymbol{\epsilon}_{0,j}^{m} is initialized from the same Gaussian distribution. We project each candidate direction to the clean endpoint and aggregate candidates according to their source similarity:
+
+Here, \operatorname{sim}(\cdot,\cdot) is mean-centered cosine similarity and \tau>0 is the softmax temperature. With h_{i}=t_{i}-t_{i+1}>0 and modality-specific edit scale \gamma_{m} , the temporary next state is
+
+This state is subsequently corrected by the preservation module.
+
+## S13: Flow Saliency for Determining Where to Edit
+
+We use the magnitude of the stabilized video difference flow as a self-derived edit signal. For video token n , its instantaneous saliency is
+
+where \beta_{\mathrm{s}}\in[0,1) is the cross-step EMA coefficient. We apply quantile normalization and spatiotemporal smoothing to \overline{\mathbf{s}}_{i}^{\mathrm{v}} . To incorporate event timing, we also aggregate the magnitude of \Delta\mathbf{u}_{i}^{\mathrm{a}} over audio time bins and align the resulting activity profile to video-token times. Modulating the smoothed visual saliency with this aligned audio activity produces the event-aware edit gate \mathbf{G}_{i}^{\mathrm{evt}}\in[0,1]^{N_{\mathrm{v}}} shown in Fig. 2 , where N_{\mathrm{v}} is the number of packed video tokens. Without an audio edit signal, the gate is determined by visual flow saliency alone. Large gate values indicate locations supported by the target-conditioned flow difference. The corresponding preservation gate is
+
+where \mathbf{1}\in\mathbb{R}^{N_{\mathrm{v}}} is the all-ones vector. Visually salient tokens are released more strongly when they coincide with the aligned audio event, whereas weakly supported tokens receive larger preservation weights.
+
+## S14: Spatiotemporal Multiscale Decomposition for Determining What to Preserve
+
+We measure the accumulated video displacement after the temporary flow update as
+
+Let \mathcal{R} map the packed video tokens to their dense spatiotemporal grid in \mathbb{R}^{d_{\mathrm{v}}\times T\times H\times W} , where d_{\mathrm{v}} is the video-latent channel dimension and (T,H,W) are the temporal, height, and width dimensions of the video-token grid. For each scale r\in\mathcal{K}=\{\mathrm{local},\mathrm{mid},\mathrm{global}\} , a three-dimensional low-pass operator \mathcal{L}_{r} extracts structural displacement at a different receptive field. The combined low-frequency displacement is
+
+Small receptive fields capture short-range structural deviations, while larger fields capture object-level motion and global scene-layout drift. Combining these scales avoids tying preservation to a single spatiotemporal frequency range.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The preservation correction is applied only to the video latent; the audio latent passes through the preservation step unchanged.
+- The preservation correction is strong at high-noise diffusion steps and fades toward zero at low-noise steps, and its strength also scales with the preservation gate and the multiscale displacement.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="857" viewBox="0 0 1600 857">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 857 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="584" viewBox="0 0 1600 584">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#40536b"/>
+  </marker>
+  <marker id="arrowGold" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+    <path d="M0,0 L10,4 L0,8 Z" fill="#9a6b14"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #1b2938; }
+    .title { font-size: 24px; font-weight: 700; }
+    .head { font-size: 18px; font-weight: 700; }
+    .label { font-size: 16px; }
+    .small { font-size: 16px; }
+    .box { stroke-width: 1.7; rx: 12; }
+    .flow { stroke: #40536b; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .trainflow { stroke: #9a6b14; stroke-width: 2; fill: none; stroke-dasharray: 7 5; marker-end: url(#arrowGold); }
+  </style>
+</defs>
+<rect width="1600" height="584" fill="#ffffff"/>
+<text x="800" y="34" text-anchor="middle" class="title">Point-and-Play architecture</text>
+
+<!-- Mixture encoding -->
+<rect x="28" y="76" width="328" height="246" class="box" fill="#eef5fb" stroke="#5e87aa"/>
+<text x="192" y="105" text-anchor="middle" class="head">Trainable mixture branch</text>
+<rect x="48" y="130" width="112" height="54" class="box" fill="#ffffff" stroke="#7694ae"/>
+<text x="104" y="153" text-anchor="middle" class="label">Polyphonic</text>
+<text x="104" y="174" text-anchor="middle" class="label">mixture xₘᵢₓ</text>
+<rect x="190" y="124" width="143" height="68" class="box" fill="#dcebf7" stroke="#5e87aa"/>
+<text x="261" y="151" text-anchor="middle" class="label">CLAP audio</text>
+<text x="261" y="174" text-anchor="middle" class="label">encoder + LoRA</text>
+<path d="M160 157 H190" class="flow"/>
+<text x="192" y="222" text-anchor="middle" class="label">Global code g</text>
+<text x="192" y="252" text-anchor="middle" class="label">Token sequence H = [h₁, …, hₜ]</text>
+<path d="M261 192 V211 H192" fill="none" stroke="#40536b" stroke-width="2"/>
+<path d="M192 211 V232" class="flow"/>
+<path d="M192 211 V262" class="flow"/>
+
+<!-- Cue branch -->
+<rect x="28" y="354" width="328" height="194" class="box" fill="#fbf4e7" stroke="#bd9346"/>
+<text x="192" y="383" text-anchor="middle" class="head">Frozen cue branch</text>
+<rect x="48" y="402" width="112" height="66" class="box" fill="#fff" stroke="#bd9346"/>
+<text x="104" y="428" text-anchor="middle" class="label">Audio or</text>
+<text x="104" y="450" text-anchor="middle" class="label">text cue</text>
+<rect x="190" y="402" width="143" height="66" class="box" fill="#f7e9c9" stroke="#bd9346"/>
+<text x="261" y="428" text-anchor="middle" class="label">Frozen CLAP</text>
+<text x="261" y="450" text-anchor="middle" class="label">audio/text encoder</text>
+<path d="M160 435 H190" class="flow"/>
+<rect x="208" y="490" width="106" height="40" class="box" fill="#fff" stroke="#bd9346"/>
+<text x="261" y="516" text-anchor="middle" class="label">Cue q</text>
+<path d="M261 468 V490" class="flow"/>
+
+<!-- CGSP -->
+<rect x="402" y="76" width="565" height="472" class="box" fill="#f3f7f4" stroke="#6c9a7a"/>
+<text x="684" y="105" text-anchor="middle" class="head">Cue-Gated Statistics Pooling (CGSP)</text>
+<text x="426" y="143" class="label">1  Cue–token gating</text>
+<rect x="434" y="160" width="194" height="53" class="box" fill="#fff" stroke="#85a992"/>
+<text x="531" y="183" text-anchor="middle" class="label">Project hᵢ and q</text>
+<text x="531" y="203" text-anchor="middle" class="label">with Wₕ and Wq</text>
+<rect x="666" y="160" width="269" height="53" class="box" fill="#e3f0e6" stroke="#85a992"/>
+<text x="800" y="183" text-anchor="middle" class="label">Independent sigmoid gates</text>
+<text x="800" y="203" text-anchor="middle" class="label">aᵢ = σ(…); aᵢ ∈ [0,1]</text>
+<path d="M628 186 H666" class="flow"/>
+<text x="684" y="239" text-anchor="middle" class="small">Multiple time indices may receive large gates (not softmax)</text>
+
+<text x="426" y="280" class="label">2  Weighted statistics aggregation</text>
+<rect x="449" y="297" width="474" height="65" class="box" fill="#fff" stroke="#85a992"/>
+<text x="686" y="324" text-anchor="middle" class="label">Aggregate mixture tokens H using aᵢ</text>
+<text x="686" y="348" text-anchor="middle" class="label">weighted mean μ and standard deviation σₕ</text>
+<path d="M800 213 V297" class="flow"/>
+
+<text x="426" y="400" class="label">3  Residual fusion</text>
+<rect x="450" y="416" width="198" height="58" class="box" fill="#fff" stroke="#85a992"/>
+<text x="549" y="441" text-anchor="middle" class="label">MLP Rθ</text>
+<text x="549" y="462" text-anchor="middle" class="label">maps [μ; σₕ]</text>
+<rect x="708" y="416" width="218" height="58" class="box" fill="#e3f0e6" stroke="#85a992"/>
+<text x="817" y="441" text-anchor="middle" class="label">Add residual to</text>
+<text x="817" y="462" text-anchor="middle" class="label">ℓ₂-normalized q</text>
+<path d="M686 362 V390 H549 V416" class="flow"/>
+<path d="M648 445 H708" class="flow"/>
+<path d="M314 510 H680 V474" class="flow"/>
+<rect x="748" y="493" width="139" height="42" class="box" fill="#d9ecdf" stroke="#4f8b63"/>
+<text x="817" y="520" text-anchor="middle" class="label">ℓ₂-normalize → z</text>
+<path d="M817 474 V493" class="flow"/>
+<text x="684" y="565" text-anchor="middle" class="label">Rθ final layer zero-initialized: z begins as cue prior, then learns mixture evidence</text>
+
+<!-- Synthesizer -->
+<rect x="1011" y="76" width="561" height="323" class="box" fill="#f1eff9" stroke="#8275ad"/>
+<text x="1291" y="105" text-anchor="middle" class="head">Conditional note synthesizer</text>
+<rect x="1035" y="133" width="128" height="54" class="box" fill="#fff" stroke="#9489b6"/>
+<text x="1099" y="156" text-anchor="middle" class="label">Timbre code</text>
+<text x="1099" y="178" text-anchor="middle" class="label">z (512-D)</text>
+<rect x="1035" y="205" width="128" height="54" class="box" fill="#fff" stroke="#9489b6"/>
+<text x="1099" y="239" text-anchor="middle" class="label">Pitch p</text>
+<rect x="1035" y="277" width="128" height="54" class="box" fill="#fff" stroke="#9489b6"/>
+<text x="1099" y="311" text-anchor="middle" class="label">Velocity v</text>
+<rect x="1190" y="180" width="161" height="105" class="box" fill="#e8e3f3" stroke="#8275ad"/>
+<text x="1270" y="205" text-anchor="middle" class="label">Condition</text>
+<text x="1270" y="231" text-anchor="middle" class="label">c = Wz z + Eₚ(p)</text>
+<text x="1270" y="254" text-anchor="middle" class="label">+ Eᵥ(v)</text>
+<text x="1270" y="277" text-anchor="middle" class="label">element-wise sum</text>
+<path d="M1163 160 H1180 V208 H1190" class="flow"/>
+<path d="M1163 232 H1190" class="flow"/>
+<path d="M1163 304 H1180 V258 H1190" class="flow"/>
+<rect x="1380" y="180" width="164" height="105" class="box" fill="#ded8ee" stroke="#8275ad"/>
+<text x="1462" y="207" text-anchor="middle" class="label">24-layer DiT</text>
+<text x="1462" y="232" text-anchor="middle" class="label">AdaLN-conditioned</text>
+<text x="1462" y="256" text-anchor="middle" class="label">latent synthesizer</text>
+<path d="M1351 232 H1380" class="flow"/>
+<text x="1291" y="318" text-anchor="middle" class="label">AdaLN modulation of each DiT block</text>
+<rect x="1380" y="333" width="164" height="48" class="box" fill="#fff" stroke="#9489b6"/>
+<text x="1462" y="363" text-anchor="middle" class="label">Generated latent</text>
+<path d="M1462 285 V333" class="flow"/>
+
+<!-- Inference decode -->
+<rect x="1247" y="431" width="158" height="64" class="box" fill="#f5f3fa" stroke="#8275ad"/>
+<text x="1326" y="457" text-anchor="middle" class="label">Frozen VAE</text>
+<text x="1326" y="479" text-anchor="middle" class="label">decoder</text>
+<rect x="1442" y="431" width="130" height="64" class="box" fill="#f5f3fa" stroke="#8275ad"/>
+<text x="1507" y="457" text-anchor="middle" class="label">Synthesized</text>
+<text x="1507" y="479" text-anchor="middle" class="label">waveform</text>
+<path d="M1462 381 V408 H1326 V431" class="flow"/>
+<path d="M1405 463 H1442" class="flow"/>
+
+<!-- training supervision -->
+<rect x="28" y="557" width="0" height="0" fill="none"/>
+<rect x="1011" y="431" width="206" height="64" class="box" fill="#fff8e9" stroke="#bd9346"/>
+<text x="1114" y="456" text-anchor="middle" class="label">Training only:</text>
+<text x="1114" y="479" text-anchor="middle" class="label">isolated source s</text>
+<rect x="1011" y="507" width="206" height="48" class="box" fill="#fff8e9" stroke="#bd9346"/>
+<text x="1114" y="537" text-anchor="middle" class="label">Frozen CLAP audio teacher t = Cₐ(s)</text>
+<path d="M1114 495 V507" class="trainflow"/>
+<path d="M1217 531 H1230 V455 H1247" class="trainflow"/>
+<text x="1430" y="532" text-anchor="middle" class="label">At inference, isolated source is not required</text>
+</svg>

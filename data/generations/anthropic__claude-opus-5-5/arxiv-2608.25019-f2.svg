@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1935" viewBox="0 0 1600 1935">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:26px;font-weight:bold}.h{font-size:21px;font-weight:bold}.s{font-size:16px}.solid{stroke:#333;stroke-width:2.5;fill:none}.dash{stroke:#333;stroke-width:2.5;fill:none;stroke-dasharray:9 6}</style>
+<rect width="1600" height="1935" fill="#fff"/>
+<text x="800" y="45" text-anchor="middle" class="t">EncoTESS: data flow and training process</text>
+
+<!-- legend -->
+<g transform="translate(1080,75)">
+<rect width="490" height="100" fill="#fafafa" stroke="#999"/>
+<line x1="15" y1="30" x2="85" y2="30" class="solid" marker-end="url(#a)"/><text x="95" y="36">one-time data processing</text>
+<line x1="15" y1="70" x2="85" y2="70" class="dash" marker-end="url(#a)"/><text x="95" y="76">iterative (during training)</text>
+</g>
+
+<!-- Section 1: inputs -->
+<text x="40" y="110" class="h">1. Training data (inputs)</text>
+<rect x="40" y="200" width="300" height="170" rx="10" fill="#eef4ff" stroke="#2563eb" stroke-width="2"/>
+<text x="190" y="235" text-anchor="middle" class="h">Gaia DR3</text>
+<text x="60" y="265" class="s">De-reddened G₀, (BP−RP)₀,</text>
+<text x="60" y="290" class="s">parallax π, and σ_G0, σ_BR0, σ_π</text>
+<text x="60" y="320" class="s">(dust: Edenhofer et al.;</text>
+<text x="60" y="345" class="s">Green et al. as fallback)</text>
+
+<rect x="40" y="400" width="300" height="110" rx="10" fill="#eef4ff" stroke="#2563eb" stroke-width="2"/>
+<text x="190" y="435" text-anchor="middle" class="h">TESS (TIC)</text>
+<text x="60" y="470" class="s">TESS magnitude T</text><text x="200" y="470" class="s">mag</text>
+<text x="60" y="495" class="s">(stellar parameter)</text>
+
+<rect x="400" y="200" width="560" height="310" rx="10" fill="#fff6e8" stroke="#d97706" stroke-width="2"/>
+<text x="680" y="235" text-anchor="middle" class="h">Raw TESS 2-min light curve (Lightkurve)</text>
+<text x="420" y="262" class="s">quality_bitmask="default"; PDCSAP flux f, σ_f, time t (t₀ = 0)</text>
+<line x1="430" y1="390" x2="930" y2="390" stroke="#999"/>
+<polyline fill="none" stroke="#d97706" stroke-width="2" points="430,360 450,340 470,330 490,345 510,375 530,390 550,370 570,345 590,335 610,350 630,380"/>
+<polyline fill="none" stroke="#d97706" stroke-width="2" points="720,350 740,335 760,340 780,370 800,392 820,380 840,350 860,330 880,338 900,365 925,385"/>
+<text x="675" y="365" text-anchor="middle" class="s">data gap</text>
+<text x="420" y="425" class="s">Normalize: f̂ = (f − f_med)/f_H ,  σ̂_f = σ_f / f_H</text>
+<text x="420" y="452" class="s">(f_med: median flux;  f_H: half interquartile range)</text>
+<text x="420" y="485" class="s">3 channels per observation: t, f̂, σ̂_f</text>
+
+<!-- metadata table -->
+<rect x="1020" y="200" width="550" height="310" rx="10" fill="#f1f8ee" stroke="#16a34a" stroke-width="2"/>
+<text x="1295" y="235" text-anchor="middle" class="h">Metadata table (merged)</text>
+<text x="1040" y="270" class="s" font-weight="bold">Stellar (Gaia + TESS):</text>
+<text x="1040" y="297" class="s">G₀, (BP−RP)₀, π, σ_G0, σ_BR0, σ_π, T_mag</text>
+<text x="1040" y="335" class="s" font-weight="bold">From LC (7-dim sector metadata):</text>
+<text x="1040" y="362" class="s">sector S, camera N_cam, CCD N_ccd,</text>
+<text x="1040" y="389" class="s">cadence Δt (120 s), T_mag,</text>
+<text x="1040" y="416" class="s">normalization f_med, f_H</text>
+<text x="1040" y="470" class="s">(metadata randomly masked in training)</text>
+
+<path d="M340,285 C380,170 1000,170 1020,260" class="solid" marker-end="url(#a)"/>
+<line x1="340" y1="455" x2="400" y2="455" stroke="none"/>
+<path d="M340,455 C370,540 990,560 1060,512" class="solid" marker-end="url(#a)"/>
+<line x1="960" y1="380" x2="1020" y2="380" class="solid" marker-end="url(#a)"/>
+
+<!-- Section 2 encoder -->
+<text x="40" y="590" class="h">2. Encoder: two separate inputs</text>
+<line x1="680" y1="510" x2="680" y2="640" class="solid" marker-end="url(#a)"/>
+<text x="690" y="580" class="s">time series (t, f̂, σ̂_f)</text>
+<path d="M1295,510 L1295,600 L900,600 L900,640" class="solid" marker-end="url(#a)"/>
+<text x="1000" y="590" class="s">tabular metadata</text>
+<rect x="400" y="640" width="800" height="80" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="800" y="672" text-anchor="middle" class="h">EncoTESS encoder</text>
+<text x="800" y="700" text-anchor="middle" class="s">forward and backward processing over unmasked observations</text>
+
+<!-- Section 3 training -->
+<text x="40" y="790" class="h">3. Training via reconstruction (repeated at variable offset k)</text>
+<rect x="40" y="810" width="1520" height="640" rx="12" fill="none" stroke="#7c3aed" stroke-dasharray="10 6" stroke-width="2"/>
+<path d="M800,720 L800,830" class="dash" marker-end="url(#a)"/>
+
+<!-- observation strip -->
+<text x="80" y="860">LC masking: ≈40% masked (segments until 50%); masked points excluded from hidden states but kept as targets</text>
+<g>
+<rect x="100" y="880" width="1400" height="50" fill="#fff"/>
+<g stroke="#333" stroke-width="1">
+<rect x="100" y="880" width="420" height="50" fill="#fde7c7"/>
+<rect x="520" y="880" width="560" height="50" fill="#d1d5db"/>
+<rect x="1080" y="880" width="420" height="50" fill="#fde7c7"/>
+</g>
+<text x="310" y="912" text-anchor="middle">unmasked (earlier)</text>
+<text x="800" y="912" text-anchor="middle">masked stretch (prediction targets)</text>
+<text x="1290" y="912" text-anchor="middle">unmasked (later)</text>
+</g>
+<!-- forward -->
+<line x1="130" y1="975" x2="500" y2="975" class="dash" stroke="#c0392b" style="stroke:#c0392b" marker-end="url(#r)"/>
+<text x="130" y="1000" class="s" fill="#c0392b">forward processing → H</text><text x="310" y="992" class="s">f</text>
+<rect x="400" y="1010" width="120" height="30" fill="#fee2e2" stroke="#c0392b"/>
+<text x="460" y="1031" text-anchor="middle" class="s">H^f_(t−k) (64)</text>
+<path d="M520,1025 C600,1025 640,960 700,935" class="dash" style="stroke:#c0392b" marker-end="url(#r)"/>
+<text x="560" y="1065" class="s" fill="#c0392b">predict flux k steps ahead</text>
+<!-- backward -->
+<line x1="1470" y1="975" x2="1100" y2="975" class="dash" style="stroke:#2563eb" marker-end="url(#b)"/>
+<text x="1200" y="1000" class="s" fill="#2563eb">← backward processing</text>
+<rect x="1080" y="1010" width="120" height="30" fill="#dbeafe" stroke="#2563eb"/>
+<text x="1140" y="1031" text-anchor="middle" class="s">H^b_(t+k) (64)</text>
+<path d="M1080,1025 C1000,1025 960,960 900,935" class="dash" style="stroke:#2563eb" marker-end="url(#b)"/>
+<text x="830" y="1065" class="s" fill="#2563eb">predict flux k steps behind</text>
+
+<!-- CNF -->
+<rect x="420" y="1110" width="760" height="120" rx="10" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="800" y="1140" text-anchor="middle" class="h">Flux predictor: Conditional Normalizing Flow (training only)</text>
+<text x="800" y="1170" text-anchor="middle" class="s">p(f̂_y | H^f_(t−k), H^b_(t+k), metadata, t̃_y, σ̂_y)</text>
+<text x="800" y="1198" text-anchor="middle" class="s">Neural Spline Flow, 2 transforms (2×64-dim ReLU layers, 23-dim output, 8-bin spline)</text>
+<text x="800" y="1222" text-anchor="middle" class="s">k: 1 (2 min) … 2880 (4 days), drawn per batch</text>
+<path d="M460,1040 L520,1110" class="dash" marker-end="url(#a)"/>
+<path d="M1140,1040 L1080,1110" class="dash" marker-end="url(#a)"/>
+<path d="M800,720 L800,720" />
+<rect x="520" y="1290" width="560" height="80" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+<text x="800" y="1322" text-anchor="middle" class="h">Loss: ℒ_NLL = −log p(f̂_y) at observed flux</text>
+<text x="800" y="1352" text-anchor="middle" class="s">averaged over unmasked observations in batch</text>
+<line x1="800" y1="1230" x2="800" y2="1290" class="dash" marker-end="url(#a)"/>
+<path d="M1080,1330 L1500,1330 L1500,680 L1200,680" class="dash" marker-end="url(#a)"/>
+<text x="1490" y="1420" text-anchor="end" class="s">update to maximize likelihood (iterate)</text>
+
+<!-- Section 4 output -->
+<text x="40" y="1510" class="h">4. After training: latent representation (no masking, no predictions used)</text>
+<g>
+<g transform="translate(100,1550)">
+<text x="0" y="0" class="s">H^f_t (64-dim)</text>
+<rect x="0" y="12" width="256" height="16" fill="url(#none)" stroke="#c0392b"/>
+<g fill="#c0392b"><rect x="0" y="12" width="32" height="16" opacity=".3"/><rect x="32" y="12" width="32" height="16" opacity=".8"/><rect x="64" y="12" width="32" height="16" opacity=".5"/><rect x="96" y="12" width="32" height="16" opacity=".2"/><rect x="128" y="12" width="32" height="16" opacity=".9"/><rect x="160" y="12" width="32" height="16" opacity=".4"/><rect x="192" y="12" width="32" height="16" opacity=".6"/><rect x="224" y="12" width="32" height="16" opacity=".1"/></g>
+<text x="0" y="65" class="s">H^b_t (64-dim)</text>
+<rect x="0" y="77" width="256" height="16" fill="none" stroke="#2563eb"/>
+<g fill="#2563eb"><rect x="0" y="77" width="32" height="16" opacity=".6"/><rect x="32" y="77" width="32" height="16" opacity=".2"/><rect x="64" y="77" width="32" height="16" opacity=".9"/><rect x="96" y="77" width="32" height="16" opacity=".4"/><rect x="128" y="77" width="32" height="16" opacity=".3"/><rect x="160" y="77" width="32" height="16" opacity=".7"/><rect x="192" y="77" width="32" height="16" opacity=".5"/><rect x="224" y="77" width="32" height="16" opacity=".8"/></g>
+</g>
+<line x1="380" y1="1600" x2="470" y2="1600" class="solid" marker-end="url(#a)"/>
+<text x="425" y="1630" text-anchor="middle" class="s">concat</text>
+<g transform="translate(480,1560)">
+<text x="0" y="0" class="s">H_t = [H^f_t, H^b_t] (128-dim), every observation t</text>
+<rect x="0" y="15" width="420" height="22" fill="#ede9fe" stroke="#7c3aed"/>
+<rect x="0" y="45" width="420" height="22" fill="#ede9fe" stroke="#7c3aed"/>
+<rect x="0" y="75" width="420" height="22" fill="#ede9fe" stroke="#7c3aed"/>
+<text x="210" y="125" text-anchor="middle" class="s">… for all points in LC</text>
+</g>
+<line x1="910" y1="1610" x2="1010" y2="1610" class="solid" marker-end="url(#a)"/>
+<text x="960" y="1640" text-anchor="middle" class="s">pool 12 ways</text>
+<rect x="1020" y="1560" width="540" height="100" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="1290" y="1600" text-anchor="middle" class="h">LC encoding Θ (1536-dim)</text>
+<text x="1290" y="1630" text-anchor="middle" class="s">= 12 × 128; fixed-size latent vector</text>
+</g>
+<path d="M260,720 L260,1530" class="solid" stroke-dasharray="0" marker-end="url(#a)"/>
+<text x="270" y="1490" class="s">hidden states</text>
+<text x="800" y="1740" text-anchor="middle" class="s">Colored grids: vectors (cell = dimension, color intensity = magnitude; cells grouped for display)</text>
+<text x="800" y="1775" text-anchor="middle" class="s">The flux predictor is used only in training; Θ is built from hidden states, not predictions.</text>
+</svg>

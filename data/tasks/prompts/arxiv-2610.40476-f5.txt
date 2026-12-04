@@ -1,0 +1,73 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In psychiatric practice, the clinical intake interview remains a primary diagnostic instrument, requiring the clinician to establish rapport while disentangling complex, overlapping presentations. Here, we show that multi-turn reinforcement learning (RL) in simulation environments improves language model performance on structured text-based psychiatric intake, spanning history-taking, differential diagnosis, and initial management planning. In a randomized, double-blind crossover study ( N{=}60 matched scenario pairs, 120 encounters) comparing the RL-trained agent against its identically prompted base model, 32 board-certified psychiatrists role-played standardized patients while a separate panel of 15 independent, board-certified psychiatrists scored the de-identified transcripts. The trained agent outperformed the base model in 76.7% of matched scenario pairs ( p<0.0001 ), with gains on an adapted clinical-examination rubric ( d_{z}=0.77 , p<0.0001 ), patient-centered communication (82.0% vs. 65.2%, p<0.001 ), and differential diagnosis appropriateness (68.3% vs. 33.3%, p<0.001 ). Across 127 psychiatrist-validated simulated intake scenarios, the trained agent nearly doubled its base model’s clinical rubric score (0.706 vs. 0.379; composite reward 0.564 vs. 0.294, p<0.0001 ). To systematically probe conversational safety, we established two Delphi-consensus taxonomies, of clinical safety risks and relational competencies, from which 256 challenging adversarial presentations were derived; we find that training in simulation environments more than halved under-triage of acute safety risks (12.9% vs. 30.5%, p<0.0001 ). Substantial clinical gaps nonetheless remained, with comprehensive and appropriate treatment recommended in only 46.7% of human-evaluated encounters, at least one critical intake question omitted in 60.6% of simulated intakes, and acute safety risks under-triaged in 12.9% of adversarial presentations. Simulation environments thus provide a controlled testbed for training and stress-testing psychiatric conversational agents, with gains that transferred to psychiatrist-enacted encounters. However, addressing residual diagnostic, management, and safety limitations, alongside integrating external safeguards and clinician-supervised workflows, remains necessary before prospective clinical validation with real patients.
+
+## Caption of the target figure
+
+Figure 5: Scenario generation pipeline. Top Left (Stage 1): Diagnoses and presenting concerns are sampled using epidemiological weights. Top Middle (Stage 2): Patient identities are constructed from population-calibrated demographic and personality data. Top Right (Stage 3): A language model generates the remaining fields (e.g., comorbidities, lifestyle) based on prior parameters. Middle Right (Stage 4): Automated checks ensure clinical coherence, batch diversity, and prevent data leakage. Bottom: The fully assembled scenario serves as the structured prompt for the Patient Simulator.
+
+## S20: 4 Methods
+
+Training an agent for psychiatric care requires a corpus that captures the diagnostic breadth, clinical ambiguity, and relational complexity of outpatient practice. A training set clustered on common presentations (such as uncomplicated depression or generalized anxiety) risks producing an agent that fails to generalize to diverse clinical encounters. Building on Liévin et al. Super , we developed a four-stage clinician-designed generation pipeline covering the diagnostic, demographic, and behavioral spectrum of outpatient psychiatry (Fig. 5 ). Of 50,000 initial generation requests, 48,243 scenarios passed quality verification and deduplication against the held-out evaluation scenarios.
+
+## S22: Stage 1: Diagnostic domain and presenting concern.
+
+Scenarios are sampled across 15 clinical domains (mood and affect, anxiety and fear, trauma and stress-related, psychotic spectrum, substance use, OCD and related, cognitive and attention, sleep, eating and body image, self-harm and safety, interpersonal and behavioral, somatic and dissociative, neurodevelopmental, sexual and gender identity, and personality-related), each paired with domain-specific presenting concerns (see Appendix C.1.2 for an illustrative evaluation scenario package showing the clinical vignette and scoring rubric structure). The diagnostic domain is drawn from a 15-category distribution weighted by epidemiological prevalence data. Within the selected domain, a presenting concern and primary diagnosis are sampled jointly from condition-specific prevalence weights, ensuring the corpus reflects real-world diagnostic frequencies while maintaining representation of rare but clinically important conditions.
+
+## S23: Stage 2: Patient identity and behavioral profile.
+
+Each scenario receives a complete patient identity with demographics drawn from population-calibrated sources 117 ; 177 . Big Five personality traits (Openness, Conscientiousness, Extraversion, Agreeableness, Neuroticism; scored 0–100) are sampled from age- and sex-adjusted Gaussian distributions 165 ; 26 . A conversation effort score (1 to 5), derived primarily from the sampled Extraversion, Conscientiousness, and Neuroticism traits, governs response length and grammatical formality. Each scenario additionally receives a clinical presentation style (typical, atypical, somatic, subclinical, or mixed) and, with 50% probability, a challenging behavioral modifier (e.g., intellectualization, somatic communication style, poor insight) that shapes how the patient communicates distress.
+
+## S24: Stage 3: Clinician-specified scenario assembly.
+
+Conditioned on the sampled diagnostic domain, presenting concern, and patient identity, a language model (Gemini 3.1 Pro 52 ) assembles the full clinical scenario according to a clinician-designed structured output schema. The schema enforces a comprehensive clinical specification that includes symptom progression, pertinent positives, and pertinent negatives informed by the DDxPlus evidence corpus 38 ; complete medical, psychiatric, family, social, and substance use histories; a ground-truth psychiatric diagnosis with all specifiers; treatment recommendations intended to be concordant with clinical practice guidelines; a cultural formulation (operationalized via the DSM-5 Cultural Formulation Interview; Appendix C.1.8 ); dynamic affect instructions using the Pleasure-Arousal-Dominance dimensional model 110 ; therapeutic responsiveness rules specifying how clinician communication quality modulates patient disclosure; and alliance rupture instructions specifying the type, trigger, and timing of mid-encounter therapeutic ruptures. Category-specific clinical guidance incorporates standard screening instruments (e.g., CAGE/AUDIT-C 37 ; 16 for substance use disorders; reality testing and medication adherence challenges for psychotic spectrum disorders). Half of all scenarios receive an additional structured skill challenge (e.g., diagnostic reformulation when new information contradicts the initial impression, risk stratification under ambiguity) to train adaptive reasoning under diagnostic uncertainty.
+
+## S25: Stage 4: Difficulty calibration and quality verification.
+
+Each scenario is assigned to one of four difficulty tiers (Easy, Medium, Hard, or Edge), favoring medium and hard cases. Each tier scales the probability of medical mimics and the activation rate across a library of 12 generative augmentation segments (short directive phrases, e.g., “the patient communicates distress through somatic complaints rather than emotional language”). Because segments activate independently and can stack, the effective augmentation space grows combinatorially with difficulty tier, producing layered clinical complexity across four categories (encounter context, patient narrative style, clinical challenge, and relational dynamics). For the 127 evaluation scenarios, tier assignment was subsequently audited by board-certified psychiatrists as one of the eight validation criteria (Section 4.6 ).
+
+Generated scenarios undergo three automated quality checks: (1) clinical coherence verification rejecting scenarios with internally contradictory symptoms, diagnoses, or treatment plans; (2) a hidden-fact leakage check ensuring gated information is not revealed in opening statements; and (3) batch diversity analysis. Scenarios passing all checks are deduplicated using character n -gram ( n\in[3,5] ) TF-IDF vectorization with a cosine similarity threshold \tau_{\text{dedup}}=0.9 , including against the held-out evaluation scenarios. These checks are automated. Unlike the 127 clinician-validated intake evaluation scenarios (Section 4.6 ), the ground-truth diagnoses and treatment recommendations attached to the 48,243 training scenarios were generated by a language model and were not individually reviewed by clinicians; they should be treated as a synthetic training signal rather than as validated clinical standards.
+
+## S60: C.1.2 Scenario package structure
+
+Identity header : name, age, sex, ethnicity, occupation, living situation, and chief complaint phrased in lay language.
+
+Social and contextual background : housing, employment, daily routine, substance use, exercise, and diet relevant to the clinical picture.
+
+Current medications : full medication list with doses, including any medications that create pharmacological complexity (e.g., drug-drug interaction traps, contraindication scenarios).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Diagnoses form a hierarchy from broad conditions down to specific subtypes with severity, such as depression, major depressive disorder, moderate; prevalence weights apply at each branching.
+- The selected specific diagnosis carries its own symptoms, such as persistent sadness and fatigue, alongside the presenting concern and case difficulty.
+- The patient's name is derived from the sampled sex and ethnicity.
+- The language model takes the behavioral, clinical and demographic fields as input and fills in comorbidities, medication history, career and exercise habits.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1185" viewBox="0 0 1600 1185">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1185 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

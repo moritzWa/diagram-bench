@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="821" viewBox="0 0 1600 821">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#183044;font-size:18px}.title{font-size:36px;font-weight:bold}.head{font-size:23px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.math{font-family:serif;font-size:23px}.small{font-size:16px}.blue{fill:#175d91}.green{fill:#136958}.w{fill:white}.sub{font-size:15px}.line{fill:none;stroke:#286d9a;stroke-width:3;marker-end:url(#b)}.local{fill:none;stroke:#26816c;stroke-width:3;marker-end:url(#g)}
+</style>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#286d9a"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#26816c"/></marker>
+</defs>
+<rect width="1600" height="821" fill="white"/>
+<text x="32" y="49" class="title">FAVoR <tspan font-weight="normal">| Federated Authorial Voice Retention</tspan></text>
+<text x="34" y="80">One communication round: learn continuation across authors, then fit a style correction on each sampled device.</text>
+<rect x="32" y="108" width="322" height="644" rx="14" fill="#eef5fb" stroke="#aac6db"/>
+<text x="54" y="145" class="tag blue">FEDERATED SERVER</text>
+<text x="54" y="187" class="head">Shared adapter</text>
+<text x="54" y="219">Sample a subset S<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> of N authors.</tspan></text>
+<rect x="53" y="244" width="280" height="78" rx="8" fill="white" stroke="#a3bed3"/>
+<text x="69" y="274" class="tag blue">ROUND t</text>
+<text x="69" y="302">Current shared LoRA state G<tspan class="sub" dy="5">t</tspan></text>
+<rect x="53" y="426" width="280" height="256" rx="8" fill="white" stroke="#a3bed3"/>
+<text x="69" y="460" class="head blue">Aggregate deltas</text>
+<text x="69" y="493">Equal weight per sampled</text>
+<text x="69" y="518">author in the main setting.</text>
+<text x="69" y="561" class="math">δ̄ = (1 / |S<tspan class="sub" dy="6">t</tspan><tspan dy="-6">|) Σ</tspan><tspan class="sub" dy="6">i ∈ Sₜ</tspan><tspan dy="-6"> δ</tspan><tspan class="sub" dy="6">i</tspan></text>
+<path d="M69 587H314" stroke="#cfdee9"/>
+<text x="69" y="621" class="tag blue">NEXT ROUND</text>
+<text x="69" y="656" class="math">G<tspan dy="6" class="sub">t+1</tspan><tspan dy="-6"> = G</tspan><tspan dy="6" class="sub">t</tspan><tspan dy="-6"> + η</tspan><tspan dy="6" class="sub">g</tspan><tspan dy="-6"> δ̄</tspan></text>
+<rect x="512" y="108" width="1056" height="644" rx="14" fill="#f3f9f7" stroke="#69a896" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="535" y="145" class="tag green">CLIENT i  /  ONE AUTHOR PER DEVICE</text>
+<text x="535" y="177">Frozen base LM θ   ·   Local training corpus and reference subset   ·   No text leaves the device</text>
+<rect x="535" y="205" width="382" height="294" rx="10" fill="white" stroke="#91b7d1"/>
+<rect x="535" y="205" width="7" height="294" rx="3" fill="#286d9a"/>
+<text x="558" y="244" class="head blue">1  Shared update</text>
+<text x="558" y="285">Initialize a local copy from G<tspan class="sub" dy="5">t</tspan><tspan dy="-5">.</tspan></text>
+<text x="558" y="320">Fit continuation on local minibatches:</text>
+<text x="558" y="358" class="math">L<tspan class="sub" dy="6">task</tspan><tspan dy="-6"> + (μ / 2) ‖G − G</tspan><tspan class="sub" dy="6">t</tspan><tspan dy="-6">‖</tspan><tspan dy="-9" class="sub">2</tspan></text>
+<text x="558" y="390" class="small">Token NLL + proximal penalty on factors.</text>
+<path d="M558 409H893" stroke="#cfdee9"/>
+<text x="558" y="441">Shared endpoint: G<tspan class="sub" dy="5">i</tspan></text>
+<text x="558" y="477" class="math">δ<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = G</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5"> − G</tspan><tspan class="sub" dy="5">t</tspan></text>
+<path class="line" d="M333 291H534"/>
+<text x="430" y="277" text-anchor="middle" class="tag blue">BROADCAST</text>
+<path class="line" d="M535 468H333"/>
+<text x="433" y="425" text-anchor="middle" class="tag blue">UPLOAD</text>
+<text x="433" y="451" text-anchor="middle" class="blue">shared δ<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> only</tspan></text>
+<rect x="973" y="205" width="570" height="294" rx="10" fill="white" stroke="#83b6a8"/>
+<text x="995" y="244" class="head green">2  Private update</text>
+<text x="995" y="277">Hold G<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> fixed; train the personalized adapter locally.</tspan></text>
+<text x="995" y="310">Teacher-forced final hidden states → response-token mean</text>
+<text x="995" y="344" class="math">h̄ = Σ(M · H) / ΣM <tspan font-family="sans-serif" font-size="18">→</tspan> z = norm(P<tspan dy="5" class="sub">ψ</tspan><tspan dy="-5">(h̄))</tspan></text>
+<text x="995" y="374" class="small">Two-layer projection head: initialize, train jointly, then discard.</text>
+<path d="M995 392H1519" stroke="#c6dfd6"/>
+<text x="995" y="425" class="math">L<tspan dy="5" class="sub">private</tspan><tspan dy="-5"> = L</tspan><tspan dy="5" class="sub">task</tspan><tspan dy="-5"> + κ</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5"> λ</tspan><tspan dy="5" class="sub">align</tspan><tspan dy="-5"> (1 − z · q</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="995" y="461" class="small">Alignment weight 0.3; warm up linearly over the first 5% of</text>
+<text x="995" y="483" class="small">private steps, then keep the full weight.</text>
+<path class="line" d="M918 305H971"/>
+<rect x="535" y="551" width="382" height="175" rx="10" fill="#e2f1eb" stroke="#add0c4"/>
+<text x="557" y="585" class="tag green">LOCAL AUTHOR TARGET</text>
+<text x="557" y="616">Reference texts → frozen ASCE</text>
+<text x="557" y="649" class="math">e(x) = norm(E<tspan dy="5" class="sub">φ</tspan><tspan dy="-5">(x))</tspan></text>
+<text x="557" y="682" class="math">q<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = norm(mean</tspan><tspan dy="5" class="sub">ref</tspan><tspan dy="-5"> e(x))</tspan></text>
+<text x="557" y="711" class="small">Encoder pretrained once; no classifier head.</text>
+<path class="local" d="M917 634H945V424H971"/>
+<rect x="973" y="551" width="570" height="175" rx="10" fill="#e2f1eb" stroke="#add0c4"/>
+<path class="local" d="M1258 499V549"/>
+<text x="995" y="585" class="tag green">STORE ON DEVICE  /  NEVER AGGREGATE</text>
+<text x="995" y="620" class="math">R<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = A</tspan><tspan dy="5" class="sub">i, personalized</tspan><tspan dy="-5"> − G</tspan><tspan dy="5" class="sub">i</tspan></text>
+<text x="995" y="653">Private residual is a difference of LoRA factors (U, V).</text>
+<text x="995" y="682">At inference, attach G<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> + R</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> to θ: factor-wise reconstruction</tspan></text>
+<text x="995" y="709">at the saved shared endpoint preserves rank r.</text>
+<text x="33" y="793" class="tag green">DATA LOCALITY</text>
+<text x="187" y="793">References, author targets, hidden states, style signals and residuals stay with the author. This is not a formal privacy guarantee.</text>
+</svg>

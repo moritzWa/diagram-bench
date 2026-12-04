@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="727" viewBox="0 0 1600 727">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.bx{stroke:#333;stroke-width:2;rx:10}</style>
+<rect width="1600" height="727" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="b" style="font-size:26px">LateAvg framework for fish iris annotatability assessment</text>
+
+<rect class="bx" x="30" y="290" width="170" height="90" fill="#eef"/>
+<text x="115" y="328" text-anchor="middle">Underwater</text><text x="115" y="352" text-anchor="middle">fish image</text>
+
+<rect class="bx" x="240" y="270" width="210" height="130" fill="#eef"/>
+<text x="345" y="298" text-anchor="middle" class="b">Eye-region selection</text>
+<text x="345" y="326" text-anchor="middle">Accepted eye ROI</text><text x="345" y="350" text-anchor="middle">if available;</text><text x="345" y="374" text-anchor="middle">else complete image</text>
+
+<text x="640" y="82" text-anchor="middle" class="b">Dual-source quality evidence</text>
+<rect class="bx" x="500" y="110" width="280" height="140" fill="#fff3d9"/>
+<text x="640" y="140" text-anchor="middle" class="b">HQD (handcrafted)</text>
+<text x="640" y="168" text-anchor="middle">53-dim q</text><text x="660" y="174" font-size="12"> </text>
+<text x="640" y="196" text-anchor="middle">standardized with training-</text>
+<text x="640" y="220" text-anchor="middle">fold statistics → q̄</text>
+<rect class="bx" x="500" y="420" width="280" height="140" fill="#e3f4e3"/>
+<text x="640" y="450" text-anchor="middle" class="b">DQE (deep)</text>
+<text x="640" y="478" text-anchor="middle">384-dim d from frozen</text>
+<text x="640" y="502" text-anchor="middle">MANIQA (784 tokens</text>
+<text x="640" y="526" text-anchor="middle">averaged)</text>
+
+<text x="925" y="82" text-anchor="middle" class="b">Independent branch MLPs</text>
+<rect class="bx" x="830" y="125" width="190" height="110" fill="#fff3d9"/>
+<text x="925" y="160" text-anchor="middle">MLP f<tspan dy="5" font-size="12">HQD</tspan><tspan dy="-5"> 53→128</tspan></text>
+<text x="925" y="196" text-anchor="middle">→ 3 logits z<tspan dy="5" font-size="12">HQD</tspan></text>
+<rect class="bx" x="830" y="435" width="190" height="110" fill="#e3f4e3"/>
+<text x="925" y="470" text-anchor="middle">MLP f<tspan dy="5" font-size="12">DQE</tspan><tspan dy="-5"> 384→128</tspan></text>
+<text x="925" y="506" text-anchor="middle">→ 3 logits z<tspan dy="5" font-size="12">DQE</tspan></text>
+
+<rect class="bx" x="1060" y="150" width="140" height="60" fill="#fff3d9"/>
+<text x="1130" y="187" text-anchor="middle">Softmax</text>
+<rect class="bx" x="1060" y="460" width="140" height="60" fill="#e3f4e3"/>
+<text x="1130" y="497" text-anchor="middle">Softmax</text>
+<text x="1130" y="130" text-anchor="middle">p<tspan dy="5" font-size="12">HQD</tspan></text>
+<text x="1130" y="565" text-anchor="middle">p<tspan dy="5" font-size="12">DQE</tspan></text>
+
+<rect class="bx" x="1250" y="270" width="190" height="130" fill="#fde"/>
+<text x="1345" y="298" text-anchor="middle" class="b">Posterior averaging</text>
+<text x="1345" y="330" text-anchor="middle">p<tspan dy="5" font-size="12">LateAvg</tspan><tspan dy="-5"> = ½(p</tspan><tspan dy="5" font-size="12">HQD</tspan><tspan dy="-5">+p</tspan><tspan dy="5" font-size="12">DQE</tspan><tspan dy="-5">)</tspan></text>
+<text x="1345" y="358" text-anchor="middle">equal weight,</text><text x="1345" y="380" text-anchor="middle">no extra softmax</text>
+
+<rect class="bx" x="1470" y="270" width="110" height="130" fill="#eee"/>
+<text x="1525" y="300" text-anchor="middle" class="b">argmax</text>
+<text x="1525" y="328" text-anchor="middle">ŷ ∈ {H, M, L}</text>
+<text x="1525" y="356" text-anchor="middle">High / Medium</text><text x="1525" y="378" text-anchor="middle">/ Low</text>
+
+<g stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#a)">
+<path d="M200 335H240"/><path d="M450 335H475V180H500"/><path d="M450 335H475V490H500"/>
+<path d="M780 180H830"/><path d="M780 490H830"/>
+<path d="M1020 180H1060"/><path d="M1020 490H1060"/>
+<path d="M1200 180H1225V320H1250"/><path d="M1200 490H1225V350H1250"/>
+<path d="M1440 335H1470"/></g>
+<text x="800" y="650" text-anchor="middle">Branches are trained separately: no shared parameters, features or checkpoints; MANIQA backbone frozen.</text>
+<text x="800" y="680" text-anchor="middle">Stages: eye-region selection → evidence extraction → branch classification → posterior averaging</text>
+</svg>

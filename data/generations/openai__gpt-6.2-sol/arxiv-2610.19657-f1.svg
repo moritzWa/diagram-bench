@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#50647b"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#14263a}
+    .title{font-size:27px;font-weight:bold}
+    .label{font-size:17px;font-weight:bold}
+    .cap{font-size:16px;font-weight:bold;letter-spacing:1px;fill:#324b65}
+    .muted{fill:#425a72}
+    .sub,.sup{font-size:11px}
+    .flow{fill:none;stroke:#50647b;stroke-width:1.6;marker-end:url(#arrow)}
+    .wire{fill:none;stroke:#50647b;stroke-width:1.6}
+    .box{fill:white;stroke:#aebfd0;stroke-width:1.2}
+  </style>
+</defs>
+<rect width="1600" height="614" fill="#fff"/>
+<text x="22" y="33" class="title">BioPRM · Verifier architecture and two-stage training</text>
+
+<rect x="20" y="49" width="1560" height="238" rx="11" fill="#eef5fc" stroke="#c5d6e7"/>
+<text x="34" y="72" class="cap">01  SHARED VERIFIER</text>
+<text x="1565" y="72" text-anchor="end" class="muted">Inference needs only the query and candidate protocol</text>
+
+<rect x="34" y="104" width="259" height="143" rx="8" class="box"/>
+<text x="47" y="127" class="label">Query q + ordered protocol P</text>
+<text x="47" y="151">Serialize as T(q,P)</text>
+<text x="47" y="174">Append &lt;STEP_END&gt; to each step</text>
+<text x="47" y="197">Offsets locate its final token b<tspan class="sub" dy="4">i</tspan><tspan dy="-4">;</tspan></text>
+<text x="47" y="220">no new vocabulary token</text>
+
+<rect x="314" y="104" width="298" height="143" rx="8" class="box"/>
+<text x="328" y="127" class="label">Causal encoder F<tspan class="sub" dy="4">θ</tspan></text>
+<text x="328" y="151">H = F<tspan class="sub" dy="4">θ</tspan><tspan dy="-4">(T(q,P)) · hidden size 4,096</tspan></text>
+<text x="328" y="174">Llama-3.1-8B-Instruct</text>
+<text x="328" y="197">Protocol-generator adapted init.</text>
+<text x="328" y="220">Frozen merged backbone + verifier LoRA</text>
+<path d="M293 175H314" class="flow"/>
+
+<rect x="635" y="90" width="334" height="170" rx="8" class="box"/>
+<text x="649" y="114" class="label">Gather and normalize readouts</text>
+<text x="649" y="139">h<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> = H[b</tspan><tspan class="sub" dy="4">i</tspan><tspan dy="-4">] · causal prefix through step i</tspan></text>
+<text x="649" y="163">g = H[b<tspan class="sub" dy="4">n</tspan><tspan dy="-4">] · completed protocol; h</tspan><tspan class="sub" dy="4">n</tspan><tspan dy="-4"> = g</tspan></text>
+<text x="649" y="194">Step feature: [norm(h<tspan class="sub" dy="4">i</tspan><tspan dy="-4">); norm(g)]</tspan></text>
+<text x="649" y="218">Concatenation → 8,192 dimensions</text>
+<text x="649" y="244">Overall feature: norm(g) → 4,096</text>
+<path d="M612 175H635" class="flow"/>
+
+<g class="box">
+<rect x="1003" y="87" width="232" height="52" rx="7"/>
+<rect x="1003" y="149" width="232" height="52" rx="7"/>
+<rect x="1003" y="211" width="232" height="52" rx="7"/>
+<rect x="1259" y="87" width="306" height="52" rx="7"/>
+<rect x="1259" y="149" width="306" height="52" rx="7"/>
+<rect x="1259" y="211" width="306" height="52" rx="7"/>
+</g>
+<path d="M969 189H982V113H1003M982 175H1003M969 237H1003" class="flow"/>
+<path d="M982 113H1003" class="flow"/>
+<path d="M982 175H1003" class="flow"/>
+<path d="M1235 113H1259M1235 175H1259M1235 237H1259" class="wire"/>
+<path d="M1244 113H1259" class="flow"/><path d="M1244 175H1259" class="flow"/><path d="M1244 237H1259" class="flow"/>
+<text x="1016" y="108" class="label">Step head</text>
+<text x="1016" y="129">2 logits: z<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> = a</tspan><tspan class="sub" dy="4">i</tspan></text>
+<text x="1016" y="170" class="label">Type head</text>
+<text x="1016" y="191">4 logits: z<tspan class="sub" dy="4">i</tspan><tspan class="sup" dy="-10">type</tspan><tspan dy="6"> = t</tspan><tspan class="sub" dy="4">i</tspan></text>
+<text x="1016" y="232" class="label">Overall head</text>
+<text x="1016" y="253">2 logits: z<tspan class="sub" dy="4">o</tspan><tspan dy="-4"> = a</tspan><tspan class="sup" dy="-6">o</tspan></text>
+
+<text x="1272" y="108">d<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> = z</tspan><tspan class="sub" dy="4">i,ERROR</tspan><tspan dy="-4"> − z</tspan><tspan class="sub" dy="4">i,CORRECT</tspan></text>
+<text x="1272" y="129">p<tspan class="sub" dy="4">i</tspan><tspan class="sup" dy="-10">E</tspan><tspan dy="6"> = p</tspan><tspan class="sub" dy="4">i</tspan><tspan dy="-4"> = σ(d</tspan><tspan class="sub" dy="4">i</tspan><tspan dy="-4">) · step error</tspan></text>
+<text x="1272" y="170">Softmax over K = 4 categories</text>
+<text x="1272" y="191">Primary diagnosis · error steps only</text>
+<text x="1272" y="232">d<tspan class="sub" dy="4">o</tspan><tspan dy="-4"> = z</tspan><tspan class="sub" dy="4">o,ERROR</tspan><tspan dy="-4"> − z</tspan><tspan class="sub" dy="4">o,CORRECT</tspan></text>
+<text x="1272" y="253">p<tspan class="sub" dy="4">o</tspan><tspan class="sup" dy="-10">E</tspan><tspan dy="6"> = p</tspan><tspan class="sup" dy="-6">o</tspan><tspan dy="6"> = σ(d</tspan><tspan class="sub" dy="4">o</tspan><tspan dy="-4">) · protocol error</tspan></text>
+<text x="1565" y="281" text-anchor="end">Binary logit order: [ERROR, CORRECT] · correctness r = 1 − p<tspan class="sup" dy="-6">E</tspan></text>
+
+<rect x="20" y="299" width="555" height="300" rx="11" fill="#eef8f5" stroke="#b4d6cb"/>
+<rect x="600" y="299" width="980" height="300" rx="11" fill="#f5f2fb" stroke="#d4c9e7"/>
+<text x="34" y="324" class="cap">02  STAGE I · MULTI-TASK SUPERVISED VERIFICATION</text>
+<text x="614" y="324" class="cap">03  STAGE II · MATCHED-PAIR CONTINUATION</text>
+
+<text x="34" y="349"><tspan font-weight="bold">A · Main records (ℬ)</tspan> → verifier above → classification</text>
+<rect x="33" y="360" width="529" height="153" rx="7" class="box"/>
+<text x="45" y="383">Step: BCEWithLogits(d<tspan class="sub" dy="4">i</tspan><tspan dy="-4">, 1 − c</tspan><tspan class="sub" dy="4">i</tspan><tspan dy="-4">) on valid steps</tspan></text>
+<text x="45" y="406">Type: class-weighted CE on annotated, valid error steps</text>
+<text x="45" y="429" class="muted">Both: mean over eligible steps per protocol, then protocols</text>
+<text x="45" y="451" class="muted">Type counts steps, not weight mass; zero if no error targets</text>
+<text x="45" y="475">Overall: weighted-mean CE(z<tspan class="sub" dy="4">o</tspan><tspan dy="-4">, c</tspan><tspan class="sup" dy="-6">o</tspan><tspan dy="6">) on valid protocol labels</tspan></text>
+<text x="45" y="499">Overall weights [ERROR, CORRECT]: [1.201106, 0.856579]</text>
+<text x="34" y="537">L<tspan class="sub" dy="4">I</tspan><tspan dy="-4"> = L</tspan><tspan class="sub" dy="4">step</tspan><tspan dy="-4"> + L</tspan><tspan class="sub" dy="4">type</tspan><tspan dy="-4"> + L</tspan><tspan class="sub" dy="4">overall</tspan><tspan dy="-4"> · train LoRA, norms and heads</tspan></text>
+<rect x="33" y="552" width="529" height="34" rx="6" fill="#d6eee5"/>
+<text x="45" y="575" class="label">Selected Stage I weights · separate comparator</text>
+
+<rect x="614" y="336" width="952" height="34" rx="6" fill="#e8e0f5"/>
+<text x="627" y="358">Load selected Stage I verifier weights · new optimizer and LR scheduler per continuation segment</text>
+<path d="M562 569H587V353H614" class="flow"/>
+
+<rect x="614" y="382" width="475" height="128" rx="7" class="box"/>
+<rect x="1104" y="382" width="462" height="128" rx="7" class="box"/>
+<text x="627" y="405" class="label">B · TRAIN-only pairs (𝒬): (q, P⁺, P⁻, k)</text>
+<text x="627" y="428">Same query and step count; unique all-correct P⁺</text>
+<text x="627" y="450">P⁻ has exactly one labeled error, at target k</text>
+<text x="627" y="473">Only one structured field differs, at k; usable boundaries</text>
+<text x="627" y="496">Ineligible records remain available to A</text>
+
+<text x="1117" y="405" class="label">One batched verifier pass: A + both B endpoints</text>
+<text x="1117" y="428">A → classification only · same losses as Stage I</text>
+<text x="1117" y="450">B → rank only target step k · equal endpoint weights</text>
+<text x="1117" y="473">Δ = d<tspan class="sub" dy="4">k</tspan><tspan dy="-4">(q,P⁻) − d</tspan><tspan class="sub" dy="4">k</tspan><tspan dy="-4">(q,P⁺)</tspan></text>
+<text x="1117" y="496">Per pair: ℓ<tspan class="sub" dy="4">rank</tspan><tspan dy="-4"> = log(1 + exp(−Δ/τ)), τ = 1</tspan></text>
+<path d="M1089 446H1104" class="flow"/>
+
+<text x="614" y="533">L<tspan class="sub" dy="4">II</tspan><tspan dy="-4"> = L</tspan><tspan class="sub" dy="4">I</tspan><tspan dy="-4">(ℬ) + ranking loss (mean over 𝒬)</tspan></text>
+<text x="1564" y="533" text-anchor="end" class="muted">No unchanged-step invariance or Overall ranking</text>
+<rect x="614" y="552" width="952" height="34" rx="6" fill="#e8e0f5"/>
+<text x="627" y="575" class="label">Selected Stage II checkpoint = primary BioPRM</text>
+<text x="1552" y="575" text-anchor="end">Selection by validation step average precision</text>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="451" viewBox="0 0 1600 451">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#445565"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#203344}
+.title{font-size:19px;font-weight:bold}
+.small{font-size:16px}
+.box{fill:#eef4f9;stroke:#64859e;stroke-width:1.4}
+.audio{fill:#fff1df;stroke:#bd8950;stroke-width:1.4}
+.fusion{fill:#e8f5ef;stroke:#4a9377;stroke-width:1.5}
+.track{fill:#f0ebfa;stroke:#8d75af;stroke-width:1.5}
+.line{fill:none;stroke:#445565;stroke-width:1.5;marker-end:url(#arrow)}
+.aline{fill:none;stroke:#b27a38;stroke-width:1.7;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="451" fill="white"/>
+<text x="20" y="24" class="title">Hear to See (H2S)</text>
+<text x="480" y="24" fill="#497b68">T frame-level sound source localizers</text>
+<text x="937" y="24" fill="#745b96">Video-level sounding instance tracker</text>
+
+<!-- Visual stream -->
+<rect x="20" y="55" width="112" height="58" rx="6" class="box"/>
+<text x="76" y="79" text-anchor="middle">Video clips</text>
+<text x="76" y="101" text-anchor="middle">X₁ … X<tspan dy="3" font-size="11">T</tspan></text>
+<path d="M132 84 H150" class="line"/>
+<rect x="150" y="55" width="138" height="58" rx="6" class="box"/>
+<text x="219" y="79" text-anchor="middle">Pretrained</text><text x="219" y="101" text-anchor="middle">backbone</text>
+<path d="M288 84 H329" class="line"/>
+<text x="298" y="49">F<tspan dy="4" font-size="11">v</tspan><tspan dy="-4">¹…⁴</tspan></text>
+<rect x="329" y="55" width="135" height="58" rx="6" class="box"/>
+<text x="396" y="79" text-anchor="middle">Pixel decoder</text><text x="396" y="101" text-anchor="middle">Multi-scale</text>
+<path d="M464 84 H499" class="line"/>
+<rect x="499" y="55" width="124" height="58" rx="6" class="fusion"/>
+<text x="561" y="79" text-anchor="middle">HCM</text><text x="561" y="101" text-anchor="middle">AV fusion</text>
+<path d="M623 84 H646" class="line"/>
+<rect x="646" y="55" width="147" height="58" rx="6" class="box"/>
+<text x="719" y="79" text-anchor="middle">Transformer</text><text x="719" y="101" text-anchor="middle">decoder</text>
+<path d="M793 84 H844" class="line"/>
+<text x="802" y="49">Q<tspan dy="4" font-size="11">t</tspan></text>
+<rect x="844" y="55" width="127" height="58" rx="6" class="track"/>
+<text x="907" y="79" text-anchor="middle">Video</text><text x="907" y="101" text-anchor="middle">encoder</text>
+<path d="M971 84 H998" class="line"/>
+<rect x="998" y="55" width="137" height="58" rx="6" class="track"/>
+<text x="1066" y="79" text-anchor="middle">ADM</text><text x="1066" y="101" text-anchor="middle">Audio → Δ</text>
+<path d="M1135 84 H1170" class="line"/>
+<rect x="1170" y="55" width="147" height="58" rx="6" class="track"/>
+<text x="1243" y="79" text-anchor="middle">Transformer</text><text x="1243" y="101" text-anchor="middle">decoder</text>
+<path d="M1317 76 H1412" class="line"/>
+<text x="1424" y="82">Classes</text>
+<path d="M1317 97 H1358 V145 H1412" class="line"/>
+<rect x="1412" y="122" width="166" height="51" rx="6" class="fusion"/>
+<text x="1495" y="144" text-anchor="middle">Combine → masks</text>
+<text x="1495" y="165" text-anchor="middle">M<tspan dy="3" font-size="11">t,i</tspan></text>
+<!-- Refined feature bypass -->
+<path d="M480 84 V128 H1389 V147 H1412" class="line"/>
+<rect x="691" y="116" width="438" height="23" fill="white"/>
+<text x="701" y="133">Refined multi-scale video features F̃<tspan dy="4" font-size="11">v</tspan><tspan dy="-4">¹…⁴</tspan></text>
+
+<!-- ASD audio stream -->
+<rect x="20" y="158" width="112" height="51" rx="6" class="audio"/>
+<text x="76" y="179" text-anchor="middle">Audio</text><text x="76" y="200" text-anchor="middle">A₁ … A<tspan dy="3" font-size="11">T</tspan></text>
+<path d="M132 183 H150" class="aline"/>
+<rect x="150" y="152" width="665" height="64" rx="7" fill="#fffaf1" stroke="#bd8950"/>
+<text x="162" y="174" font-weight="bold">ASD</text>
+<text x="218" y="174">MixIT → separated sources → mel-spectrograms → VGGish</text>
+<text x="218" y="199">Frozen separation and feature extraction; executed once</text>
+<path d="M815 181 H1066 V113" class="aline"/>
+<text x="835" y="204">Audio features F<tspan dy="4" font-size="11">a</tspan><tspan dy="-4">¹…Nₐ</tspan></text>
+<path d="M561 152 V113" class="aline"/>
+<text x="1128" y="201">All-frame queries → temporal tracking</text>
+
+<!-- ASP/HCM details -->
+<rect x="20" y="233" width="765" height="202" rx="8" fill="#f4faf7" stroke="#4a9377" stroke-width="1.4"/>
+<text x="34" y="258" class="title">(a) Acoustic-Semantic Projector (ASP) = ASD + HCM</text>
+<text x="34" y="282">HCM: semantic correspondence → spatial correspondence → fusion</text>
+<rect x="34" y="299" width="177" height="58" rx="5" class="fusion"/>
+<text x="122" y="322" text-anchor="middle">Top 3 visual stages</text><text x="122" y="345" text-anchor="middle">+ audio features</text>
+<path d="M211 328 H232" class="line"/>
+<rect x="232" y="299" width="155" height="58" rx="5" class="fusion"/>
+<text x="309" y="322" text-anchor="middle">Separate k-means</text><text x="309" y="345" text-anchor="middle">AC, VC centroids</text>
+<path d="M387 328 H408" class="line"/>
+<rect x="408" y="299" width="165" height="58" rx="5" class="fusion"/>
+<text x="490" y="322" text-anchor="middle">Centroid correlation</text><text x="490" y="345" text-anchor="middle">Token-weighted P</text>
+<path d="M573 328 H594" class="line"/>
+<rect x="594" y="299" width="176" height="58" rx="5" class="fusion"/>
+<text x="682" y="322" text-anchor="middle">Top-p filtering</text><text x="682" y="345" text-anchor="middle">Semantic links</text>
+<path d="M682 357 V377 H559" class="line"/>
+<rect x="322" y="365" width="237" height="55" rx="5" class="fusion"/>
+<text x="440" y="387" text-anchor="middle">Map back via I<tspan dy="3" font-size="11">a</tspan><tspan dy="-3">, I</tspan><tspan dy="3" font-size="11">v</tspan></text>
+<text x="440" y="409" text-anchor="middle">Spatial correlation indices</text>
+<path d="M322 392 H294" class="line"/>
+<rect x="34" y="365" width="260" height="55" rx="5" class="fusion"/>
+<text x="164" y="387" text-anchor="middle">Sparse matrix multiplication</text><text x="164" y="409" text-anchor="middle">Indexed AV attention → fusion</text>
+
+<!-- ADM detail -->
+<rect x="803" y="233" width="777" height="202" rx="8" fill="#faf7fe" stroke="#8d75af" stroke-width="1.4"/>
+<text x="817" y="258" class="title">(b) Asynchronous Dynamics Modulator (ADM)</text>
+<text x="817" y="282">Audio-modulated Mamba (AMM) + FFN, layer norms and residuals</text>
+<text x="817" y="309">Q<tspan dy="3" font-size="11">t</tspan><tspan dy="-3"> → four-direction cross-scan → Linear → B, C, Δ (video dynamics)</tspan></text>
+<text x="817" y="335">F<tspan dy="3" font-size="11">a</tspan><tspan dy="-3"> → Linear → flatten → grouped convolution + MLP → sigmoid gate g</tspan></text>
+<rect x="817" y="347" width="366" height="39" rx="5" class="track"/>
+<text x="1000" y="372" text-anchor="middle">Δ̄ = Δ + g ⊙ audio features</text>
+<path d="M1183 367 H1206" class="line"/>
+<rect x="1206" y="347" width="358" height="39" rx="5" class="track"/>
+<text x="1385" y="372" text-anchor="middle">AM-SSM(B, C, Δ̄) → refined queries Q̄<tspan dy="3" font-size="11">t</tspan></text>
+<text x="817" y="408">Prioritize current cues • Reduce visual dependency • Enhance re-matching</text>
+<text x="817" y="429">Adaptive state transitions: respond to changes; retain continuity in stable periods</text>
+</svg>

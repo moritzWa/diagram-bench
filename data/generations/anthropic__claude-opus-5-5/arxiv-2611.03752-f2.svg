@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#222}.t{font-size:22px;font-weight:bold}.h{font-size:19px;font-weight:bold}.m{font-family:serif;font-size:19px}.s{font-size:12px}</style>
+<text x="800" y="34" text-anchor="middle" class="t">LoRA-Patch: Refusal Direction Probing → Refusal Geometry Realignment</text>
+<rect x="20" y="60" width="270" height="560" rx="10" fill="#f4f4f4" stroke="#999"/>
+<text x="155" y="90" text-anchor="middle" class="h">Inputs</text>
+<rect x="40" y="110" width="230" height="90" rx="8" fill="#e3f0e3" stroke="#3a3"/>
+<text x="155" y="140" text-anchor="middle">Trusted base model</text>
+<text x="155" y="168" text-anchor="middle" class="m">M<tspan dy="5" class="s">b</tspan><tspan dy="-5"> (clean, frozen)</tspan></text>
+<rect x="40" y="220" width="230" height="110" rx="8" fill="#fbe3e3" stroke="#c33"/>
+<text x="155" y="248" text-anchor="middle">Suspect LoRA model</text>
+<text x="155" y="278" text-anchor="middle" class="m">M<tspan dy="5" class="s">p</tspan><tspan dy="-5"> = M</tspan><tspan dy="5" class="s">b</tspan><tspan dy="-5"> ⊕ 𝒜</tspan><tspan dy="5" class="s">p</tspan></text>
+<text x="155" y="308" text-anchor="middle">(third-party adapter)</text>
+<rect x="40" y="360" width="230" height="110" rx="8" fill="#fff" stroke="#777"/>
+<text x="155" y="388" text-anchor="middle">Probe sets</text>
+<text x="155" y="418" text-anchor="middle">Harmful 𝒫<tspan dy="5" class="s">h</tspan></text>
+<text x="155" y="448" text-anchor="middle">Harmless 𝒫<tspan dy="5" class="s">c</tspan></text>
+<text x="155" y="510" text-anchor="middle">Steering window</text>
+<text x="155" y="540" text-anchor="middle" class="m">ℒ = {l<tspan dy="5" class="s">k</tspan><tspan dy="-5">, …, l</tspan><tspan dy="5" class="s">N</tspan><tspan dy="-5">}</tspan></text>
+<text x="155" y="568" text-anchor="middle">(late layers)</text>
+<line x1="290" y1="300" x2="325" y2="300" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="330" y="60" width="500" height="560" rx="10" fill="#eef3fb" stroke="#4a6fb0"/>
+<text x="580" y="90" text-anchor="middle" class="h">Step 1: Refusal Direction Probing</text>
+<text x="350" y="130">Difference-in-means, per layer l ∈ ℒ:</text>
+<text x="360" y="168" class="m">r<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = 𝔼</tspan><tspan dy="5" class="s">x∈𝒫h</tspan><tspan dy="-5">[h</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">(x)] − 𝔼</tspan><tspan dy="5" class="s">x∈𝒫c</tspan><tspan dy="-5">[h</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">(x)]</tspan></text>
+<rect x="350" y="200" width="220" height="70" rx="8" fill="#e3f0e3" stroke="#3a3"/>
+<text x="460" y="230" text-anchor="middle">Base direction</text>
+<text x="460" y="256" text-anchor="middle" class="m">r<tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan></text>
+<rect x="590" y="200" width="220" height="70" rx="8" fill="#fbe3e3" stroke="#c33"/>
+<text x="700" y="230" text-anchor="middle">Suspect direction</text>
+<text x="700" y="256" text-anchor="middle" class="m">r<tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan></text>
+<text x="350" y="310">Adapter-induced shifts:</text>
+<text x="360" y="342" class="m">Δ<tspan dy="5" class="s">𝒜,l</tspan><tspan dy="-5">(x) = h</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7">(x) − h</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan><tspan dy="7">(x),   Δr</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> = r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7"> − r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan></text>
+<text x="350" y="385">Displacement Δs<tspan dy="5" class="s">l</tspan><tspan dy="-5">: larger ⇒ stronger deviation</tspan></text>
+<text x="350" y="410">(trigger-free geometric signal)</text>
+<rect x="350" y="430" width="460" height="100" rx="8" fill="#fff" stroke="#4a6fb0"/>
+<text x="580" y="458" text-anchor="middle">Window alignment over ℒ:</text>
+<text x="580" y="494" text-anchor="middle" class="m">S<tspan dy="5" class="s">ℒ</tspan><tspan dy="-5"> = (1/|ℒ|) Σ</tspan><tspan dy="5" class="s">l∈ℒ</tspan><tspan dy="-5"> cos(r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan><tspan dy="7">, r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7">)</tspan></text>
+<text x="580" y="520" text-anchor="middle">lower S<tspan dy="5" class="s">ℒ</tspan><tspan dy="-5"> ⇒ stronger displacement</tspan></text>
+<text x="580" y="580" text-anchor="middle">Outputs r<tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan><tspan dy="7">, r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7"> for each l ∈ ℒ</tspan></text>
+<line x1="830" y1="300" x2="865" y2="300" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="870" y="60" width="440" height="560" rx="10" fill="#fdf5e6" stroke="#c88a1a"/>
+<text x="1090" y="90" text-anchor="middle" class="h">Step 2: Refusal Geometry Realignment</text>
+<text x="890" y="132" class="m">b<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan><tspan dy="7">/‖r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">b</tspan><tspan dy="7">‖  (trusted anchor)</tspan></text>
+<text x="890" y="168" class="m">c<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7">/‖r</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-12" class="s">p</tspan><tspan dy="7">‖  (suspect direction)</tspan></text>
+<text x="890" y="206" class="m">o<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = c</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> − ⟨c</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">, b</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">⟩ b</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">,   ô</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> = o</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">/‖o</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">‖</tspan></text>
+<g transform="translate(1000,420)">
+<line x1="0" y1="0" x2="200" y2="0" stroke="#3a3" stroke-width="3" marker-end="url(#a)"/>
+<text x="205" y="6" class="m">b<tspan dy="5" class="s">l</tspan></text>
+<line x1="0" y1="0" x2="150" y2="-130" stroke="#c33" stroke-width="3" marker-end="url(#a)"/>
+<text x="155" y="-135" class="m">c<tspan dy="5" class="s">l</tspan></text>
+<line x1="0" y1="0" x2="0" y2="-130" stroke="#c88a1a" stroke-width="3" marker-end="url(#a)"/>
+<text x="-40" y="-140" class="m">ô<tspan dy="5" class="s">l</tspan><tspan dy="-5"> (⊥ b</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">)</tspan></text>
+<line x1="150" y1="-130" x2="150" y2="0" stroke="#999" stroke-dasharray="5,4"/>
+<text x="-100" y="40">orthogonal residual = adapter-geometry compensation</text>
+</g>
+<text x="890" y="520">Inference, residual-stream intervention, l ∈ ℒ:</text>
+<text x="900" y="558" class="m">ĥ<tspan dy="5" class="s">l</tspan><tspan dy="-5"> = h</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> + α</tspan><tspan dy="5" class="s">b</tspan><tspan dy="-5"> b</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5"> + α</tspan><tspan dy="5" class="s">o</tspan><tspan dy="-5"> ô</tspan><tspan dy="5" class="s">l</tspan></text>
+<text x="890" y="596">α<tspan dy="5" class="s">o</tspan><tspan dy="-5"> = 0 ⇒ pure base-anchor steering</tspan></text>
+<line x1="1310" y1="300" x2="1345" y2="300" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1350" y="60" width="230" height="560" rx="10" fill="#efe8f7" stroke="#7a4fb0"/>
+<text x="1465" y="90" text-anchor="middle" class="h">Output</text>
+<rect x="1370" y="120" width="190" height="130" rx="8" fill="#fff" stroke="#7a4fb0"/>
+<text x="1465" y="150" text-anchor="middle">Lightweight patch</text>
+<text x="1465" y="180" text-anchor="middle">steering vectors</text>
+<text x="1465" y="212" text-anchor="middle" class="m">{b<tspan dy="5" class="s">l</tspan><tspan dy="-5">, ô</tspan><tspan dy="5" class="s">l</tspan><tspan dy="-5">}</tspan><tspan dy="5" class="s">l∈ℒ</tspan></text>
+<text x="1465" y="290" text-anchor="middle">Applied at runtime</text>
+<text x="1465" y="315" text-anchor="middle">to M<tspan dy="5" class="s">p</tspan></text>
+<text x="1465" y="380" text-anchor="middle">✔ Suppresses</text>
+<text x="1465" y="405" text-anchor="middle">trigger-activated</text>
+<text x="1465" y="430" text-anchor="middle">behaviors</text>
+<text x="1465" y="480" text-anchor="middle">✔ Preserves</text>
+<text x="1465" y="505" text-anchor="middle">benign task utility</text>
+<text x="1465" y="555" text-anchor="middle">✔ Base weights</text>
+<text x="1465" y="580" text-anchor="middle">unmodified</text>
+<text x="800" y="655" text-anchor="middle">Green = trusted base · Red = suspect adapter · Orange = orthogonal compensation</text>
+</svg>

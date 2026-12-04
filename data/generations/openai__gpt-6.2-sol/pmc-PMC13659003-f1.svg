@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2608" viewBox="0 0 1600 2608">
+  <title>Virushunter and Virusgatherer pipeline overview</title>
+  <desc>Three stages show sequencing data preprocessing, detection of candidate viral reads and microcontigs, and high-level genome reconstruction. Both stages produce hit tables for visualization with Virusparies.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L9 5L0 10Z" fill="#344c61"/></marker>
+    <marker id="readArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L9 5L0 10Z" fill="#147482"/></marker>
+    <style>
+      text{font-family:sans-serif;fill:#162e44}
+      .title{font-size:61px;font-weight:700;letter-spacing:-1px}
+      .sub{font-size:25px;fill:#475d71}
+      .stage{font-size:32px;font-weight:700}
+      .num{font-size:23px;font-weight:700;fill:white;text-anchor:middle}
+      .label{font-size:26px;font-weight:700}
+      .detail{font-size:22px;fill:#41596e}
+      .note{font-size:19px;fill:#41596e}
+      .mono{font-family:monospace;font-size:25px;font-weight:700}
+      .mid{text-anchor:middle}
+      .node{fill:white;stroke:#9daebb;stroke-width:2}
+      .flow{fill:none;stroke:#344c61;stroke-width:3;marker-end:url(#arrow)}
+      .reads{fill:none;stroke:#147482;stroke-width:3.5;marker-end:url(#readArrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="2608" fill="white"/>
+  <text x="70" y="58" font-size="19" font-weight="700" letter-spacing="3" fill="#147482">PIPELINE OVERVIEW</text>
+  <text class="title" x="68" y="128">Virushunter &amp; Virusgatherer</text>
+  <text class="sub" x="70" y="172">Viral sequence discovery from unprocessed next-generation sequencing data</text>
+
+  <rect x="68" y="218" width="1464" height="678" rx="24" fill="#edf7f8" stroke="#b9d7db" stroke-width="2"/>
+  <rect x="68" y="926" width="1464" height="814" rx="24" fill="#f1f3fb" stroke="#c9d0e8" stroke-width="2"/>
+  <rect x="68" y="1770" width="1464" height="464" rx="24" fill="#eff7f1" stroke="#bed8c8" stroke-width="2"/>
+  <rect x="68" y="2264" width="1464" height="254" rx="24" fill="#f5f7fa" stroke="#ccd6df" stroke-width="2"/>
+
+  <g>
+    <circle cx="116" cy="271" r="25" fill="#147482"/>
+    <text class="num" x="116" y="279">1</text>
+    <text class="stage" x="159" y="282">Input acquisition and preprocessing</text>
+    <circle cx="116" cy="979" r="25" fill="#4d5e9b"/>
+    <text class="num" x="116" y="987">2</text>
+    <text class="stage" x="159" y="990">Virushunter · Virus detection</text>
+    <circle cx="116" cy="1823" r="25" fill="#357153"/>
+    <text class="num" x="116" y="1831">3</text>
+    <text class="stage" x="159" y="1834">Virusgatherer · Viral genome reconstruction</text>
+  </g>
+
+  <g>
+    <path class="flow" d="M413 435 V458 H717 V480"/>
+    <path class="flow" d="M1068 435 V458 H717 V480"/>
+    <path class="flow" d="M717 574 V603"/>
+    <path class="flow" d="M717 697 V737"/>
+    <path class="flow" d="M717 831 V1035"/>
+    <path class="reads" d="M1032 650 H1465 V1852 H1032 V1876"/>
+    <path class="flow" d="M1082 1090 H1032"/>
+    <path class="flow" d="M717 1145 V1171"/>
+    <path class="flow" d="M717 1255 V1281"/>
+    <path class="flow" d="M717 1365 V1391"/>
+    <path class="flow" d="M1082 1447 H1032"/>
+    <path class="flow" d="M717 1504 V1530"/>
+    <path class="flow" d="M1082 1581 H1032"/>
+    <path class="flow" d="M717 1632 V1876"/>
+    <path class="flow" d="M402 1581 H319 V1644"/>
+    <path class="flow" d="M717 1978 V2004"/>
+    <path class="flow" d="M1082 2051 H1032"/>
+    <path class="flow" d="M717 2098 V2130"/>
+    <path class="flow" d="M402 2051 H319 V2130"/>
+    <path class="flow" d="M127 1680 H95 V2318 H143 V2342"/>
+    <path class="flow" d="M319 2210 V2318 H495 V2342"/>
+  </g>
+
+  <g>
+    <rect class="node" x="144" y="320" width="538" height="115" rx="15"/>
+    <text class="label" x="168" y="356">NCBI Sequence Read Archive</text>
+    <text class="detail" x="168" y="387">SRA accession list → download as FASTQ</text>
+    <text class="note" x="168" y="414">SRA Toolkit: prefetch and fastq-dump</text>
+    <rect class="node" x="756" y="320" width="624" height="115" rx="15"/>
+    <text class="label" x="780" y="356">User-provided FASTQ</text>
+    <text class="detail" x="780" y="387">Bypasses SRA acquisition</text>
+    <text class="note" x="780" y="414">Paired reads: one interleaved FASTQ per sample</text>
+
+    <rect class="node" x="402" y="480" width="630" height="94" rx="15"/>
+    <text class="label mid" x="717" y="518">Quality filtering</text>
+    <text class="detail mid" x="717" y="550">Trim adapters and low-quality bases · fastp</text>
+    <rect class="node" x="402" y="603" width="630" height="94" rx="15"/>
+    <text class="label mid" x="717" y="641">FASTQ → FASTA</text>
+    <text class="detail mid" x="717" y="673">Convert trimmed nucleotide reads · seqkit</text>
+    <rect class="node" x="402" y="737" width="630" height="94" rx="15"/>
+    <text class="label mid" x="717" y="775">Six-frame translation</text>
+    <text class="detail mid" x="717" y="807">Translate reads in silico · EMBOSS transeq</text>
+
+    <rect class="node" x="402" y="1035" width="630" height="110" rx="15"/>
+    <text class="label mid" x="717" y="1076">Profile HMM homology search</text>
+    <text class="detail mid" x="717" y="1109">Screen translated reads for viral hallmark proteins</text>
+    <rect class="node" x="1082" y="1018" width="346" height="145" rx="15"/>
+    <text class="label" x="1100" y="1051">Viral profile HMMs</text>
+    <text class="note" x="1100" y="1080">RNA viruses; small- and</text>
+    <text class="note" x="1100" y="1105">large-genome DNA viruses</text>
+    <text class="note" x="1100" y="1130">Custom profiles also supported</text>
+
+    <rect class="node" x="402" y="1171" width="630" height="84" rx="15"/>
+    <text class="label mid" x="717" y="1206">Deduplicate hit reads</text>
+    <text class="detail mid" x="717" y="1236">Remove redundant sequences</text>
+
+    <rect class="node" x="402" y="1281" width="630" height="84" rx="15"/>
+    <text class="label mid" x="717" y="1316">Assemble microcontigs</text>
+    <text class="detail mid" x="717" y="1346">Build short contigs from candidate viral reads</text>
+
+    <rect class="node" x="402" y="1391" width="630" height="113" rx="15"/>
+    <text class="label mid" x="717" y="1437">Filter microcontigs</text>
+    <text class="detail mid" x="717" y="1470">Remove likely false-positive hits</text>
+    <rect class="node" x="1082" y="1389" width="346" height="116" rx="15"/>
+    <text class="label" x="1100" y="1425">Filtering references</text>
+    <text class="note" x="1100" y="1455">Common contaminants</text>
+    <text class="note" x="1100" y="1480">Optional nonviral proteins</text>
+
+    <rect class="node" x="402" y="1530" width="630" height="102" rx="15"/>
+    <text class="label mid" x="717" y="1570">Check and annotate retained microcontigs</text>
+    <text class="detail mid" x="717" y="1603">Compare with viral reference genomes</text>
+    <rect class="node" x="1082" y="1530" width="346" height="102" rx="15"/>
+    <text class="label" x="1100" y="1570">NCBI viral references</text>
+    <text class="detail" x="1100" y="1602">Reference genomes</text>
+
+    <rect x="127" y="1644" width="352" height="72" rx="15" fill="white" stroke="#687ab0" stroke-width="2"/>
+    <text class="mono mid" x="303" y="1675">vh_hittable</text>
+    <text class="note mid" x="303" y="1700">Virushunter hits · TSV</text>
+    <text class="note" x="740" y="1697">Viral microcontigs as seeds</text>
+    <text class="note" x="1445" y="1720" text-anchor="end" style="fill:#147482">Preprocessed FASTA reads</text>
+
+    <rect class="node" x="402" y="1876" width="630" height="102" rx="15"/>
+    <text class="label mid" x="717" y="1917">Seed-based iterative assembly</text>
+    <text class="detail mid" x="717" y="1950">Search the read set for sequences that extend the contigs</text>
+    <rect class="node" x="402" y="2004" width="630" height="94" rx="15"/>
+    <text class="label mid" x="717" y="2042">Annotate assembled contigs</text>
+    <text class="detail mid" x="717" y="2074">Assign provisional taxonomy by protein similarity</text>
+    <rect class="node" x="1082" y="2004" width="346" height="94" rx="15"/>
+    <text class="label" x="1100" y="2042">NCBI viral RefSeq</text>
+    <text class="detail" x="1100" y="2074">Reference proteins</text>
+    <rect x="127" y="2130" width="352" height="80" rx="15" fill="white" stroke="#5c9074" stroke-width="2"/>
+    <text class="mono mid" x="303" y="2164">vg_hittable</text>
+    <text class="note mid" x="303" y="2191">Virusgatherer hits · TSV</text>
+    <rect x="523" y="2130" width="388" height="80" rx="15" fill="white" stroke="#5c9074" stroke-width="2"/>
+    <text class="label mid" x="717" y="2164">Assembled viral sequences</text>
+    <text class="note mid" x="717" y="2191">FASTA files</text>
+
+    <rect class="node" x="119" y="2342" width="598" height="115" rx="17"/>
+    <text class="label" x="147" y="2385">Virusparies</text>
+    <text class="detail" x="147" y="2421">R package for visualizing both hit tables</text>
+    <text class="label" x="810" y="2385">Workflow implementation</text>
+    <text class="detail" x="810" y="2421">Snakemake rules with user-configurable YAML settings</text>
+  </g>
+</svg>

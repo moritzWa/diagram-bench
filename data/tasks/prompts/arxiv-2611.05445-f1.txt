@@ -1,0 +1,61 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large language model agents increasingly retrieve tools from large catalogs, yet most retrievers rank each tool independently by request similarity. For multi tool tasks, this recovers the goal matching tool while omitting prerequisite tools required by the workflow. We introduce LIBRA , a framework for Library Induction by Runtime Assembly that turns a flat tool catalog into an executable tool library. An LLM proposes per tool contracts of candidate invocations, reusable outputs and state changes, and success conditions; LIBRA then tests these compositions in a sandbox and retains the relations supported at runtime. Constructed before user queries, the library requires no dependency annotations, tool use trajectories, or task specific training, and supports both one-shot and agentic retrieval. On AppWorld, BFCL, and SciToolEval, LIBRA improves one-shot Recall and NDCG over the same dense retriever by 7.9 and 3.7 percentage points on average. Within ToolReAGt, it yields corresponding gains of 4.5 and 2.9 points after ten retrieval iterations.
+
+## Caption of the target figure
+
+Figure 1: Overview of LIBRA . Stage 1: Before user queries arrive, an LLM proposes an executable contract of each tool. LIBRA tests each candidate composition in the target runtime. Successful compositions are retained to construct the executable tool library, while unsuccessful ones are removed. For example, although card and trans_id share the same integer type, a payment card identifier cannot be used as a transaction identifier. Stage 2: Given the request “Find Alice in my contact and I will make the transfer,” dense retrieval returns Venmo.Search_users . LIBRA performs one-hop propagation and recovers its prerequisite tool Venmo.Login .
+
+## S9: 3.2 Retrieval with Graph Propagation
+
+Given a query q , the base retriever assigns each tool a normalized dense relevance score
+
+where h is the dense encoder applied to the original tool metadata and the executable contracts are not embedded as retrieval documents. The retriever selects the top K_{s} tools as consumer seeds. Retrieval propagates over every relation admitted to the benchmark-specific retrieval graph, including compatibility relations when they are retained.
+
+Starting from each seeded consumer, LIBRA follows incoming graph edges for one hop to its providers. For each input of a seeded consumer, LIBRA retains at most two providers: the provider with the highest output-to-input field similarity and the provider with the highest dense relevance s_{q} . If the same provider satisfies both criteria, it is retained only once. This pruning recovers plausible prerequisites without adding every provider that passes the schema check to the candidate set.
+
+Let C_{q}(u) denote the set of distinct seeded consumers connected to provider u . Each consumer propagates its relevance score s_{q}(t) to u . LIBRA averages the provider’s original relevance with these consumer scores:
+
+LIBRA then sets
+
+A consumer contributes at most once to a provider, even when several of its inputs select the same provider. Averaging prevents a tool from receiving a higher score solely because it has more graph neighbors. Tools outside the retrieval graph retain their original dense scores. LIBRA selects the top K_{c} tools under s^{\prime}_{q} as the candidate set.
+
+## S31: Appendix C Library Construction Statistics
+
+The resulting contracts define candidate compositions between schema compatible provider exports and consumer inputs. A single provider consumer tool pair can contribute multiple candidate compositions when different exports or inputs are involved. Across the three benchmarks, LIBRA generates between 12,762 and 581,690 candidate compositions before runtime filtering and retains between 672 and 1,946 execution supported relations.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In the Venmo example, Login feeds Search_users and Show_payment_card, both of which feed Transact, which in turn supplies the transaction id to Download_receipt and Create_comment.
+- Runtime testing rejects the proposed links from the payment card to Download_receipt and Create_comment, because a card id is not a transaction id despite the matching integer type.
+- Runtime testing accepts the Login links to Search_users and Show_payment_card, and the links from both of those and Login into Transact.
+- For the request about finding Alice, the retrieved seed Search_users leads to Login alone; Transact, Show_payment_card, Download_receipt and Create_comment are not reached.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="871" viewBox="0 0 1600 871">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 871 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

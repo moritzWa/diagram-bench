@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="771" viewBox="0 0 1600 771">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.s{font-size:11px}</style>
+<text x="800" y="32" text-anchor="middle" class="t">PRIME-SVR: self-supervised joint multi-TE slice-to-volume reconstruction and T2 mapping</text>
+
+<rect x="15" y="55" width="300" height="700" rx="10" fill="#eef4fb" stroke="#5b8bc9"/>
+<text x="30" y="82" class="t">(A) Input</text>
+<text x="30" y="108">Multi-echo LR stacks</text>
+<text x="30" y="128">(orthogonal orientations × TEs)</text>
+<g stroke="#335" fill="#cfd9e6">
+<rect x="40" y="150" width="60" height="50"/><rect x="48" y="158" width="60" height="50"/>
+<rect x="125" y="150" width="60" height="50"/><rect x="133" y="158" width="60" height="50"/>
+<rect x="210" y="150" width="60" height="50"/><rect x="218" y="158" width="60" height="50"/>
+</g>
+<text x="45" y="232">sagittal</text><text x="130" y="232">coronal</text><text x="215" y="232">axial</text>
+<text x="30" y="262">at TE<tspan dy="4" class="s">1</tspan><tspan dy="-4">, TE</tspan><tspan dy="4" class="s">2</tspan><tspan dy="-4">, …, TE</tspan><tspan dy="4" class="s">N</tspan><tspan class="s">TE</tspan></text>
+<text x="30" y="295">Slices I<tspan dy="4" class="s">j,k</tspan><tspan dy="-4">, slice j at TE</tspan><tspan dy="4" class="s">τ(j)</tspan></text>
+<rect x="30" y="320" width="270" height="85" rx="6" fill="#fff" stroke="#5b8bc9"/>
+<text x="42" y="345">Slice acquisition model:</text>
+<text x="42" y="370">PSF M<tspan dy="4" class="s">j,k</tspan><tspan dy="-4"> centred at p</tspan><tspan dy="4" class="s">j,k</tspan></text>
+<text x="42" y="393">mapped by rigid T<tspan dy="4" class="s">j</tspan></text>
+<rect x="30" y="430" width="270" height="70" rx="6" fill="#fff4e0" stroke="#d68910"/>
+<text x="42" y="458">Quality metric q̄ estimated</text>
+<text x="42" y="482">on all stacks</text>
+<text x="30" y="535">Bias field B<tspan dy="4" class="s">j</tspan><tspan dy="-4"> handled in</tspan></text>
+<text x="30" y="556">preprocessing</text>
+
+<rect x="330" y="55" width="770" height="700" rx="10" fill="#f6f6f6" stroke="#777"/>
+<text x="345" y="82" class="t">(B) Self-supervised training (per subject)</text>
+<rect x="350" y="105" width="300" height="150" rx="8" fill="#e8f6ec" stroke="#27ae60"/>
+<text x="365" y="130" font-weight="bold">Slice network f<tspan dy="4" class="s">SM θ′</tspan><tspan dy="-4"> (SIREN)</tspan></text>
+<text x="365" y="156">input: normalized slice index e<tspan dy="4" class="s">j</tspan></text>
+<text x="365" y="182">outputs: T<tspan dy="4" class="s">j</tspan><tspan dy="-4"> (rotation+translation),</tspan></text>
+<text x="365" y="204">C<tspan dy="4" class="s">j</tspan><tspan dy="-4"> (intensity scaling), w</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4"> (outlier)</tspan></text>
+<text x="365" y="230">normalized within each TE (S</text><text x="583" y="230">i</text><text x="590" y="230">)</text>
+
+<rect x="350" y="300" width="300" height="160" rx="8" fill="#e6eefc" stroke="#2e5fbf"/>
+<text x="365" y="325" font-weight="bold">Shared SIREN V<tspan dy="4" class="s">θ</tspan></text>
+<text x="365" y="350">x ∈ Ω ⊂ ℝ³ → [V<tspan dy="-6" class="s">1</tspan><tspan dy="10" class="s">θ</tspan><tspan dy="-4">(x), …, V</tspan><tspan dy="-6" class="s">N</tspan><tspan dy="10" class="s">θ</tspan><tspan dy="-4">(x)]</tspan></text>
+<text x="365" y="376">MLP, sine activations:</text>
+<text x="365" y="400">h<tspan dy="4" class="s">ℓ</tspan><tspan dy="-4"> = sin(W</tspan><tspan dy="4" class="s">ℓ</tspan><tspan dy="-4">h</tspan><tspan dy="4" class="s">ℓ−1</tspan><tspan dy="-4"> + b</tspan><tspan dy="4" class="s">ℓ</tspan><tspan dy="-4">), θ={W</tspan><tspan dy="4" class="s">ℓ</tspan><tspan dy="-4">,b</tspan><tspan dy="4" class="s">ℓ</tspan><tspan dy="-4">}</tspan></text>
+<text x="365" y="424">N<tspan dy="4" class="s">TE</tspan><tspan dy="-4"> output channels, shared</tspan></text>
+<text x="365" y="446">hidden layers</text>
+<text x="660" y="290" font-size="16">x</text><text x="672" y="294" class="s">j,k</text><text x="690" y="290">= T</text><text x="718" y="294" class="s">j</text><text x="725" y="290">(p</text><text x="742" y="294" class="s">j,k</text><text x="760" y="290">)</text>
+
+<rect x="700" y="105" width="385" height="120" rx="8" fill="#fff" stroke="#2e5fbf"/>
+<text x="715" y="130" font-weight="bold">Simulated slice intensity</text>
+<text x="715" y="160">Î<tspan dy="4" class="s">j,k</tspan><tspan dy="-4"> = C</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4"> ∫</tspan><tspan dy="4" class="s">Ω</tspan><tspan dy="-4"> M</tspan><tspan dy="4" class="s">j,k</tspan><tspan dy="-4">(x) B</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4">(x) V</tspan><tspan dy="-6" class="s">τ(j)</tspan><tspan dy="6">(x) dx + ε</tspan><tspan dy="4" class="s">j</tspan></text>
+<text x="715" y="190">uses motion T<tspan dy="4" class="s">j</tspan><tspan dy="-4"> (via PSF) and scaling C</tspan><tspan dy="4" class="s">j</tspan></text>
+<text x="715" y="213">ε: white Gaussian noise</text>
+
+<rect x="700" y="300" width="385" height="160" rx="8" fill="#fdecea" stroke="#c0392b"/>
+<text x="715" y="325" font-weight="bold">Bloch regularization (on set X)</text>
+<text x="715" y="352">V<tspan dy="-6" class="s">i</tspan><tspan dy="6">(x) = M</tspan><tspan dy="4" class="s">0</tspan><tspan dy="-4">(x) · exp(−TE</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> / T2(x))</tspan></text>
+<text x="715" y="378">constrains output to mono-exponential</text>
+<text x="715" y="400">T2 decay subspace (no ground-truth T2)</text>
+<text x="715" y="430">weighted by α(q̄): stronger coupling</text>
+<text x="715" y="450">for degraded stacks</text>
+
+<rect x="350" y="510" width="735" height="230" rx="8" fill="#fff" stroke="#333"/>
+<text x="365" y="537" font-weight="bold">Loss (mean absolute error, batches 𝓑 of pixels k in slice j; joint gradient descent on θ, θ′)</text>
+<text x="365" y="580" font-size="18">ℒ = Σ w<tspan dy="4" class="s">j</tspan><tspan dy="-4"> |Î</tspan><tspan dy="4" class="s">j,k</tspan><tspan dy="-4"> − I</tspan><tspan dy="4" class="s">j,k</tspan><tspan dy="-4">|  −  γ Σ log w</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4">  +  α(q̄) · ℒ</tspan><tspan dy="4" class="s">Bloch</tspan></text>
+<text x="365" y="620">• data-fidelity term, scaled directly by outlier weight w<tspan dy="4" class="s">j</tspan></text>
+<text x="365" y="646">• log barrier (0 &lt; γ &lt; 1) prevents trivial w<tspan dy="4" class="s">j</tspan><tspan dy="-4"> → 0</tspan></text>
+<text x="365" y="672">• Bloch term adaptively weighted by α(q̄)</text>
+<text x="365" y="700">Observed slices I</text><text x="495" y="704" class="s">j,k</text><text x="510" y="700"> from (A) compared with simulated Î</text><text x="772" y="704" class="s">j,k</text>
+
+<path d="M500,255V300" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="508" y="285">T</text><text x="519" y="289" class="s">j</text>
+<path d="M650,150H700" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="655" y="142">T</text><text x="666" y="146" class="s">j</text><text x="673" y="142">, C</text><text x="694" y="146" class="s">j</text>
+<path d="M650,380C680,380 680,200 700,200" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M650,420H700" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M890,225V510" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="898" y="490">Î</text><text x="906" y="494" class="s">j,k</text>
+<path d="M1000,460V510" stroke="#c0392b" stroke-width="2" marker-end="url(#r)"/>
+<path d="M630,255C630,280 340,280 340,400V590H360" stroke="#27ae60" stroke-width="2.5" stroke-dasharray="7,4" fill="none" marker-end="url(#a)"/>
+<text x="340" y="490" fill="#1e8449" font-weight="bold" transform="rotate(-90 343 490)">w_j bypasses simulation</text>
+<path d="M300,465C330,465 320,500 690,470" stroke="#d68910" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<text x="560" y="497" fill="#a04000">q̄ → α(q̄)</text>
+<path d="M300,700H360" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="1115" y="55" width="470" height="330" rx="10" fill="#eef4fb" stroke="#5b8bc9"/>
+<text x="1130" y="82" class="t">(C) Inference</text>
+<text x="1130" y="110">Trained V<tspan dy="4" class="s">θ</tspan><tspan dy="-4"> queried on an arbitrary-</tspan></text>
+<text x="1130" y="132">resolution grid → HR multi-TE volumes</text>
+<g stroke="#335">
+<rect x="1150" y="160" width="90" height="90" fill="#bbb"/><rect x="1290" y="160" width="90" height="90" fill="#888"/><rect x="1430" y="160" width="90" height="90" fill="#555"/>
+</g>
+<text x="1170" y="275">TE</text><text x="1192" y="279" class="s">1</text>
+<text x="1310" y="275">TE</text><text x="1332" y="279" class="s">2</text>
+<text x="1450" y="275">TE</text><text x="1472" y="279" class="s">N</text>
+<text x="1130" y="320">V<tspan dy="-6" class="s">i</tspan><tspan dy="10" class="s">θ</tspan><tspan dy="-4">(x) on grid, i = 1 … N</tspan><tspan dy="4" class="s">TE</tspan></text>
+<path d="M1085,380H1115" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="1115" y="420" width="470" height="335" rx="10" fill="#fdf2e9" stroke="#d68910"/>
+<text x="1130" y="447" class="t">(D) T2 mapping</text>
+<text x="1130" y="475">Voxel-wise fit of HR volumes to</text>
+<text x="1130" y="497">S(TE) = M<tspan dy="4" class="s">0</tspan><tspan dy="-4"> e</tspan><tspan dy="-7" class="s">−TE/T2</tspan></text>
+<path d="M1150,520V680H1340" stroke="#333" stroke-width="1.5" fill="none"/>
+<path d="M1155,535C1200,610 1260,660 1335,670" stroke="#d35400" stroke-width="2.5" fill="none"/>
+<circle cx="1170" cy="560" r="5"/><circle cx="1220" cy="625" r="5"/><circle cx="1290" cy="660" r="5"/>
+<text x="1240" y="705">TE</text><text x="1100" y="600" transform="rotate(-90 1140 600)">signal</text>
+<rect x="1380" y="540" width="150" height="130" fill="#e67e22" stroke="#333"/>
+<text x="1405" y="612" fill="#fff" font-weight="bold">T2 map</text>
+<path d="M1345,605H1378" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1350,385V418" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+</svg>

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="779" viewBox="0 0 1600 779">
+<rect width="1600" height="779" fill="#fff"/>
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#42566b"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#277da1"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203040}
+    .panel{fill:#f8fafc;stroke:#9baaba;stroke-width:1.5}
+    .head{font-size:21px;font-weight:700}
+    .body{font-size:17px}
+    .small{font-size:16px}
+    .subhead{font-size:18px;font-weight:700}
+    .arrow{fill:none;stroke:#42566b;stroke-width:2.2;marker-end:url(#arrow)}
+    .bluearrow{fill:none;stroke:#277da1;stroke-width:2.2;marker-end:url(#arrowBlue)}
+    .dashed{fill:none;stroke:#73869a;stroke-width:1.7;stroke-dasharray:7 5}
+  </style>
+</defs>
+
+<text x="800" y="34" text-anchor="middle" font-size="25" font-weight="700">Workflow: physics-informed, per-die dispersion trimming</text>
+
+<!-- Full-wave data -->
+<rect class="panel" x="24" y="56" width="360" height="230" rx="12"/>
+<circle cx="51" cy="82" r="17" fill="#277da1"/><text x="51" y="88" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">(a)</text>
+<text class="head" x="78" y="89">Full-wave data</text>
+<text class="body" x="48" y="121">1081 accepted mode solves</text>
+<text class="body" x="48" y="150">Raw nₑff(ω), kₑff and TE fraction</text>
+<text class="body" x="48" y="179">21 frequencies · 1380–1720 nm</text>
+<rect x="47" y="198" width="144" height="67" rx="8" fill="#e8f2f7" stroke="#7da7ba"/>
+<text class="subhead" x="119" y="222" text-anchor="middle">B1 · space-filling</text>
+<text class="small" x="119" y="246" text-anchor="middle">256 geometries</text>
+<rect x="207" y="198" width="153" height="67" rx="8" fill="#e8f2f7" stroke="#7da7ba"/>
+<text class="subhead" x="283" y="222" text-anchor="middle">B2 · jitter</text>
+<text class="small" x="283" y="246" text-anchor="middle">65 die geometries</text>
+<text class="small" x="48" y="280">Amorphous + crystalline strip states</text>
+
+<!-- identities -->
+<rect class="panel" x="411" y="56" width="399" height="230" rx="12"/>
+<circle cx="438" cy="82" r="17" fill="#7b5aa6"/><text x="438" y="88" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">(b)</text>
+<text class="head" x="465" y="89">Exact Maxwell identities</text>
+<text class="body" x="435" y="120">Imposed at unlabelled collocation points</text>
+<text class="body" x="435" y="154">Dispersion–geometry identity</text>
+<text x="451" y="181" font-size="17">ω ∂nₑff/∂ω = Σᵢ Lᵢ ∂nₑff/∂Lᵢ + material terms</text>
+<text class="body" x="435" y="211">Strip-state identity: nₑff rises with crystalline</text>
+<text class="body" x="435" y="233">fraction f; nₑff(f) is monotonic</text>
+<text class="body" x="435" y="261">Boundary-perturbation sign constraints</text>
+<text class="small" x="435" y="281">Checked against the solver; lossless Sb₂S₃ training data</text>
+
+<!-- surrogate -->
+<rect class="panel" x="838" y="56" width="354" height="230" rx="12"/>
+<text class="head" x="1015" y="88" text-anchor="middle">Physics-informed surrogate</text>
+<text class="body" x="862" y="120">Learns spectra from (a); constrained by (b)</text>
+<text class="body" x="862" y="151">Geometry L = (Tₗₙ, Wcore, Wpcm, Tpcm), f</text>
+<text class="body" x="862" y="181">nₑff(ω₀), nɡ(ω₀), β₂(u) coefficients</text>
+<text class="body" x="862" y="211">β and β₁ by integration; β₃ by differentiation</text>
+<text class="body" x="862" y="241">β₂ and β₃ consistent by construction</text>
+<text class="small" x="862" y="270">Exact input derivatives enable gradient design</text>
+
+<!-- train/held out distinction -->
+<path class="arrow" d="M384 166 H838"/>
+<text class="small" x="610" y="151" text-anchor="middle">B1 + grid data: training</text>
+<path class="dashed" d="M384 230 C520 320 700 320 838 236"/>
+<text class="small" x="610" y="311" text-anchor="middle">B2 jitter truth held out: not used for training</text>
+<path class="arrow" d="M810 166 H838"/>
+
+<!-- lower workflow panels -->
+<rect class="panel" x="24" y="350" width="730" height="400" rx="12"/>
+<circle cx="51" cy="377" r="17" fill="#277da1"/><text x="51" y="383" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">(c)</text>
+<text class="head" x="78" y="384">Per-die loop · choose one of 16 patterns</text>
+
+<rect x="49" y="411" width="188" height="112" rx="9" fill="#eef4f8" stroke="#9baaba"/>
+<text class="subhead" x="143" y="438" text-anchor="middle">Test rings</text>
+<text class="body" x="143" y="466" text-anchor="middle">Bare ring</text>
+<text class="body" x="143" y="491" text-anchor="middle">+ crystalline strip ring</text>
+<text class="small" x="143" y="514" text-anchor="middle">read group index at 3 λ</text>
+
+<rect x="284" y="411" width="196" height="112" rx="9" fill="#eef4f8" stroke="#9baaba"/>
+<text class="subhead" x="382" y="438" text-anchor="middle">Infer die geometry</text>
+<text class="body" x="382" y="468" text-anchor="middle">Posterior on Tₗₙ, Wcore</text>
+<text class="small" x="382" y="497" text-anchor="middle">from ring measurements</text>
+<path class="arrow" d="M237 467 H284"/>
+
+<rect x="527" y="411" width="197" height="112" rx="9" fill="#eef4f8" stroke="#9baaba"/>
+<text class="subhead" x="625" y="438" text-anchor="middle">Choose pattern</text>
+<text class="body" x="625" y="467" text-anchor="middle">Surrogate predicts each</text>
+<text class="body" x="625" y="491" text-anchor="middle">die’s 16 outcomes</text>
+<text class="small" x="625" y="514" text-anchor="middle">select 1 of 16 bit patterns</text>
+<path class="arrow" d="M480 467 H527"/>
+
+<path class="arrow" d="M1015 286 V333 H382 V411"/>
+<path class="arrow" d="M1015 286 V333 H625 V411"/>
+
+<rect x="49" y="551" width="675" height="91" rx="9" fill="#fff7e8" stroke="#d5a54a"/>
+<text class="subhead" x="70" y="578">Fixed mask, fabricated before measurement</text>
+<text class="body" x="70" y="607">Four segment types: 300/80 · 600/40 · 900/40 · 900/80 nm (width/thickness)</text>
+<text class="body" x="70" y="632">Test-ring strip also fixed on mask: crystalline 900/80 nm</text>
+
+<path class="arrow" d="M625 523 V551"/>
+<text class="body" x="52" y="676">Selected bits program the four strip segments on that die:</text>
+<rect x="54" y="693" width="54" height="34" rx="5" fill="#e9edf1" stroke="#8794a0"/>
+<text class="body" x="81" y="716" text-anchor="middle">0 · a</text>
+<rect x="117" y="693" width="54" height="34" rx="5" fill="#d8b75b" stroke="#aa8732"/>
+<text class="body" x="144" y="716" text-anchor="middle">1 · c</text>
+<text class="small" x="184" y="716">Laser write only crystallises selected segments (1); 0 remains amorphous</text>
+
+<!-- design branch -->
+<rect class="panel" x="786" y="350" width="390" height="205" rx="12"/>
+<text class="head" x="981" y="382" text-anchor="middle">Gradient design · side branch</text>
+<text class="body" x="811" y="414">Same surrogate + exact derivatives</text>
+<text class="body" x="811" y="445">Optimise four strip widths and thicknesses</text>
+<text class="body" x="811" y="474">and four segment length fractions</text>
+<text class="body" x="811" y="503">for process-distribution trimming yield</text>
+<text class="small" x="811" y="532">Design feeds the mask before fabrication</text>
+<path class="bluearrow" d="M1015 286 V325 H981 V350"/>
+<path class="bluearrow" d="M786 455 H754 V596 H724"/>
+
+<!-- validation -->
+<rect class="panel" x="1207" y="56" width="369" height="270" rx="12"/>
+<circle cx="1234" cy="83" r="17" fill="#4f8b63"/><text x="1234" y="89" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">(d)</text>
+<text class="head" x="1261" y="90">Checks and write estimate</text>
+<text class="subhead" x="1232" y="125">Junctions · eigenmode expansion</text>
+<text class="body" x="1232" y="153">Three modes per cross-section; 11 frequencies</text>
+<text class="body" x="1232" y="180">100 µm segments, 20 µm bare leads</text>
+<text class="body" x="1232" y="207">Four-segment junction contribution to β₂:</text>
+<text class="body" x="1232" y="232">0.003–1.24 ps km⁻¹ (below numerical floor)</text>
+<line x1="1232" y1="247" x2="1550" y2="247" stroke="#c1cbd3"/>
+<text class="subhead" x="1232" y="273">Laser thermal estimate · 532 nm</text>
+<text class="body" x="1232" y="301">1 ms: 2.5–3.0 mW incident (3D corrected)</text>
+
+<rect class="panel" x="1207" y="350" width="369" height="205" rx="12"/>
+<text class="subhead" x="1232" y="382">Score on B2 die truth</text>
+<text class="body" x="1232" y="414">65 jittered die geometries</text>
+<text class="body" x="1232" y="444">Not training data; full-wave truth for scoring</text>
+<text class="body" x="1232" y="483">96.8% within ±25 ps km⁻¹</text>
+<text class="small" x="1232" y="514">Two-ring inference + per-die pattern choice</text>
+<path class="arrow" d="M754 467 H1190 V452 H1207"/>
+
+<rect x="1207" y="581" width="369" height="169" rx="12" fill="#f2f7f3" stroke="#8eaa94" stroke-width="1.5"/>
+<text class="subhead" x="1232" y="614">One-time post-fabrication write</text>
+<text class="body" x="1232" y="645">Crystallise chosen segments; no integrated heater</text>
+<text class="body" x="1232" y="675">Amorphous → crystalline only</text>
+<text class="body" x="1232" y="705">Thermal window: reach 280 °C, stay below</text>
+<text class="body" x="1232" y="731">550 °C melt point; neighbour ≥50 K below 280 °C</text>
+<path class="arrow" d="M724 709 H1177 V667 H1207"/>
+<path class="arrow" d="M1389 326 V350"/>
+</svg>

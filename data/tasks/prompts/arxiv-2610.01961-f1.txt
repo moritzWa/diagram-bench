@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Accent conversion (AC) requires changing accent while preserving speaker identity and linguistic content, yet parallel recordings are scarce. Speech synthesis provides an alternative source of supervision, but generated targets vary in accent realization and source preservation. We propose a multi-sample synthetic supervision framework that constructs conversion targets by jointly assessing these properties across candidate waveforms for each source–accent condition. Selected candidates provide associated discrete speech codes, representing linguistic content, prosody, and speaking style, as targets for accent-conditioned autoregressive adaptation. Compared with using one generated target per training example, our method improves target-accent classification accuracy by 2.49 percentage points, while speaker similarity remains nearly unchanged, and word error rate increases by 0.29 percentage points. Across six target accents, our method achieves 7.81% WER and the highest mean listening ratings among evaluated systems.
+
+## Caption of the target figure
+
+Figure 1: Overview of multi-sample synthetic supervision and accent conversion. A reference-conditioned generation stage first provides token targets for adapting the categorical candidate generator G ϕ G_{\phi} . The fixed G ϕ G_{\phi} then samples N N token sequences from the source transcript t t and target-accent label a a , while frozen acoustic synthesis uses the source waveform x x to produce the paired candidate waveforms. Waveform-level accent and preservation assessment selects a candidate whose paired token sequence z ∗ z^{*} supervises the final converter p θ p_{\theta} . At inference, p θ p_{\theta} generates one token sequence from ( t , a ) (t,a) and frozen synthesis combines it with x x , without target-accent reference speech or candidate selection.
+
+## S4: 2.1.1 Stochastic Candidate Generation
+
+We construct the accent-conditioned candidate generator G_{\phi} in two steps. First, we use reference-conditioned generation to construct the token-level training targets for G_{\phi} . Let r_{a} denote a reference utterance representing target accent a and t_{a}^{r} its transcript. Given the source transcript t , the target-reference pair (r_{a},t_{a}^{r}) , and source waveform x , the pretrained Vevo2 model [ 17 ] generates a content-style token sequence for the source linguistic content while the reference provides target-accent and style information. Frozen acoustic synthesis uses x for source-timbre conditioning. Selected token sequences from this stage are retained as training targets for the subsequent categorical adaptation.
+
+Second, we use these token targets to train a categorical accent-conditioned autoregressive generator G_{\phi} . This adaptation replaces target-reference conditioning with categorical accent control, allowing G_{\phi} to generate content-style tokens directly from a source transcript and target-accent label. Each target accent is represented by a trainable sequence of 32 accent embeddings, while shared rank-32 LoRA modules [ 6 ] adapt the query, key, value, and output projections. We first optimize the accent embeddings alone and then jointly optimize the accent embeddings and LoRA parameters using autoregressive token cross-entropy. All remaining autoregressive backbone parameters are frozen. After development-set checkpoint selection, G_{\phi} is fixed for multi-sample supervision construction.
+
+Given a source transcript t and target-accent label a , the fixed generator G_{\phi} samples a content-style token sequence z_{i} conditioned on (t,a) . The content-style tokens are discrete codes from the pretrained content-style representation [ 17 ] , representing linguistic content together with prosodic and speaking-style information. Given z_{i} and the source waveform x , frozen Flow Matching [ 17 ] and Vocos [ 14 ] synthesize the corresponding candidate waveform \tilde{x}_{i} , with x providing source-timbre conditioning. Thus, target-accent reference speech is required only for constructing the initial pseudo-target supervision, whereas the trained generator G_{\phi} produces candidates using only the source transcript and categorical target-accent label.
+
+Repeating the stochastic generation process under fixed model parameters and decoding settings produces multiple waveform–token realizations for the same source–accent condition. With N repetitions, we obtain
+
+Each pair (\tilde{x}_{i},z_{i}) preserves the correspondence between the synthesized waveform used for quality assessment and the discrete token sequence available for supervision. The candidate waveform \tilde{x}_{i} is subsequently evaluated for target-accent realization and source preservation, while its paired token sequence z_{i} serves as the candidate pseudo-target for final-model training.
+
+## S5: 2.1.2 Candidate Assessment and Selection
+
+We assess each candidate waveform jointly for target-accent evidence, content preservation, speaker preservation, and duration consistency. Let q denote the fixed development-time accent scorer used for candidate construction. We define p_{i}=q(a\mid\tilde{x}_{i}) and \Delta p_{i}=p_{i}-q(a\mid x), and set h_{i}=1 when q predicts the requested accent a for \tilde{x}_{i} .
+
+Let w_{i} denote candidate WER, s_{i} the source–candidate ECAPA-TDNN [ 5 ] cosine similarity, and
+
+A candidate is feasible when
+
+Conditions with no feasible candidate are excluded from final-model training.
+
+Among feasible candidates, we select the highest-ranked waveform–token pair using lexicographic ordering by decreasing p_{i} , \Delta p_{i} , h_{i} , and s_{i} , followed by increasing w_{i} . The selected token sequence z^{*} is retained as the pseudo-target for final-model adaptation.
+
+## S6: 2.2 Accent Conversion Model Training
+
+After candidate assessment and selection, each retained source–accent condition provides an autoregressive training example (t_{b},a_{b},z_{b}^{*}), where t_{b} is the source transcript, a_{b} is the categorical target-accent label, and z_{b}^{*} is the token sequence paired with the selected waveform. Thus, waveform-level assessment determines which generated content-style token sequence is used as supervision for the final conversion model.
+
+The final converter p_{\theta} uses the same categorical autoregressive architecture as the candidate generator G_{\phi} , but its parameters are further adapted using the selected supervision. For each training seed, the converter is initialized from a seed-specific categorical warm-start derived from G_{\phi} , rather than directly from the pretrained backbone. We then continue adapting the model on the selected token targets z^{*} from the final supervision pool.
+
+As in G_{\phi} , each target accent is represented by a trainable sequence of 32 accent embeddings, and shared rank-32 LoRA modules [ 6 ] adapt the query, key, value, and output projections of the autoregressive backbone. Only the accent embeddings and shared LoRA parameters are optimized, while the remaining autoregressive backbone parameters are frozen. The autoregressive model therefore learns p_{\theta}(z\mid t,a), without using the source waveform x as an input to the token predictor.
+
+For a minibatch of B examples, let M_{b} denote the non-padding positions of the selected token sequence z_{b}^{*} . We minimize the causal token negative log-likelihood
+
+where \theta denotes the trainable accent-embedding and LoRA parameters. No additional accent, content, speaker, or preference loss is used during this final adaptation.
+
+## S7: 2.3 Inference
+
+At inference, given a source transcript t and target-accent label a , the trained autoregressive converter generates a single content-style token sequence \hat{z}\sim p_{\theta}(z\mid t,a). The source waveform x does not enter the autoregressive converter and is instead used as the source-timbre reference during the subsequent frozen acoustic synthesis stage. Frozen Flow Matching [ 17 ] and Vocos [ 14 ] synthesize the converted waveform \hat{x} from \hat{z} and x . Thus, inference requires only (t,x,a) and produces a single converted waveform without target-accent reference speech, multi-sample candidate generation, or candidate selection.
+
+## S9: 3.1 Data and Implementation
+
+For final supervision construction, the fixed G_{\phi} generates N=8 candidates per condition using top- k=25 , top- p=0.8 , temperature 1.0 , and 32 Flow Matching steps. Candidate retention uses \tau_{\mathrm{WER}}=0.08 , \tau_{\mathrm{SIM}}=0.60 , \rho\in[0.75,1.45] , and \tau_{\Delta}=0.02 . At least one candidate is feasible for 16,153 conditions, which are partitioned into 15,346 optimization and 807 internal-validation conditions. A separate 300-condition development set is used for checkpoint selection.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 533 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

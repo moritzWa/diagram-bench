@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="645" viewBox="0 0 1600 645">
+<defs>
+<style>
+text{font:16px sans-serif;fill:#193349}.title{font-size:23px;font-weight:bold}.h{font-size:18px;font-weight:bold}.tag{font-weight:bold;letter-spacing:1px}.box{fill:white;stroke:#9db4c0;stroke-width:1.3}.flow{fill:none;stroke:#425f72;stroke-width:2;marker-end:url(#a)}.edge{stroke:#8da2af;stroke-width:2;fill:none}.math{font-family:serif;font-style:italic;font-size:18px}.node{fill:#92b8b4;stroke:#437b77;stroke-width:1.5}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#425f72"/></marker>
+<g id="net"><path class="edge" d="M8 36L40 9 78 30 46 55 8 36M40 9L46 55M78 30L103 7M78 30L108 55"/><g class="node"><circle cx="40" cy="9" r="6"/><circle cx="46" cy="55" r="6"/><circle cx="103" cy="7" r="6"/><circle cx="108" cy="55" r="6"/></g><circle cx="8" cy="36" r="8" fill="#d98644"/><circle cx="78" cy="30" r="8" fill="#517cb3"/></g>
+</defs>
+<rect width="1600" height="645" fill="white"/>
+<text x="22" y="31" class="title">(a)  scGPL architecture</text>
+<rect x="21" y="55" width="207" height="358" rx="12" fill="#f1f5f8"/>
+<text x="37" y="83" class="tag">SHARED INPUTS</text>
+<text x="37" y="119" class="h">Candidate gene pair</text>
+<circle cx="46" cy="144" r="7" fill="#d98644"/><text x="60" y="150">TF</text><circle cx="111" cy="144" r="7" fill="#517cb3"/><text x="125" y="150">Target</text>
+<text x="37" y="196" class="h">Expression matrix X</text><text x="37" y="221">Cells × genes (c × n)</text>
+<text x="37" y="270" class="h">Training GRN</text><use href="#net" x="56" y="286"/><text x="37" y="385">Adjacency A<tspan dy="4" font-size="12">tr</tspan><tspan dy="-4"> (n × n)</tspan></text>
+
+<rect x="254" y="49" width="692" height="223" rx="12" fill="#edf6f3" stroke="#bed8cf"/>
+<text x="270" y="75" class="tag" fill="#23635a">PAIRWISE BRANCH</text>
+<rect x="270" y="87" width="452" height="75" rx="8" class="box"/>
+<text x="284" y="110" class="h">Transformer module</text>
+<text x="284" y="134">Pair profiles → MLP + learnable TF / target embeddings</text>
+<text x="284" y="154">→ Transformer encoder → co-expression feature z<tspan dy="4" font-size="12">tr</tspan></text>
+<rect x="270" y="177" width="452" height="80" rx="8" class="box"/>
+<text x="284" y="200" class="h">Subgraph module</text>
+<text x="284" y="224">Dynamic extraction (b) → lightweight GNN</text>
+<text x="284" y="248">Local feature z<tspan dy="4" font-size="12">s</tspan><tspan dy="-4"> = central TF ∥ target embeddings</tspan></text>
+<path class="flow" d="M228 125H270"/><path class="flow" d="M228 217H270"/>
+<rect x="751" y="112" width="179" height="119" rx="8" fill="#d5ebe1" stroke="#95bdac"/>
+<text x="766" y="140" class="h">Pairwise feature</text>
+<text x="766" y="167">Concatenate, then</text><text x="766" y="188">linearly project</text>
+<text x="766" y="215" class="math">W<tspan dy="4" font-size="12">p</tspan><tspan dy="-4"> [z</tspan><tspan dy="4" font-size="12">tr</tspan><tspan dy="-4"> ∥ z</tspan><tspan dy="4" font-size="12">s</tspan><tspan dy="-4">] + b</tspan><tspan dy="4" font-size="12">p</tspan></text>
+<path class="flow" d="M722 125H737V146H751"/><path class="flow" d="M722 217H737V197H751"/>
+<rect x="254" y="288" width="692" height="125" rx="12" fill="#edf3fa" stroke="#c1d1e3"/>
+<text x="270" y="314" class="tag">GLOBAL BRANCH</text>
+<rect x="270" y="325" width="660" height="74" rx="8" class="box"/>
+<text x="284" y="349" class="h">Global GNN</text>
+<text x="284" y="372">Whole training GRN + expression-derived node features → multi-layer GNN</text>
+<text x="284" y="392">Read out TF and target embeddings at each depth ℓ:  h<tspan dy="4" font-size="12">i</tspan><tspan dy="-10" font-size="12">(ℓ)</tspan><tspan dy="6">, h</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-10" font-size="12">(ℓ)</tspan></text>
+<path class="flow" d="M228 352H270"/>
+
+<rect x="970" y="49" width="252" height="364" rx="12" fill="#f4f0f8" stroke="#d5c9df"/>
+<text x="985" y="77" class="tag">MULTI-SCALE FUSION</text>
+<rect x="989" y="105" width="214" height="86" rx="8" class="box"/>
+<text x="1003" y="132" class="h">Depth 1 · concatenate</text>
+<text x="1003" y="157">Pairwise feature ∥ first</text><text x="1003" y="179">global pair embeddings</text>
+<path class="flow" d="M930 171H989"/>
+<rect x="989" y="222" width="214" height="96" rx="8" class="box"/>
+<text x="1003" y="249" class="h">Depths 2 … L · gate</text><text x="1003" y="274">Fuse previous feature</text><text x="1003" y="296">with each deeper context</text>
+<path class="flow" d="M1096 191V222"/>
+<path class="flow" d="M930 352H978V184H989"/><path class="flow" d="M978 292H989"/>
+<text x="991" y="378">Higher-order context enters</text><text x="991" y="399">at successive fusion steps.</text>
+
+<rect x="1247" y="49" width="331" height="364" rx="12" fill="#fbf5eb" stroke="#e0d1b5"/>
+<text x="1263" y="77" class="tag">PREDICTION HEAD</text>
+<rect x="1270" y="100" width="283" height="41" rx="7" class="box"/><text x="1412" y="126" text-anchor="middle">Average-pool final fused feature</text>
+<path class="flow" d="M1203 269H1234V120H1270"/>
+<rect x="1280" y="163" width="179" height="37" rx="6" class="box"/><text x="1369" y="187" text-anchor="middle">MLP block 1</text>
+<rect x="1280" y="218" width="179" height="37" rx="6" class="box"/><text x="1369" y="242" text-anchor="middle">MLP block 2</text>
+<path class="flow" d="M1369 141V163"/><path class="flow" d="M1369 200V218"/><path class="flow" d="M1369 255V273"/><path class="flow" d="M1526 141V288H1386"/>
+<circle cx="1369" cy="288" r="15" fill="white" stroke="#9f8760"/><text x="1369" y="295" text-anchor="middle" class="title">+</text>
+<path class="flow" d="M1369 303V319"/>
+<rect x="1270" y="319" width="283" height="40" rx="7" class="box"/><text x="1412" y="345" text-anchor="middle">Layer norm → final score → σ</text>
+<text x="1264" y="383" class="h">Regulatory link probability ŷ<tspan dy="4" font-size="12">ij</tspan></text><text x="1264" y="404">Training: binary cross-entropy</text>
+
+<path d="M22 430H1578" stroke="#bdcbd2"/>
+<text x="22" y="459" class="title">(b)  Dynamic subgraph extraction</text>
+<rect x="22" y="477" width="263" height="147" rx="10" fill="#f1f5f8"/>
+<text x="38" y="504" class="h">Seed with the candidate pair</text>
+<circle cx="76" cy="541" r="11" fill="#d98644"/><text x="96" y="547">TF</text><circle cx="161" cy="541" r="11" fill="#517cb3"/><text x="181" y="547">Target</text>
+<text x="38" y="582">Use the same training GRN</text><text x="38" y="605">and expression matrix X.</text>
+<rect x="315" y="477" width="234" height="147" rx="10" fill="#edf6f3"/>
+<text x="331" y="504" class="h">Find candidate neighbors</text>
+<use href="#net" x="368" y="515"/>
+<text x="331" y="605">Frontier of current subgraph</text>
+<rect x="579" y="477" width="420" height="147" rx="10" fill="#edf6f3"/>
+<text x="595" y="504" class="h">Rank each neighbor v by hybrid importance S(v)</text>
+<text x="595" y="538">Structure: normalized degree d(v) / d<tspan dy="4" font-size="12">max</tspan></text>
+<text x="595" y="567">Expression: cosine similarity to the seed profiles</text>
+<text x="595" y="602">Combine with respective weights w<tspan dy="4" font-size="12">d</tspan><tspan dy="-4"> and w</tspan><tspan dy="4" font-size="12">e</tspan><tspan dy="-4">.</tspan></text>
+<rect x="1029" y="477" width="209" height="147" rx="10" fill="#edf6f3"/>
+<text x="1045" y="504" class="h">Expand by priority</text>
+<text x="1045" y="541">Select top-k neighbors</text><text x="1045" y="565">and add them to the</text><text x="1045" y="589">current subgraph.</text>
+<rect x="1268" y="477" width="310" height="147" rx="10" fill="#dceee6"/>
+<text x="1284" y="504" class="h">Local subgraph → subgraph GNN</text>
+<use href="#net" x="1290" y="526"/>
+<text x="1421" y="552">Adjacency A<tspan dy="4" font-size="12">sub</tspan></text><text x="1421" y="579">Features X<tspan dy="4" font-size="12">sub</tspan></text>
+<path class="flow" d="M285 550H315"/><path class="flow" d="M549 550H579"/><path class="flow" d="M999 550H1029"/><path class="flow" d="M1238 550H1268"/>
+<path class="flow" d="M1132 624V637H433V624"/>
+<rect x="692" y="626" width="195" height="19" fill="white"/><text x="789" y="641" text-anchor="middle">Repeat frontier expansion</text>
+</svg>

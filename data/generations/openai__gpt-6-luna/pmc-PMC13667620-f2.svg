@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1106" viewBox="0 0 1600 1106">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#34495e"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2471a3"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#27864b"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #21313f; }
+      .title { font-size: 28px; font-weight: 700; }
+      .head { font-size: 21px; font-weight: 700; }
+      .label { font-size: 18px; }
+      .small { font-size: 16px; }
+      .panel { fill: #f4f7fa; stroke: #78909c; stroke-width: 2; }
+      .inner { fill: #ffffff; stroke: #9aabb5; stroke-width: 1.7; }
+      .manager { fill: #edf4fb; stroke: #4d7da8; stroke-width: 2.2; }
+      .sim { fill: #f0f7f2; stroke: #4e8b64; stroke-width: 2.2; }
+      .analysis { fill: #fff7e9; stroke: #bf8a32; stroke-width: 2.2; }
+      .line { fill: none; stroke: #34495e; stroke-width: 2.4; marker-end: url(#arrow); }
+      .blue { fill: none; stroke: #2471a3; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .green { fill: none; stroke: #27864b; stroke-width: 2.5; marker-end: url(#greenArrow); }
+      .dash { stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+  <rect width="1600" height="1106" fill="#ffffff"/>
+  <text x="800" y="44" text-anchor="middle" class="title">FEDCODE architecture and experimental workflow</text>
+
+  <!-- Manager -->
+  <rect x="45" y="82" width="320" height="255" rx="16" class="manager"/>
+  <text x="205" y="117" text-anchor="middle" class="head">Experiment Manager</text>
+  <rect x="75" y="138" width="260" height="54" rx="9" class="inner"/>
+  <text x="205" y="172" text-anchor="middle" class="label">Run configuration</text>
+  <rect x="75" y="207" width="260" height="48" rx="9" class="inner"/>
+  <text x="205" y="238" text-anchor="middle" class="label">Logging</text>
+  <rect x="75" y="270" width="260" height="48" rx="9" class="inner"/>
+  <text x="205" y="301" text-anchor="middle" class="label">Checkpointing</text>
+
+  <!-- Main simulation group -->
+  <rect x="405" y="82" width="850" height="755" rx="18" class="sim"/>
+  <text x="830" y="119" text-anchor="middle" class="head">FL Training Simulation</text>
+
+  <!-- Registries -->
+  <rect x="438" y="145" width="344" height="125" rx="12" class="inner"/>
+  <text x="610" y="178" text-anchor="middle" class="head">Dataset–Model Registry</text>
+  <text x="610" y="211" text-anchor="middle" class="small">Configured dataset and model definitions</text>
+  <text x="610" y="241" text-anchor="middle" class="small">Validated dataset–model selection</text>
+
+  <rect x="878" y="145" width="344" height="125" rx="12" class="inner"/>
+  <text x="1050" y="178" text-anchor="middle" class="head">Compression Registry</text>
+  <text x="1050" y="211" text-anchor="middle" class="small">Delta encoding · quantization</text>
+  <text x="1050" y="241" text-anchor="middle" class="small">Integer / entropy coding · static or adaptive</text>
+
+  <!-- Manager configuration connectors -->
+  <path d="M365 166 H438" class="line"/>
+  <path d="M365 220 H878" class="line"/>
+  <text x="387" y="153" class="small">configure</text>
+
+  <!-- Core -->
+  <rect x="438" y="299" width="784" height="508" rx="14" fill="#f8fbf9" stroke="#6d9b7a" stroke-width="2"/>
+  <text x="830" y="334" text-anchor="middle" class="head">Federated Learning Simulation Core</text>
+  <path d="M610 270 V299" class="line"/>
+  <path d="M1050 270 V299" class="line"/>
+  <text x="830" y="369" text-anchor="middle" class="small">Communication rounds: select clients → local training → exchange → server aggregation</text>
+
+  <!-- Server -->
+  <rect x="470" y="397" width="250" height="88" rx="12" fill="#eaf2f8" stroke="#4d7da8" stroke-width="2"/>
+  <text x="595" y="432" text-anchor="middle" class="head">Central server</text>
+  <text x="595" y="462" text-anchor="middle" class="small">Global model wₜ · client selection</text>
+
+  <!-- Clients -->
+  <rect x="952" y="397" width="235" height="88" rx="12" fill="#f2f4f5" stroke="#73838d" stroke-width="2"/>
+  <text x="1069" y="432" text-anchor="middle" class="head">Selected clients</text>
+  <text x="1069" y="462" text-anchor="middle" class="small">Private local datasets Dₖ</text>
+
+  <!-- Downlink -->
+  <path d="M720 421 H952" class="blue"/>
+  <text x="836" y="407" text-anchor="middle" class="small">Downlink: compressed global model</text>
+  <path d="M952 463 H720" class="line"/>
+  <text x="836" y="486" text-anchor="middle" class="small">Clients decode</text>
+
+  <!-- local training -->
+  <rect x="952" y="510" width="235" height="70" rx="10" class="inner"/>
+  <text x="1069" y="540" text-anchor="middle" class="label">Local training</text>
+  <text x="1069" y="564" text-anchor="middle" class="small">wₜ → wₖ,ₜ₊₁</text>
+  <path d="M1069 485 V510" class="line"/>
+
+  <!-- Uplink detail -->
+  <text x="805" y="520" text-anchor="middle" class="head">Detailed uplink compression pipeline</text>
+  <path d="M952 545 H919" class="green"/>
+  <rect x="690" y="535" width="229" height="64" rx="10" fill="#e9f5ec" stroke="#4e8b64" stroke-width="2"/>
+  <text x="804" y="562" text-anchor="middle" class="label">Construct transmitted object</text>
+  <text x="804" y="585" text-anchor="middle" class="small">full parameters or delta update</text>
+
+  <rect x="445" y="535" width="220" height="64" rx="10" fill="#e9f5ec" stroke="#4e8b64" stroke-width="2"/>
+  <text x="555" y="562" text-anchor="middle" class="label">Quantize</text>
+  <text x="555" y="585" text-anchor="middle" class="small">floating point → integers</text>
+  <path d="M690 567 H665" class="green"/>
+
+  <rect x="445" y="624" width="220" height="64" rx="10" fill="#e9f5ec" stroke="#4e8b64" stroke-width="2"/>
+  <text x="555" y="651" text-anchor="middle" class="label">ZigZag mapping</text>
+  <text x="555" y="675" text-anchor="middle" class="small">signed → unsigned symbols</text>
+  <path d="M555 599 V624" class="green"/>
+
+  <rect x="690" y="624" width="229" height="64" rx="10" fill="#e9f5ec" stroke="#4e8b64" stroke-width="2"/>
+  <text x="804" y="651" text-anchor="middle" class="label">Payload coding</text>
+  <text x="804" y="675" text-anchor="middle" class="small">integer or entropy coder</text>
+  <path d="M665 656 H690" class="green"/>
+
+  <rect x="952" y="624" width="235" height="64" rx="10" fill="#eaf2f8" stroke="#4d7da8" stroke-width="2"/>
+  <text x="1069" y="651" text-anchor="middle" class="label">Byte stream bₖ,ₜ</text>
+  <text x="1069" y="675" text-anchor="middle" class="small">transmitted uplink payload</text>
+  <path d="M919 656 H952" class="green"/>
+
+  <!-- Uplink receiver and aggregation -->
+  <path d="M1069 580 V624" class="green"/>
+  <path d="M1069 688 V724 H720" class="green"/>
+  <rect x="470" y="710" width="250" height="66" rx="10" fill="#eaf2f8" stroke="#4d7da8" stroke-width="2"/>
+  <text x="595" y="738" text-anchor="middle" class="label">Server decodes payloads</text>
+  <text x="595" y="762" text-anchor="middle" class="small">reconstructs client objects</text>
+  <rect x="751" y="710" width="269" height="66" rx="10" fill="#eaf2f8" stroke="#4d7da8" stroke-width="2"/>
+  <text x="885" y="738" text-anchor="middle" class="label">FedAvg aggregation</text>
+  <text x="885" y="762" text-anchor="middle" class="small">updates global model</text>
+  <path d="M720 743 H751" class="line"/>
+  <path d="M885 710 V397 H720" class="line"/>
+  <text x="900" y="700" class="small">next round</text>
+
+  <!-- Adaptive controls -->
+  <rect x="452" y="793" width="447" height="0" fill="none"/>
+  <path d="M555 624 V606 H489 V599" fill="none" stroke="#a0522d" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+  <rect x="443" y="790" width="0" height="0" fill="none"/>
+  <text x="467" y="704" class="small" fill="#8e4b2c">CAADS: update statistics + drift + coder-specific</text>
+  <text x="467" y="726" class="small" fill="#8e4b2c">code-length estimates → adaptive quantization scale</text>
+  <path d="M555 700 V693" fill="none" stroke="#a0522d" stroke-width="2"/>
+  <text x="925" y="704" class="small" fill="#8e4b2c">Adaptive coder parameters selected by code length</text>
+  <path d="M919 675 H935 V610 H804 V599" fill="none" stroke="#a0522d" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+
+  <!-- Analysis -->
+  <rect x="1290" y="82" width="265" height="755" rx="16" class="analysis"/>
+  <text x="1422" y="121" text-anchor="middle" class="head">Results and</text>
+  <text x="1422" y="148" text-anchor="middle" class="head">Analysis</text>
+  <text x="1422" y="183" text-anchor="middle" class="small">Evaluation of iterative</text>
+  <text x="1422" y="206" text-anchor="middle" class="small">measurements and logs</text>
+  <rect x="1315" y="236" width="215" height="106" rx="10" class="inner"/>
+  <text x="1422" y="270" text-anchor="middle" class="label">Communication</text>
+  <text x="1422" y="300" text-anchor="middle" class="small">uplink / downlink bytes</text>
+  <text x="1422" y="324" text-anchor="middle" class="small">payload size · compression rate</text>
+  <rect x="1315" y="365" width="215" height="91" rx="10" class="inner"/>
+  <text x="1422" y="400" text-anchor="middle" class="label">Runtime</text>
+  <text x="1422" y="431" text-anchor="middle" class="small">encoding / decoding time</text>
+  <rect x="1315" y="479" width="215" height="91" rx="10" class="inner"/>
+  <text x="1422" y="514" text-anchor="middle" class="label">Model quality</text>
+  <text x="1422" y="545" text-anchor="middle" class="small">accuracy · loss</text>
+  <rect x="1315" y="593" width="215" height="91" rx="10" class="inner"/>
+  <text x="1422" y="628" text-anchor="middle" class="label">Round-level results</text>
+  <text x="1422" y="659" text-anchor="middle" class="small">configuration · logs</text>
+  <path d="M1255 449 H1290" class="line"/>
+  <text x="1272" y="432" text-anchor="middle" class="small">measurements</text>
+  <path d="M1255 500 H1290" class="line"/>
+  <path d="M1255 551 H1290" class="line"/>
+
+  <!-- Registry manager ownership and configuration -->
+  <path d="M205 337 V875 H610 V270" fill="none" stroke="#4d7da8" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#blueArrow)"/>
+  <path d="M205 875 H1050 V270" fill="none" stroke="#4d7da8" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#blueArrow)"/>
+  <text x="440" y="864" text-anchor="middle" class="small" fill="#2471a3">Manager holds and supplies registry configurations to simulation</text>
+
+  <!-- Workflow loop / logging feedback -->
+  <path d="M1255 798 H1280 V875 H365 V310" fill="none" stroke="#596b78" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#arrow)"/>
+  <text x="1080" y="902" text-anchor="middle" class="small">Iterative measurements and logs feed Results and Analysis</text>
+
+  <!-- Footer metrics and accounting -->
+  <rect x="45" y="935" width="1510" height="130" rx="15" fill="#f7f9fa" stroke="#aab7bf" stroke-width="1.8"/>
+  <text x="800" y="971" text-anchor="middle" class="head">Controlled experimental workflow and communication accounting</text>
+  <text x="800" y="1008" text-anchor="middle" class="label">Explicit run configuration · deterministic client sampling · resumable checkpoints</text>
+  <text x="800" y="1040" text-anchor="middle" class="small">Records byte-level mean per-client uplink and server-object downlink, compression rates, encode/decode times, and learning metrics</text>
+</svg>

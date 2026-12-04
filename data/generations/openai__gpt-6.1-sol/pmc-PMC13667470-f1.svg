@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#344757" stroke-width="1.5"/></marker>
+<marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#93602b" stroke-width="1.5"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203342;font-size:18px}
+.title{font-size:27px;font-weight:bold}
+.heading{font-size:21px;font-weight:bold}
+.small{font-size:16px}
+.math{font-family:serif;font-size:20px}
+.box{fill:#fff;stroke:#9caeb9;stroke-width:1.4}
+.flow{fill:none;stroke:#344757;stroke-width:1.8;marker-end:url(#a)}
+.meta{fill:none;stroke:#93602b;stroke-width:1.8;marker-end:url(#b)}
+</style>
+</defs>
+<rect width="1600" height="728" fill="white"/>
+<text x="24" y="37" class="title">OpsSatNet</text>
+<text x="195" y="36">Sensor-aware segment-level anomaly detection</text>
+
+<rect x="20" y="65" width="326" height="352" rx="12" fill="#f2f6f9" stroke="#ccd7df"/>
+<rect x="366" y="65" width="641" height="352" rx="12" fill="#edf6f5" stroke="#c3dbd6"/>
+<rect x="1027" y="65" width="553" height="352" rx="12" fill="#f4f1f8" stroke="#d8cfe4"/>
+<text x="36" y="96" class="heading">1  Input adaptation</text>
+<text x="383" y="96" class="heading">2  Shared sensor-aware encoder</text>
+<text x="1044" y="96" class="heading">3  Attention and classification</text>
+
+<text x="38" y="126">Variable-length telemetry</text>
+<text x="38" y="153" class="math">S = {(tᵢ, vᵢ)}ᵢ₌₁ⁿ,  t₁ &lt; ⋯ &lt; tₙ</text>
+<path d="M42 190 L64 184 L83 195 L110 179 L125 185 L140 153 L152 202 L178 189 L199 195 L225 180 L250 191 L275 184 L318 189" fill="none" stroke="#387a99" stroke-width="2"/>
+<path d="M183 207 V224" class="flow"/>
+<rect x="37" y="228" width="292" height="71" rx="6" class="box"/>
+<text x="51" y="253">Linear interpolation, T = 256</text>
+<text x="51" y="280" class="small">Normalized sample index, not time</text>
+<path d="M183 299 V317" class="flow"/>
+<rect x="37" y="321" width="292" height="75" rx="6" class="box"/>
+<text x="51" y="345">Instance-wise standardization</text>
+<text x="51" y="375" class="math">x = (ṽ − μ(ṽ)) / (σ(ṽ) + ε)</text>
+
+<rect x="384" y="117" width="280" height="67" rx="6" fill="#fff7eb" stroke="#caa575"/>
+<text x="397" y="142">Magnetometer or photodiode</text>
+<text x="397" y="169">Sensor type → code g(c) ∈ {0, 1}</text>
+<path d="M664 150 H974" stroke="#93602b" stroke-width="1.8" fill="none"/>
+<path d="M449 184 V225" class="meta"/>
+<path d="M611 184 V205 H611 V225" class="meta"/>
+<path d="M774 150 V225" class="meta"/>
+<path d="M937 150 V225" class="meta"/>
+<text x="687" y="135" class="small" fill="#93602b">Separate Eℓ for every block</text>
+<text x="389" y="211" class="small">Type metadata only; no channel ID</text>
+
+<rect x="387" y="230" width="124" height="100" rx="7" fill="white" stroke="#559489"/>
+<rect x="549" y="230" width="124" height="100" rx="7" fill="white" stroke="#559489"/>
+<rect x="712" y="230" width="124" height="100" rx="7" fill="white" stroke="#559489"/>
+<rect x="875" y="230" width="124" height="100" rx="7" fill="white" stroke="#559489"/>
+<g text-anchor="middle">
+<text x="449" y="254">Block 1</text><text x="449" y="284" class="small">C = 16, d = 1</text><text x="449" y="312" class="small">FiLM₁</text>
+<text x="611" y="254">Block 2</text><text x="611" y="284" class="small">C = 32, d = 2</text><text x="611" y="312" class="small">FiLM₂</text>
+<text x="774" y="254">Block 3</text><text x="774" y="284" class="small">C = 64, d = 4</text><text x="774" y="312" class="small">FiLM₃</text>
+<text x="937" y="254">Block 4</text><text x="937" y="284" class="small">C = 128, d = 8</text><text x="937" y="312" class="small">FiLM₄</text>
+</g>
+<path d="M329 358 H355 V280 H387" class="flow"/>
+<path d="M511 280 H549" class="flow"/><path d="M673 280 H712" class="flow"/><path d="M836 280 H875" class="flow"/>
+<text x="387" y="358" class="small">Base: D = 4; H ∈ ℝ¹²⁸ ˣ ²⁵⁶; receptive field up to 181 positions</text>
+<text x="387" y="387" class="small">Tiny: D = 3, channels 8 → 16 → 32; dilations 1 → 2 → 4</text>
+
+<path d="M999 280 H1048" class="flow"/>
+<rect x="1048" y="231" width="159" height="99" rx="7" class="box"/>
+<text x="1061" y="260">Additive attention</text>
+<text x="1061" y="287">Softmax over time</text>
+<text x="1061" y="314" class="math">z = Σₜ αₜ hₜ</text>
+<path d="M1207 280 H1243" class="flow"/>
+<rect x="1243" y="231" width="147" height="99" rx="7" class="box"/>
+<text x="1256" y="260">Two-layer MLP</text>
+<text x="1256" y="287">with dropout</text>
+<text x="1256" y="314" class="math">p̂ = σ(logit)</text>
+<path d="M1390 280 H1421" class="flow"/>
+<text x="1430" y="263">Anomaly</text><text x="1430" y="287">score p̂</text><text x="1430" y="313" class="small">∈ [0, 1]</text>
+<path d="M1127 231 V157 H1219" class="flow"/>
+<rect x="1223" y="115" width="337" height="88" rx="6" fill="white" stroke="#b9a3cd"/>
+<text x="1236" y="139">Second output: temporal weights α</text>
+<path d="M1239 184 L1272 184 L1287 181 L1300 168 L1311 151 L1322 168 L1336 181 L1368 184 L1390 181 L1404 169 L1414 176 L1424 184 L1539 184" fill="none" stroke="#8967a7" stroke-width="2"/>
+<text x="1050" y="363" class="small">Weighted feature vector z ∈ ℝ¹²⁸ (base)</text>
+<text x="1050" y="390" class="small">Decision: anomalous if p̂ ≥ 0.5</text>
+
+<rect x="20" y="437" width="777" height="270" rx="10" fill="#fafcfb" stroke="#c3dbd6"/>
+<text x="37" y="467" class="heading">Inside residual block ℓ</text>
+<text x="37" y="496" class="small">Two same-padded 1D convolutions: k = 7, dℓ = 2<tspan dy="-6" font-size="11">ℓ−1</tspan><tspan dy="6">; h⁽⁰⁾ = x</tspan></text>
+<text x="37" y="529" class="math">u = BN(Convₖ, dℓ(h⁽ℓ−1⁾))</text>
+<text x="37" y="560" class="math">h′ = BN(Convₖ, dℓ(ReLU(u)))</text>
+<text x="37" y="591" class="math">h⁽ℓ⁾ = ReLU(FiLMℓ(h′) + Conv₁×₁(h⁽ℓ−1⁾))</text>
+<line x1="448" y1="511" x2="448" y2="683" stroke="#c3dbd6"/>
+<text x="468" y="529">Type-conditioned scale and shift</text>
+<text x="468" y="560" class="math">(γℓ, βℓ) = Eℓ(g(c))</text>
+<text x="468" y="591" class="math">FiLMℓ(h′) = (1 + γℓ) ⊙ h′ + βℓ</text>
+<text x="37" y="635" class="small">Residual shortcut: 1 × 1 convolution</text>
+<text x="37" y="660" class="small">aligns channel widths.</text>
+<text x="468" y="635" class="small">Channel-wise; broadcast over time</text>
+<text x="468" y="660" class="small">Eℓ zero-initialized → identity FiLM</text>
+
+<rect x="817" y="437" width="763" height="270" rx="10" fill="#fcfaff" stroke="#d8cfe4"/>
+<text x="836" y="467" class="heading">Attention pooling and temporal evidence</text>
+<text x="836" y="501" class="math">H = [h₁, …, h<tspan dy="5" font-size="13">T</tspan><tspan dy="-5">];   eₜ = wᵀ tanh(W hₜ)</tspan></text>
+<text x="836" y="534" class="math">αₜ = exp(eₜ) / Σₛ exp(eₛ)      z = Σₜ αₜ hₜ</text>
+<text x="836" y="567" class="small">Scorer: 1 × 1 convolution → tanh → 1 × 1 convolution</text>
+<text x="836" y="594" class="small">W: C<tspan dy="4" font-size="11">D</tspan><tspan dy="-4"> → C</tspan><tspan dy="4" font-size="11">D</tspan><tspan dy="-4">/2; w: C</tspan><tspan dy="4" font-size="11">D</tspan><tspan dy="-4">/2 → 1; softmax normalizes across T = 256.</tspan></text>
+<text x="836" y="632" class="small">Profiles are available in the same forward pass for comparison across segments.</text>
+<text x="836" y="659" class="small">α weights encoded features, not causal contributions of individual raw samples;</text>
+<text x="836" y="684" class="small">each base-model hₜ can encode up to 181 input positions.</text>
+</svg>

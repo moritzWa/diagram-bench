@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="712" viewBox="0 0 1600 712">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#40566a"/></marker>
+<style>
+text{font-family:sans-serif;fill:#193348;font-size:18px}.title{font-size:32px;font-weight:bold}.head{font-size:23px;font-weight:bold}.sm{font-size:16px}.tag{font-size:16px;font-weight:bold;letter-spacing:1px}.m{text-anchor:middle}.panel{fill:#fafcfd;stroke:#c3d0d8;stroke-width:1.5}.box{fill:white;stroke:#94a9b7;stroke-width:1.5}.blue{fill:#e3f1fa;stroke:#5690b7;stroke-width:1.5}.green{fill:#def3ec;stroke:#42957e;stroke-width:1.5}.gold{fill:#fff0d9;stroke:#be8b40;stroke-width:1.5}.arr,.wire{fill:none;stroke:#40566a;stroke-width:2}.arr{marker-end:url(#a)}
+</style></defs>
+<rect width="1600" height="712" fill="white"/>
+<text x="26" y="44" class="title">EDWARD-NMT</text><text x="270" y="43" font-size="22">Elastic experts and direction-conditioned routing for translation</text>
+<rect x="22" y="68" width="330" height="570" rx="14" class="panel"/>
+<text x="40" y="100" class="tag" fill="#46677b">01 / BACKBONE</text>
+<text x="40" y="133" class="head">Transformer block</text>
+<text x="40" y="161" class="sm">8 encoder layers · 8 decoder layers</text>
+<text x="40" y="187" class="sm">Model width 512 · 8 heads × 64</text>
+<text x="185" y="226" class="m">Layer input</text>
+<path d="M185 234V254 M185 294V314 M185 373V394 M185 429V447 M185 487V506 M185 552V570" class="arr"/>
+<path d="M185 243H61V411H166 M185 438H61V588H166" class="arr"/>
+<rect x="95" y="255" width="180" height="39" rx="7" class="box"/><text x="185" y="281" class="m">RMSNorm</text>
+<rect x="84" y="315" width="202" height="58" rx="7" class="box"/><text x="185" y="340" class="m">Attention</text><text x="185" y="362" class="sm m">QK-norm · RoPE</text>
+<circle cx="185" cy="412" r="17" class="box"/><text x="185" y="419" class="head m">+</text>
+<rect x="95" y="448" width="180" height="39" rx="7" class="box"/><text x="185" y="474" class="m">RMSNorm</text>
+<rect x="84" y="507" width="202" height="45" rx="7" class="blue"/><text x="185" y="536" class="m" font-weight="bold">Dynamic MoE</text>
+<circle cx="185" cy="588" r="17" class="box"/><text x="185" y="595" class="head m">+</text><text x="185" y="628" class="sm m">Layer output</text>
+<rect x="368" y="68" width="603" height="570" rx="14" class="panel"/>
+<text x="388" y="100" class="tag">02 / DYNAMIC MoE</text><text x="388" y="133" class="head">Adaptive sigmoid router</text>
+<rect x="398" y="157" width="168" height="44" rx="22" class="box"/><text x="482" y="185" class="m">Plain token x</text>
+<rect x="607" y="157" width="336" height="44" rx="22" class="gold"/><text x="775" y="185" class="m">Translation direction e<tspan dy="5" font-size="13">dir</tspan><tspan dy="-5"> · 64 dimensions</tspan></text>
+<path d="M482 201V220H595V236 M775 201V220H739V236" class="arr"/>
+<rect x="548" y="237" width="241" height="42" rx="7" class="blue"/><text x="668" y="264" class="m">Join [x ; e<tspan dy="5" font-size="13">dir</tspan><tspan dy="-5">] · router only</tspan></text>
+<path d="M668 279V293H549V308 M668 293H817V308" class="arr"/>
+<rect x="428" y="309" width="242" height="48" rx="7" class="blue"/><text x="549" y="339" class="m">Sigmoid expert scores s<tspan dy="5" font-size="13">i</tspan></text>
+<rect x="693" y="309" width="248" height="48" rx="7" class="gold"/><text x="817" y="339" class="m">Learned token threshold τ</text>
+<path d="M549 357V373H598V387 M817 357V373H754V387" class="arr"/>
+<rect x="489" y="388" width="385" height="43" rx="7" class="blue"/><text x="681" y="415" class="m">Gate: compare each score with τ</text>
+<path d="M681 431V451H552V472" class="arr"/>
+<rect x="392" y="473" width="320" height="94" rx="9" class="green"/><text x="552" y="498" class="m" font-weight="bold">Active Matryoshka experts</text>
+<g class="m"><text x="430" y="526">E1</text><text x="510" y="526">E2</text><text x="590" y="526">E3</text><text x="670" y="526">E4</text></g>
+<text x="552" y="553" class="sm m">Selected experts process plain x</text>
+<rect x="728" y="473" width="222" height="94" rx="9" class="gold"/><text x="839" y="500" class="m" font-weight="bold">Shared expert</text><text x="839" y="527" class="sm m">Plain x · always active</text><text x="839" y="551" class="sm m">Direction-aware output</text>
+<path d="M552 567V601H648 M839 567V601H689" class="arr"/><circle cx="669" cy="601" r="18" class="box"/><text x="669" y="608" class="head m">+</text><text x="669" y="631" class="sm m">MoE output</text>
+<rect x="987" y="68" width="590" height="299" rx="14" class="panel"/><text x="1007" y="100" class="tag">03 / ROUTED PATH</text><text x="1007" y="133" class="head">Matryoshka expert</text>
+<text x="1007" y="164">Plain x → SwiGLU with elastic inner width D<tspan dy="5" font-size="13">k</tspan></text>
+<text x="1007" y="197" class="sm">Shared parameter tensors · retain the first D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> hidden components</tspan></text>
+<g stroke="#438c79"><rect x="1011" y="217" width="536" height="96" rx="6" fill="#ddf2eb"/><rect x="1011" y="232" width="344" height="81" rx="5" fill="#b4e0d1"/><rect x="1011" y="247" width="193" height="66" rx="4" fill="#85c9b3"/><rect x="1011" y="262" width="91" height="51" rx="3" fill="#57aa91"/></g>
+<g class="m" font-weight="bold"><text x="1057" y="295">256</text><text x="1152" y="284">512</text><text x="1279" y="272">1024</text><text x="1451" y="261">2048</text></g>
+<text x="1007" y="345" class="sm">Nested prefix slices [:D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4">] expose four capacities from one checkpoint.</tspan></text>
+<rect x="987" y="380" width="590" height="258" rx="14" class="panel"/><text x="1007" y="410" class="tag">04 / PARALLEL SHARED PATH</text><text x="1007" y="442" class="head">Direction-Aware Shared Expert (DASE)</text>
+<text x="1010" y="481">Plain x</text><path d="M1071 475H1097" class="arr"/><rect x="1099" y="455" width="175" height="39" rx="7" class="box"/><text x="1186" y="481" class="m">Dense expert</text>
+<text x="1440" y="480" class="m">Direction e<tspan dy="4" font-size="12">dir</tspan></text>
+<path d="M1186 494V522 M1440 489V505H1410V522" class="arr"/>
+<rect x="1056" y="523" width="466" height="46" rx="7" class="gold"/><text x="1289" y="552" class="m">FiLM: γ<tspan dy="5" font-size="13">dir</tspan><tspan dy="-5"> ⊙ expert output + β</tspan><tspan dy="5" font-size="13">dir</tspan></text>
+<path d="M1289 569V586" class="arr"/><text x="1289" y="610" class="m">Damp by fixed α (0 &lt; α &lt; 1) before aggregation</text>
+<rect x="22" y="652" width="1555" height="44" rx="8" fill="#edf2f5"/><text x="40" y="680" class="sm"><tspan font-weight="bold">Backbone settings</tspan><tspan>   ·   RMSNorm on token embeddings   ·   Source and target embeddings tied with output projection   ·   Final logits soft-capped at 30.0</tspan></text>
+</svg>

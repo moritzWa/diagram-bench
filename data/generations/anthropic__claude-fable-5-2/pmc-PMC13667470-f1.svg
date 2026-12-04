@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#1f2937"/></marker>
+<marker id="o" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b45309"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111827}
+.b{font-weight:bold}
+.t{font-weight:bold;font-size:18px}
+.m{text-anchor:middle}
+.s{stroke:#1f2937;stroke-width:2;fill:none}
+.c{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+.bx{fill:#ffffff;stroke:#374151;stroke-width:1.5}
+.or{fill:#92400e}
+</style>
+</defs>
+<rect width="1600" height="728" fill="#ffffff"/>
+<text x="20" y="32" style="font-size:20px;font-weight:bold">OpsSatNet overview</text>
+<line x1="1010" y1="26" x2="1060" y2="26" class="s" marker-end="url(#a)"/>
+<text x="1068" y="32">shared signal path</text>
+<line x1="1240" y1="26" x2="1290" y2="26" class="c" marker-end="url(#o)"/>
+<text x="1298" y="32">sensor-type conditioning</text>
+
+<!-- panels -->
+<rect x="16" y="50" width="320" height="662" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+<rect x="352" y="50" width="660" height="662" rx="8" fill="#f0fdf4" stroke="#86efac"/>
+<rect x="1028" y="50" width="556" height="662" rx="8" fill="#faf5ff" stroke="#c4b5fd"/>
+<text x="28" y="76" class="t">① Input adaptation</text>
+<text x="366" y="76" class="t">② Sensor-aware temporal feature extraction</text>
+<text x="1042" y="76" class="t">③ Attention-based anomaly classification</text>
+
+<!-- Panel 1 -->
+<rect x="26" y="90" width="300" height="110" rx="6" class="bx"/>
+<text x="176" y="112" class="b m">Telemetry segment (variable length)</text>
+<text x="176" y="138" class="m">S = {(t<tspan dy="5" font-size="12">i</tspan><tspan dy="-5">, v</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)}, i = 1 … n</tspan></text>
+<polyline points="50,178 70,170 82,174 110,160 124,166 150,182 168,176 200,156 214,172 246,178 262,164 300,172" fill="none" stroke="#2563eb" stroke-width="2"/>
+<g fill="#2563eb"><circle cx="50" cy="178" r="3"/><circle cx="70" cy="170" r="3"/><circle cx="82" cy="174" r="3"/><circle cx="110" cy="160" r="3"/><circle cx="124" cy="166" r="3"/><circle cx="150" cy="182" r="3"/><circle cx="168" cy="176" r="3"/><circle cx="200" cy="156" r="3"/><circle cx="214" cy="172" r="3"/><circle cx="246" cy="178" r="3"/><circle cx="262" cy="164" r="3"/><circle cx="300" cy="172" r="3"/></g>
+<line x1="176" y1="200" x2="176" y2="222" class="s" marker-end="url(#a)"/>
+
+<rect x="26" y="222" width="300" height="152" rx="6" class="bx"/>
+<text x="176" y="244" class="b m">Resample to T = 256 positions</text>
+<text x="176" y="268" class="m">linear interpolation over</text>
+<text x="176" y="288" class="m">normalized sample index</text>
+<text x="176" y="314" class="m">ṽ = Interp(x<tspan dy="5" font-size="12">new</tspan><tspan dy="-5">; x</tspan><tspan dy="5" font-size="12">old</tspan><tspan dy="-5">, v) ∈ ℝ</tspan><tspan dy="-7" font-size="12">T</tspan></text>
+<text x="176" y="340" class="m">x<tspan dy="5" font-size="12">old,i</tspan><tspan dy="-5"> = (i − 1) / (n − 1)</tspan></text>
+<text x="176" y="362" class="m">x<tspan dy="5" font-size="12">new,j</tspan><tspan dy="-5"> = (j − 1) / (T − 1)</tspan></text>
+<line x1="176" y1="374" x2="176" y2="392" class="s" marker-end="url(#a)"/>
+
+<rect x="26" y="392" width="300" height="96" rx="6" class="bx"/>
+<text x="176" y="414" class="b m">Instance-wise standardization</text>
+<text x="176" y="442" class="m">x = (ṽ − μ(ṽ)) / (σ(ṽ) + ε)</text>
+<text x="176" y="468" class="m">x ∈ ℝ<tspan dy="-7" font-size="12">1×T</tspan><tspan dy="7">, T = 256</tspan></text>
+<line x1="326" y1="440" x2="375" y2="440" class="s" marker-end="url(#a)"/>
+
+<rect x="26" y="570" width="300" height="124" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="176" y="594" class="b m">Sensor type (known metadata)</text>
+<text x="176" y="620" class="m">magnetometer or photodiode</text>
+<text x="176" y="646" class="m">type code g(c) ∈ {0, 1}</text>
+<text x="176" y="672" class="m">no channel identifier enters model</text>
+<line x1="326" y1="630" x2="375" y2="630" class="c" marker-end="url(#o)"/>
+
+<!-- Panel 2 inset -->
+<rect x="368" y="88" width="636" height="168" rx="6" fill="#ffffff" stroke="#6b7280" stroke-dasharray="4 3"/>
+<text x="380" y="110"><tspan class="b">Residual block ℓ</tspan> — Conv: same-padded 1-D, k = 7, dilation d<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">; BN: batch norm.</tspan></text>
+<text x="800" y="136" class="m or">(γ<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">) from type code</tspan></text>
+<line x1="800" y1="142" x2="800" y2="160" class="c" marker-end="url(#o)"/>
+<text x="380" y="186">h<tspan dy="-7" font-size="12">(ℓ−1)</tspan></text>
+<line x1="428" y1="180" x2="452" y2="180" class="s" marker-end="url(#a)"/>
+<circle cx="438" cy="180" r="3" fill="#1f2937"/>
+<rect x="452" y="160" width="90" height="40" rx="4" class="bx"/>
+<text x="497" y="186" class="m">Conv, BN</text>
+<line x1="542" y1="180" x2="562" y2="180" class="s" marker-end="url(#a)"/>
+<rect x="562" y="160" width="56" height="40" rx="4" class="bx"/>
+<text x="590" y="186" class="m">ReLU</text>
+<line x1="618" y1="180" x2="638" y2="180" class="s" marker-end="url(#a)"/>
+<rect x="638" y="160" width="90" height="40" rx="4" class="bx"/>
+<text x="683" y="186" class="m">Conv, BN</text>
+<line x1="728" y1="180" x2="760" y2="180" class="s" marker-end="url(#a)"/>
+<text x="743" y="172" class="m">h′</text>
+<rect x="760" y="160" width="80" height="40" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="800" y="186" class="m">FiLM<tspan dy="5" font-size="12">ℓ</tspan></text>
+<line x1="840" y1="180" x2="857" y2="180" class="s" marker-end="url(#a)"/>
+<circle cx="868" cy="180" r="11" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="861" y1="180" x2="875" y2="180" stroke="#1f2937" stroke-width="1.5"/><line x1="868" y1="173" x2="868" y2="187" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="879" y1="180" x2="898" y2="180" class="s" marker-end="url(#a)"/>
+<rect x="898" y="160" width="56" height="40" rx="4" class="bx"/>
+<text x="926" y="186" class="m">ReLU</text>
+<line x1="954" y1="180" x2="969" y2="180" class="s" marker-end="url(#a)"/>
+<text x="973" y="186">h<tspan dy="-7" font-size="12">(ℓ)</tspan></text>
+<path d="M438,180 V228 H570" class="s"/>
+<rect x="570" y="212" width="160" height="32" rx="4" class="bx"/>
+<text x="650" y="234" class="m">Conv 1×1 shortcut</text>
+<path d="M730,228 H868 V191" class="s" marker-end="url(#a)"/>
+
+<!-- header -->
+<text x="682" y="286" class="b m">Dilated residual convolutional backbone (shared by both sensor types)</text>
+<text x="682" y="310" class="m">D = 4 blocks · kernel k = 7 · dilation d<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5"> = 2</tspan><tspan dy="-7" font-size="12">ℓ−1</tspan><tspan dy="7"> · channel widths double per block</tspan></text>
+<text x="682" y="334" class="m">receptive field up to 181 input positions · tiny variant: D = 3, widths 8, 16, 32</text>
+<text x="682" y="362" class="m">h<tspan dy="-7" font-size="12">(0)</tspan><tspan dy="7"> = x → h</tspan><tspan dy="-7" font-size="12">(1)</tspan><tspan dy="7"> → h</tspan><tspan dy="-7" font-size="12">(2)</tspan><tspan dy="7"> → h</tspan><tspan dy="-7" font-size="12">(3)</tspan><tspan dy="7"> → h</tspan><tspan dy="-7" font-size="12">(4)</tspan><tspan dy="7"> = H</tspan></text>
+
+<!-- blocks -->
+<g>
+<rect x="375" y="385" width="135" height="110" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="442" y="408" class="b m">Block 1</text>
+<text x="442" y="432" class="m">d<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = 1</tspan></text>
+<text x="442" y="456" class="m">C<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = 16</tspan></text>
+<text x="442" y="480" class="m or">FiLM<tspan dy="5" font-size="12">1</tspan></text>
+<rect x="535" y="385" width="135" height="110" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="602" y="408" class="b m">Block 2</text>
+<text x="602" y="432" class="m">d<tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> = 2</tspan></text>
+<text x="602" y="456" class="m">C<tspan dy="5" font-size="12">2</tspan><tspan dy="-5"> = 32</tspan></text>
+<text x="602" y="480" class="m or">FiLM<tspan dy="5" font-size="12">2</tspan></text>
+<rect x="695" y="385" width="135" height="110" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="762" y="408" class="b m">Block 3</text>
+<text x="762" y="432" class="m">d<tspan dy="5" font-size="12">3</tspan><tspan dy="-5"> = 4</tspan></text>
+<text x="762" y="456" class="m">C<tspan dy="5" font-size="12">3</tspan><tspan dy="-5"> = 64</tspan></text>
+<text x="762" y="480" class="m or">FiLM<tspan dy="5" font-size="12">3</tspan></text>
+<rect x="855" y="385" width="135" height="110" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+<text x="922" y="408" class="b m">Block 4</text>
+<text x="922" y="432" class="m">d<tspan dy="5" font-size="12">4</tspan><tspan dy="-5"> = 8</tspan></text>
+<text x="922" y="456" class="m">C<tspan dy="5" font-size="12">4</tspan><tspan dy="-5"> = 128</tspan></text>
+<text x="922" y="480" class="m or">FiLM<tspan dy="5" font-size="12">4</tspan></text>
+</g>
+<line x1="510" y1="440" x2="535" y2="440" class="s" marker-end="url(#a)"/>
+<line x1="670" y1="440" x2="695" y2="440" class="s" marker-end="url(#a)"/>
+<line x1="830" y1="440" x2="855" y2="440" class="s" marker-end="url(#a)"/>
+<line x1="990" y1="440" x2="1048" y2="440" class="s" marker-end="url(#a)"/>
+
+<!-- conditioning arrows -->
+<line x1="442" y1="570" x2="442" y2="496" class="c" marker-end="url(#o)"/>
+<line x1="602" y1="570" x2="602" y2="496" class="c" marker-end="url(#o)"/>
+<line x1="762" y1="570" x2="762" y2="496" class="c" marker-end="url(#o)"/>
+<line x1="922" y1="570" x2="922" y2="496" class="c" marker-end="url(#o)"/>
+<text x="452" y="540" class="or">γ<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<text x="612" y="540" class="or">γ<tspan dy="5" font-size="12">2</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">2</tspan></text>
+<text x="772" y="540" class="or">γ<tspan dy="5" font-size="12">3</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">3</tspan></text>
+<text x="932" y="540" class="or">γ<tspan dy="5" font-size="12">4</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">4</tspan></text>
+
+<rect x="375" y="570" width="615" height="124" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+<text x="682" y="594" class="b m">FiLM type-code embeddings — one per block, zero-initialized</text>
+<text x="682" y="622" class="m">(γ<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">) = E</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">(g(c)),    E</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5"> : {0, 1} → ℝ</tspan><tspan dy="-7" font-size="12">2Cℓ</tspan></text>
+<text x="682" y="652" class="m">FiLM<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">(h′) = (1 + γ</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">) ⊙ h′ + β</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">   (⊙: channel-wise, broadcast over time)</tspan></text>
+<text x="682" y="680" class="m">conditioning starts as the identity; the encoder itself stays shared</text>
+
+<!-- Panel 3 -->
+<rect x="1048" y="92" width="522" height="192" rx="6" class="bx"/>
+<text x="1062" y="116" class="b">Second output: attention weights α<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> … α</tspan><tspan dy="5" font-size="12">T</tspan></text>
+<path d="M1080,138 V250 H1290" fill="none" stroke="#374151" stroke-width="1.5"/>
+<path d="M1082,243 C1120,242 1140,240 1160,236 C1178,230 1184,160 1196,158 C1208,160 1214,232 1232,238 C1250,242 1270,243 1288,243 L1288,250 L1082,250 z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="2"/>
+<text x="1090" y="152">α<tspan dy="5" font-size="12">t</tspan></text>
+<text x="1185" y="271" class="m">encoded position t</text>
+<text x="1306" y="150">Temporal weight profile,</text>
+<text x="1306" y="172">from the same forward pass;</text>
+<text x="1306" y="194">can be examined across</text>
+<text x="1306" y="216">segments. Shows feature</text>
+<text x="1306" y="238">aggregation, not pointwise</text>
+<text x="1306" y="260">attribution to x<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">.</tspan></text>
+
+<line x1="1189" y1="330" x2="1189" y2="285" class="s" marker-end="url(#a)"/>
+<text x="1200" y="313">α</text>
+
+<rect x="1048" y="330" width="282" height="220" rx="6" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text x="1189" y="354" class="b m">Additive attention pooling</text>
+<text x="1189" y="382" class="m">H = [h<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">, …, h</tspan><tspan dy="5" font-size="12">T</tspan><tspan dy="-5">] ∈ ℝ</tspan><tspan dy="-7" font-size="12">C_D×T</tspan></text>
+<text x="1189" y="410" class="m">e<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = w</tspan><tspan dy="-7" font-size="12">⊤</tspan><tspan dy="7"> tanh(W h</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">)</tspan></text>
+<text x="1189" y="438" class="m">α<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> = exp(e</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">) / Σ</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> exp(e</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5">)</tspan></text>
+<text x="1189" y="466" class="m">z = Σ<tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> α</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5"> h</tspan><tspan dy="5" font-size="12">t</tspan></text>
+<text x="1189" y="500" class="m">two-layer 1×1 conv scorer,</text>
+<text x="1189" y="522" class="m">softmax over T timesteps</text>
+
+<line x1="1330" y1="440" x2="1370" y2="440" class="s" marker-end="url(#a)"/>
+<text x="1349" y="432" class="m">z</text>
+
+<rect x="1370" y="380" width="200" height="120" rx="6" class="bx"/>
+<text x="1470" y="406" class="b m">Classification head</text>
+<text x="1470" y="432" class="m">two-layer MLP</text>
+<text x="1470" y="456" class="m">with dropout</text>
+<text x="1470" y="484" class="m">p̂ = σ(logit)</text>
+<line x1="1470" y1="500" x2="1470" y2="570" class="s" marker-end="url(#a)"/>
+
+<rect x="1370" y="570" width="200" height="90" rx="6" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="1470" y="598" class="b m">Output: anomaly score</text>
+<text x="1470" y="626" class="m">p̂ ∈ [0, 1]</text>
+<text x="1470" y="648" class="m">(y = 1: anomalous)</text>
+
+<rect x="1048" y="580" width="296" height="100" rx="6" fill="#ffffff" stroke="#6b7280" stroke-dasharray="4 3"/>
+<text x="1196" y="606" class="b m">Training objective</text>
+<text x="1196" y="632" class="m">class-weighted binary cross-entropy,</text>
+<text x="1196" y="660" class="m">w<tspan dy="5" font-size="12">+</tspan><tspan dy="-5"> = N</tspan><tspan dy="5" font-size="12">neg</tspan><tspan dy="-5"> / N</tspan><tspan dy="5" font-size="12">pos</tspan><tspan dy="-5"> ≈ 4</tspan></text>
+</svg>

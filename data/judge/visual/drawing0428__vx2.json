@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "yes",
+      "evidence": "Blue follows Att from its processing block to its mask path, green follows MDFC, and orange follows CGLU. At each gate, a colored weight arrow meets a black feature arrow; circled pluses distinguish additions from the circled multiplications.",
+      "gap": "",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The green weight arrow reaches the Att feature gate, the blue one reaches the MDFC gate, and the orange one returns to the CGLU gate. All three gated outputs feed Concat, and the fusion convolution sends Y to the output addition.",
+      "gap": "All three downward feature taps start *after* residual additions, not at the Att, MDFC, and CGLU block outputs. In particular, the last fusion branch gates the already-added CGLU stream. The outermost plus adds Y to that stream rather than showing the CGLU input, CGLU output, and Y meeting there.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "yes",
+      "evidence": "The three main blocks have full names directly underneath. The mask paths name the features they rescale, and the merge bar says “Concat (channel-wise concatenation).” LN is a local exception: its expansion is in the legend rather than beside the blocks.",
+      "gap": "",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "“Input” at the upper left starts a row of three equally prominent processing blocks. The lower panel gives the three gates a common destination in the bold Concat bar, while the smaller equations support rather than lead the reading.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "yes",
+      "evidence": "The processing sequence runs left to right, with residual paths above it. Below, each mask generator uses the same convolution-over-activation arrangement. The gates line up over one merge bar, making the two cross-connections easy to compare with the CGLU self-connection.",
+      "gap": "",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Thin gray panel borders separate processing from fusion without competing with the path colors. The legend and weight equations occupy the left side of the lower panel, outside the main run from mask generation to concatenation.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The three residual stages and the three mask paths are all shown as definite operations; none is marked as an optional or hypothetical route.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The upper sequence of blocks and lower network of gates depict computational dependencies, without implying a physical location or apparatus.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "The feature labels use the block names, but their dots are downstream of the plus signs. A reader referring to an “Att feature,” for example, must distinguish the Att block output from the residual sum actually wired to fusion.",
+    "The lower panel is titled “Cross-modulation branch,” although its orange path is explicitly labeled as rescaling its own feature.",
+    "Each mask generator says “sigmoid-like,” leaving open whether it uses sigmoid itself or another activation."
+  ]
+}

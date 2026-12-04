@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="855" viewBox="0 0 1600 855">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#222"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{font-weight:bold}.s{fill:#fff;stroke:#222;stroke-width:2.5}.d{fill:#f4f4f4;stroke:#555;stroke-width:2.5;stroke-dasharray:8 6}.l{stroke:#222;stroke-width:2.5;fill:none;marker-end:url(#a)}.dl{stroke:#555;stroke-width:2.5;fill:none;stroke-dasharray:8 6;marker-end:url(#a)}</style>
+<text x="800" y="36" text-anchor="middle" class="b" style="font-size:24px">DeBERTa-ConPara architecture</text>
+
+<rect x="20" y="60" width="1560" height="330" rx="10" fill="#eef5ff" stroke="#3a6ea5" stroke-width="2"/>
+<text x="40" y="88" class="b">Attack-aware preprocessing (inference only; training sees raw text)</text>
+<text x="40" y="112">Deterministic, idempotent; targets homoglyph, zero-width, whitespace, synonym-swap inputs</text>
+
+<rect x="40" y="135" width="200" height="60" class="s"/><text x="140" y="170" text-anchor="middle">Input text</text>
+<rect x="270" y="135" width="240" height="60" class="s"/><text x="390" y="170" text-anchor="middle">1. Homoglyph → ASCII</text>
+<rect x="540" y="135" width="240" height="60" class="s"/><text x="660" y="170" text-anchor="middle">2. NFKD + strip marks</text>
+<rect x="810" y="135" width="240" height="60" class="s"/><text x="930" y="170" text-anchor="middle">3. Remove invisible chars</text>
+<rect x="1080" y="135" width="240" height="60" class="s"/><text x="1200" y="170" text-anchor="middle">4. Collapse whitespace</text>
+<path class="l" d="M240,165H268M510,165H538M780,165H808M1050,165H1078"/>
+<text x="800" y="235" text-anchor="middle">Normalised text</text>
+
+<rect x="40" y="260" width="1500" height="110" fill="none"/>
+<rect x="60" y="270" width="300" height="60" class="s"/><text x="210" y="306" text-anchor="middle">Tokenization</text>
+<rect x="400" y="270" width="320" height="60" class="s"/><text x="560" y="306" text-anchor="middle">DeBERTa-v3-large</text>
+<rect x="760" y="270" width="320" height="60" class="s"/><text x="920" y="306" text-anchor="middle">[CLS] embedding (1024-d)</text>
+<path class="l" d="M1200,195V250H210V268"/>
+<path class="l" d="M360,300H398M720,300H758"/>
+
+<rect x="20" y="410" width="1000" height="420" rx="10" fill="#f7f7f7" stroke="#888" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="40" y="438" class="b">Ablated linguistic feature branch (not in reported model)</text>
+<rect x="60" y="470" width="400" height="60" class="d"/><text x="260" y="506" text-anchor="middle">62 handcrafted features</text>
+<rect x="60" y="560" width="400" height="60" class="d"/><text x="260" y="596" text-anchor="middle">Top 30 by mutual information</text>
+<rect x="60" y="650" width="400" height="60" class="d"/><text x="260" y="686" text-anchor="middle">Projection 30 → 1024</text>
+<rect x="60" y="740" width="400" height="60" class="d"/><text x="260" y="776" text-anchor="middle">Gate</text>
+<path class="dl" d="M260,530V558M260,620V648M260,710V738"/>
+<path class="dl" d="M1200,195V225H1000V450H260V468" style="display:none"/>
+<text x="500" y="450" fill="#555">computed from normalised text</text>
+<path class="dl" d="M780,235H980V450H500" style="display:none"/>
+
+<rect x="520" y="680" width="480" height="60" class="d"/><text x="760" y="716" text-anchor="middle">Concatenate → 2048-d</text>
+<path class="dl" d="M460,770H760V742"/>
+<path class="dl" d="M920,332V420H1030V600H760V678" style="display:none"/>
+
+<rect x="1100" y="420" width="440" height="40" fill="none"/>
+<rect x="1100" y="440" width="440" height="270" rx="8" class="s"/>
+<text x="1320" y="470" text-anchor="middle" class="b">Head</text>
+<text x="1320" y="510" text-anchor="middle">Linear 1024 → 512</text>
+<text x="1320" y="560" text-anchor="middle">GELU</text>
+<text x="1320" y="610" text-anchor="middle">Dropout</text>
+<text x="1320" y="660" text-anchor="middle">Linear 512 → 2</text>
+<text x="1320" y="695" text-anchor="middle">(human / AI)</text>
+
+<path class="l" d="M920,332V380H1320V438"/>
+<path class="dl" d="M1000,710H1100"/>
+<path class="dl" d="M920,332V400H1050V540H1098" style="display:none"/>
+<text x="1040" y="400" text-anchor="end" style="font-size:16px;fill:#555">reported path bypasses the fusion</text>
+<text x="800" y="258" style="font-size:16px;fill:#555" text-anchor="start">&#160;</text>
+<path class="dl" d="M1200,195V230H1000V440H460" style="display:none"/>
+<text x="1320" y="810" text-anchor="middle">Output: human vs AI</text>
+<path class="l" d="M1320,712V790" />
+<text x="40" y="838" style="font-size:16px">Solid = reported configuration; dashed = ablated (2×2×2 ablation factor, negative in every condition)</text>
+</svg>

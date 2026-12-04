@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1106" viewBox="0 0 1600 1106">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#37556c"/></marker>
+  <marker id="adapt" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#8b4b20"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#183047;font-size:17px}
+    .title{font-size:34px;font-weight:700}
+    .section{font-size:23px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .small{font-size:16px}
+    .muted{fill:#41596e}
+    .accent{fill:#216052}
+    .warm{fill:#78401c}
+    .band{fill:#f3f7fa;stroke:#a8bdcc;stroke-width:1.4}
+    .box{fill:#fff;stroke:#8ca9bd;stroke-width:1.3}
+    .task{fill:#eaf5f1;stroke:#7aad9e;stroke-width:1.3}
+    .control{fill:#fff1e4;stroke:#c98656;stroke-width:1.3}
+    .flow{fill:none;stroke:#37556c;stroke-width:1.8;marker-end:url(#arrow)}
+    .cfg{fill:none;stroke:#37556c;stroke-width:1.7;stroke-dasharray:5 4;marker-end:url(#arrow)}
+    .tune{fill:none;stroke:#8b4b20;stroke-width:1.8;marker-end:url(#adapt)}
+    .divider{stroke:#c7d5df;stroke-width:1.2}
+  </style>
+</defs>
+<rect width="1600" height="1106" fill="white"/>
+<text x="40" y="50" class="title">FEDCODE</text>
+<text x="238" y="49" font-size="22" class="muted" style="font-size:22px">Architecture and experimental workflow</text>
+
+<!-- Experiment configuration and owned registries -->
+<rect x="40" y="72" width="1520" height="199" rx="12" class="band"/>
+<text x="62" y="105" class="section">1 · Experiment Manager</text>
+<rect x="62" y="121" width="553" height="130" rx="8" class="box"/>
+<rect x="633" y="121" width="429" height="130" rx="8" class="task"/>
+<rect x="1080" y="121" width="458" height="130" rx="8" class="task"/>
+<text x="79" y="148" class="head">Run configuration, logging &amp; checkpointing</text>
+<text x="79" y="174">Dataset–model pair, seeds and deterministic client sampling</text>
+<text x="79" y="197">Local training, aggregation rule, update format and codec settings</text>
+<text x="79" y="224" class="muted">Record resolved configuration; resume from checkpoints</text>
+<text x="650" y="148" class="head accent">Dataset–Model Registry</text>
+<text x="650" y="174">Model definitions and validated dataset–model pairs</text>
+<text x="650" y="197">Seeded IID partitions: MNIST, CIFAR-10</text>
+<text x="650" y="224">Native LEAF clients: FEMNIST, Sent140</text>
+<text x="1097" y="148" class="head accent">Compression Registry</text>
+<text x="1097" y="174">Full or delta representation; raw or quantized</text>
+<text x="1097" y="197">Integer and entropy encoders / decoders</text>
+<text x="1097" y="224">Fixed settings, adaptive coder parameters or CAADS</text>
+
+<!-- Simulation -->
+<rect x="40" y="312" width="1520" height="565" rx="12" class="band"/>
+<path d="M338 251V363" class="cfg"/>
+<path d="M848 251V363" class="cfg"/>
+<path d="M1309 251V363" class="cfg"/>
+<text x="354" y="296" class="small muted">Run settings</text>
+<text x="864" y="296" class="small muted">Learning task</text>
+<text x="1325" y="296" class="small muted">Codec configurations</text>
+<text x="62" y="344" class="section">2 · FL Training Simulation</text>
+<text x="1528" y="344" text-anchor="end" class="small muted">Python / PyTorch</text>
+
+<rect x="62" y="364" width="1476" height="489" rx="9" fill="#ffffff" stroke="#94aebe" stroke-width="1.4"/>
+<text x="81" y="395" class="head">Federated Learning Simulation Core</text>
+<text x="1516" y="395" text-anchor="end" class="small muted">Repeated FedAvg communication rounds</text>
+
+<rect x="82" y="414" width="405" height="146" rx="8" class="box"/>
+<rect x="1113" y="414" width="405" height="146" rx="8" class="box"/>
+<text x="101" y="442" class="head">Aggregation server</text>
+<text x="101" y="469">Hold global model and select clients</text>
+<text x="101" y="495">Compress global model for downlink</text>
+<text x="101" y="521">Decode uplink before FedAvg aggregation</text>
+<text x="101" y="545">Use the aggregated model in the next round</text>
+<text x="1132" y="442" class="head">Selected edge clients</text>
+<text x="1132" y="469">Decode global model and initialize local training</text>
+<text x="1132" y="495">Train on private data that stay on each client</text>
+<text x="1132" y="521">Construct and compress full models or deltas</text>
+
+<text x="800" y="447" text-anchor="middle" class="head accent">Downlink · compressed global model</text>
+<path d="M487 461H1113" class="flow"/>
+<path d="M1113 515H487" class="flow"/>
+<text x="800" y="542" text-anchor="middle" class="head accent">Uplink · compressed client updates</text>
+
+<path d="M82 576H1518" class="divider"/>
+<text x="82" y="602" class="head">Uplink detail · quantized integer / entropy coding path</text>
+<text x="1518" y="602" text-anchor="end" class="small muted">Raw and quantization-only configurations can omit payload coding</text>
+
+<!-- Adaptive controls target only their respective stages -->
+<rect x="254" y="617" width="425" height="75" rx="7" class="control"/>
+<text x="269" y="639" class="head warm">CAADS · adaptive delta scale</text>
+<text x="269" y="661" class="small warm">Zero fraction, RMS magnitude and magnitude drift</text>
+<text x="269" y="681" class="small warm">inform a scale refined by coder code-length estimates</text>
+<rect x="696" y="617" width="418" height="75" rx="7" class="control"/>
+<text x="711" y="639" class="head warm">Adaptive coder-parameter selection</text>
+<text x="711" y="661" class="small warm">Select parameters from the current integer stream</text>
+<text x="711" y="681" class="small warm">using coder-specific code-length functions</text>
+<path d="M336 692V714" class="tune"/>
+<path d="M748 692V714" class="tune"/>
+
+<!-- Left-to-right uplink codec -->
+<rect x="82" y="715" width="167" height="76" rx="7" class="box"/>
+<rect x="268" y="715" width="149" height="76" rx="7" class="box"/>
+<rect x="436" y="715" width="180" height="76" rx="7" class="box"/>
+<rect x="635" y="715" width="210" height="76" rx="7" class="box"/>
+<rect x="864" y="715" width="146" height="76" rx="7" class="task"/>
+<rect x="1029" y="715" width="239" height="76" rx="7" class="box"/>
+<rect x="1287" y="715" width="231" height="76" rx="7" class="box"/>
+<path d="M249 753H268M417 753H436M616 753H635M845 753H864M1010 753H1029M1268 753H1287" class="flow"/>
+<g text-anchor="middle">
+<text x="165" y="745" class="head">Model object</text>
+<text x="165" y="770" class="small">Full state or delta</text>
+<text x="342" y="745" class="head">Quantize</text>
+<text x="342" y="770" class="small">Scale s → integers</text>
+<text x="526" y="745" class="head">ZigZag mapping</text>
+<text x="526" y="770" class="small">Signed → unsigned</text>
+<text x="740" y="745" class="head">Payload encode</text>
+<text x="740" y="770" class="small">Integer or entropy coder</text>
+<text x="937" y="745" class="head accent">Byte stream</text>
+<text x="937" y="770" class="small">+ metadata</text>
+<text x="1148" y="745" class="head">Decode &amp; invert ZigZag</text>
+<text x="1148" y="770" class="small">Recover quantized integers</text>
+<text x="1402" y="745" class="head">Dequantize &amp; rebuild</text>
+<text x="1402" y="770" class="small">s × q; add base for deltas</text>
+</g>
+<text x="83" y="820" class="small muted">Payload coding is lossless on the quantized stream; approximation comes from quantization.</text>
+<text x="1518" y="820" text-anchor="end" class="small muted">Metadata: tensor shapes, quantization and coder parameters, and codebooks if used.</text>
+
+<!-- Measurements and analysis -->
+<path d="M800 877V920" class="flow"/>
+<text x="817" y="904" class="small muted">Round-by-round measurements and logs</text>
+<rect x="40" y="921" width="1520" height="154" rx="12" class="band"/>
+<text x="62" y="952" class="section">3 · Results and Analysis</text>
+<path d="M665 967V1059M1110 967V1059" class="divider"/>
+<text x="62" y="984" class="head">Communication &amp; representation</text>
+<text x="62" y="1007" class="small">Mean per-client uplink bytes; server-object downlink bytes (one object)</text>
+<text x="62" y="1030" class="small">Compression relative to raw or quantization-only where applicable</text>
+<text x="62" y="1053" class="small">Symbol counts, zero fraction and codeword-length statistics</text>
+<text x="685" y="984" class="head">Runtime</text>
+<text x="685" y="1007" class="small">Encoding and decoding times</text>
+<text x="685" y="1030" class="small">Compare processing cost with payload savings</text>
+<text x="1130" y="984" class="head">Model quality</text>
+<text x="1130" y="1007" class="small">Classification accuracy and loss</text>
+<text x="1130" y="1030" class="small">Evaluate communication–quality trade-offs</text>
+</svg>

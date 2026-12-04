@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">
+<defs>
+<marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.c{text-anchor:middle}
+.b{font-weight:bold}
+.ln{fill:#d9f0d3;stroke:#2e7d32;stroke-width:1.6}
+.cv{fill:#dbe9fb;stroke:#1f5fa8;stroke-width:1.6}
+.pl{fill:#ffe6c7;stroke:#c06a00;stroke-width:1.6}
+.nl{fill:#f8d7e8;stroke:#a0306b;stroke-width:1.6}
+.io{fill:#f0f0f0;stroke:#555;stroke-width:1.6}
+.bk{fill:#e8e3f7;stroke:#5b3fa8;stroke-width:1.6}
+.g{fill:#fafafa;stroke:#888;stroke-width:1.4}
+.a{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+.l{stroke:#333;stroke-width:1.8;fill:none}
+</style>
+</defs>
+<rect width="1600" height="901" fill="#fff"/>
+<text x="800" y="32" class="c b" style="font-size:22px">V-Simba architecture</text>
+
+<!-- Row A -->
+<rect x="226" y="52" width="490" height="110" rx="8" class="g"/>
+<text x="238" y="74" class="b">Image Preprocessing</text>
+<rect x="856" y="52" width="396" height="110" rx="8" class="g"/>
+<text x="868" y="74" class="b">Encoder</text>
+
+<rect x="16" y="86" width="190" height="64" rx="6" class="io"/>
+<text x="111" y="112" class="c">Input o ∈ ℝ<tspan dy="-7" font-size="12">84×84×9</tspan></text>
+<text x="111" y="134" class="c">3 stacked RGB frames</text>
+<path d="M206,118 H238" class="a"/>
+<rect x="238" y="86" width="90" height="64" rx="6" class="ln"/><text x="283" y="124" class="c">LayerNorm</text>
+<path d="M328,118 H350" class="a"/>
+<rect x="350" y="86" width="110" height="64" rx="6" class="cv"/><text x="405" y="112" class="c">3×3 Conv</text><text x="405" y="134" class="c">stride 2</text>
+<path d="M460,118 H482" class="a"/>
+<rect x="482" y="86" width="90" height="64" rx="6" class="ln"/><text x="527" y="124" class="c">LayerNorm</text>
+<path d="M572,118 H594" class="a"/>
+<rect x="594" y="86" width="110" height="64" rx="6" class="pl"/><text x="649" y="112" class="c">2×2 MaxPool</text><text x="649" y="134" class="c">stride 2</text>
+<path d="M704,118 H868" class="a"/>
+<text x="786" y="108" class="c">f<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">21×21×32</tspan></text>
+<rect x="868" y="86" width="110" height="64" rx="6" class="bk"/><text x="923" y="124" class="c b">Block 1</text>
+<path d="M978,118 H1130" class="a"/>
+<text x="1054" y="108" class="c">f<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">10×10×32</tspan></text>
+<rect x="1130" y="86" width="110" height="64" rx="6" class="bk"/><text x="1185" y="124" class="c b">Block 2</text>
+<path d="M1240,118 H1386" class="a"/>
+<text x="1319" y="108" class="c">f<tspan dy="4" font-size="12">2</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">5×5×32</tspan></text>
+<rect x="1386" y="86" width="76" height="64" rx="6" class="pl"/><text x="1424" y="124" class="c">Flatten</text>
+<path d="M1462,118 H1484" class="a"/>
+<rect x="1484" y="86" width="104" height="64" rx="6" class="io"/>
+<text x="1536" y="112" class="c">z ∈ ℝ<tspan dy="-7" font-size="12">800</tspan></text>
+<text x="1536" y="134" class="c">latent state</text>
+
+<!-- z route -->
+<path d="M1536,150 V180 H28 V636 H60" class="a"/>
+<path d="M28,468 H184" class="a"/>
+<circle cx="28" cy="468" r="4" fill="#333"/>
+<text x="1520" y="174" text-anchor="end">latent z to actor and critic heads</text>
+
+<!-- Row B -->
+<rect x="44" y="196" width="1146" height="184" rx="8" fill="#f6f3fd" stroke="#5b3fa8" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="60" y="218" class="b">Encoder block (used as Block 1 and Block 2)</text>
+<text x="84" y="294" class="c">f<tspan dy="4" font-size="12">i</tspan></text>
+<path d="M60,304 H140" class="a"/>
+<circle cx="112" cy="304" r="4" fill="#333"/>
+<path d="M112,304 V250 H836 V290" class="a"/>
+<text x="480" y="243" class="c">residual connection</text>
+<rect x="140" y="276" width="130" height="56" rx="6" class="cv"/><text x="205" y="310" class="c">3×3 Conv</text>
+<path d="M270,304 H294" class="a"/>
+<rect x="294" y="276" width="100" height="56" rx="6" class="ln"/><text x="344" y="310" class="c">LayerNorm</text>
+<path d="M394,304 H418" class="a"/>
+<rect x="418" y="276" width="110" height="56" rx="6" class="cv"/><text x="473" y="310" class="c">1×1 Conv</text>
+<path d="M528,304 H552" class="a"/>
+<rect x="552" y="276" width="110" height="56" rx="6" class="nl"/><text x="607" y="310" class="c">Nonlinearity</text>
+<path d="M662,304 H686" class="a"/>
+<rect x="686" y="276" width="110" height="56" rx="6" class="cv"/><text x="741" y="310" class="c">1×1 Conv</text>
+<path d="M796,304 H822" class="a"/>
+<circle cx="836" cy="304" r="14" fill="#fff" stroke="#333" stroke-width="1.8"/><path d="M827,304 H845 M836,295 V313" class="l"/>
+<path d="M850,304 H876" class="a"/>
+<rect x="876" y="276" width="110" height="56" rx="6" class="pl"/><text x="931" y="298" class="c">2×2 MaxPool</text><text x="931" y="320" class="c">stride 2</text>
+<path d="M986,304 H1010" class="a"/>
+<rect x="1010" y="276" width="100" height="56" rx="6" class="ln"/><text x="1060" y="310" class="c">LayerNorm</text>
+<path d="M1110,304 H1174" class="a"/>
+<text x="1142" y="294" class="c">f<tspan dy="4" font-size="12">i+1</tspan></text>
+<path d="M418,340 v6 H796 v-6" class="l"/>
+<text x="205" y="366" class="c">keeps resolution</text>
+<text x="607" y="366" class="c">two pointwise convs · inverted bottleneck, 4× expansion</text>
+<text x="931" y="366" class="c">downsampling</text>
+
+<!-- Legend -->
+<rect x="1206" y="196" width="382" height="184" rx="8" fill="#fff" stroke="#888" stroke-width="1.4"/>
+<text x="1220" y="220" class="b">Legend</text>
+<rect x="1220" y="236" width="24" height="16" class="ln"/><text x="1254" y="250">Normalization (LayerNorm, ℓ<tspan dy="4" font-size="12">2</tspan><tspan dy="-4">-norm)</tspan></text>
+<rect x="1220" y="262" width="24" height="16" class="cv"/><text x="1254" y="276">Convolution / Linear layer</text>
+<rect x="1220" y="288" width="24" height="16" class="pl"/><text x="1254" y="302">MaxPool / Flatten / Concat</text>
+<rect x="1220" y="314" width="24" height="16" class="nl"/><text x="1254" y="328">Nonlinearity (ReLU, tanh)</text>
+<circle cx="1232" cy="348" r="9" fill="#fff" stroke="#333" stroke-width="1.6"/><path d="M1226,348 H1238 M1232,342 V354" class="l"/><text x="1254" y="354">Addition of residual connection</text>
+
+<!-- Actor -->
+<rect x="44" y="396" width="1544" height="134" rx="8" class="g"/>
+<text x="60" y="420" class="b">Actor head</text>
+<rect x="525" y="406" width="510" height="116" rx="8" fill="#f6f3fd" stroke="#5b3fa8" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="540" y="514" class="b">Residual block × 1</text>
+<rect x="184" y="440" width="80" height="56" rx="6" class="cv"/><text x="224" y="474" class="c">Linear</text>
+<path d="M264,468 H288" class="a"/>
+<rect x="288" y="440" width="100" height="56" rx="6" class="ln"/><text x="338" y="474" class="c">LayerNorm</text>
+<path d="M388,468 H567" class="a"/>
+<text x="456" y="458" class="c">z<tspan dy="4" font-size="12">π</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">128</tspan></text>
+<circle cx="547" cy="468" r="4" fill="#333"/>
+<path d="M547,468 V426 H1000 V455" class="a"/>
+<rect x="567" y="440" width="100" height="56" rx="6" class="ln"/><text x="617" y="474" class="c">LayerNorm</text>
+<path d="M667,468 H689" class="a"/>
+<rect x="689" y="440" width="80" height="56" rx="6" class="cv"/><text x="729" y="474" class="c">Linear</text>
+<path d="M769,468 H791" class="a"/>
+<rect x="791" y="440" width="70" height="56" rx="6" class="nl"/><text x="826" y="474" class="c">ReLU</text>
+<path d="M861,468 H883" class="a"/>
+<rect x="883" y="440" width="80" height="56" rx="6" class="cv"/><text x="923" y="474" class="c">Linear</text>
+<path d="M963,468 H987" class="a"/>
+<circle cx="1000" cy="468" r="13" fill="#fff" stroke="#333" stroke-width="1.8"/><path d="M992,468 H1008 M1000,460 V476" class="l"/>
+<path d="M1013,468 H1065" class="a"/>
+<rect x="1065" y="440" width="100" height="56" rx="6" class="ln"/><text x="1115" y="474" class="c">LayerNorm</text>
+<path d="M1165,468 H1189" class="a"/>
+<rect x="1189" y="440" width="80" height="56" rx="6" class="cv"/><text x="1229" y="474" class="c">Linear</text>
+<path d="M1269,468 H1293" class="a"/>
+<rect x="1293" y="440" width="70" height="56" rx="6" class="nl"/><text x="1328" y="474" class="c">tanh</text>
+<path d="M1363,468 H1395" class="a"/>
+<rect x="1395" y="440" width="100" height="56" rx="6" class="io"/><text x="1445" y="474" class="c">Action a</text>
+
+<!-- Critic -->
+<rect x="44" y="544" width="1544" height="348" rx="8" class="g"/>
+<text x="60" y="568" class="b">Critic head</text>
+<rect x="525" y="572" width="510" height="122" rx="8" fill="#f6f3fd" stroke="#5b3fa8" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="540" y="686" class="b">Residual block × 2</text>
+<rect x="60" y="608" width="100" height="56" rx="6" class="pl"/><text x="110" y="642" class="c">Concat</text>
+<path d="M160,636 H184" class="a"/>
+<rect x="184" y="608" width="80" height="56" rx="6" class="cv"/><text x="224" y="642" class="c">Linear</text>
+<path d="M264,636 H288" class="a"/>
+<rect x="288" y="608" width="100" height="56" rx="6" class="ln"/><text x="338" y="642" class="c">LayerNorm</text>
+<path d="M388,636 H567" class="a"/>
+<text x="456" y="626" class="c">z<tspan dy="4" font-size="12">Q</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">512</tspan></text>
+<circle cx="547" cy="636" r="4" fill="#333"/>
+<path d="M547,636 V592 H1000 V623" class="a"/>
+<rect x="567" y="608" width="100" height="56" rx="6" class="ln"/><text x="617" y="642" class="c">LayerNorm</text>
+<path d="M667,636 H689" class="a"/>
+<rect x="689" y="608" width="80" height="56" rx="6" class="cv"/><text x="729" y="642" class="c">Linear</text>
+<path d="M769,636 H791" class="a"/>
+<rect x="791" y="608" width="70" height="56" rx="6" class="nl"/><text x="826" y="642" class="c">ReLU</text>
+<path d="M861,636 H883" class="a"/>
+<rect x="883" y="608" width="80" height="56" rx="6" class="cv"/><text x="923" y="642" class="c">Linear</text>
+<path d="M963,636 H987" class="a"/>
+<circle cx="1000" cy="636" r="13" fill="#fff" stroke="#333" stroke-width="1.8"/><path d="M992,636 H1008 M1000,628 V644" class="l"/>
+<path d="M1013,636 H1065" class="a"/>
+<rect x="1065" y="608" width="100" height="56" rx="6" class="ln"/><text x="1115" y="642" class="c">LayerNorm</text>
+<path d="M1165,636 H1189" class="a"/>
+<rect x="1189" y="608" width="80" height="56" rx="6" class="cv"/><text x="1229" y="642" class="c">Linear</text>
+<path d="M1269,636 H1300" class="a"/>
+<rect x="1300" y="608" width="180" height="56" rx="6" class="io"/><text x="1390" y="642" class="c">Q-value distribution</text>
+
+<!-- action branch -->
+<rect x="200" y="802" width="100" height="34" rx="6" class="io"/><text x="250" y="825" class="c">Action a</text>
+<path d="M200,819 H160" class="a"/>
+<rect x="60" y="802" width="100" height="34" rx="6" class="ln"/><text x="110" y="824" class="c">ℓ<tspan dy="4" font-size="12">2</tspan><tspan dy="-4">-norm</tspan></text>
+<path d="M110,802 V780" class="a"/>
+<rect x="60" y="746" width="100" height="34" rx="6" class="cv"/><text x="110" y="769" class="c">Linear</text>
+<path d="M110,746 V724" class="a"/>
+<rect x="60" y="690" width="100" height="34" rx="6" class="ln"/><text x="110" y="713" class="c">LayerNorm</text>
+<path d="M110,690 V664" class="a"/>
+<text x="172" y="744">action embedding</text>
+<text x="172" y="764">(critic only)</text>
+
+<!-- notes -->
+<rect x="340" y="716" width="1236" height="164" rx="8" fill="#fff" stroke="#888" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="356" y="742" class="b">Design rationale for the whole V-Simba architecture: stable feature, weight and gradient norms</text>
+<text x="356" y="770">• LayerNorm at the front of the encoder and throughout the network → controlled input and feature norms</text>
+<text x="356" y="794">• Residual connections → stable gradient flow</text>
+<text x="356" y="818">• ℓ<tspan dy="4" font-size="12">2</tspan><tspan dy="-4"> weight regularization → prevents parameter (weight-norm) growth</tspan></text>
+<text x="356" y="842">• Distributional critic with KL-divergence loss + reward normalization → stable gradients</text>
+<text x="356" y="866">• Pointwise (1×1) convs in tandem with spatial (3×3) convs → computational efficiency</text>
+</svg>

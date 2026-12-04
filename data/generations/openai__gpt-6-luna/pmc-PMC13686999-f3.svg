@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="865" viewBox="0 0 1600 865">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#425466"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#3976a8"/>
+    </marker>
+    <marker id="tealArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#258478"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#182b3a}
+      .title{font-size:27px;font-weight:700}
+      .stage{font-size:19px;font-weight:700}
+      .head{font-size:18px;font-weight:700}
+      .body{font-size:16px}
+      .small{font-size:16px}
+      .math{font-family:serif;font-size:18px}
+      .box{stroke-width:1.7}
+      .line{fill:none;stroke:#425466;stroke-width:2.2;marker-end:url(#arrow)}
+      .blue{fill:none;stroke:#3976a8;stroke-width:2.4;marker-end:url(#blueArrow)}
+      .teal{fill:none;stroke:#258478;stroke-width:2.4;marker-end:url(#tealArrow)}
+      .dash{stroke-dasharray:7 6}
+    </style>
+  </defs>
+  <rect width="1600" height="865" fill="#ffffff"/>
+  <text x="800" y="40" text-anchor="middle" class="title">GLHF-Net | network engineering and tensor dimensions</text>
+
+  <!-- Stage bands -->
+  <rect x="24" y="66" width="430" height="545" rx="16" fill="#f3f7fb" stroke="#d7e3ed"/>
+  <rect x="466" y="66" width="300" height="545" rx="16" fill="#f0f8f6" stroke="#cfe5df"/>
+  <rect x="778" y="66" width="518" height="545" rx="16" fill="#f7f5fb" stroke="#ded8ec"/>
+  <rect x="1308" y="66" width="268" height="545" rx="16" fill="#fff8ef" stroke="#eadcc8"/>
+  <text x="42" y="96" class="stage">1 · Bimodal preprocessing</text>
+  <text x="484" y="96" class="stage">2 · Meta-Gate purification</text>
+  <text x="796" y="96" class="stage">3 · LR-HDF fusion</text>
+  <text x="1326" y="96" class="stage">4 · Classification</text>
+
+  <!-- Image branch -->
+  <rect x="44" y="127" width="150" height="74" rx="10" fill="#e6f0f8" stroke="#8eacc5" class="box"/>
+  <text x="119" y="154" text-anchor="middle" class="head">Dermoscopic image</text>
+  <text x="119" y="181" text-anchor="middle" class="math">224 × 224 × 3</text>
+  <rect x="44" y="224" width="150" height="70" rx="10" fill="#edf4fa" stroke="#8eacc5" class="box"/>
+  <text x="119" y="251" text-anchor="middle" class="head">ROI lesion mask</text>
+  <text x="119" y="276" text-anchor="middle" class="body">background artifact removal</text>
+  <path d="M119 201V218" class="line"/>
+  <path d="M194 259H215" class="line"/>
+  <circle cx="232" cy="259" r="17" fill="#fff" stroke="#66839b" stroke-width="2"/>
+  <text x="232" y="266" text-anchor="middle" class="head">×</text>
+  <text x="232" y="293" text-anchor="middle" class="small">Hadamard</text>
+  <rect x="267" y="222" width="163" height="76" rx="10" fill="#e6f0f8" stroke="#8eacc5" class="box"/>
+  <text x="348" y="249" text-anchor="middle" class="head">Lightweight Swin-T</text>
+  <text x="348" y="275" text-anchor="middle" class="body">Patch Embedding → Swin Block</text>
+  <path d="M249 259H261" class="line"/>
+  <rect x="267" y="324" width="163" height="70" rx="10" fill="#dceaf5" stroke="#7c9db8" class="box"/>
+  <text x="348" y="351" text-anchor="middle" class="head">Global visual feature</text>
+  <text x="348" y="378" text-anchor="middle" class="math">Fᵢₘₐg ∈ ℝ⁷⁶⁸</text>
+  <path d="M348 298V318" class="line"/>
+
+  <!-- Metadata branch -->
+  <rect x="44" y="430" width="150" height="75" rx="10" fill="#eaf5f1" stroke="#8ab8aa" class="box"/>
+  <text x="119" y="459" text-anchor="middle" class="head">Clinical metadata</text>
+  <text x="119" y="485" text-anchor="middle" class="math">xₘₑₜₐ ∈ ℝᴷ</text>
+  <rect x="215" y="416" width="215" height="105" rx="10" fill="#e2f1ec" stroke="#83b5a6" class="box"/>
+  <text x="322" y="444" text-anchor="middle" class="head">Encode metadata</text>
+  <text x="322" y="471" text-anchor="middle" class="body">one-hot encoding · normalization</text>
+  <text x="322" y="496" text-anchor="middle" class="body">Meta Encoder: Linear → GELU → LayerNorm</text>
+  <path d="M194 468H209" class="line"/>
+  <rect x="267" y="540" width="163" height="54" rx="10" fill="#d8eee7" stroke="#79ad9e" class="box"/>
+  <text x="348" y="563" text-anchor="middle" class="head">Clinical latent h</text>
+  <text x="348" y="585" text-anchor="middle" class="math">ℝ⁶⁴</text>
+  <path d="M322 521V533" class="line"/>
+
+  <!-- Gate -->
+  <rect x="490" y="137" width="250" height="91" rx="11" fill="#dff0eb" stroke="#75aa9a" class="box"/>
+  <text x="615" y="164" text-anchor="middle" class="head">Channel-mask generator</text>
+  <text x="615" y="190" text-anchor="middle" class="math">α = σ(W₂h + b₂) ∈ (0,1)⁷⁶⁸</text>
+  <text x="615" y="215" text-anchor="middle" class="body">W₂: 64 × 768 · b₂: 768</text>
+  <path d="M430 567H462V183H484" class="teal"/>
+  <text x="446" y="550" class="small">h</text>
+  <rect x="490" y="265" width="250" height="113" rx="11" fill="#e8f5f1" stroke="#75aa9a" class="box"/>
+  <text x="615" y="293" text-anchor="middle" class="head">Residual channel purification</text>
+  <text x="615" y="324" text-anchor="middle" class="math">Fᵍᵃᵗᵉᵈ = Fᵢₘₐg ⊕ (Fᵢₘₐg ⊙ α)</text>
+  <text x="615" y="353" text-anchor="middle" class="body">channel-wise Meta-Gate</text>
+  <path d="M615 228V259" class="teal"/>
+  <path d="M430 359H476V322H484" class="blue"/>
+  <text x="439" y="347" class="small">Fᵢₘₐg</text>
+
+  <!-- LR-HDF -->
+  <rect x="801" y="132" width="472" height="62" rx="10" fill="#eeeaf7" stroke="#a499c3" class="box"/>
+  <text x="1037" y="158" text-anchor="middle" class="head">Hypernetwork · sequential generators</text>
+  <text x="1037" y="182" text-anchor="middle" class="body">clinical h and purified visual feature Fᵍᵃᵗᵉᵈ are co-inputs</text>
+  <path d="M740 183H785V161H795" class="teal"/>
+  <path d="M740 321H770V181H795" class="blue"/>
+  <rect x="817" y="215" width="128" height="66" rx="10" fill="#e8e2f3" stroke="#a499c3" class="box"/>
+  <text x="881" y="242" text-anchor="middle" class="head">Generator U</text>
+  <text x="881" y="267" text-anchor="middle" class="body">low-rank factor</text>
+  <rect x="972" y="215" width="128" height="66" rx="10" fill="#e8e2f3" stroke="#a499c3" class="box"/>
+  <text x="1036" y="242" text-anchor="middle" class="head">Generator V</text>
+  <text x="1036" y="267" text-anchor="middle" class="body">low-rank factor</text>
+  <rect x="1127" y="215" width="128" height="66" rx="10" fill="#e8e2f3" stroke="#a499c3" class="box"/>
+  <text x="1191" y="242" text-anchor="middle" class="head">Bias generator</text>
+  <text x="1191" y="267" text-anchor="middle" class="body">bias output</text>
+  <path d="M945 248H966" class="line"/>
+  <path d="M1100 248H1121" class="line"/>
+  <path d="M881 281V309H1018" class="line"/>
+  <path d="M1036 281V309" class="line"/>
+  <rect x="801" y="328" width="472" height="75" rx="10" fill="#f0edf8" stroke="#a499c3" class="box"/>
+  <text x="1037" y="356" text-anchor="middle" class="head">LR-HDF fusion layer</text>
+  <text x="1037" y="383" text-anchor="middle" class="body">static + dynamic + bias → Fᶠᵘˢᵉᵈ ∈ ℝ²⁵⁶</text>
+  <path d="M1191 281V320H1160V322" class="line"/>
+  <path d="M1191 281V309H1235V322" class="line"/>
+  <text x="1150" y="313" text-anchor="end" class="small">bias</text>
+  <text x="1240" y="313" class="small">dynamic</text>
+  <path d="M740 322H780V366H795" class="blue"/>
+  <text x="752" y="343" class="small">static</text>
+  <path d="M1037 309V322" class="line"/>
+  <text x="1051" y="317" class="small">dynamic: U, V</text>
+  <text x="1028" y="420" text-anchor="middle" class="body">Purified visual feature also enters unchanged as static component</text>
+  <path d="M430 567H770V370H795" class="teal"/>
+  <text x="685" y="556" class="small">h → hypernetwork</text>
+
+  <!-- Classifier -->
+  <rect x="1333" y="189" width="218" height="98" rx="11" fill="#fff0dc" stroke="#d0a66e" class="box"/>
+  <text x="1442" y="218" text-anchor="middle" class="head">Classifier head</text>
+  <text x="1442" y="246" text-anchor="middle" class="body">Linear → Dropout (p = 0.6)</text>
+  <text x="1442" y="271" text-anchor="middle" class="body">→ Linear</text>
+  <path d="M1273 365H1300V238H1327" class="line"/>
+  <rect x="1360" y="322" width="164" height="67" rx="10" fill="#ffebcf" stroke="#d0a66e" class="box"/>
+  <text x="1442" y="350" text-anchor="middle" class="head">Sigmoid</text>
+  <text x="1442" y="375" text-anchor="middle" class="body">Pₘₐₗᵢgₙₐₙₜ</text>
+  <path d="M1442 287V316" class="line"/>
+  <path d="M1442 389V416" class="line"/>
+  <rect x="1333" y="421" width="218" height="99" rx="11" fill="#fff6e9" stroke="#d0a66e" class="box"/>
+  <text x="1442" y="450" text-anchor="middle" class="head">Focal-loss training</text>
+  <text x="1442" y="478" text-anchor="middle" class="math">γ = 2.0 · αₜ = 0.25</text>
+  <text x="1442" y="505" text-anchor="middle" class="math">Lᶠᵒᶜᵃˡ (p, y)</text>
+  <text x="1442" y="548" text-anchor="middle" class="body">malignant probability</text>
+
+  <!-- Dimension details footer -->
+  <rect x="24" y="635" width="1552" height="204" rx="15" fill="#f8fafc" stroke="#d9e1e8" stroke-width="1.5"/>
+  <text x="48" y="670" class="stage">Tensor / parameter details</text>
+  <line x1="48" y1="685" x2="1552" y2="685" stroke="#d9e1e8"/>
+  <text x="55" y="717" class="head">Patch Embedding</text>
+  <text x="55" y="746" class="body">224 × 224 × 3 image</text>
+  <text x="55" y="773" class="body">→ Swin-T processing</text>
+  <text x="55" y="809" class="small">ROI mask applied by Hadamard product</text>
+  <text x="430" y="717" class="head">Swin Block output</text>
+  <text x="430" y="746" class="body">Fᵢₘₐg ∈ ℝ⁷⁶⁸</text>
+  <text x="430" y="773" class="body">visual channel dimension d = 768</text>
+  <text x="430" y="809" class="small">α ∈ (0,1)⁷⁶⁸, generated from h ∈ ℝ⁶⁴</text>
+  <text x="830" y="717" class="head">Meta Encoder</text>
+  <text x="830" y="746" class="body">xₘₑₜₐ ∈ ℝᴷ → h ∈ ℝ⁶⁴</text>
+  <text x="830" y="773" class="math">h = LayerNorm(GELU(W₁xₘₑₜₐ + b₁))</text>
+  <text x="830" y="809" class="small">W₁: K × 64 · b₁: 64</text>
+  <text x="1240" y="717" class="head">Fusion → prediction</text>
+  <text x="1240" y="746" class="body">Fᶠᵘˢᵉᵈ ∈ ℝ²⁵⁶</text>
+  <text x="1240" y="773" class="body">two linear layers; Dropout p = 0.6</text>
+  <text x="1240" y="809" class="small">Sigmoid output trained with focal loss</text>
+</svg>

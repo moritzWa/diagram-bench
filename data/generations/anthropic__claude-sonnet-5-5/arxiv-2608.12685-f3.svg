@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#cfe2f3;stroke:#345;stroke-width:2}.d{fill:#d9ead3;stroke:#345;stroke-width:2}.c{fill:#fff2cc;stroke:#345;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-size:22px;font-weight:bold}</style>
+</defs>
+<rect width="1600" height="1066" fill="#fff"/>
+<text x="20" y="34" class="t">Attention Residual U-Net for two-component Gamma mixture precipitation forecasting</text>
+<text x="20" y="64" style="font-weight:bold">Encoder</text>
+<text x="620" y="64" style="font-weight:bold">Bridge</text>
+<text x="1000" y="64" style="font-weight:bold">Decoder</text>
+
+<rect x="20" y="100" width="130" height="150" fill="#eee" stroke="#345" stroke-width="2"/>
+<text x="28" y="124">Input patch</text><text x="28" y="146">7×96×96</text>
+<text x="28" y="172">GRAF precip</text><text x="28" y="190">terrain, GFS RH</text><text x="28" y="208">precip×terrain</text><text x="28" y="226">precip×RH, ∂terrain</text>
+<path class="l" d="M150,175H190"/>
+
+<rect x="190" y="130" width="150" height="90" class="b"/><text x="200" y="168">inc: ResBlock</text><text x="200" y="190">64 ch, 96×96</text>
+<rect x="190" y="310" width="150" height="90" class="b"/><text x="200" y="348">Down 1: Res</text><text x="200" y="370">128 ch, 48×48</text>
+<rect x="190" y="490" width="150" height="90" class="b"/><text x="200" y="528">Down 2: Res</text><text x="200" y="550">256 ch, 24×24</text>
+<rect x="190" y="670" width="150" height="90" class="b"/><text x="200" y="708">Down 3: Res</text><text x="200" y="730">512 ch, 12×12</text>
+<rect x="450" y="800" width="270" height="90" class="b"/><text x="460" y="838">Down 4 / Bridge: ResBlock</text><text x="460" y="860">1024 ch, 6×6 (≈384 km)</text>
+<path class="l" d="M265,220V310"/><path class="l" d="M265,400V490"/><path class="l" d="M265,580V670"/>
+<path class="l" d="M265,760V845H450"/>
+<text x="275" y="270">2×2 max-pool</text><text x="275" y="450">2×2 max-pool</text><text x="275" y="630">2×2 max-pool</text><text x="275" y="810">2×2 max-pool</text>
+
+<rect x="1260" y="670" width="150" height="90" class="d"/><text x="1270" y="708">Up 1: Res</text><text x="1270" y="730">512 ch, 12×12</text>
+<rect x="1260" y="490" width="150" height="90" class="d"/><text x="1270" y="528">Up 2: Res</text><text x="1270" y="550">256 ch, 24×24</text>
+<rect x="1260" y="310" width="150" height="90" class="d"/><text x="1270" y="348">Up 3: Res</text><text x="1270" y="370">128 ch, 48×48</text>
+<rect x="1260" y="130" width="150" height="90" class="d"/><text x="1270" y="168">Up 4: Res</text><text x="1270" y="190">64 ch, 96×96</text>
+<path class="l" d="M720,845H1335V760"/><text x="900" y="835">2×2 transposed conv (up)</text>
+<path class="l" d="M1335,670V580"/><path class="l" d="M1335,490V400"/><path class="l" d="M1335,310V220"/>
+
+<g stroke="#345" stroke-width="2" fill="#f6b26b">
+<path d="M800,715l25,-25l25,25l-25,25z"/><path d="M800,535l25,-25l25,25l-25,25z"/><path d="M800,355l25,-25l25,25l-25,25z"/><path d="M800,175l25,-25l25,25l-25,25z"/></g>
+<g font-weight="bold"><text x="819" y="720">A</text><text x="819" y="540">A</text><text x="819" y="360">A</text><text x="819" y="180">A</text></g>
+<path class="l" d="M340,715H800"/><path class="l" d="M340,535H800"/><path class="l" d="M340,355H800"/><path class="l" d="M340,175H800"/>
+<path class="l" d="M850,715H1260"/><path class="l" d="M850,535H1260"/><path class="l" d="M850,355H1260"/><path class="l" d="M850,175H1260"/>
+<text x="880" y="705">attended skip ν·x, concat → Res</text>
+<text x="880" y="525">attended skip ν·x, concat → Res</text>
+<text x="880" y="345">attended skip ν·x, concat → Res</text>
+<text x="880" y="165">attended skip ν·x, concat → Res</text>
+<text x="430" y="700">skip x</text>
+
+<rect x="1440" y="100" width="150" height="130" class="c"/><text x="1448" y="130">1×1 conv</text><text x="1448" y="152">64 → 6 logits</text>
+<path class="l" d="M1410,175H1440"/>
+<rect x="1440" y="260" width="150" height="330" fill="#f4cccc" stroke="#a00" stroke-width="2"/>
+<text x="1448" y="284">Per-pixel output</text>
+<text x="1448" y="320">p₀ sigmoid</text><text x="1448" y="344">zero-precip prob</text>
+<text x="1448" y="378">w sigmoid</text><text x="1448" y="402">mixture weight</text>
+<text x="1448" y="436">α₁ softplus</text><text x="1448" y="460">θ₁ softplus</text>
+<text x="1448" y="480">(light)</text>
+<text x="1448" y="514">α₂ softplus</text><text x="1448" y="538">θ₂ softplus</text>
+<text x="1448" y="558">(heavy)</text>
+<path class="l" d="M1515,230V260"/>
+<text x="1000" y="940" fill="#a00">Constraint: α₂ ≥ α₁ + 0.5 enforced post-forward (orders heavy vs light)</text>
+
+<text x="20" y="800" style="font-weight:bold">ResidualBlock</text>
+<rect x="20" y="815" width="110" height="34" class="b"/><text x="26" y="838">Conv3×3-BN-ReLU</text>
+<rect x="20" y="870" width="110" height="34" class="b"/><text x="26" y="893">Conv3×3-BN-ReLU</text>
+<path class="l" d="M75,849V870"/><path d="M20,832H8V930H75V908" stroke="#333" stroke-width="2" fill="none"/>
+<text x="140" y="935">shortcut (+) adds input</text>
+
+<text x="800" y="990" style="font-weight:bold">AttentionGate</text>
+<rect x="800" y="1000" width="100" height="30" class="c"/><text x="806" y="1021">g: 1×1</text>
+<rect x="920" y="1000" width="100" height="30" class="c"/><text x="926" y="1021">x: 1×1</text>
+<rect x="1040" y="1000" width="90" height="30" class="c"/><text x="1046" y="1021">sum+ReLU</text>
+<rect x="1150" y="1000" width="110" height="30" class="c"/><text x="1156" y="1021">1×1 scalar</text>
+<rect x="1280" y="1000" width="110" height="30" class="c"/><text x="1286" y="1021">sigmoid→ν</text>
+<text x="1400" y="1021">ν∈(0,1)</text>
+<text x="500" y="1021">g: decoder query; x: encoder key</text>
+</svg>

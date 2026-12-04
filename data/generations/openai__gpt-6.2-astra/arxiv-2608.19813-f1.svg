@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9Z" fill="#344b60"/></marker>
+<marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5 0 9Z" fill="#a35423"/></marker>
+<style>
+text{font-family:sans-serif;fill:#20384c;font-size:18px}.title{font-weight:bold;font-size:34px}.section{font-size:20px;font-weight:bold}.mid{text-anchor:middle}.bold{font-weight:bold}.small{font-size:16px}.math{font-family:serif;font-size:23px;font-style:italic}.wire,.stat{fill:none;stroke:#344b60;stroke-width:2;marker-end:url(#a);stroke-linejoin:round}.stat{stroke:#a35423;marker-end:url(#b)}.box{fill:white;stroke:#aab9c5;stroke-width:1.5}.blue{fill:#e9f4f7;stroke:#70a6b3;stroke-width:1.5}.orange{fill:#fff3e6;stroke:#d49c68;stroke-width:1.5}.sum{fill:white;stroke:#344b60;stroke-width:2}.k{fill:#246775}.v{fill:#935023}
+</style></defs>
+<rect width="1600" height="889" fill="white"/>
+<text x="38" y="52" class="title">Energy-Mamba</text><text x="306" y="50" font-size="22">State-space propagation with a learned local restoring force</text>
+<rect x="32" y="76" width="1536" height="196" rx="14" fill="#f5f8fa"/>
+<text x="54" y="109" class="section">01   Classifier</text>
+<text x="230" y="109" class="small">Uniform block stack  ·  28 × 28 spatial grid, constant channel width C</text>
+<g class="mid">
+<text x="82" y="213">Image</text><path class="wire" d="M116 207H149"/>
+<rect x="150" y="179" width="173" height="56" rx="8" class="box"/><text x="236" y="213" class="bold">Patch embedding</text>
+<path class="wire" d="M323 207H457"/><text x="387" y="197" class="math">Z<tspan dy="5" font-size="15">0</tspan><tspan dy="-5"> = Φ</tspan></text>
+<rect x="458" y="179" width="152" height="56" rx="8" class="blue"/><text x="534" y="213" class="bold">Block 1</text>
+<path class="wire" d="M610 207H652"/><text x="677" y="213" font-size="26">···</text><path class="wire" d="M700 207H745"/>
+<rect x="746" y="179" width="152" height="56" rx="8" class="blue"/><text x="822" y="213" class="bold">Block N</text>
+<path class="stat" d="M236 179V150H822V177"/><path class="stat" d="M534 150V177"/>
+<text x="546" y="142" class="small v">Φ: same fixed patch embedding to every block</text>
+<path class="wire" d="M898 207H934"/><rect x="935" y="179" width="130" height="56" rx="8" class="box"/><text x="1000" y="213">Layer norm</text>
+<path class="wire" d="M1065 207H1094"/><rect x="1095" y="179" width="157" height="56" rx="8" class="box"/><text x="1173" y="213">Average pooling</text>
+<path class="wire" d="M1252 207H1281"/><rect x="1282" y="179" width="177" height="56" rx="8" class="box"/><text x="1370" y="213">Classification head</text>
+<path class="wire" d="M1459 207H1484"/><text x="1521" y="213" class="bold">Logits</text>
+</g>
+<rect x="32" y="290" width="1536" height="566" rx="14" fill="#fbfcfd" stroke="#becbd3"/>
+<text x="55" y="330" class="section">02   Inside an Energy-Mamba block</text>
+<text x="1538" y="329" text-anchor="end">State Z and reference Φ: B × H′ × W′ × C</text>
+<!-- first residual -->
+<path class="wire" d="M119 490V373H1193V477"/>
+<rect x="512" y="359" width="245" height="26" fill="#fbfcfd"/><text x="635" y="379" class="mid small">Identity skip · block input Z</text>
+<rect x="55" y="490" width="128" height="74" rx="9" class="box"/><text x="119" y="519" class="mid bold">Dynamic</text><text x="119" y="545" class="mid">state Z</text>
+<path class="wire" d="M183 527H211"/>
+<rect x="212" y="490" width="146" height="74" rx="9" class="box"/><text x="285" y="520" class="mid bold">Layer norm</text><text x="285" y="547" class="mid math">H<tspan dy="5" font-size="15">norm</tspan></text>
+<path class="wire" d="M358 527H387V456H419"/><path class="wire" d="M387 527V596H419"/><circle cx="387" cy="527" r="4" fill="#344b60"/>
+<rect x="420" y="403" width="462" height="93" rx="10" class="blue"/>
+<text x="441" y="432" class="section k">Kinetic branch  ·  SS2D</text>
+<text x="441" y="463" class="math">K = SS2D(H<tspan dy="5" font-size="15">norm</tspan><tspan dy="-5">)</tspan></text><text x="660" y="462" class="small k">Long-range spatial scan</text>
+<rect x="420" y="522" width="462" height="236" rx="10" class="orange"/>
+<text x="441" y="555" class="section v">Potential branch  ·  local compatibility</text>
+<text x="441" y="585">At each position (i, j), concatenate the normalized</text><text x="441" y="608">state h and fixed patch feature φ.</text>
+<text x="441" y="642" class="math">E<tspan dy="5" font-size="15">i,j</tspan><tspan dy="-5"> = MLP([h; φ])</tspan></text><text x="655" y="641" class="small v">Scalar potential</text>
+<text x="441" y="670" class="small">Linear → GeLU → Linear → GeLU → Linear</text>
+<path d="M441 686H860" stroke="#d9b695"/>
+<text x="441" y="715" class="math">F = −η ∇<tspan dy="5" font-size="15">h</tspan><tspan dy="-5">E</tspan></text><text x="590" y="714" class="small v">Force toward lower energy</text>
+<text x="441" y="741" class="small">Automatic differentiation  ·  learnable scale η &gt; 0</text>
+<rect x="143" y="647" width="215" height="59" rx="9" class="orange"/><text x="250" y="682" class="mid bold v">Static reference Φ</text><path class="stat" d="M358 676H419"/>
+<!-- fusion -->
+<path class="wire" d="M882 456H928V476"/><path class="wire" d="M882 710H928V525"/>
+<circle cx="928" cy="501" r="23" class="sum"/><text x="928" y="509" class="mid" style="font-size:27px">+</text>
+<path class="wire" d="M951 501H977"/><rect x="978" y="471" width="157" height="60" rx="9" class="box"/><text x="1056" y="508" class="mid">Stochastic depth</text>
+<path class="wire" d="M1135 501H1169"/><circle cx="1193" cy="501" r="23" class="sum"/><text x="1193" y="509" class="mid" style="font-size:27px">+</text>
+<path class="wire" d="M1216 501H1254"/><rect x="1255" y="470" width="233" height="62" rx="9" class="blue"/><text x="1371" y="507" class="mid bold">Intermediate state</text>
+<!-- second residual -->
+<path class="wire" d="M1371 532V570"/><rect x="1255" y="571" width="233" height="41" rx="7" class="box"/><text x="1371" y="597" class="mid">Layer norm</text>
+<path class="wire" d="M1371 612V633"/><rect x="1231" y="634" width="280" height="68" rx="8" class="box"/><text x="1371" y="662" class="mid bold">Channel-wise MLP</text><text x="1371" y="687" class="mid small">Linear → GeLU → Linear</text>
+<path class="wire" d="M1371 702V721"/><rect x="1255" y="722" width="233" height="41" rx="7" class="box"/><text x="1371" y="748" class="mid">Stochastic depth</text>
+<path class="wire" d="M1371 763V783"/><path class="wire" d="M1488 501H1534V806H1395"/>
+<circle cx="1371" cy="806" r="22" class="sum"/><text x="1371" y="814" class="mid" style="font-size:27px">+</text>
+<path class="wire" d="M1349 806H1280"/><rect x="1068" y="781" width="211" height="50" rx="8" class="blue"/><text x="1173" y="813" class="mid bold">Block output</text>
+<text x="55" y="813" class="small">Hamiltonian interpretation: kinetic propagation (T) and local potential (V) jointly guide the state, ℋ = T + V.</text>
+</svg>

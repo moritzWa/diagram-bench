@@ -1,0 +1,82 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract LLM-based CAD agents produce executable parametric programs, but their correction loops may lose evidence about satisfied requirements, faulty operations, and prior repairs. We introduce TraceCAD, a recovery layer that links requested features, modeling steps, failure evidence, and candidate outcomes as persistent state. TraceCAD diagnoses likely faulty operations, searches for bounded edits in their dependency regions, validates candidates through execution and preservation checks, and retains successful and failed repair outcomes in reusable skill memory. On DeepCAD-derived benchmarks with 200-model ablations and a 1K-model comparison, TraceCAD achieves competitive geometric quality in terms of IoU, Chamfer distance, and Hausdorff distance. Removing persistent state nearly halves recovery score; removing localized search more than doubles geometric regression and doubles code-agent invocations. Initializing the skill store on disjoint training models further reduces retries, token cost, and latency. These results demonstrate that persistent, localized, and reusable recovery improves final CAD quality and repair reliability.
+
+## Caption of the target figure
+
+Figure 2: Overview of TraceCAD. Given a text or multimodal CAD requirement, the agent refines the request, generates executable modeling code, and evaluates the result through execution and visual feedback. When a failure remains, TraceCAD records requirement, execution, and visual evidence as persistent recovery state, uses it to diagnose the faulty modeling step, evaluates bounded local repairs, and converts promoted repair trajectories into reusable repair-skill memory.
+
+## S6: Method
+
+TraceCAD wraps an executable CAD agent with the recovery loop in Figure 2 . It instruments generated code, records execution and visual evidence, diagnoses a likely faulty modeling step, evaluates local patches, and converts promoted repairs into reusable experience. The key abstraction is a persistent link between requested features, modeling steps, failure evidence, and candidate outcomes.
+
+Repair is represented as a local, evidence-backed edit rather than another generation attempt. Persistent records capture what must be preserved, which operation is suspected, which candidates were tested, and why a patch was promoted. Later decisions can therefore target the suspected operation without reconstructing correct geometry from prompt history.
+
+## S9: Localized Repair Search
+
+Execution failures often identify a failed CAD step directly; visual failures are attributed to candidate steps by the vision model using feature names, spatial descriptions, and recorded intents. The diagnosis records its evidence and a repair family (e.g., API misuse, invalid parameter, missing feature, operation order, topology, export, or visual mismatch).
+
+Because geometry flows across operations, TraceCAD builds a dependency graph from variables defined and used by each step. An edge connects a step that produces a value to a later step that uses it. For suspected step s , the initial repair region is
+
+where h is a small hop budget. Downstream consumers are checked after patching rather than automatically included, which prevents a shared base shape from making every edit global.
+
+The system draws on retrieved repair skills and API documentation disclosed as needed to generate candidates. It uses lightweight checks for interface fixes and the LLM for semantic changes such as adding a pattern or reordering operations, while recording the target scope and rationale for each proposal. To keep edits local, exact text edits and single-step replacements are preferred, with full-program repair retained as a fallback when the change cannot be expressed locally.
+
+Each candidate is then evaluated as a complete program, with successful execution required for promotion and both export status and edit locality used for ranking. When visual checking is enabled, the candidate must additionally pass the visual gate, which uses visual feedback and shape-delta evidence to assess the intended repair and potential damage to unrelated geometry. Candidate promotion therefore remains an intermediate step, while final task completion requires valid exports.
+
+## S10: Repair Skill Memory
+
+Each promoted trajectory records the failed program, diagnosis, attempted candidates, accepted patch, and promotion evidence. An eligible promoted trajectory may then induce a reusable skill:
+
+The fields separate when a skill applies from what it recommends and how its reliability is assessed. Specifically, \sigma serves as the retrieval key by describing the circumstances of a failure, including its error terms, implicated step type, repair family, visual symptom, and local context. d abstracts the case-specific diagnosis into a transferable failure cause. Policy \pi specifies how a candidate should be repaired and which constraints it must respect, while template \tau instantiates that policy as a minimal reusable patch pattern. Evidence \epsilon bundles the execution, artifact, visual, and shape-delta checks that justified promotion. Finally, u records retrieval and successful or failed reuse so that later ranking can favor reliable skills.
+
+When a new failure occurs, the system retrieves skills using \sigma and the current step context, with u affecting their ranking. Reuse counts as successful only when a retrieved skill is associated with a promoted repair. Failed execution, wrong-region edits, preservation violations, and regressions are retained as negative evidence and reduce later ranking. Figure 3 summarizes this lifecycle.
+
+Algorithm 1 summarizes one bounded repair invocation within the overall recovery loop. Recovery begins only after initial generation, so the framework can wrap different CAD generators without changing their decoding procedure. State and skills influence diagnosis and candidate generation, but every reused repair must still pass task-specific validation.
+
+## S13: Progressive API Grounding
+
+SimpleCADAPI is a specialized modeling interface, so the agent receives explicit API documentation to ground generation and repair. CADDesigner retrieves this documentation through RAGFlow and injects the retrieved passages into the agent context ( Fan et al. 2026 ) ; TraceCAD instead exposes the same API knowledge through a compact local skill. Common operations and usage constraints form its entry point, while detailed signatures, examples, and modeling notes are disclosed only when a requested operation needs them. The same mechanism grounds repair candidates, avoiding a long static API prompt while keeping local edits consistent with the evaluation backend.
+
+## S14: Runtime Evidence and Records
+
+Each attempt produces the structured records summarized in Table 1 . Execution reports identify the failed CAD step, exception, exports, and timing. Visual reports describe missing features, distorted proportions, or incorrect layout. Candidate reports record the patch mode, changed scope, execution result, and rejection cause. Shape-delta inspection asks the vision model to compare rendered artifacts before and after repair and report intended and unintended changes.
+
+The promotion rule consumes these records jointly. Execution is mandatory, and ranking favors expected exports and edits near the diagnosed region. When renderings are available, a separate visual gate evaluates candidates using shape-delta judgments or visual-score improvements. Rejected candidates remain useful because they expose misdiagnosis, unsafe edit scope, or an unreliable retrieved skill. Together, these records make promotion decisions auditable and preserve the evidence needed to analyze recovery behavior.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Both an execution failure and a visual failure lead to the same diagnosis step; the visual check runs only after execution passes and uses the query image.
+- Final output is released only when execution, export, visual check and tracked feature state all pass; the outputs are the CAD program, render or mesh, and an execution report.
+- A repaired candidate re-enters the loop as a new executable program, which is checked again before any release.
+- A requested-feature coverage tracker feeds a refined requirement and feature state into code generation, and API documentation grounds generation progressively; generated code passes an interface preflight before execution.
+- Promoted evidence goes to a trajectory store, which induces or updates skills in a repair skill store; those skills are reused for later repair candidates.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="883" viewBox="0 0 1600 883">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 883 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

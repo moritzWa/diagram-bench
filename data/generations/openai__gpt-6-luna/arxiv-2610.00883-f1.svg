@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="855" viewBox="0 0 1600 855">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#34445a"/>
+    </marker>
+    <marker id="arrowDash" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#727c8b"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #182638; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #516174; }
+      .section { font-size: 19px; font-weight: 700; }
+      .label { font-size: 18px; font-weight: 600; }
+      .body { font-size: 16px; }
+      .smallhead { font-size: 16px; font-weight: 700; }
+      .solid { fill: #f2f7fb; stroke: #3f607c; stroke-width: 2; }
+      .dashed { fill: #fbfaf6; stroke: #86816d; stroke-width: 2; stroke-dasharray: 8 6; }
+      .line { fill: none; stroke: #34445a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .dline { fill: none; stroke: #727c8b; stroke-width: 2.2; stroke-dasharray: 8 6; marker-end: url(#arrowDash); }
+    </style>
+  </defs>
+  <rect width="1600" height="855" fill="#ffffff"/>
+
+  <text x="800" y="48" text-anchor="middle" class="title">DeBERTa-ConPara architecture</text>
+  <text x="800" y="76" text-anchor="middle" class="subtitle">Reported configuration: raw training text; attack-aware normalisation at inference only</text>
+
+  <!-- Training / inference distinction -->
+  <rect x="46" y="112" width="310" height="118" rx="12" fill="#f5f6f8" stroke="#9aa5b1" stroke-width="1.8"/>
+  <text x="201" y="142" text-anchor="middle" class="section">Training</text>
+  <rect x="81" y="160" width="240" height="48" rx="8" class="solid"/>
+  <text x="201" y="190" text-anchor="middle" class="label">Raw text</text>
+
+  <rect x="46" y="260" width="310" height="430" rx="14" fill="#f8fbfd" stroke="#9bb0c2" stroke-width="1.8"/>
+  <text x="201" y="292" text-anchor="middle" class="section">Inference</text>
+  <rect x="77" y="314" width="248" height="48" rx="8" fill="#ffffff" stroke="#9aa5b1" stroke-width="1.8"/>
+  <text x="201" y="344" text-anchor="middle" class="label">Input text</text>
+  <path d="M201 362 V379" class="line"/>
+  <rect x="66" y="382" width="270" height="238" rx="10" fill="#eef5fa" stroke="#5e7e99" stroke-width="2"/>
+  <text x="201" y="411" text-anchor="middle" class="label">Deterministic, idempotent</text>
+  <text x="201" y="435" text-anchor="middle" class="label">normalisation pipeline</text>
+  <text x="84" y="469" class="body">1. Homoglyph and typographic</text>
+  <text x="105" y="491" class="body">mapping to ASCII</text>
+  <text x="84" y="523" class="body">2. NFKD decomposition with</text>
+  <text x="105" y="545" class="body">mark stripping</text>
+  <text x="84" y="577" class="body">3. Invisible character removal</text>
+  <text x="84" y="605" class="body">4. Whitespace collapsing</text>
+  <text x="201" y="650" text-anchor="middle" class="body">Targets homoglyph, zero-width, whitespace</text>
+  <text x="201" y="672" text-anchor="middle" class="body">and synonym-swap adversarial inputs</text>
+
+  <!-- Main encoder path -->
+  <path d="M336 499 H390" class="line"/>
+  <rect x="395" y="461" width="151" height="76" rx="10" class="solid"/>
+  <text x="470" y="493" text-anchor="middle" class="label">Tokenization</text>
+  <text x="470" y="517" text-anchor="middle" class="body">normalised text</text>
+  <path d="M546 499 H581" class="line"/>
+  <rect x="586" y="461" width="214" height="76" rx="10" class="solid"/>
+  <text x="693" y="493" text-anchor="middle" class="label">DeBERTa-v3-large</text>
+  <text x="693" y="517" text-anchor="middle" class="body">contextual encoder</text>
+  <path d="M800 499 H835" class="line"/>
+  <rect x="840" y="461" width="198" height="76" rx="10" class="solid"/>
+  <text x="939" y="492" text-anchor="middle" class="label">Classification</text>
+  <text x="939" y="517" text-anchor="middle" class="body">embedding · 1024-D</text>
+
+  <!-- Feature ablation grouping -->
+  <rect x="390" y="115" width="648" height="288" rx="14" class="dashed"/>
+  <text x="714" y="147" text-anchor="middle" class="section">Ablated linguistic feature branch</text>
+  <text x="714" y="174" text-anchor="middle" class="body">Dashed components are not part of the reported model</text>
+  <rect x="412" y="204" width="180" height="76" rx="8" class="dashed"/>
+  <text x="502" y="235" text-anchor="middle" class="label">Normalised text</text>
+  <text x="502" y="260" text-anchor="middle" class="body">feature input</text>
+  <path d="M592 242 H614" class="dline"/>
+  <rect x="619" y="204" width="182" height="76" rx="8" class="dashed"/>
+  <text x="710" y="235" text-anchor="middle" class="label">62 handcrafted</text>
+  <text x="710" y="260" text-anchor="middle" class="body">linguistic features</text>
+  <path d="M801 242 H823" class="dline"/>
+  <rect x="828" y="204" width="183" height="76" rx="8" class="dashed"/>
+  <text x="919" y="235" text-anchor="middle" class="label">Select top 30</text>
+  <text x="919" y="260" text-anchor="middle" class="body">by mutual information</text>
+
+  <rect x="619" y="310" width="182" height="66" rx="8" class="dashed"/>
+  <text x="710" y="337" text-anchor="middle" class="label">Project to 1024</text>
+  <text x="710" y="361" text-anchor="middle" class="body">then gate</text>
+  <path d="M919 280 V291 H710 V305" class="dline"/>
+
+  <!-- Feature source and gate to ablated fusion -->
+  <path d="M482 403 V412 H480 V425" class="dline"/>
+  <path d="M710 376 V411 H1100 V453" class="dline"/>
+  <path d="M1038 499 H1071" class="line"/>
+  <rect x="1076" y="461" width="199" height="76" rx="10" class="solid"/>
+  <text x="1175" y="493" text-anchor="middle" class="label">Two-layer head</text>
+  <text x="1175" y="517" text-anchor="middle" class="body">reported path</text>
+  <path d="M1275 499 H1310" class="line"/>
+  <rect x="1315" y="461" width="220" height="76" rx="10" class="solid"/>
+  <text x="1425" y="493" text-anchor="middle" class="label">2-class output</text>
+  <text x="1425" y="517" text-anchor="middle" class="body">human / AI</text>
+
+  <!-- Head detail -->
+  <rect x="1063" y="575" width="472" height="111" rx="12" fill="#f7f9fb" stroke="#a7b4c0" stroke-width="1.6"/>
+  <text x="1299" y="603" text-anchor="middle" class="smallhead">Head: linear 1024 → 512 → GELU → dropout → linear 512 → 2</text>
+  <text x="1299" y="632" text-anchor="middle" class="body">Input: classification embedding (1024-D)</text>
+  <text x="1299" y="660" text-anchor="middle" class="body">Solid route is the reported configuration</text>
+
+  <!-- Ablated fusion path -->
+  <rect x="398" y="726" width="1137" height="91" rx="12" class="dashed"/>
+  <text x="421" y="755" class="smallhead">Ablated variant only</text>
+  <text x="421" y="787" class="body">Classification embedding (1024-D) + gated features (1024-D)</text>
+  <path d="M1034 537 V716 H1052" class="dline"/>
+  <path d="M710 376 V716 H1052" class="dline"/>
+  <rect x="1057" y="742" width="214" height="55" rx="8" class="dashed"/>
+  <text x="1164" y="765" text-anchor="middle" class="label">Concatenate</text>
+  <text x="1164" y="787" text-anchor="middle" class="body">2048-D vector</text>
+  <path d="M1271 770 H1300" class="dline"/>
+  <rect x="1305" y="742" width="205" height="55" rx="8" class="dashed"/>
+  <text x="1407" y="776" text-anchor="middle" class="label">Same head</text>
+
+  <!-- Legend -->
+  <line x1="55" y1="743" x2="100" y2="743" stroke="#34445a" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="112" y="749" class="body">reported model</text>
+  <line x1="55" y1="779" x2="100" y2="779" stroke="#727c8b" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#arrowDash)"/>
+  <text x="112" y="785" class="body">ablated component / route</text>
+</svg>

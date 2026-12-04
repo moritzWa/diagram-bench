@@ -1,0 +1,86 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Slice-to-volume reconstruction (SVR) has advanced fetal brain MRI by reconstructing high-resolution (HR) volumes from motion-corrupted thick 2D stacks of slices. However, reconstructing beyond the narrow clinical echo time (TE) range remains unsolved. Established SVR methods are validated and optimized only within this narrow range, which restricts voxel-wise quantitative T2 mapping, a promising biomarker for fetal brain assessment that requires acquisitions spanning a wider range of TEs. Here we introduce PRIME-SVR, the first implicit neural representation framework for joint multi-TE SVR. PRIME-SVR is fully self-supervised: one network maps spatial coordinates to HR intensities across TEs, while a second estimates slice motion. Cross-TE coherence is enforced through a Bloch equation-derived regularization that constrains the reconstruction to the mono-exponential T2 decay subspace, without requiring ground-truth T2 values. An adaptive weighting scheme further strengthens this coupling for degraded stacks while leaving high-quality data reconstruction-driven. We demonstrate PRIME-SVR on the largest multi-echo fetal MRI dataset to date, 117 stacks from 39 in vivo acquisitions (13 subjects × 3 TEs) across two centers, two vendors, and two field strengths (1.5 T and 0.55 T). PRIME-SVR outperforms established SVR baselines, improving reconstruction sharpness (AES) by 47%, anatomical accuracy (SSIM) by 30%, and cross-TE structural consistency (NMI, Edge Dice) by 14%, relative to the best-performing baseline per metric and field strength. We further demonstrate its clinical value by producing the first 0.8 mm isotropic T2 maps at 0.55 T and the first T2 maps derived from INR-based SVR. Finally, we show that PRIME-SVR yields high-quality T2 maps even when acquisition time is reduced from 15 to 5 minutes, paving the way for deploying self-supervised T2 mapping directly on the scanner.
+
+## Caption of the target figure
+
+Figure 1 : Overview of the proposed method PRIME-SVR . Multi-echo Low Resolution stacks are acquired across orthogonal orientations and TEs; a quality metric q ¯ \bar{q} on all stacks is estimated. (B) A shared SIREN 𝐕 θ \mathbf{V_{\theta}} maps spatial coordinates to HR intensities at each TE, while 𝐟 𝐒𝐌 θ \mathbf{f_{SM_{\theta}}} predicts slice-specific acquisition parameters. Training combines a data-fidelity term with a Bloch regularization, adaptively weighted by α ⁡ ( q ¯ ) \alpha(\bar{q}) . (C) Once trained, 𝐕 θ \mathbf{V_{\theta}} is queried on an arbitrary-resolution grid to produce HR multi-TE volumes. (D) HR volumes are fit to the exponential decay model to obtain T2 maps.
+
+## S1: 1 Introduction
+
+Fetal magnetic resonance imaging (MRI) has become an essential complementary tool to ultrasound because of its excellent soft-tissue contrast ( Wataganara et al., 2016 ) . In particular, T2 weighted (T2w) imaging is suited to visualize microstructural changes in both white matter (WM) and grey matter (GM) reflecting normal fetal brain maturation (neuronal migration, myelination) or pathological conditions such as congenital Cytomegalovirus (CMV) infection. T2w imaging is consequently a valuable tool for assessing fetal brain development in utero , thus having a significant impact on pregnancy management ( Dubois et al., 2014 ; Yarnykh et al., 2018 ; Griffiths et al., 2017 ) . However, fetal MRI faces major acquisition challenges linked to unpredictable fetal motion and maternal breathing. To mitigate these artifacts, current clinical acquisition strategies rely on Single-Shot T2w (SST2w) sequences ( Prayer et al., 2004 ) : stacks of thick 2D slices (typically 3–4.5 mm at 1.5 T or 0.55 T) are acquired in an interleaved manner, fast enough to effectively freeze intra-slice motion, although inter-slice motion still occurs. Acquisitions are conventionally obtained in at least 3 orthogonal orientations (sagittal, coronal, and axial) of the fetal brain (see Fig. 1 A). In a next step, these stacks can then be reconstructed into an isotropic high resolution (HR) 3D volume using slice-to-volume reconstruction (SVR) ( Rousseau et al., 2006 ; Gholipour et al., 2010 ; Kuklisova-Murgasova et al., 2012 ; Tourbier et al., 2015 ) . Usually, more than 3 stacks (averaging 6 to 12) are acquired to improve reconstruction quality, always requiring careful balance with scan duration for maternal comfort and cost effectiveness. However, like standard weighted clinical sequences, these reconstructed volumes provide relative contrast for qualitative visualization rather than absolute measurements. Consequently, reconstructed images remain highly dependent on acquisition protocols and centers, and this is further compounded by the choice of SVR algorithm, which introduces a domain shift between reconstructed volumes, making the harmonization of multi-centric fetal brain MRI data particularly challenging ( Sanchez et al., 2025 ) .
+
+Transitioning to quantitative MRI, specifically T2 mapping, helps mitigate this limitation via a voxel-wise estimation of the T2 relaxation time, i.e., the time constant governing signal decay across varying TEs ( Bloch et al., 1946 ) (Fig. 1 D). While some residual dependence on center specifics and protocols persists, T2 mapping significantly reduces these biases and provides a more objective measure of tissue properties than qualitative visualization at a single TE, crucial for characterizing both typical and atypical fetal brain development ( Bhattacharya et al., 2024 ) . It can also support the standardization of perinatal MRI, linking prenatal and postnatal imaging. In fetal MRI, due to practical constraints (motion and scan duration), conventional multi-echo spin-echo (MESE) acquisition sequences ( Whittall et al., 1997 ) , primarily selected for adult and neonatal T2 mapping, cannot be employed. Prior work has instead achieved T2 mapping by repeating the SST2w sequence at several TEs, with independent SVR reconstruction performed at each TE ( Lajous et al., 2020 ; Bhattacharya et al., 2024 ; Roulet et al., 2025 ) .
+
+## S9: 3 Method
+
+In PRIME-SVR, we model the multi-echo HR intensities as an implicit continuous function \mathbf{V} defined over 3D spatial coordinates. The multi-echo data observed in the acquired 2D slices are treated as sparse, discrete, and degraded samples of this underlying function. The degradation process is slice-specific and modeled through a slice acquisition model, where a subset of its parameters is estimated by a separate implicit continuous function \mathbf{f_{SM}} defined over the coordinates within the slice. Both functions are parameterized by \theta and \theta^{\prime} , respectively, and are learned in a self-supervised manner for each subject by minimizing the discrepancy between the observed slices and those simulated through the slice acquisition model. In addition, a regularization term derived from the Bloch equations and weighted by \alpha(\bar{q}) is imposed on \mathbf{V}_{\theta} to model the physical relationship across TEs. Once learned, \mathbf{V}{{}_{\theta}} can be queried on any grid sampling the 3D domain to reconstruct high-resolution multi-echo volumes, from which a quantitative T2 map is estimated (see Fig. 1 ).
+
+## S10: 3.1 Sinusoidal Decomposition of \mathbf{V_{\theta}}
+
+We approximate the unknown continuous function \mathbf{V} by a parametrized function \mathbf{V_{\theta}} defined as
+
+where V^{i}_{\theta}(\mathbf{x}) denotes the HR volume intensity at \mathrm{TE}_{i} and spatial coordinate \mathbf{x} , and N_{\mathrm{TE}} is the number of TEs. We model \mathbf{V}_{\theta} using a sinusoidal representation network (SIREN) ( Sitzmann et al., 2020 ) , i.e., a multilayer perceptron (MLP) with sinusoidal activation functions. The network outputs N_{\mathrm{TE}} channels, corresponding to the set of TEs. We assume that this architecture is sufficiently expressive to approximate \mathbf{V} with high accuracy. More precisely, \mathbf{V_{\theta}} is defined as a composition of sinusoidal layers:
+
+where \theta=\{W_{\ell},b_{\ell}\}_{\ell=1}^{L} are learnable parameters, and the sine activation is applied element-wise. This representation is well-suited for modeling high-frequency spatial variations while preserving smoothness ( Essakine et al., 2024 ) . Moreover, it does not require explicit positional encoding, as the sinusoidal activations provide a rich representation of the input space. It is worth noting that all channels share the same hidden layers and relationships across TEs are therefore learned implicitly through the shared network representation and its learnable parameters.
+
+## S11: 3.2 Multi-Echo Continuous Slice Acquisition Model
+
+To relate the continuous HR multi-echo representation \mathbf{V} to the acquired low-resolution slices, we define a continuous slice acquisition model. Let \mathbf{I}\in\mathbb{R}^{N_{\mathrm{s}}\times N_{\mathrm{p}}} denote the acquired set of thick slices, where N_{\mathrm{s}} is the total number of acquired slices over all stacks and all TEs, and N_{\mathrm{p}} is the number of pixels per slice. The slices are organized into stacks, each corresponding to a particular orientation with high in-plane resolution; we do not explicitly distinguish between stacks here. We denote by
+
+the echo index associated with slice j , i.e. the TE at which slice j was acquired, with N_{\mathrm{TE}} the number of TEs defined previously. Thus I_{j,k} denotes the intensity of pixel k in slice j , implicitly acquired at \mathrm{TE}_{\tau(j)} . Following Xu et al. (2023) , the continuous slice acquisition model is:
+
+Combining with the mono-exponential T2 relaxation model derived from the Bloch equations ( Brown et al., 2014 ) ,
+
+the slice acquisition model can be written as:
+
+where \Omega\subset\mathbb{R}^{3} denotes the continuous 3D region of interest, C_{j} is an unknown scaling factor accounting for global intensity inconsistencies of slice j , M_{j,k}(\cdot) is the anisotropic Gaussian point spread function (PSF) centered at p_{j,k} , the spatial location corresponding to pixel k in slice j (see A ), B_{j}(\cdot) is the unknown bias field at slice j , V^{\tau(j)}(\cdot) is the unknown HR volume at \mathrm{TE}_{\tau(j)} , M_{0}(\cdot) is the initial transverse magnetization and \mathrm{T2}(\cdot) is the T2 relaxometry map, and \varepsilon_{j}(\cdot) denotes the residual noise term, assumed to follow white Gaussian noise, with \mathbb{E}[\varepsilon_{j}(x)]=0\text{ and }\mathbb{E}[\varepsilon_{j}(x)\varepsilon_{j}(y)]={\sigma_{j}}^{2}\delta(x-y), where \delta(\cdot) is the Dirac delta function.
+
+## S12: 3.3 Estimation of Slice-Specific Parameters: \mathbf{f_{SM_{\theta}}}
+
+To regress the slice-specific parameters appearing in Eq. ( 1 ) from the slice coordinate, we deploy a second SIREN network. The bias field B_{j}(\cdot) is handled as part of the preprocessing. We define
+
+where e_{j} is the normalized slice index over all slices across all stacks and TEs. T_{j} denotes the rigid transformation parameters (rotation and translation) mapping slice j into the HR 3D space, needed to define M_{j,k} (see A ), C_{j} is defined previously, and w_{j} is an outlier coefficient. In contrast to Xu et al. (2023) , where this coefficient is linked to the variance estimation, here w_{j} is treated as an independent learnable parameter. To prevent the trivial solution w_{j}\to 0 , we introduce a logarithmic barrier regularization term ( Boyd and Vandenberghe, 2004 ) that penalizes vanishing weights. In addition, using \tau(\cdot) to identify slices sharing the same TE, we constrain the normalization of these parameters within each TE: for every i\in\{1,\dots,N_{\mathrm{TE}}\} , letting \mathcal{S}_{i}=\{j:\tau(j)=i\} and N_{s}^{i}=|\mathcal{S}_{i}| ,
+
+## S16: 3.4.1 Loss Function
+
+\mathbf{f_{{SM}_{\theta}^{\prime}}} and \mathbf{V_{\theta}} are jointly optimized over batches \mathcal{B} of pixel k in slice j via gradient descent. The Bloch regularization is computed on the set X , where each element is the spatial coordinate \mathbf{x}_{j,k}=T_{j}(\mathbf{p}_{j,k}) of a pixel in the batch. We use the mean absolute error to reduce the impact of outliers. The overall loss function is defined as
+
+Here, \gamma\in\mathbb{R},\quad 0<\gamma<1 is a regularization parameter controlling the logarithmic barrier term of the outlier rejection w defined previously. \alpha(\cdot) is a function balancing the Bloch regularization term defined in the following paragraph.
+
+## S53: Appendix B Fisher Information
+
+Assuming a mono-exponential signal S(t;\mathrm{T2})=M_{0}e^{-t/\mathrm{T2}} corrupted by Gaussian noise x=S+\epsilon , \epsilon\sim\mathcal{N}(0,\sigma^{2}) , the likelihood is
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The slice-specific outlier weight bypasses the slice simulation and scales the data-fidelity loss directly; motion and intensity scaling instead feed the simulation of slice intensities from the volume.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="771" viewBox="0 0 1600 771">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 771 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

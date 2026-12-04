@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{fill:#eef4ff;stroke:#345;stroke-width:2}.t{font-weight:bold}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="32" text-anchor="middle" class="t" style="font-size:22px">OrderFusion+ structure</text>
+
+<rect class="b" x="20" y="70" width="230" height="90" rx="8"/>
+<text x="135" y="98" text-anchor="middle" class="t">(a) Buy input</text>
+<text x="135" y="122" text-anchor="middle">X⁽ᵇᵘʸ⁾ ∈ ℝ^(T×P×F_o)</text>
+<text x="135" y="146" text-anchor="middle">+ missing mask B⁽ᵇᵘʸ⁾</text>
+
+<rect class="b" x="20" y="200" width="230" height="90" rx="8"/>
+<text x="135" y="228" text-anchor="middle" class="t">(b) Sell input</text>
+<text x="135" y="252" text-anchor="middle">X⁽ˢᵉˡˡ⁾ ∈ ℝ^(T×P×F_o)</text>
+<text x="135" y="276" text-anchor="middle">+ missing mask B⁽ˢᵉˡˡ⁾</text>
+
+<rect class="b" x="20" y="400" width="230" height="110" rx="8"/>
+<text x="135" y="428" text-anchor="middle" class="t">(c) Calendar embedding</text>
+<text x="135" y="452" text-anchor="middle">X^c ∈ ℝ^(F_c): quarter-hour,</text>
+<text x="135" y="474" text-anchor="middle">day, month via ψ; holiday</text>
+<text x="135" y="496" text-anchor="middle">dense layer → H</text>
+
+<rect class="b" x="320" y="120" width="220" height="130" rx="8"/>
+<text x="430" y="148" text-anchor="middle" class="t">2D conv, 1×1 kernel</text>
+<text x="430" y="172" text-anchor="middle">ℝ^(T×P×F_o) → ℝ^(T×P×H)</text>
+<text x="430" y="196" text-anchor="middle">(T and P unchanged)</text>
+<text x="430" y="220" text-anchor="middle">one per side</text>
+
+<rect class="b" x="610" y="100" width="300" height="190" rx="8"/>
+<text x="760" y="128" text-anchor="middle" class="t">(d) Buy–Sell Fusion</text>
+<text x="760" y="152" text-anchor="middle">cross-attention over</text>
+<text x="760" y="174" text-anchor="middle">timestep, feature, product</text>
+<text x="760" y="198" text-anchor="middle">query: side s; key/value: side s̄</text>
+<text x="760" y="222" text-anchor="middle">mask: pass 1 B, pass 2 D</text>
+<text x="760" y="246" text-anchor="middle">same weights in both passes</text>
+<text x="760" y="270" text-anchor="middle">masked keys → −∞ ; queries → 0</text>
+
+<rect class="b" x="980" y="100" width="260" height="190" rx="8"/>
+<text x="1110" y="128" text-anchor="middle" class="t">(f) Aggregation</text>
+<text x="1110" y="152" text-anchor="middle">mask-normalized average</text>
+<text x="1110" y="176" text-anchor="middle">max(·,1) avoids division</text>
+<text x="1110" y="198" text-anchor="middle">by zero</text>
+<text x="1110" y="224" text-anchor="middle">+ calendar embedding</text>
+<text x="1110" y="248" text-anchor="middle">→ Z</text>
+
+<rect class="b" x="610" y="400" width="630" height="250" rx="8"/>
+<text x="925" y="428" text-anchor="middle" class="t">(e) Dynamic Mask Sampling</text>
+<text x="925" y="454" text-anchor="middle">dense layers per side → probabilities π⁽ˢ⁾ over mask bank 𝒟</text>
+<text x="925" y="478" text-anchor="middle">𝒲={15,30,60,120,180} min, 𝒩={0,1,2,4,8,12}, K=|𝒲||𝒩|</text>
+<text x="925" y="502" text-anchor="middle">sample D⁽ˢ⁾ ∈ {0,1}^(T×P) from 𝒟 (training); argmax at prediction</text>
+<text x="925" y="532" text-anchor="middle">valid: (a) 15 min, 0 neighbors; (b) 15 min, 12 neighbors;</text>
+<text x="925" y="556" text-anchor="middle">(c) 180 min, 1 neighbor; (d) 180 min, 12 neighbors</text>
+<text x="925" y="586" text-anchor="middle">invalid: skip latest timestep keeping older one;</text>
+<text x="925" y="610" text-anchor="middle">exclude target product keeping a neighbor</text>
+<text x="925" y="636" text-anchor="middle">masks broadcast over hidden dim H</text>
+
+<rect class="b" x="1310" y="100" width="270" height="190" rx="8"/>
+<text x="1445" y="128" text-anchor="middle" class="t">(g) Head</text>
+<text x="1445" y="152" text-anchor="middle">two dense layers on Z</text>
+<text x="1445" y="180" text-anchor="middle">Ŷ⁽ˢ⁾ ∈ ℝ^(L×Q)</text>
+<text x="1445" y="204" text-anchor="middle">buy–sell probabilistic</text>
+<text x="1445" y="226" text-anchor="middle">price trajectories</text>
+<text x="1445" y="252" text-anchor="middle">𝒬 = {0.1, 0.5, 0.9}</text>
+
+<path class="l" d="M250 115L320 160"/><path class="l" d="M250 245L320 210"/>
+<path class="l" d="M540 185L610 185"/>
+<path class="l" d="M910 170L980 170"/>
+<path class="l" d="M1110 290L1110 345L925 345L925 400"/>
+<text x="1020" y="338" >1st pass → Z</text>
+<path class="l" d="M610 520L580 520L580 330L760 330L760 290"/>
+<text x="360" y="345">sampled D → 2nd pass</text>
+<path class="l" d="M250 455L300 455L300 720L1110 720L1110 290" style="stroke-dasharray:6 4"/>
+<text x="500" y="710">calendar embedding added in aggregation</text>
+<path class="l" d="M1240 185L1310 185"/>
+</svg>

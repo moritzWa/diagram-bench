@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="513" viewBox="0 0 1600 513">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0L10 4L0 8z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.b{font-weight:bold}
+.h{font-size:19px;font-weight:bold;text-anchor:start}
+.l{fill:none;stroke:#333;stroke-width:1.8;marker-end:url(#a)}
+.src{fill:#dbe9fb;stroke:#2b5fa8;stroke-width:1.5}
+.tgt{fill:#fde6cf;stroke:#b8651a;stroke-width:1.5}
+.acc{fill:#dff3dc;stroke:#3b8a35;stroke-width:1.5}
+.f{fill:#f4f4f4;stroke:#555;stroke-width:1.5}
+.g{fill:#e9e0f7;stroke:#5b3c9c;stroke-width:2}
+.o{fill:#fff7c9;stroke:#8a7a10;stroke-width:1.5}
+</style>
+</defs>
+<rect x="6" y="6" width="700" height="501" rx="8" fill="#fcfcfc" stroke="#999"/>
+<rect x="714" y="6" width="880" height="501" rx="8" fill="#fcfcfc" stroke="#999"/>
+<text class="h" x="18" y="36">Training</text>
+<text class="h" x="726" y="36">Inference — one model: normalization and L1-to-L2 conversion</text>
+
+<!-- TRAINING -->
+<rect class="acc" x="16" y="60" width="144" height="50" rx="5"/>
+<text class="b" x="88" y="91">Target accent</text>
+<rect class="src" x="16" y="125" width="144" height="50" rx="5"/>
+<text class="b" x="88" y="146">Source</text><text class="b" x="88" y="166">recording</text>
+<rect class="tgt" x="16" y="190" width="144" height="202" rx="5"/>
+<text class="b" x="88" y="286">Target</text><text class="b" x="88" y="306">recording</text>
+
+<rect class="acc" x="190" y="60" width="220" height="50" rx="5"/>
+<text x="300" y="81">Accent embedding</text><text x="300" y="101">+ diffusion time</text>
+<rect class="src" x="190" y="125" width="220" height="50" rx="5"/>
+<text x="300" y="146">Speech recognizer</text><text x="300" y="166">content features</text>
+<rect class="tgt" x="190" y="190" width="220" height="50" rx="5"/>
+<text x="300" y="221">Speaker embedding</text>
+<rect class="tgt" x="190" y="255" width="220" height="50" rx="5"/>
+<text x="300" y="276">Activity guide</text><text x="300" y="296">frame-level speech activity</text>
+<rect class="tgt" x="190" y="322" width="220" height="70" rx="5"/>
+<text x="300" y="343">Speech units</text><text x="300" y="362">(no de-duplication)</text><text x="300" y="381">random mask → embeddings</text>
+
+<path class="l" d="M160 85H190"/><path class="l" d="M160 150H190"/><path class="l" d="M160 215H190"/><path class="l" d="M160 280H190"/><path class="l" d="M160 357H190"/>
+<path class="l" d="M410 85H485"/><path class="l" d="M410 150H485"/><path class="l" d="M410 215H485"/>
+<text x="447" y="143">attend</text>
+<path class="l" d="M410 280H447V307"/><path class="l" d="M410 357H447V329"/>
+<circle cx="447" cy="318" r="11" fill="#fff" stroke="#333" stroke-width="1.8"/>
+<path d="M440 318H454M447 311V325" stroke="#333" stroke-width="1.8"/>
+<path class="l" d="M458 318H485"/>
+<text x="470" y="345">sum</text>
+
+<rect class="g" x="485" y="56" width="205" height="344" rx="8"/>
+<text class="b" x="587" y="215">AccentCanvas</text><text x="587" y="237">shared discrete</text><text x="587" y="257">diffusion generator</text>
+<path class="l" d="M587 400V425"/>
+<rect class="o" x="485" y="425" width="205" height="50" rx="5"/>
+<text x="587" y="446">Predicted units at</text><text x="587" y="466">masked positions</text>
+<rect x="16" y="425" width="394" height="50" rx="5" fill="#fff" stroke="#777" stroke-dasharray="6 4"/>
+<text x="213" y="456" font-style="italic">No text guidance during training</text>
+
+<!-- INFERENCE -->
+<rect class="acc" x="728" y="60" width="144" height="50" rx="5"/>
+<text class="b" x="800" y="81">Requested</text><text class="b" x="800" y="101">target accent</text>
+<rect class="src" x="728" y="125" width="144" height="267" rx="5"/>
+<text class="b" x="800" y="254">Source</text><text class="b" x="800" y="274">recording</text>
+
+<rect class="acc" x="902" y="60" width="220" height="50" rx="5"/>
+<text x="1012" y="81">Accent embedding</text><text x="1012" y="101">+ diffusion time</text>
+<rect class="src" x="902" y="125" width="220" height="50" rx="5"/>
+<text x="1012" y="146">Speech recognizer</text><text x="1012" y="166">content features</text>
+<rect class="src" x="902" y="190" width="220" height="50" rx="5"/>
+<text x="1012" y="221">Speaker embedding</text>
+<rect class="src" x="902" y="255" width="220" height="50" rx="5"/>
+<text x="1012" y="276">Activity guide</text><text x="1012" y="296">frame-level speech activity</text>
+<rect class="f" x="902" y="322" width="220" height="70" rx="5"/>
+<text x="1012" y="343">Speech units: all masked,</text><text x="1012" y="362">length = source duration</text><text x="1012" y="381">(no de-dup.) → embeddings</text>
+
+<path class="l" d="M872 85H902"/><path class="l" d="M872 150H902"/><path class="l" d="M872 215H902"/><path class="l" d="M872 280H902"/><path class="l" d="M872 357H902"/>
+<path class="l" d="M1122 85H1197"/><path class="l" d="M1122 150H1197"/><path class="l" d="M1122 215H1197"/>
+<text x="1159" y="143">attend</text>
+<path class="l" d="M1122 280H1159V307"/><path class="l" d="M1122 357H1159V329"/>
+<circle cx="1159" cy="318" r="11" fill="#fff" stroke="#333" stroke-width="1.8"/>
+<path d="M1152 318H1166M1159 311V325" stroke="#333" stroke-width="1.8"/>
+<path class="l" d="M1170 318H1197"/>
+<text x="1182" y="345">sum</text>
+
+<rect class="g" x="1197" y="56" width="183" height="344" rx="8"/>
+<text class="b" x="1288" y="215">AccentCanvas</text><text x="1288" y="237">shared discrete</text><text x="1288" y="257">diffusion generator</text>
+
+<path class="l" d="M1288 400V418"/>
+<rect class="f" x="1150" y="418" width="230" height="50" rx="5"/>
+<text x="1265" y="439">Re-mask least confident</text><text x="1265" y="459">units → regenerate</text>
+<path class="l" d="M1150 443H1012V392"/>
+<text x="1081" y="436">iterate</text>
+
+<path class="l" d="M1380 175H1410"/>
+<rect class="o" x="1410" y="150" width="160" height="50" rx="5"/>
+<text class="b" x="1490" y="181">Generated units</text>
+<path class="l" d="M1490 200V240"/>
+<rect class="f" x="1410" y="240" width="160" height="80" rx="5"/>
+<text x="1490" y="265">Render speech</text><text x="1490" y="285">with source</text><text x="1490" y="305">speaker reference</text>
+<path class="l" d="M1490 320V360"/>
+<rect class="o" x="1410" y="360" width="160" height="50" rx="5"/>
+<text class="b" x="1490" y="381">Converted speech</text><text x="1490" y="401">(source timing)</text>
+<path class="l" d="M800 392V497H1584V280H1570"/>
+<text x="940" y="490">source speaker reference</text>
+</svg>

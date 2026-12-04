@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="882" viewBox="0 0 1600 882">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;fill:#222;font-size:18px}.t{font-size:22px;font-weight:bold}.b{font-size:20px;font-weight:bold}</style>
+<rect width="1600" height="882" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">REAN framework: three design steps, training and inference</text>
+
+<rect x="30" y="60" width="500" height="330" rx="10" fill="#eef4fb" stroke="#4a76a8" stroke-width="2"/>
+<text x="50" y="92" class="b">(1) Orthogonal gradients on clean ECG</text>
+<line x1="150" y1="320" x2="450" y2="320" stroke="#c0392b" stroke-width="4" marker-end="url(#a)"/>
+<line x1="150" y1="320" x2="150" y2="130" stroke="#2a7a3b" stroke-width="4" marker-end="url(#a)"/>
+<path d="M150,285 H185 V320" fill="none" stroke="#333" stroke-width="2"/>
+<text x="195" y="290">≈ 90°</text>
+<text x="170" y="145" fill="#2a7a3b" style="fill:#2a7a3b">∇ℒ<tspan dy="6" font-size="13">util</tspan></text>
+<text x="330" y="355" style="fill:#c0392b">∇ℒ<tspan dy="6" font-size="13">priv</tspan></text>
+
+<rect x="560" y="60" width="480" height="330" rx="10" fill="#fdf3e3" stroke="#c98a2b" stroke-width="2"/>
+<text x="580" y="92" class="b">(2) Orthogonality-aware objective</text>
+<text x="580" y="160" style="font-size:24px">ℒ = ℒ<tspan dy="6" font-size="14">util</tspan><tspan dy="-6"> − ℒ</tspan><tspan dy="6" font-size="14">priv</tspan><tspan dy="-6"> + 𝒟</tspan></text>
+<text x="580" y="215">ℒ<tspan dy="5" font-size="12">util</tspan><tspan dy="-5">: preserves diagnosis</tspan></text>
+<text x="580" y="255">ℒ<tspan dy="5" font-size="12">priv</tspan><tspan dy="-5">: suppresses biometric leakage</tspan></text>
+<text x="580" y="295">𝒟: limits distortion</text>
+
+<rect x="1070" y="60" width="500" height="330" rx="10" fill="#eaf6ee" stroke="#2a7a3b" stroke-width="2"/>
+<text x="1090" y="92" class="b">(3) 1-D U-Net reconstruction</text>
+<text x="1090" y="140">x̂ = x + ε<tspan dy="5" font-size="12">max</tspan><tspan dy="-5">·tanh(δ</tspan><tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">(x))  (Eq. 3)</tspan></text>
+<text x="1090" y="185">Bounded, input-conditioned residual</text>
+<text x="1090" y="220">δ</text><text x="1103" y="225" font-size="13" style="font-size:13px">θ</text>
+<text x="1120" y="220">: U-Net, encoder–decoder, strided convs,</text>
+<text x="1090" y="250">skip connections, base width C=32,</text>
+<text x="1090" y="280">four resolution levels</text>
+<text x="1090" y="315">tanh bounds residual to [−ε<tspan dy="5" font-size="12">max</tspan><tspan dy="-5">, ε</tspan><tspan dy="5" font-size="12">max</tspan><tspan dy="-5">]</tspan></text>
+<text x="1090" y="350">ε<tspan dy="5" font-size="12">max</tspan><tspan dy="-5"> = 0.08</tspan></text>
+<line x1="530" y1="225" x2="560" y2="225" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+<line x1="1040" y1="225" x2="1070" y2="225" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+<rect x="30" y="420" width="1090" height="440" rx="10" fill="#fafafa" stroke="#888" stroke-width="2"/>
+<text x="50" y="452" class="b">Training (only U-Net updated)</text>
+<rect x="50" y="600" width="130" height="60" fill="#fff" stroke="#333" stroke-width="2"/><text x="115" y="636" text-anchor="middle">Raw ECG</text>
+<rect x="240" y="580" width="200" height="100" rx="8" fill="#cfe8d5" stroke="#2a7a3b" stroke-width="2"/><text x="340" y="625" text-anchor="middle">1-D U-Net</text><text x="340" y="652" text-anchor="middle">(trainable)</text>
+<rect x="500" y="600" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2"/><text x="575" y="627" text-anchor="middle">Anonymized</text><text x="575" y="650" text-anchor="middle">ECG</text>
+<rect x="760" y="480" width="330" height="70" fill="#dbe8f7" stroke="#4a76a8" stroke-width="2"/><text x="925" y="508" text-anchor="middle">Frozen utility classifier</text><text x="925" y="533" text-anchor="middle">(arrhythmia) → ℒ<tspan dy="5" font-size="12">util</tspan></text>
+<rect x="760" y="590" width="330" height="70" fill="#f7dcdc" stroke="#c0392b" stroke-width="2"/><text x="925" y="618" text-anchor="middle">Frozen privacy classifiers ×3</text><text x="925" y="643" text-anchor="middle">identity, gender, age → ℒ<tspan dy="5" font-size="12">priv</tspan></text>
+<rect x="760" y="700" width="330" height="60" fill="#fdf3e3" stroke="#c98a2b" stroke-width="2"/><text x="925" y="737" text-anchor="middle">Distortion 𝒟</text>
+<line x1="180" y1="630" x2="240" y2="630" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="440" y1="630" x2="500" y2="630" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="650" y1="620" x2="760" y2="520" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="650" y1="630" x2="760" y2="630" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="650" y1="645" x2="760" y2="725" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M925,770 V810 H340 V680" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6" marker-end="url(#a)"/>
+<text x="360" y="835">gradients of ℒ update U-Net only</text>
+
+<rect x="1160" y="420" width="410" height="440" rx="10" fill="#fafafa" stroke="#888" stroke-width="2"/>
+<text x="1180" y="452" class="b">Inference</text>
+<rect x="1190" y="540" width="130" height="60" fill="#fff" stroke="#333" stroke-width="2"/><text x="1255" y="576" text-anchor="middle">Raw ECG</text>
+<rect x="1190" y="660" width="130" height="70" rx="8" fill="#cfe8d5" stroke="#2a7a3b" stroke-width="2"/><text x="1255" y="690" text-anchor="middle">Trained</text><text x="1255" y="713" text-anchor="middle">U-Net</text>
+<rect x="1380" y="660" width="170" height="70" fill="#fff" stroke="#333" stroke-width="2"/><text x="1465" y="690" text-anchor="middle">Anonymized</text><text x="1465" y="713" text-anchor="middle">ECG</text>
+<line x1="1255" y1="600" x2="1255" y2="660" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="1320" y1="695" x2="1380" y2="695" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1180" y="790">Single forward pass</text>
+<text x="1180" y="816">per window</text>
+</svg>

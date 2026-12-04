@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="587" viewBox="0 0 1600 587">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5651d"/></marker>
+</defs>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.c{text-anchor:middle}
+.h{font-size:20px;font-weight:bold}
+.note{font-style:italic;fill:#555}
+.sub{font-size:12px}
+.ln{fill:none;stroke:#333;stroke-width:2}
+.or{fill:none;stroke:#b5651d;stroke-width:2}
+</style>
+<rect x="0" y="0" width="1600" height="587" fill="#ffffff"/>
+
+<text x="800" y="38" class="c" style="font-size:24px;font-weight:bold">SCC integrated with DiffIR</text>
+
+<!-- Panels -->
+<rect x="20" y="62" width="440" height="500" rx="10" fill="#eef4fb" stroke="#4a6fa5" stroke-width="2"/>
+<rect x="490" y="62" width="470" height="500" rx="10" fill="#f5effb" stroke="#7a5ca5" stroke-width="2"/>
+<rect x="990" y="62" width="590" height="500" rx="10" fill="#eef8ef" stroke="#3d8b4f" stroke-width="2"/>
+
+<text x="40" y="92" class="h">(a) Severity map</text>
+<text x="510" y="92" class="h">(b) Compact prior (CPEN S2 + DDPM)</text>
+<text x="1010" y="92" class="h">(c) Restorer (DIRformer)</text>
+
+<!-- Panel (a) -->
+<rect x="50" y="120" width="160" height="64" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="130" y="146" class="c">Capture metadata</text>
+<text x="130" y="170" class="c">m<tspan class="sub" dy="4">isp</tspan></text>
+
+<rect x="240" y="110" width="190" height="80" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="335" y="134" class="c">γ(m<tspan class="sub" dy="4">isp</tspan><tspan dy="-4">): global scale</tspan></text>
+<text x="335" y="156" class="c">decreasing linearly in</text>
+<text x="335" y="178" class="c">high-frequency statistic</text>
+
+<rect x="240" y="230" width="190" height="80" fill="#ffffff" stroke="#555" stroke-width="2"/>
+<text x="335" y="256" class="c" style="font-weight:bold">Severity map s</text>
+<text x="335" y="278" class="c">γ × normalized</text>
+<text x="335" y="300" class="c">inverted gradient</text>
+
+<rect x="240" y="340" width="190" height="56" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="335" y="373" class="c">Invert &amp; normalize</text>
+
+<rect x="240" y="425" width="190" height="80" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="335" y="448" class="c">Sobel gradients</text>
+<text x="335" y="470" class="c">smoothed magnitude</text>
+<text x="335" y="492" class="c">g(x)</text>
+
+<rect x="50" y="430" width="160" height="56" fill="#fff7e6" stroke="#b5651d" stroke-width="1.5"/>
+<text x="130" y="463" class="c">Blurred input x</text>
+
+<text x="50" y="215" class="note">Gradient term</text>
+<text x="50" y="237" class="note">uses x alone.</text>
+<text x="50" y="259" class="note">m_isp needs</text>
+<text x="50" y="281" class="note">paired data.</text>
+<text x="50" y="317" class="note">m_isp sets only</text>
+<text x="50" y="339" class="note">the global scale;</text>
+<text x="50" y="361" class="note">the spatial pattern</text>
+<text x="50" y="383" class="note">comes from x.</text>
+
+<path class="ln" d="M210,152 H240" marker-end="url(#ah)"/>
+<path class="ln" d="M335,425 V396" marker-end="url(#ah)"/>
+<path class="ln" d="M335,340 V310" marker-end="url(#ah)"/>
+<path class="ln" d="M335,190 V230" marker-end="url(#ah)"/>
+<path class="or" d="M210,458 H240" marker-end="url(#ao)"/>
+
+<!-- s to concatenation -->
+<path class="ln" d="M430,270 H470 V470 H510" marker-end="url(#ah)"/>
+
+<!-- Panel (b) -->
+<rect x="510" y="440" width="120" height="60" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="570" y="476" class="c" style="font-size:18px">[x ; s]</text>
+<text x="642" y="466">Equals DAB at initialization</text>
+<text x="642" y="488">(Proposition 1)</text>
+
+<path class="ln" d="M570,440 V420" marker-end="url(#ah)"/>
+
+<rect x="510" y="280" width="430" height="140" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="725" y="306" class="c" style="font-size:18px;font-weight:bold">CPEN S2 prior encoder</text>
+<text x="725" y="330" class="c">Pixel-unshuffle ×4, first projection</text>
+<text x="725" y="352" class="c">widened 48 → 64 input channels;</text>
+<text x="725" y="374" class="c">new severity weights W′[:,48:64] = 0</text>
+<text x="725" y="396" class="c">(only modified layer)</text>
+
+<path class="ln" d="M570,280 V250" marker-end="url(#ah)"/>
+
+<rect x="510" y="200" width="430" height="50" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="725" y="231" class="c">Compact prior</text>
+
+<path class="ln" d="M570,200 V162" marker-end="url(#ah)"/>
+
+<rect x="510" y="112" width="430" height="50" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="725" y="143" class="c">DDPM reverse process in latent space</text>
+
+<!-- z-hat to restorer -->
+<path class="ln" d="M940,137 H1020 V360"/>
+<text x="962" y="128" class="c" style="font-size:18px">ẑ</text>
+
+<!-- Blurred input bus -->
+<path class="or" d="M130,486 V525 H1320"/>
+<path class="or" d="M570,525 V500" marker-end="url(#ao)"/>
+<text x="640" y="548">Blurred input x feeds (a), (b) and (c)</text>
+
+<!-- Panel (c) -->
+<rect x="1040" y="150" width="300" height="270" rx="8" fill="#ffffff" stroke="#3d8b4f" stroke-width="2"/>
+<text x="1190" y="178" class="c" style="font-size:18px;font-weight:bold">DIRformer (unchanged)</text>
+<text x="1190" y="200" class="c">conditioned on ẑ at each block</text>
+
+<rect x="1080" y="222" width="220" height="36" fill="#e8f5ea" stroke="#3d8b4f" stroke-width="1.5"/>
+<text x="1190" y="246" class="c">Block 1</text>
+<rect x="1080" y="282" width="220" height="36" fill="#e8f5ea" stroke="#3d8b4f" stroke-width="1.5"/>
+<text x="1190" y="306" class="c">Block 2</text>
+<rect x="1080" y="342" width="220" height="36" fill="#e8f5ea" stroke="#3d8b4f" stroke-width="1.5"/>
+<text x="1190" y="366" class="c">Block N</text>
+
+<path class="ln" d="M1190,258 V282" marker-end="url(#ah)"/>
+<path class="ln" d="M1190,318 V342" marker-end="url(#ah)"/>
+
+<path class="ln" d="M1020,240 H1080" marker-end="url(#ah)"/>
+<path class="ln" d="M1020,300 H1080" marker-end="url(#ah)"/>
+<path class="ln" d="M1020,360 H1080" marker-end="url(#ah)"/>
+
+<path class="or" d="M1005,525 V400 H1040" marker-end="url(#ao)"/>
+
+<path class="ln" d="M1190,420 V470 H1304" marker-end="url(#ah)"/>
+<circle cx="1320" cy="470" r="16" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="1320" y="478" class="c" style="font-size:22px">+</text>
+<path class="or" d="M1320,525 V486" marker-end="url(#ao)"/>
+
+<path class="ln" d="M1336,470 H1360" marker-end="url(#ah)"/>
+<rect x="1360" y="440" width="200" height="60" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="1460" y="476" class="c">Restored image</text>
+
+<rect x="1360" y="240" width="200" height="44" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="1460" y="268" class="c">Ground truth y</text>
+
+<rect x="1360" y="312" width="200" height="68" fill="#ffffff" stroke="#555" stroke-width="1.5"/>
+<text x="1460" y="340" class="c" style="font-weight:bold">L1 loss</text>
+<text x="1460" y="364" class="c">vs ground truth</text>
+
+<path class="ln" d="M1460,284 V312" marker-end="url(#ah)"/>
+<path class="ln" d="M1460,440 V380" marker-end="url(#ah)"/>
+</svg>

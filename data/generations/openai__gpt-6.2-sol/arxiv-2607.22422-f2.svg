@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">
+<defs>
+ <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#40546c"/></marker>
+ <style>
+ text{font:16px sans-serif;fill:#182c42}.title{font-size:27px;font-weight:bold}.head{font-size:19px;font-weight:bold}.sub{font-size:16px;fill:#465a72}.b{font-weight:bold}.mid{text-anchor:middle}.ln,.arr{fill:none;stroke:#40546c;stroke-width:1.7;stroke-linejoin:round}.arr{marker-end:url(#a)}.c{fill:#e6f3ff;stroke:#78a8d2}.p{fill:#e6f6f1;stroke:#73ab9c}.v{fill:#f1eafb;stroke:#a68bc7}.f{fill:#fff3dc;stroke:#c6a15e}.n{fill:white;stroke:#9aabba}.port{fill:#40546c}.sm{font-size:12px}
+ </style>
+</defs>
+<rect width="1600" height="639" fill="white"/>
+<text x="22" y="36" class="title">PRIMS <tspan font-size="19" font-weight="normal"> · Physics-aware multimodal Transformer for fluid identification</tspan></text>
+<rect x="20" y="57" width="356" height="524" rx="12" fill="#f5f9fd" stroke="#b6cadd"/>
+<rect x="413" y="57" width="427" height="524" rx="12" fill="#faf7fe" stroke="#d3c2e7"/>
+<rect x="850" y="57" width="493" height="524" rx="12" fill="#fffbf3" stroke="#e4cfaa"/>
+<rect x="1354" y="57" width="226" height="524" rx="12" fill="#f6f8fb" stroke="#c4cfdb"/>
+<text x="33" y="84" class="head">1  Physics-based Token Vectorization</text>
+<text x="426" y="84" class="head">2  Physical Component Synthesizer</text>
+<text x="863" y="84" class="head">3  Physics-guided Fusion</text>
+<text x="1367" y="84" class="head">Classification head</text>
+
+<!-- Token vectorization -->
+<g class="mid">
+<rect x="36" y="104" width="324" height="41" rx="7" class="c"/>
+<text x="198" y="130"><tspan class="b">Coriolis</tspan> · C<tspan dy="4" class="sm">1</tspan><tspan dy="-4">(t), C</tspan><tspan dy="4" class="sm">2</tspan><tspan dy="-4">(t) · 2 × D</tspan></text>
+<path class="arr" d="M198 145V157"/>
+<rect x="36" y="157" width="324" height="79" rx="7" class="c"/>
+<text x="198" y="179">STFT → magnitude &amp; phase spectra</text>
+<text x="198" y="201">Notch filtering for noise suppression</text>
+<text x="198" y="223">Resonance encodes ρ; Δφ ∝ ṁ</text>
+<path class="arr" d="M198 236V249"/>
+<text x="198" y="268">Z<tspan dy="4" class="sm">c</tspan><tspan dy="-4"> = [A; Δφ] ∈ ℝ</tspan><tspan dy="-6" class="sm">2 × F</tspan></text>
+<path class="arr" d="M198 276V288"/>
+<rect x="36" y="288" width="324" height="42" rx="7" class="c"/>
+<text x="198" y="314">Coriolis MLP + sinusoidal PE</text>
+
+<rect x="36" y="348" width="324" height="41" rx="7" class="p"/>
+<text x="198" y="374"><tspan class="b">Pressure</tspan> · P<tspan dy="4" class="sm">u</tspan><tspan dy="-4">(t), P</tspan><tspan dy="4" class="sm">d</tspan><tspan dy="-4">(t) · 2 × D</tspan></text>
+<path class="arr" d="M198 389V401"/>
+<rect x="36" y="401" width="324" height="57" rx="7" class="p"/>
+<text x="198" y="424">μ<tspan dy="4" class="sm">P</tspan><tspan dy="-4"> = (P</tspan><tspan dy="4" class="sm">u</tspan><tspan dy="-4"> + P</tspan><tspan dy="4" class="sm">d</tspan><tspan dy="-4">)/2</tspan></text>
+<text x="198" y="447">ΔP = P<tspan dy="4" class="sm">u</tspan><tspan dy="-4"> − P</tspan><tspan dy="4" class="sm">d</tspan></text>
+<path class="arr" d="M198 458V470"/>
+<text x="198" y="489">Z<tspan dy="4" class="sm">p</tspan><tspan dy="-4"> = [μ</tspan><tspan dy="4" class="sm">P</tspan><tspan dy="-4">; ΔP] ∈ ℝ</tspan><tspan dy="-6" class="sm">2 × D</tspan></text>
+<path class="arr" d="M198 495V507"/>
+<rect x="36" y="507" width="324" height="42" rx="7" class="p"/>
+<text x="198" y="533">Pressure MLP + sinusoidal PE</text>
+<text x="198" y="571" class="sub">D = (F<tspan dy="4" class="sm">s</tspan><tspan dy="-4"> / 1000) · 𝒯 samples per window</tspan></text>
+</g>
+
+<!-- Modality outputs split into synthesizer inputs and bypasses -->
+<path class="arr" d="M360 309H386V111H867"/>
+<path class="arr" d="M360 528H397V547H867"/>
+<path class="arr" d="M386 141H454"/>
+<path class="arr" d="M397 528H454"/>
+<circle cx="386" cy="141" r="3" class="port"/><circle cx="397" cy="528" r="3" class="port"/>
+<rect x="454" y="125" width="366" height="32" rx="6" class="c"/>
+<text x="637" y="147" class="mid">E′<tspan dy="4" class="sm">c</tspan><tspan dy="-4">  · Coriolis tokens (flow &amp; density) · 2 × T</tspan></text>
+<rect x="454" y="512" width="366" height="32" rx="6" class="p"/>
+<text x="637" y="534" class="mid">E′<tspan dy="4" class="sm">p</tspan><tspan dy="-4">  · Pressure tokens · 2 × T</tspan></text>
+
+<!-- Named Q/K/V connections make attention direction explicit -->
+<text x="637" y="180" class="mid b">Kinematic viscosity · ν ∝ ΔP / ṁ</text>
+<rect x="465" y="192" width="312" height="57" rx="7" class="v"/>
+<text x="621" y="214" class="mid b">Cross-attention · Coriolis queries</text>
+<text x="621" y="237" class="mid">h<tspan dy="4" class="sm">𝒱1</tspan><tspan dy="-4"> = MHA(E′</tspan><tspan dy="4" class="sm">c</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">p</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">p</tspan><tspan dy="-4">)</tspan></text>
+<rect x="465" y="263" width="312" height="57" rx="7" class="v"/>
+<text x="621" y="285" class="mid b">Cross-attention · Pressure queries</text>
+<text x="621" y="308" class="mid">h<tspan dy="4" class="sm">𝒱2</tspan><tspan dy="-4"> = MHA(E′</tspan><tspan dy="4" class="sm">p</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">c</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">c</tspan><tspan dy="-4">)</tspan></text>
+<path class="arr" d="M777 220H867"/>
+<path class="arr" d="M777 291H867"/>
+<path class="arr" d="M465 220H432V357H465"/>
+<path class="arr" d="M465 291H448V383H465"/>
+<rect x="465" y="336" width="312" height="71" rx="7" class="v"/>
+<text x="621" y="357" class="mid b">Channel concatenation → 1 × 1 conv</text>
+<text x="621" y="379" class="mid">h<tspan dy="4" class="sm">𝒱</tspan><tspan dy="-4"> = Conv([h</tspan><tspan dy="4" class="sm">𝒱1</tspan><tspan dy="-4">; h</tspan><tspan dy="4" class="sm">𝒱2</tspan><tspan dy="-4">])</tspan></text>
+<text x="621" y="399" class="mid sub">4 × T → 2 × T</text>
+<path class="arr" d="M621 407V425"/>
+<rect x="465" y="425" width="312" height="71" rx="7" class="v"/>
+<text x="621" y="449" class="mid b">Dynamic viscosity · η = ρν</text>
+<text x="621" y="475" class="mid">h<tspan dy="4" class="sm">η</tspan><tspan dy="-4"> = MHA(h</tspan><tspan dy="4" class="sm">𝒱</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">c</tspan><tspan dy="-4">, E′</tspan><tspan dy="4" class="sm">c</tspan><tspan dy="-4">)</tspan></text>
+<path class="arr" d="M777 461H867"/>
+<text x="626" y="572" class="mid sub">MHA arguments: query, key, value</text>
+
+<!-- Concatenation: five two-token inputs -->
+<rect x="867" y="96" width="113" height="464" rx="9" class="n"/>
+<g class="mid">
+<rect x="877" y="101" width="93" height="25" rx="5" class="c"/><text x="923" y="119">E′<tspan dy="4" class="sm">c</tspan></text>
+<rect x="877" y="207" width="93" height="26" rx="5" class="v"/><text x="923" y="225">h<tspan dy="4" class="sm">𝒱1</tspan></text>
+<rect x="877" y="278" width="93" height="26" rx="5" class="v"/><text x="923" y="296">h<tspan dy="4" class="sm">𝒱2</tspan></text>
+<text x="923" y="344" class="b">Concatenate</text>
+<text x="923" y="367">5 × (2 × T)</text>
+<text x="923" y="391">S · 10 × T</text>
+<rect x="877" y="448" width="93" height="26" rx="5" class="v"/><text x="923" y="466">h<tspan dy="4" class="sm">η</tspan></text>
+<rect x="877" y="532" width="93" height="25" rx="5" class="p"/><text x="923" y="550">E′<tspan dy="4" class="sm">p</tspan></text>
+</g>
+
+<!-- Fusion: shared gated branch supplies both residual additions -->
+<path class="arr" d="M980 362H995V109H1248V172"/>
+<path class="arr" d="M1084 109V134"/>
+<circle cx="1084" cy="109" r="3" class="port"/>
+<g class="mid">
+<rect x="1012" y="134" width="144" height="65" rx="7" class="f"/>
+<text x="1084" y="155" class="b">Multi-head</text>
+<text x="1084" y="175" class="b">self-attention</text>
+<text x="1084" y="193">MHA(S, S, S)</text>
+<rect x="1170" y="172" width="157" height="75" rx="7" class="f"/>
+<text x="1248" y="193" class="b">Adaptive Spatial</text>
+<text x="1248" y="214" class="b">Sync (ASS)</text>
+<text x="1248" y="235">Channel gating</text>
+<path class="arr" d="M1084 199V257"/>
+<path class="arr" d="M1248 247V270H1097"/>
+<circle cx="1084" cy="270" r="13" class="n"/><text x="1084" y="276" class="b">+</text>
+<path class="arr" d="M1084 283V298"/>
+<rect x="1012" y="298" width="144" height="34" rx="6" class="f"/><text x="1084" y="320">Layer norm</text>
+<path class="arr" d="M1084 332V350"/>
+<rect x="1012" y="350" width="144" height="65" rx="7" class="f"/>
+<text x="1084" y="374" class="b">Token-wise FFN</text>
+<text x="1084" y="398">Linear → GeLU</text>
+<text x="1084" y="435" class="sub">→ Linear</text>
+<path class="arr" d="M1084 440V447"/>
+<path class="arr" d="M1248 270V460H1097"/>
+<circle cx="1248" cy="270" r="3" class="port"/>
+<circle cx="1084" cy="460" r="13" class="n"/><text x="1084" y="466" class="b">+</text>
+<path class="arr" d="M1084 473V486"/>
+<rect x="1012" y="486" width="144" height="34" rx="6" class="f"/><text x="1084" y="508">Layer norm</text>
+<path class="arr" d="M1156 503H1170"/>
+<rect x="1170" y="485" width="157" height="36" rx="6" class="n"/>
+<text x="1248" y="509">S<tspan dy="4" class="sm">out</tspan><tspan dy="-4"> · 10 × T</tspan></text>
+</g>
+
+<!-- Classification -->
+<path class="arr" d="M1327 503H1362V133H1375"/>
+<g class="mid">
+<rect x="1375" y="109" width="188" height="52" rx="7" class="n"/>
+<text x="1469" y="131" class="b">Global average pool</text>
+<text x="1469" y="151">Across all 10 tokens</text>
+<path class="arr" d="M1469 161V178"/>
+<rect x="1375" y="178" width="188" height="65" rx="7" class="n"/>
+<text x="1469" y="203" class="b">Two fully connected</text>
+<text x="1469" y="226">layers with dropout</text>
+<path class="arr" d="M1469 243V261"/>
+<rect x="1375" y="261" width="188" height="148" rx="7" fill="#e8eef7" stroke="#9aabba"/>
+<text x="1469" y="288" class="b">Fluid-type prediction</text>
+<text x="1469" y="315">Nitrogen · Water</text>
+<text x="1469" y="341">Isopropanol</text>
+<text x="1469" y="367">Ethanol · Acetone</text>
+<text x="1469" y="392">K = 5</text>
+<text x="1469" y="448" class="b">Training objective</text>
+<text x="1469" y="471">Cross-entropy</text>
+<text x="1469" y="495">ℒ = −Σ<tspan dy="4" class="sm">k</tspan><tspan dy="-4"> y</tspan><tspan dy="4" class="sm">k</tspan><tspan dy="-4"> log ŷ</tspan><tspan dy="4" class="sm">k</tspan></text>
+</g>
+<path d="M20 596H1580" stroke="#d7e0e9"/>
+<text x="24" y="620" class="sub">T = d<tspan dy="4" class="sm">embed</tspan><tspan dy="-4"> (embedding dimension)   ·   F: frequency bins   ·   PE: positional encoding   ·   Each input to concatenation has shape 2 × T.</tspan></text>
+</svg>

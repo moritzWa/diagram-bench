@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090">
+<defs>
+<marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#42576a"/></marker>
+<style>
+text{font-family:sans-serif;fill:#1c3448;font-size:19px}.title{font-size:39px;font-weight:700}.h{font-size:25px;font-weight:700}.k{font-size:16px;font-weight:700;letter-spacing:1.4px;fill:#496476}.b{font-weight:700}.s{font-size:17px}.math{font-family:serif;font-size:25px;font-style:italic}.panel{fill:white;stroke:#c4d1d9;stroke-width:2}.frozen{fill:#edf3f7;stroke:#8097ab;stroke-width:1.7}.gate{fill:#efeafb;stroke:#9376b7;stroke-width:1.7}.sel{fill:#e6f5f0;stroke:#54a38e;stroke-width:1.7}.line,.arrow{fill:none;stroke:#42576a;stroke-width:2}.arrow{marker-end:url(#arr)}
+</style>
+</defs>
+<rect width="1600" height="1090" fill="white"/>
+<text x="40" y="56" class="title">Evolutionary Soups</text>
+<text x="432" y="54" font-size="23">Preference-controlled generation with a Pareto front of context-aware gates</text>
+<rect x="36" y="88" width="452" height="263" rx="13" class="panel"/>
+<rect x="520" y="88" width="515" height="263" rx="13" class="panel"/>
+<rect x="1067" y="88" width="497" height="263" rx="13" class="panel"/>
+<text x="58" y="120" class="k">01  /  EXPERT TRAINING</text>
+<text x="58" y="159" class="h">Train one adapter per objective</text>
+<text x="58" y="199">One shared, frozen base language model</text>
+<rect x="58" y="219" width="407" height="46" rx="7" class="frozen"/>
+<text x="261" y="249" text-anchor="middle" class="b">LoRA adapter i:  SFT → PPO</text>
+<text x="58" y="298">Optimize each expert for its own reward.</text>
+<text x="58" y="327" class="s">Freeze all expert increments after training.</text>
+<path d="M488 222H518" class="arrow"/>
+<text x="543" y="120" class="k">02  /  GATE EVOLUTION</text>
+<text x="543" y="159" class="h">Evolve only the gating networks</text>
+<text x="543" y="197">Load frozen experts into the MoE (A).</text>
+<text x="543" y="229">Rank gates by non-dominated sorting;</text>
+<text x="543" y="256">trim survivors by greedy HVC (B).</text>
+<text x="543" y="285">Crossover + mutation → next generation.</text>
+<rect x="543" y="300" width="469" height="36" rx="6" class="gate"/>
+<text x="778" y="325" text-anchor="middle" class="b">Evolved Pareto set of gates  P̂</text>
+<path d="M1035 222H1065" class="arrow"/>
+<text x="1090" y="120" class="k">03  /  INFERENCE</text>
+<text x="1090" y="157" class="h">Select a gate, then generate</text>
+<text x="1090" y="189" class="b" fill="#27765f">User preference μ on the simplex</text>
+<path d="M1110 196v20" class="arrow"/>
+<rect x="1090" y="219" width="451" height="49" rx="7" class="sel"/>
+<text x="1315" y="250" text-anchor="middle" class="math">g<tspan dy="-9" font-size="16">μ</tspan><tspan dy="9"> = arg max</tspan><tspan dy="6" font-size="16">g ∈ P̂</tspan><tspan dy="-6"> u</tspan><tspan dy="6" font-size="16">μ</tspan><tspan dy="-6">( f(g) )</tspan></text>
+<text x="1090" y="294" class="s">Linear or Tchebyshev utility of normalized rewards.</text>
+<text x="1090" y="326" class="b">Prompt → selected MoE → response</text>
+
+<rect x="36" y="380" width="824" height="675" rx="13" class="panel"/>
+<text x="58" y="418" class="k">A  /  LAYER-WISE EXPERT MERGING</text>
+<text x="58" y="456" class="h">One shared gate, fresh coefficients at every layer</text>
+<text x="58" y="490">For each token at layer ℓ, route using the attention state alone.</text>
+<rect x="75" y="524" width="210" height="63" rx="8" class="frozen"/>
+<text x="180" y="551" text-anchor="middle" class="b">Attention</text><text x="180" y="576" text-anchor="middle" class="s">frozen sublayer</text>
+<path d="M285 555H341" class="arrow"/>
+<text x="356" y="562" class="math">h<tspan dy="6" font-size="15">ATTN</tspan><tspan dy="-15" font-size="15">(ℓ)</tspan></text>
+<path d="M443 555H592" class="arrow"/>
+<rect x="595" y="514" width="237" height="98" rx="8" class="gate"/>
+<text x="714" y="543" text-anchor="middle" class="b">Evolved gate g</text>
+<text x="714" y="570" text-anchor="middle">MLP: d → 256 → N</text>
+<text x="714" y="595" text-anchor="middle" class="s">shared across all layers</text>
+<path d="M388 578V637H179V666 M388 637H438V666" class="line"/>
+<path d="M179 649v18 M438 649v18" class="arrow"/>
+<path d="M714 612v24" class="arrow"/>
+<rect x="617" y="640" width="194" height="47" rx="8" class="gate"/>
+<text x="714" y="670" text-anchor="middle" class="b">α-entmax</text>
+<rect x="74" y="671" width="211" height="76" rx="8" class="frozen"/>
+<text x="180" y="702" text-anchor="middle" class="b">Shared FFN</text><text x="180" y="729" text-anchor="middle" class="s">frozen backbone</text>
+<rect x="317" y="671" width="243" height="76" rx="8" class="frozen"/>
+<text x="438" y="702" text-anchor="middle" class="b">LoRA increments</text>
+<text x="438" y="729" text-anchor="middle" class="s">all N experts frozen</text>
+<path d="M438 747V787" class="arrow"/>
+<path d="M714 687V815H585" class="arrow"/>
+<text x="728" y="742" class="math">λ<tspan dy="-9" font-size="15">(ℓ)</tspan></text>
+<text x="604" y="789" class="s">simplex weights</text>
+<rect x="317" y="790" width="264" height="51" rx="8" class="sel"/>
+<text x="449" y="822" text-anchor="middle" class="b">Weighted sum of increments</text>
+<path d="M180 747V878H400 M449 841V853" class="arrow"/>
+<circle cx="449" cy="878" r="22" fill="white" stroke="#42576a" stroke-width="2"/>
+<path d="M400 878h24" class="arrow"/>
+<text x="449" y="886" text-anchor="middle" font-size="26">+</text>
+<path d="M471 878h75" class="arrow"/>
+<text x="558" y="885" class="math">o<tspan dy="-9" font-size="16">(ℓ)</tspan></text>
+<rect x="60" y="923" width="775" height="106" rx="8" fill="#f5f8fa"/>
+<text x="78" y="953" class="k">MERGED HIDDEN STATE</text>
+<text x="79" y="997" class="math">o<tspan dy="-9" font-size="16">(ℓ)</tspan><tspan dy="9"> = FFN</tspan><tspan dy="-9" font-size="16">(ℓ)</tspan><tspan dy="9">(h) + ∑</tspan><tspan dy="6" font-size="16">i</tspan><tspan dy="-6"> λ</tspan><tspan dy="6" font-size="16">i</tspan><tspan dy="-15" font-size="16">(ℓ)</tspan><tspan dy="9"> Δ</tspan><tspan dy="6" font-size="16">i</tspan><tspan dy="-15" font-size="16">(ℓ)</tspan><tspan dy="9">(h),     h = h</tspan><tspan dy="6" font-size="16">ATTN</tspan><tspan dy="-15" font-size="16">(ℓ)</tspan></text>
+
+<rect x="882" y="380" width="682" height="675" rx="13" class="panel"/>
+<text x="906" y="418" class="k">B  /  GREEDY HYPERVOLUME CONTRIBUTION</text>
+<text x="906" y="456" class="h">Keep the largest marginal gain</text>
+<text x="906" y="490">Compare remaining non-dominated gates in reward space.</text>
+<!-- diagram: contributions relative to two selected extremes -->
+<path d="M970 781V571H1070V735H1300V781Z" fill="#d8e4ec"/>
+<rect x="1070" y="619" width="155" height="116" fill="#8bd2bb"/>
+<path d="M970 781V536 M970 781H1350" class="arrow"/>
+<text x="951" y="652" transform="rotate(-90 951 652)" text-anchor="middle" class="s">Objective 2</text>
+<text x="1182" y="814" class="s">Objective 1</text>
+<path d="M970 571H1070V735H1300V781" fill="none" stroke="#5c7486" stroke-width="2"/>
+<path d="M1070 619H1225V735" fill="none" stroke="#258063" stroke-width="2.5"/>
+<path d="M1070 597H1111V735" fill="none" stroke="#9376b7" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="1070" cy="571" r="7" fill="#42576a"/><circle cx="1300" cy="735" r="7" fill="#42576a"/>
+<circle cx="1111" cy="597" r="7" fill="white" stroke="#9376b7" stroke-width="3"/>
+<circle cx="1225" cy="619" r="8" fill="#257d62"/>
+<circle cx="970" cy="781" r="4" fill="#42576a"/>
+<text x="945" y="807" class="math">r</text>
+<text x="1158" y="682" class="b" text-anchor="middle">ΔHV</text>
+<rect x="1348" y="553" width="16" height="16" fill="#d8e4ec"/><text x="1374" y="567" class="s">Current HV(S)</text>
+<circle cx="1356" cy="599" r="6" fill="#42576a"/><text x="1374" y="605" class="s">Retained gate</text>
+<circle cx="1356" cy="637" r="6" fill="white" stroke="#9376b7" stroke-width="2"/><text x="1374" y="643" class="s">Other candidate</text>
+<circle cx="1356" cy="675" r="7" fill="#257d62"/><text x="1374" y="681" class="s">Best addition</text>
+<rect x="1348" y="706" width="16" height="16" fill="#8bd2bb"/><text x="1374" y="721" class="s">Added volume</text>
+<text x="906" y="855" class="s">HV is the union volume of reward boxes from reference point r.</text>
+<rect x="906" y="878" width="633" height="71" rx="8" class="sel"/>
+<text x="1222" y="923" text-anchor="middle" class="math">g* = arg max<tspan dy="6" font-size="16">g ∉ S</tspan><tspan dy="-6"> [ HV(S ∪ {g}) − HV(S) ]</tspan></text>
+<text x="906" y="983" class="b">Add g* to S, recompute gains, and repeat until |S| = P.</text>
+<text x="906" y="1016">Retained hypervolume never decreases as gates are added.</text>
+</svg>

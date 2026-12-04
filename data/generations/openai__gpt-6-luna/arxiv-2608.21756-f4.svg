@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="615" viewBox="0 0 1600 615">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#34495e"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203040; }
+      .title { font-size: 25px; font-weight: 700; }
+      .label { font-size: 18px; }
+      .small { font-size: 16px; }
+      .layer { fill: #eaf2f8; stroke: #39729b; stroke-width: 2; }
+      .pool { fill: #e8f4ea; stroke: #438357; stroke-width: 2; }
+      .head { fill: #f5eef9; stroke: #80549a; stroke-width: 2; }
+      .box { fill: #fff; stroke: #8394a3; stroke-width: 1.5; }
+      .line { stroke: #34495e; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .thin { stroke: #82909c; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+  <rect width="1600" height="615" fill="#ffffff"/>
+  <text x="800" y="43" text-anchor="middle" class="title">Minkowski PointNet-style event encoder</text>
+
+  <rect x="52" y="77" width="1496" height="300" rx="16" fill="#f8fafc" stroke="#d3dce4" stroke-width="1.5"/>
+  <text x="78" y="109" class="label" font-weight="700">Event embedding path</text>
+
+  <rect x="78" y="153" width="220" height="151" rx="10" class="box"/>
+  <text x="188" y="181" text-anchor="middle" class="label" font-weight="700">Variable-length event</text>
+  <text x="188" y="208" text-anchor="middle" class="small">(x, y, z, q)</text>
+  <text x="188" y="234" text-anchor="middle" class="small">spatial coordinates +</text>
+  <text x="188" y="257" text-anchor="middle" class="small">log-scaled charge</text>
+  <text x="188" y="282" text-anchor="middle" class="small">N active inputs; no padding</text>
+
+  <path d="M298 228 H356" class="line"/>
+  <text x="326" y="210" text-anchor="middle" class="small">N inputs</text>
+
+  <rect x="366" y="153" width="248" height="151" rx="10" class="layer"/>
+  <text x="490" y="184" text-anchor="middle" class="label" font-weight="700">Shared point-wise MLP</text>
+  <text x="490" y="214" text-anchor="middle" class="small">1×1 sparse convolutions</text>
+  <text x="490" y="241" text-anchor="middle" class="small">same learned transform</text>
+  <text x="490" y="267" text-anchor="middle" class="small">applied independently</text>
+  <text x="490" y="290" text-anchor="middle" class="small">to each active input</text>
+
+  <path d="M614 228 H678" class="line"/>
+  <text x="646" y="210" text-anchor="middle" class="small">N points</text>
+
+  <rect x="688" y="153" width="240" height="151" rx="10" class="pool"/>
+  <text x="808" y="184" text-anchor="middle" class="label" font-weight="700">Global max pooling</text>
+  <text x="808" y="216" text-anchor="middle" class="small">symmetric aggregation</text>
+  <text x="808" y="245" text-anchor="middle" class="small">permutation invariant</text>
+  <text x="808" y="279" text-anchor="middle" class="label">N × 512 → 512</text>
+
+  <path d="M928 228 H990" class="line"/>
+  <rect x="1000" y="172" width="187" height="114" rx="10" fill="#e8f4ea" stroke="#438357" stroke-width="2"/>
+  <text x="1093" y="208" text-anchor="middle" class="label" font-weight="700">Event embedding</text>
+  <text x="1093" y="242" text-anchor="middle" class="label">512-dimensional</text>
+
+  <path d="M1187 228 H1240" class="line"/>
+  <rect x="1250" y="145" width="250" height="55" rx="9" class="head"/>
+  <text x="1375" y="180" text-anchor="middle" class="label">Post-pooling linear layer</text>
+  <path d="M1375 200 V211" class="line"/>
+  <rect x="1250" y="216" width="250" height="48" rx="9" class="head"/>
+  <text x="1375" y="247" text-anchor="middle" class="label">Dropout</text>
+  <path d="M1375 264 V275" class="line"/>
+  <rect x="1250" y="280" width="250" height="55" rx="9" class="head"/>
+  <text x="1375" y="315" text-anchor="middle" class="label">Final classifier</text>
+  <text x="1375" y="360" text-anchor="middle" class="small">Source-task training only</text>
+  <text x="1093" y="324" text-anchor="middle" class="small">Extracted representation</text>
+
+  <rect x="52" y="398" width="1496" height="183" rx="16" fill="#fbfcfd" stroke="#d3dce4" stroke-width="1.5"/>
+  <text x="78" y="431" class="label" font-weight="700">Point-wise operation (detail)</text>
+  <text x="78" y="467" class="small">Each layer applies the same learned transformation independently to every active input.</text>
+
+  <rect x="104" y="490" width="340" height="64" rx="9" class="box"/>
+  <text x="274" y="516" text-anchor="middle" class="small">Active input features</text>
+  <text x="274" y="541" text-anchor="middle" class="label">(x, y, z, q) at each point</text>
+  <path d="M444 522 H560" class="line"/>
+  <rect x="570" y="490" width="330" height="64" rx="9" class="layer"/>
+  <text x="735" y="516" text-anchor="middle" class="small">Shared 1×1 convolution</text>
+  <text x="735" y="541" text-anchor="middle" class="small">identical transformation per input</text>
+  <path d="M900 522 H1016" class="line"/>
+  <rect x="1026" y="490" width="430" height="64" rx="9" class="box"/>
+  <text x="1241" y="516" text-anchor="middle" class="small">Independently transformed point features</text>
+  <text x="1241" y="541" text-anchor="middle" class="small">information combined only by global pooling</text>
+</svg>

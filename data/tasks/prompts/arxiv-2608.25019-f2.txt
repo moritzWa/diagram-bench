@@ -1,0 +1,111 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Main sequence stars of spectral types late F through M exhibit systematic variability in photometric light curves, particularly when they are young. Rotational modulation of starspots manifests as quasi-sinusoidal variability, which enables the measurement of stellar rotation periods ( P_{rot} ). Variability can also be stochastic, as in stellar flaring. However, since measurements of stochastic processes are highly dependent on the time of observation, they are typically noisier. Considering that different manifestations of variability have unique observational nuances, models that naturally unify these different types of variability are incredibly useful for stellar characterization. Towards this goal, we have developed EncoTESS : a Time Series Foundation Model (TSFM) trained on a subset of TESS 2-min light curves. EncoTESS is specifically designed to handle the observational noise, heteroskedastic measurements, irregular sampling, and large data gaps common to TESS data. It is also \approx 1\% of the size of a typical literature TSFM, so can be run easily on a modern laptop. EncoTESS encodes light curves into a fixed-size latent parameter space, which can be used to infer physical stellar properties and recovers light curve summary statistics well. EncoTESS outperforms P_{rot} and variability amplitude as age indicators for stars that have not converged onto the slow rotator sequence yet; broadly these include K and M stars \lesssim 100 Myr, and M stars \lesssim 1 Gyr. We focus on age inference as an application of EncoTESS in this work, but other downstream tasks such as stellar classification could also be explored. The architecture of EncoTESS enables its future extension to TESS light curves of all cadences, and additional surveys such as Kepler and the upcoming PLATO mission. The core EncoTESS framework and library of encodings produced for the stars used in this work are publicly available at https://github.com/philvanlane/encotess .
+
+## Caption of the target figure
+
+Figure 2: A schematic view of the data flow and training process of EncoTESS . The training dataset consists of raw LCs (timestamp, flux, and flux measurement uncertainty values for each point), and their corresponding metadata consisting of stellar and sector parameters from Gaia DR3 and TESS . Training is via reconstruction: subsets of an LC are encoded using both forward and backward processing into hidden states ( H t f H^{f}_{t} and H t b H^{b}_{t} respectively), which are used to predict the flux at some offset. EncoTESS learns to construct these hidden states to maximize the likelihood of its predictions. This is repeated at variable prediction offsets. After training is complete, the hidden states corresponding to every observation in a LC are aggregated into a 1536-dim latent representation of each LC. In this schematic, solid lines represent one-time data processing and dashed lines represent computations that are executed iteratively during training. The colored grids represent vectors, where each pixel is a dimension and the color represents the magnitude of that dimension. The dimensions shown here are accurate: each H t f H^{f}_{t} and H t b H^{b}_{t} is 64-dim, so each H t H_{t} is a 128-dim concatenation of H t f H^{f}_{t} and H t b H^{b}_{t} , and the final LC encoding is a 1536-dim vector constructed by pooling all H t H_{t} vectors in 12 different ways (see Appendix C.4 for details).
+
+## S3: II.1 Light Curve Preprocessing
+
+We used Lightkurve [ 54 ] to download all LCs, and applied the filter quality_bitmask="default" to remove unreliable flux measurements. 4 4 4 Version 2.5.1 of Lightkurve was used, in which the default bitmask is 17087. This means that flux measurements with any of the bit value flags 1, 2, 4, 8, 16, 32, 128, 512, or 16,384 as described in Table 28 of Tenenbaum and Jenkins [99] are excluded from our data. The raw data we extracted from each LC were the observed PDCSAP flux f , the measurement uncertainty ( flux_err ) \sigma_{f} , and the time of observation t . Where f was recorded in the LC but no \sigma_{f} , we used a default \sigma_{f} of the median value from that LC. We also reset the times of each LC so they started at t_{0}=0 .
+
+We normalized each LC to a median flux f_{med} of 0 and a half interquartile range f_{H} of 1, so that the normalized measurements ( \hat{f} , \hat{\sigma}_{f} ) were:
+
+These metrics were used because traditional z-score normalization based on mean and standard deviation was highly sensitive to extreme outliers, which are sometimes present at the very start and/or end of sectors.
+
+The three observational channels we saved from each LC were therefore:
+
+## S4: II.2 TESS and Light Curve Metadata
+
+In addition to the three per-observation channels, we saved the TESS magnitude T_{mag} of the target, as well as the sector number S , camera number N_{cam} , and CCD number N_{ccd} of the LC, which are provided by the Lightkurve objects. We also saved the two flux normalization parameters f_{med} and f_{H} , as inputs for EncoTESS . This is for two reasons: (i) they track overall activity levels and general variability, and (ii) they are correlated with noise levels and instrumental systematics, so including them explicitly helps EncoTESS disentangle systematic and astrophysical effects.
+
+Finally, we included the cadence of observation \Delta t as metadata; while this does not inform our model since it is 120s for all LCs in this work, we include it as a semantic step towards extending EncoTESS ’s applicability to all TESS LCs.
+
+So, for every LC we save a 7-dimensional array of metadata:
+
+## S5: II.3 Gaia Crossmatch
+
+For all LCs, we crossmatched TIC IDs with Gaia Data Release 3 [ 30 , DR3;] IDs using a combination of the GAIA field in the MAST TIC catalog (which corresponds to Gaia DR2 ID) and the dr3.dr2_neighbourhood table in the Gaia DR3 database. This was required in some cases to identify the TIC IDs of sources from the literature catalogs, but we always performed this crossmatch regardless to identify any sources that did not have measured parallax, G , BP , or RP flux measurements in DR3, which we then excluded from this work.
+
+We applied zeropoint corrections to the Gaia DR3 parallax using gaiadr3_zeropoint ( Lindegren et al. 55 . Gaia DR3 G , BP , and RP were de-reddened using the dust maps from Edenhofer et al. [19] and Green et al. [36] , with the sampling and conversion process described by Van-Lane et al. [104] (hereafter 104 ). The one distinction worth noting is that 104 samples distances for each star were based on their Gaia DR3 parallax. In this work we sampled distances based on Bailer-Jones et al. [3] where possible, and fell back to parallax otherwise.
+
+Edenhofer et al. [19] is used as the primary dust map in this work, and we supplement with Green et al. [36] for stars that Edenhofer et al. [19] does not cover. We discuss the implications of this choice in § IX .
+
+From this procedure we extract 6 metadata parameters for each star: de-reddened apparent Gaia magnitude G_{0} , de-reddened color (BP-RP)_{0} , parallax \pi , and the associated uncertainties for each (notated \sigma_{G0} , \sigma_{BR0} , and \sigma_{\pi} respectively).
+
+## S6: III Model architecture
+
+Here we elaborate on the choice (described briefly in § I ) to develop EncoTESS as a new TSFM instead of using a literature model. First, since TSFMs are designed to learn generalizable features of time series data, they naturally encode fundamental properties of the underlying processes instead of only information relevant to a specific task. This provides the additional benefit of characterizing the driving processes in a task-independent framework. TSFMs also often achieve results on downstream tasks comparable to bespoke models [ 13 , 57 , e.g.,] . Therefore, while age inference is one of the primary goal of this work, we developed EncoTESS as a TSFM so it could potentially be used for other downstream tasks such as classification of spectral types or inference of other stellar properties.
+
+In the following subsections we briefly describe the EncoTESS architecture in four logical segments, but refer readers who wish to understand the full mechanics to Appendix C . Figure 2 also presents an abstracted overview of EncoTESS , including the input data, training procedure, and outputs.
+
+## S38: C.1.2 Light Curve Masking
+
+In addition to metadata masking, we mask a portion of each LC as a way to improve EncoTESS ’s robustness against data gaps. This also reduces overfitting as EncoTESS sees different portions of the same LC each iteration of training.
+
+Practically, we do this by iteratively drawing mask segments of length
+
+which we place at a starting point in the LC drawn from
+
+so that the entire mask fits in the LC. We chose this distribution to prioritize learning short term variability while still being sensitive to offsets up to approximately the size of the largest gaps in TESS LCs.
+
+Masks are generate iteratively for each LC until the total length of masked segments reaches 50% of the LC, and the last mask is truncated so that the total number of masked data points does not exceed 50%. We ignore the effect of overlapping masks, so the typical LC ends up being \approx 40\% masked.
+
+Masking is functionally applied by excluding masked points from the hidden state computations described in Appendix C.2 . However, those points are still used as prediction targets in the training procedure described in Appendix C.3 , since they provide an additional opportunity to train across data gaps.
+
+Similar to the metadata masking, when computing \Theta for use in downstream age inference we do not apply any masking to the LCs since we want \Theta to have maximal information.
+
+## S41: C.3 Model Training
+
+As described briefly in § III.3 , we train EncoTESS to predict the flux at some time t_{y} , given both LC and metadata context, the encoded time of prediction \tilde{t}_{y} , and the measurement error of the prediction \hat{\sigma_{y}} . We never want to provide our flux predictor with information on the observation it is predicting, so the maximum LC context we provide is the forward hidden state at the preceding point H^{f}_{t-1} , and the backward hidden state at the following point H^{b}_{t+1} . To train EncoTESS to capture longer term patterns, we can extend this concept to arbitrary offsets of the hidden states, H^{f}_{t-k} and H^{b}_{t+k} , for k up to a practically useful limit.
+
+Additionally, instead of training EncoTESS to predict a discrete flux value with some error, we use a Conditional Normalizing Flow (CNF) which computes a full probabilistic likelihood of the target flux. We do this because individual LC flux measurements are highly noisy, so we do not consider the accuracy of any individual flux prediction as important as successfully predicting the general trends with a well-calibrated likelihood distribution. It also allows complete flexibility in the shape of the flux distribution.
+
+Specifically, we use a 28,974-dim Neural Spline Flow [ 18 ] with 2 transforms. Each transform consists of a 2 64-dim hidden linear layers with ReLU activation, and a 23-dim linear output layer (corresponding to an 8-bin spline).
+
+Formalizing all of the above, we train the CNF to predict:
+
+The bottom portion of Figure 2 illustrates this architecture. We choose a different offset k for each batch during training, which is drawn from:
+
+k=1 is a 2-min offset and k=2880 is a 4-day offset assuming constant 2-min sampling. We choose this distribution to prioritize learning short term variability while still being sensitive to offsets up to approximately the size of the largest gaps in TESS LCs, similar to the masking strategy described in Appendix C.1.2 .
+
+To calculate loss we use the negative log-likelihood (NLL; \mathcal{L}_{NLL} ) of p({\hat{f}_{y}}) , at the observed flux. NLL is widely used as a loss metric for non-Gaussian likelihoods, and in such cases is a better representation of the accuracy of p(\hat{f}_{y}) than other metrics such as \chi^{2} . Conceptually, this is a measure of how well the true observed flux value is aligned with the predicted distribution. Predictions are scored based on the “height” of p(\hat{f}_{y}) at the observed value; in other words the density of our predicted flux at that point. Our loss function is therefore:
+
+This is calculated for every unmasked observation, and our training procedure minimizes the average NLL across the observations from all LCs in a batch.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Stellar parameters come from Gaia and TESS; sector, camera, CCD, cadence and normalization values come from the light curve; all merge into one table.
+- The encoder receives the raw time series and the tabular metadata as two separate inputs.
+- In training, forward processing uses earlier unmasked points to predict flux in the masked stretch ahead, and backward processing uses later points to predict flux in the masked stretch behind.
+- The flux predictor is used only for training; the final light-curve encoding is summarized from the combined forward and backward states of all points, not from predictions.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1935" viewBox="0 0 1600 1935">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1935 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

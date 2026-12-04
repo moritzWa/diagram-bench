@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="798" viewBox="0 0 1600 798">
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#344761"/></marker>
+  <marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#7745a0"/></marker>
+  <marker id="z" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#087969"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#172941}
+    .title{font-size:30px;font-weight:700}
+    .panel{font-size:20px;font-weight:700}
+    .bold{font-weight:700}
+    .mid{text-anchor:middle}
+    .sub{font-size:12px}
+    .box{fill:#fff;stroke:#8094af;stroke-width:1.4}
+    .wave{fill:#eaf3ff;stroke:#5980b1;stroke-width:1.4}
+    .atm{fill:#e6f6f1;stroke:#319482;stroke-width:1.4}
+    .cond{fill:#f5edfb;stroke:#aa85c9;stroke-width:1.4}
+    .p{fill:#683789}
+    .g{fill:#066b5e}
+    .wire,.cw,.zw,.plain{fill:none;stroke:#344761;stroke-width:1.7;stroke-linejoin:round;marker-end:url(#a)}
+    .plain{marker-end:none}
+    .cw{stroke:#7745a0;stroke-dasharray:5 4;marker-end:url(#c)}
+    .zw{stroke:#087969;marker-end:url(#z)}
+    .stage{fill:#f8fbff;stroke:#a4b6cc;stroke-width:1.3}
+  </style>
+  <g id="stage">
+    <rect class="stage" x="0" y="0" width="350" height="226" rx="12"/>
+    <path class="wire" d="M175 0V27 M175 32H324V188H189"/>
+    <circle cx="175" cy="32" r="3.2" fill="#344761"/>
+    <path class="wire" d="M175 32V46 M175 76V85 M175 132V143 M175 168V174 M175 202V226"/>
+    <rect class="cond" x="57" y="46" width="236" height="30" rx="6"/>
+    <rect class="wave" x="57" y="85" width="236" height="47" rx="6"/>
+    <rect class="cond" x="108" y="143" width="134" height="25" rx="6"/>
+    <circle class="box" cx="175" cy="188" r="14"/>
+    <path d="M168 188H182M175 181V195" stroke="#344761" stroke-width="1.6"/>
+  </g>
+</defs>
+<rect width="1600" height="798" fill="#fff"/>
+<text x="30" y="45" class="title">BridgeCast architecture</text>
+<text x="1570" y="43" text-anchor="end">Physics–AI wave forecast bias correction</text>
+
+<rect x="24" y="63" width="1552" height="380" rx="15" fill="#f6f9fd" stroke="#d2deec"/>
+<text x="43" y="92" class="panel">(a) Model overview</text>
+
+<!-- One shared condition -->
+<rect class="cond" x="43" y="106" width="208" height="52" rx="8"/>
+<text class="mid bold p" x="147" y="127">Flow time τ · Lead time T<tspan class="sub" dy="4">l</tspan></text>
+<text class="mid" x="147" y="148">Sinusoidal embeddings</text>
+<path class="cw" d="M251 132H272"/>
+<rect class="cond" x="272" y="106" width="213" height="52" rx="8"/>
+<text class="mid bold p" x="378" y="127">Concatenate embeddings</text>
+<text class="mid" x="378" y="148">2-layer SiLU MLP</text>
+<path class="cw" d="M485 132H513"/>
+<rect class="cond" x="513" y="106" width="212" height="52" rx="8"/>
+<text class="mid bold p" x="619" y="127">One condition vector</text>
+<text class="mid" x="619" y="148">Shared across the model</text>
+<path class="cw" d="M725 132H1059V181"/>
+<path class="cw" d="M775 132V195"/>
+<path class="cw" d="M933 132V307H966"/>
+
+<!-- wave stream -->
+<rect class="wave" x="43" y="194" width="335" height="105" rx="9"/>
+<text x="59" y="218" class="bold">Wave interpolant Ŷ<tspan class="sub" dy="4">τ</tspan></text>
+<text x="59" y="242">Ŷ<tspan class="sub" dy="4">τ</tspan><tspan dy="-4"> = (1 − τ)𝒳 + τ𝒴 + (1 − τ)σε</tspan></text>
+<text x="59" y="266">𝒳: physical forecast · 𝒴: reanalysis</text>
+<text x="59" y="289">H × W × 5 per frame (4 waves + mask)</text>
+<path class="wire" d="M378 246H400"/>
+<rect class="wave" x="400" y="194" width="271" height="105" rx="9"/>
+<text class="mid bold" x="535" y="218">Wave tokens Ỹ<tspan class="sub" dy="4">τ</tspan></text>
+<text class="mid" x="535" y="242">1 × 1 conv → linear (5 → d)</text>
+<text class="mid" x="535" y="265">Add sinusoidal spatial P<tspan class="sub" dy="4">s</tspan></text>
+<text class="mid" x="535" y="289">T × N × d, N = HW</text>
+<path class="wire" d="M671 246H703"/>
+
+<!-- atmospheric stream -->
+<rect class="atm" x="43" y="317" width="335" height="68" rx="8"/>
+<text x="59" y="342" class="bold g">Atmospheric variables 𝒵</text>
+<text x="59" y="367">T′ frames · H′ × W′ × 11 per frame</text>
+<path class="zw" d="M378 351H400"/>
+<rect class="atm" x="400" y="311" width="271" height="80" rx="8"/>
+<text class="mid bold g" x="535" y="332">Atmospheric tokens Z̃</text>
+<text class="mid" x="535" y="354">2 × 2 conv + sinusoidal spatial P<tspan class="sub" dy="4">s</tspan></text>
+<text class="mid" x="535" y="378">T′ × N′ × d, N′ = H′W′/4</text>
+<path class="zw" d="M671 351H783V298"/>
+
+<!-- trunk -->
+<rect x="719" y="208" width="161" height="90" rx="9" fill="#d4e4fa" stroke="#5980b1"/>
+<rect x="711" y="202" width="161" height="90" rx="9" fill="#deebfc" stroke="#5980b1"/>
+<rect class="wave" x="703" y="195" width="161" height="90" rx="9"/>
+<text class="mid bold" x="783" y="223">BridgeCast block</text>
+<text class="mid" x="783" y="246">× L (L = 6)</text>
+<text class="mid" x="783" y="269">Expanded in (b)</text>
+<path class="wire" d="M880 246H908V208H966"/>
+<path class="wire" d="M908 246V331H966"/>
+<circle cx="908" cy="246" r="3.5" fill="#344761"/>
+
+<!-- heads -->
+<rect class="cond" x="966" y="181" width="185" height="52" rx="8"/>
+<rect class="cond" x="966" y="300" width="185" height="52" rx="8"/>
+<text class="mid bold p" x="1058" y="203">Final AdaLN-Zero</text>
+<text class="mid" x="1058" y="223">Zero-init modulator</text>
+<text class="mid bold p" x="1058" y="322">Final AdaLN-Zero</text>
+<text class="mid" x="1058" y="342">Zero-init modulator</text>
+<path class="wire" d="M1151 207H1170 M1151 326H1170"/>
+<rect class="box" x="1170" y="181" width="170" height="52" rx="8"/>
+<rect class="box" x="1170" y="300" width="170" height="52" rx="8"/>
+<text class="mid bold" x="1255" y="203">Velocity projection</text>
+<text class="mid" x="1255" y="223">Xavier init</text>
+<text class="mid bold" x="1255" y="322">Denoiser projection</text>
+<text class="mid" x="1255" y="342">Xavier init</text>
+<rect class="box" x="1170" y="108" width="183" height="34" rx="7"/>
+<text class="mid" x="1261" y="130">𝒳 → 1 × 1 residual</text>
+<path class="wire" d="M1353 125H1367V194 M1340 207H1354 M1380 207H1390 M1340 326H1390"/>
+<circle class="box" cx="1367" cy="207" r="13"/>
+<path d="M1361 207H1373M1367 201V213" stroke="#344761" stroke-width="1.6"/>
+<rect class="wave" x="1390" y="181" width="166" height="52" rx="8"/>
+<rect class="wave" x="1390" y="300" width="166" height="52" rx="8"/>
+<text class="mid" x="1473" y="202">× Ocean mask</text>
+<text class="mid bold" x="1473" y="222">v<tspan class="sub" dy="4">θ</tspan><tspan dy="-4"> → b̂</tspan></text>
+<text class="mid" x="1473" y="321">× Ocean mask</text>
+<text class="mid bold" x="1473" y="341">s<tspan class="sub" dy="4">θ</tspan><tspan dy="-4"> → η̂</tspan></text>
+<text class="mid" x="1260" y="378">Each output: 4 channels (SWH, MWP, MWD-sin, MWD-cos)</text>
+
+<path d="M43 399H1556" stroke="#d2deec"/>
+<text x="47" y="424">d = 256 · 8 attention heads · head dim 32 · MLP ratio 4 · no dropout</text>
+<text x="856" y="424">T = 24 · 3 h cadence · ℓ<tspan class="sub" dy="4">max</tspan><tspan dy="-4"> = 168 h · ≈ 13.69 M parameters</tspan></text>
+
+<!-- expanded block -->
+<rect x="24" y="452" width="1552" height="328" rx="15" fill="#fff" stroke="#d2deec"/>
+<text class="panel" x="43" y="482">(b) Inside one BridgeCast block</text>
+<text x="462" y="482" class="p">Shared condition → module-specific scale γ, shift β and gate α</text>
+<text x="1555" y="482" text-anchor="end">All gates start at zero → identity at initialization</text>
+<path d="M43 501H1556" stroke="#7745a0" stroke-width="1.7" stroke-dasharray="5 4"/>
+
+<use href="#stage" x="52" y="523"/>
+<use href="#stage" x="434" y="523"/>
+<use href="#stage" x="816" y="523"/>
+<use href="#stage" x="1198" y="523"/>
+<path class="wire" d="M227 749V759H418V514H609V523 M609 749V759H800V514H991V523 M991 749V759H1182V514H1373V523 M1373 749V759H1545"/>
+<path class="wire" d="M131 533H193L219 533"/>
+<text x="62" y="539">Wave input</text>
+<text x="1513" y="742" text-anchor="end">Wave output</text>
+
+<!-- conditioning enters each residual branch at its modulation and gate -->
+<path class="cw" d="M97 501V584H109 M97 584V678H160 M479 501V584H491 M479 584V678H542 M861 501V584H873 M861 584V678H924 M1243 501V584H1255 M1243 584V678H1306"/>
+<!-- atmospheric context enters only cross attention -->
+<path class="zw" d="M450 609V630H491"/>
+<text x="443" y="604" class="g">Z̃</text>
+
+<g class="mid">
+  <text x="227" y="590">γ<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> ⊙ LN + β</tspan><tspan class="sub" dy="4">1</tspan></text>
+  <text x="609" y="590">γ<tspan class="sub" dy="4">2</tspan><tspan dy="-4"> ⊙ LN + β</tspan><tspan class="sub" dy="4">2</tspan></text>
+  <text x="991" y="590">γ<tspan class="sub" dy="4">3</tspan><tspan dy="-4"> ⊙ LN + β</tspan><tspan class="sub" dy="4">3</tspan></text>
+  <text x="1373" y="590">γ<tspan class="sub" dy="4">4</tspan><tspan dy="-4"> ⊙ LN + β</tspan><tspan class="sub" dy="4">4</tspan></text>
+  <text x="227" y="628" class="bold">Spatial self-attention</text>
+  <text x="227" y="648">N patches per time step</text>
+  <text x="609" y="628" class="bold">Cross-attention per time step</text>
+  <text x="609" y="648">Q: modulated wave · K,V: Z̃</text>
+  <text x="991" y="628" class="bold">Temporal self-attention</text>
+  <text x="991" y="648">T steps/site · sinusoidal P<tspan class="sub" dy="4">t</tspan></text>
+  <text x="1373" y="638" class="bold">Feed-forward module</text>
+  <text x="227" y="685">Gate × α<tspan class="sub" dy="4">1</tspan></text>
+  <text x="609" y="685">Gate × α<tspan class="sub" dy="4">2</tspan></text>
+  <text x="991" y="685">Gate × α<tspan class="sub" dy="4">3</tspan></text>
+  <text x="1373" y="685">Gate × α<tspan class="sub" dy="4">4</tspan></text>
+</g>
+</svg>

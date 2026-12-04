@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.m{text-anchor:middle}
+.bx{fill:#eef4fb;stroke:#2b5c8a;stroke-width:1.5}
+.sp{fill:#fdf1e0;stroke:#b36b00;stroke-width:1.5}
+.gr{fill:#eaf6ea;stroke:#2e7d32;stroke-width:1.5}
+.g{fill:#fafafa;stroke:#666;stroke-width:1.5;stroke-dasharray:6 4}
+.p{fill:#fcfcfc;stroke:#444;stroke-width:1.5}
+.l{fill:none;stroke:#222;stroke-width:1.6;marker-end:url(#a)}
+.n{fill:none;stroke:#222;stroke-width:1.6}
+</style>
+</defs>
+<rect width="1600" height="921" fill="#fff"/>
+<text x="15" y="28" class="b" font-size="20" style="font-size:20px">Spike-HTR architecture overview</text>
+
+<!-- Row 1 -->
+<rect x="15" y="90" width="170" height="75" rx="6" class="bx"/>
+<text x="100" y="120" class="m b">Input line image</text>
+<text x="100" y="146" class="m">X ∈ [0,1]<tspan dy="-7" font-size="12">B×C×H×W</tspan></text>
+
+<rect x="215" y="95" width="235" height="65" rx="6" class="bx"/>
+<text x="332" y="122" class="m b">Lightweight stem</text>
+<text x="332" y="144" class="m">(non-spiking, shared)</text>
+
+<rect x="215" y="183" width="235" height="99" rx="6" class="gr"/>
+<text x="332" y="205" class="m b">InkCoder</text>
+<text x="332" y="227" class="m">gates g<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">, …, g</tspan><tspan dy="5" font-size="12">T</tspan><tspan dy="-5"> (t = 1…T)</tspan></text>
+<text x="332" y="250" class="m">early t: broad stroke regions</text>
+<text x="332" y="272" class="m">later t: sharper stroke details</text>
+
+<path d="M185,127 H214" class="l"/>
+<path d="M200,127 V232 H214" class="l"/>
+
+<rect x="485" y="88" width="170" height="78" rx="6" class="gr"/>
+<text x="570" y="111" class="m b">Gated drive X<tspan dy="5" font-size="12">t</tspan></text>
+<text x="570" y="133" class="m">S modulated by g<tspan dy="5" font-size="12">t</tspan></text>
+<text x="570" y="155" class="m">baseline β ∈ (0,1)</text>
+<path d="M450,127 H484" class="l"/>
+<text x="467" y="118" class="m">S</text>
+<path d="M450,232 H570 V167" class="l"/>
+<text x="580" y="205">g<tspan dy="5" font-size="12">t</tspan></text>
+
+<rect x="680" y="45" width="800" height="240" rx="8" class="g"/>
+<text x="695" y="67" class="b">Spiking 2D encoder — three stages, two stride-2 transitions; channels double at each downsampling</text>
+<path d="M655,127 H694" class="l"/>
+<text x="667" y="118" class="m">X<tspan dy="5" font-size="12">t</tspan></text>
+
+<rect x="695" y="80" width="150" height="95" rx="6" class="sp"/>
+<text x="770" y="101" class="m b">Stage 1</text>
+<text x="770" y="122" class="m">SpikeConv ×N</text>
+<text x="770" y="143" class="m">C channels</text>
+<text x="770" y="164" class="m">full resolution</text>
+
+<rect x="870" y="97" width="110" height="60" rx="6" class="bx"/>
+<text x="925" y="122" class="m b">DownMix</text>
+<text x="925" y="144" class="m">stride 2</text>
+
+<rect x="1005" y="80" width="150" height="95" rx="6" class="sp"/>
+<text x="1080" y="101" class="m b">Stage 2</text>
+<text x="1080" y="122" class="m">SpikeConv ×N</text>
+<text x="1080" y="143" class="m">2C channels</text>
+<text x="1080" y="164" class="m">F<tspan dy="-6" font-size="12">(2)</tspan><tspan dy="10" font-size="12">t</tspan><tspan dy="-4"> at 1/2 res</tspan></text>
+
+<rect x="1180" y="97" width="110" height="60" rx="6" class="bx"/>
+<text x="1235" y="122" class="m b">DownMix</text>
+<text x="1235" y="144" class="m">stride 2</text>
+
+<rect x="1315" y="80" width="150" height="95" rx="6" class="sp"/>
+<text x="1390" y="101" class="m b">Stage 3</text>
+<text x="1390" y="122" class="m">SpikeConv ×N</text>
+<text x="1390" y="143" class="m">4C channels</text>
+<text x="1390" y="164" class="m">F<tspan dy="-6" font-size="12">(3)</tspan><tspan dy="10" font-size="12">t</tspan><tspan dy="-4"> at 1/4 res</tspan></text>
+
+<path d="M845,127 H869" class="l"/>
+<path d="M980,127 H1004" class="l"/>
+<path d="M1155,127 H1179" class="l"/>
+<path d="M1290,127 H1314" class="l"/>
+
+<rect x="1010" y="205" width="290" height="68" rx="6" class="gr"/>
+<text x="1155" y="230" class="m b">Dual-resolution fusion</text>
+<text x="1155" y="254" class="m">Proj 1×1 · content-conditioned gate</text>
+<path d="M1080,175 V204" class="l"/>
+<path d="M1300,239 H1390 V176" class="l"/>
+
+<text x="695" y="215" class="b">DownMix (learnable avg/max mix):</text>
+<text x="695" y="239">DownMix(z) = Avg(z) +</text>
+<text x="695" y="262">ρ·(Max(z) − Avg(z)),  ρ ∈ (0,1)</text>
+
+<path d="M1465,127 H1540 V303 H135 V347" class="l"/>
+<text x="1510" y="116" class="m">F<tspan dy="-6" font-size="12">(3)</tspan><tspan dy="10" font-size="12">t</tspan></text>
+
+<!-- Row 2 -->
+<rect x="15" y="348" width="240" height="124" rx="6" class="bx"/>
+<text x="135" y="370" class="m b">Height pooling</text>
+<text x="135" y="392" class="m">2D map → 1D width sequence</text>
+<text x="135" y="414" class="m">ω<tspan dy="5" font-size="12">t,w</tspan><tspan dy="-5"> = Softmax(Score(f</tspan><tspan dy="5" font-size="12">t,w</tspan><tspan dy="-5">))</tspan></text>
+<text x="135" y="438" class="m">channel gate r<tspan dy="5" font-size="12">t,w</tspan></text>
+<text x="135" y="462" class="m">length L<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> ≈ W/4</tspan></text>
+
+<rect x="285" y="385" width="120" height="70" rx="6" class="bx"/>
+<text x="345" y="415" class="m b">Positional</text>
+<text x="345" y="437" class="m b">encoding</text>
+<text x="345" y="478" class="m">direct to mixer</text>
+<text x="345" y="498" class="m">(no length reducer)</text>
+<path d="M255,420 H284" class="l"/>
+<path d="M405,420 H449" class="l"/>
+
+<rect x="435" y="320" width="700" height="188" rx="8" class="g"/>
+<text x="450" y="343" class="b">1D sequence mixer — fixed sequence of four stages (per timestep stream)</text>
+<rect x="450" y="375" width="150" height="90" rx="6" class="bx"/>
+<text x="525" y="400" class="m b">Linear-</text>
+<text x="525" y="421" class="m b">attention</text>
+<text x="525" y="442" class="m b">stage</text>
+<rect x="625" y="375" width="150" height="90" rx="6" class="gr"/>
+<text x="700" y="400" class="m b">QK attention</text>
+<text x="700" y="421" class="m b">+ channel gating</text>
+<text x="700" y="442" class="m">× 2</text>
+<rect x="800" y="375" width="150" height="90" rx="6" class="sp"/>
+<text x="875" y="400" class="m b">Spiking large-</text>
+<text x="875" y="421" class="m b">kernel stage</text>
+<text x="875" y="442" class="m">× 2</text>
+<rect x="975" y="375" width="150" height="90" rx="6" class="bx"/>
+<text x="1050" y="400" class="m b">Linear-</text>
+<text x="1050" y="421" class="m b">attention</text>
+<text x="1050" y="442" class="m b">stage</text>
+<path d="M600,420 H624" class="l"/>
+<path d="M775,420 H799" class="l"/>
+<path d="M950,420 H974" class="l"/>
+<text x="450" y="493">pre-norm + residual connections; token mixing followed by a spiking MLP</text>
+
+<path d="M1125,420 H1184" class="l"/>
+<text x="1141" y="408">Z<tspan dy="-6" font-size="12">deep</tspan><tspan dy="10" font-size="12">t</tspan></text>
+
+<rect x="1185" y="375" width="140" height="90" rx="6" class="gr"/>
+<text x="1255" y="400" class="m b">Temporal fusion</text>
+<text x="1255" y="421" class="m">learned convex</text>
+<text x="1255" y="442" class="m">over T steps</text>
+<path d="M1325,420 H1349" class="l"/>
+<rect x="1350" y="390" width="100" height="60" rx="6" class="bx"/>
+<text x="1400" y="426" class="m b">LayerNorm</text>
+<path d="M1450,420 H1474" class="l"/>
+<rect x="1475" y="385" width="110" height="70" rx="6" class="bx"/>
+<text x="1530" y="415" class="m b">Linear</text>
+<text x="1530" y="437" class="m b">classifier</text>
+<path d="M1530,455 V479" class="l"/>
+<rect x="1455" y="480" width="130" height="54" rx="6" class="sp"/>
+<text x="1520" y="502" class="m b">CTC decoding</text>
+<text x="1520" y="524" class="m">on logits O</text>
+
+<!-- Row 3 panels -->
+<rect x="15" y="550" width="385" height="356" rx="8" class="p"/>
+<text x="30" y="574" class="b">Spiking convolution block</text>
+<text x="30" y="596">(SpikeConv, repeated ×N in each stage)</text>
+<rect x="30" y="615" width="105" height="100" rx="6" class="sp"/>
+<text x="82" y="637" class="m b">Depthwise</text>
+<text x="82" y="658" class="m b">conv</text>
+<text x="82" y="681" class="m">GroupNorm</text>
+<text x="82" y="703" class="m">LIF spikes</text>
+<rect x="155" y="615" width="105" height="100" rx="6" class="sp"/>
+<text x="207" y="637" class="m b">Pointwise</text>
+<text x="207" y="658" class="m b">conv</text>
+<text x="207" y="681" class="m">GroupNorm</text>
+<text x="207" y="703" class="m">LIF spikes</text>
+<rect x="280" y="615" width="105" height="100" rx="6" class="sp"/>
+<text x="332" y="637" class="m b">Pointwise</text>
+<text x="332" y="658" class="m b">conv</text>
+<text x="332" y="681" class="m">GroupNorm</text>
+<text x="332" y="703" class="m">LIF spikes</text>
+<path d="M135,665 H154" class="l"/>
+<path d="M260,665 H279" class="l"/>
+<text x="30" y="752">Membrane shortcut in each spiking conv:</text>
+<text x="30" y="774">learnable α, initialized near 0</text>
+<text x="30" y="812">LIF neurons: decay τ, Heaviside Θ(·),</text>
+<text x="30" y="834">surrogate gradients; membrane state</text>
+<text x="30" y="856">kept over steps t = 1…T</text>
+
+<rect x="415" y="550" width="660" height="356" rx="8" class="p"/>
+<text x="430" y="574" class="b">QK attention with channel gating (mixer stage 2)</text>
+<text x="423" y="652">Z</text>
+<path d="M437,647 H455" class="n"/>
+<path d="M455,597 V747" class="n"/>
+<path d="M455,597 H474" class="l"/>
+<path d="M455,687 H474" class="l"/>
+<path d="M455,747 H474" class="l"/>
+<rect x="475" y="580" width="100" height="35" rx="6" class="sp"/>
+<text x="525" y="603" class="m b">Spiking Q</text>
+<rect x="475" y="670" width="100" height="35" rx="6" class="sp"/>
+<text x="525" y="693" class="m b">Spiking K</text>
+<rect x="475" y="730" width="100" height="35" rx="6" class="bx"/>
+<text x="525" y="753" class="m b">Values V</text>
+<rect x="595" y="615" width="95" height="50" rx="6" class="gr"/>
+<text x="642" y="636" class="m b">Q ⊙ K</text>
+<text x="642" y="656" class="m">elementwise</text>
+<path d="M575,597 H642 V614" class="l"/>
+<path d="M575,687 H642 V666" class="l"/>
+<path d="M690,640 H714" class="l"/>
+<rect x="715" y="622" width="70" height="36" rx="6" class="bx"/>
+<text x="750" y="646" class="m b">Σ sum</text>
+<path d="M785,640 H809" class="l"/>
+<rect x="810" y="622" width="60" height="36" rx="6" class="bx"/>
+<text x="840" y="646" class="m b">scale</text>
+<path d="M870,640 H894" class="l"/>
+<rect x="895" y="622" width="165" height="36" rx="6" class="bx"/>
+<text x="977" y="646" class="m b">Softmax over width</text>
+<path d="M977,658 V734" class="l"/>
+<text x="987" y="702">weights</text>
+<circle cx="977" cy="747" r="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<path d="M969,739 L985,755 M985,739 L969,755" class="n"/>
+<path d="M575,747 H964" class="l"/>
+<text x="770" y="738" class="m">weighted values</text>
+<path d="M977,759 V799" class="l"/>
+<rect x="885" y="800" width="185" height="36" rx="6" class="gr"/>
+<text x="977" y="824" class="m b">collapse to one vector</text>
+<path d="M885,818 H841" class="l"/>
+<rect x="735" y="800" width="105" height="36" rx="6" class="bx"/>
+<text x="787" y="824" class="m b">Projection</text>
+<path d="M735,818 H691" class="l"/>
+<text x="683" y="823" text-anchor="end">out</text>
+
+<rect x="1090" y="550" width="495" height="356" rx="8" class="p"/>
+<text x="1105" y="574" class="b">Spiking large-kernel block (mixer stage 3)</text>
+<text x="1105" y="646">x</text>
+<path d="M1118,640 H1144" class="l"/>
+<rect x="1145" y="622" width="55" height="36" rx="6" class="bx"/>
+<text x="1172" y="646" class="m b">Conv</text>
+<path d="M1200,640 H1221" class="l"/>
+<rect x="1222" y="622" width="80" height="36" rx="6" class="bx"/>
+<text x="1262" y="646" class="m b">DW conv</text>
+<path d="M1302,640 H1323" class="l"/>
+<rect x="1324" y="622" width="52" height="36" rx="6" class="bx"/>
+<text x="1350" y="646" class="m b">SiLU</text>
+<path d="M1376,640 H1397" class="l"/>
+<circle cx="1410" cy="640" r="12" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<path d="M1402,632 L1418,648 M1418,632 L1402,648" class="n"/>
+<path d="M1422,640 H1443" class="l"/>
+<rect x="1444" y="622" width="55" height="36" rx="6" class="bx"/>
+<text x="1471" y="646" class="m b">Conv</text>
+<path d="M1499,640 H1520" class="l"/>
+<rect x="1521" y="622" width="40" height="36" rx="6" class="sp"/>
+<text x="1541" y="646" class="m b">LIF</text>
+<path d="M1561,640 H1581" class="l"/>
+<path d="M1131,640 V720 H1221" class="l"/>
+<rect x="1222" y="702" width="80" height="36" rx="6" class="gr"/>
+<text x="1262" y="726" class="m b">Sigmoid</text>
+<path d="M1302,720 H1410 V653" class="l"/>
+<text x="1420" y="700">gate σ(x)</text>
+<text x="1105" y="790">Conv branch (Conv → depthwise conv → SiLU)</text>
+<text x="1105" y="812">is gated by a sigmoid of the block input,</text>
+<text x="1105" y="834">then a final conv and a spiking neuron.</text>
+<text x="1105" y="866">Large-kernel token mixing for mid-range</text>
+<text x="1105" y="888">continuity.</text>
+</svg>

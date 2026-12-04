@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="913" viewBox="0 0 1600 913">
+  <defs>
+    <style>
+      text{font-family:sans-serif;fill:#17283a}
+      .title{font-size:32px;font-weight:700}
+      .section{font-size:20px;font-weight:700}
+      .label{font-size:18px;font-weight:700}
+      .body{font-size:17px}
+      .small{font-size:16px}
+      .muted{fill:#455b70}
+      .center{text-anchor:middle}
+      .wire{fill:none;stroke:#40566c;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+      .trunk{fill:none;stroke:#40566c;stroke-width:2;stroke-linejoin:round}
+      .blue{fill:#fff;stroke:#7b9eba;stroke-width:1.4}
+      .green{fill:#fff;stroke:#72a293;stroke-width:1.4}
+      .purple{fill:#fff;stroke:#a495c3;stroke-width:1.4}
+    </style>
+    <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4 L0 8 Z" fill="#40566c"/>
+    </marker>
+    <g id="stage">
+      <rect width="98" height="123" rx="8" fill="#fff" stroke="#7b9eba" stroke-width="1.4"/>
+      <rect x="6" y="33" width="86" height="28" rx="4" fill="#e8f1fa"/>
+      <text x="49" y="53" class="small center">MBConv</text>
+      <path d="M49 63V80" class="wire"/>
+      <rect x="6" y="83" width="86" height="30" rx="4" fill="#cfe4f5"/>
+      <text x="49" y="104" class="small center">CBAM</text>
+    </g>
+  </defs>
+
+  <rect width="1600" height="913" fill="#fff"/>
+  <text x="36" y="53" class="title">Multimodal architecture for rotator cuff tear (RCT) detection</text>
+  <path d="M36 73H1564" stroke="#d7e1e9"/>
+
+  <!-- Dual-view image encoder -->
+  <rect x="36" y="94" width="1528" height="327" rx="14" fill="#f1f7fc" stroke="#a9c3d8"/>
+  <text x="56" y="127" class="section">Image encoder · dual-view ultrasonography (US)</text>
+  <text x="57" y="178" class="small muted">US inputs</text>
+  <rect x="56" y="197" width="169" height="53" rx="7" class="blue"/>
+  <rect x="56" y="271" width="169" height="53" rx="7" class="blue"/>
+  <text x="140.5" y="230" class="body center">Longitudinal view</text>
+  <text x="140.5" y="304" class="body center">Transverse view</text>
+
+  <rect x="252" y="147" width="1078" height="224" rx="10" fill="#e5eff8" stroke="#a0bcd2"/>
+  <text x="270" y="174" class="label">EfficientNet-B4 · ImageNet pretrained</text>
+  <text x="646" y="174" class="body">Views processed independently with shared weights</text>
+  <path d="M225 223.5H252 M225 297.5H252" class="wire"/>
+  <use href="#stage" x="270" y="190"/>
+  <use href="#stage" x="386" y="190"/>
+  <use href="#stage" x="502" y="190"/>
+  <use href="#stage" x="618" y="190"/>
+  <use href="#stage" x="734" y="190"/>
+  <use href="#stage" x="850" y="190"/>
+  <use href="#stage" x="966" y="190"/>
+  <g class="label center">
+    <text x="319" y="214">S1</text><text x="435" y="214">S2</text>
+    <text x="551" y="214">S3</text><text x="667" y="214">S4</text>
+    <text x="783" y="214">S5</text><text x="899" y="214">S6</text>
+    <text x="1015" y="214">S7</text>
+  </g>
+  <path d="M252 252H270 M368 252H386 M484 252H502 M600 252H618 M716 252H734 M832 252H850 M948 252H966 M1064 252H1082 M1190 252H1208" class="wire"/>
+  <rect x="1082" y="211" width="108" height="82" rx="7" class="blue"/>
+  <text x="1136" y="236" class="small center">Penultimate</text>
+  <text x="1136" y="258" class="small center">feature</text>
+  <text x="1136" y="280" class="small center">map</text>
+  <rect x="1208" y="211" width="104" height="82" rx="7" class="blue"/>
+  <text x="1260" y="236" class="label center">GAP</text>
+  <text x="1260" y="258" class="small center">Global avg.</text>
+  <text x="1260" y="280" class="small center">pooling</text>
+  <text x="270" y="338" class="small">MBConv: mobile inverted bottleneck convolution</text>
+  <text x="270" y="359" class="small">CBAM: Convolutional Block Attention Module · channel attention → spatial attention</text>
+
+  <path d="M1312 252H1340V223H1355 M1340 252V296H1355" class="wire"/>
+  <rect x="1355" y="197" width="188" height="52" rx="7" class="blue"/>
+  <rect x="1355" y="270" width="188" height="52" rx="7" class="blue"/>
+  <text x="1449" y="219" class="small center">Longitudinal vector</text>
+  <text x="1449" y="239" class="small center">1792 dimensions</text>
+  <text x="1449" y="292" class="small center">Transverse vector</text>
+  <text x="1449" y="312" class="small center">1792 dimensions</text>
+  <path d="M1543 223H1553V339H1490V352 M1449 322V352" class="wire"/>
+  <rect x="1355" y="352" width="188" height="53" rx="7" class="blue"/>
+  <text x="1449" y="374" class="label center">⊕ Image vector</text>
+  <text x="1449" y="395" class="small center">3584 dimensions</text>
+
+  <!-- Clinical encoder and feature-level fusion -->
+  <rect x="36" y="447" width="1070" height="151" rx="14" fill="#edf7f3" stroke="#a2c7ba"/>
+  <text x="56" y="479" class="section">Clinical encoder · multilayer perceptron (MLP)</text>
+  <rect x="56" y="499" width="204" height="73" rx="7" class="green"/>
+  <text x="158" y="530" class="label center">16 structured</text>
+  <text x="158" y="553" class="body center">clinical variables</text>
+  <rect x="294" y="499" width="267" height="73" rx="7" class="green"/>
+  <text x="427.5" y="530" class="label center">FC 16 → 64</text>
+  <text x="427.5" y="553" class="body center">Linear → BN → ReLU</text>
+  <rect x="595" y="499" width="242" height="73" rx="7" class="green"/>
+  <text x="716" y="530" class="label center">FC 64 → 32</text>
+  <text x="716" y="553" class="body center">Linear → BN → ReLU</text>
+  <rect x="871" y="499" width="214" height="73" rx="7" class="green"/>
+  <text x="978" y="530" class="label center">Clinical vector</text>
+  <text x="978" y="553" class="body center">32 dimensions</text>
+  <path d="M260 535.5H294 M561 535.5H595 M837 535.5H871 M1085 535.5H1132" class="wire"/>
+
+  <rect x="1132" y="447" width="432" height="151" rx="14" fill="#f3eef9" stroke="#b8a9cf"/>
+  <text x="1152" y="479" class="section">Feature-level fusion</text>
+  <rect x="1152" y="499" width="392" height="73" rx="7" class="purple"/>
+  <path d="M1132 535.5H1152 M1449 405V499" class="wire"/>
+  <text x="1348" y="529" class="label center">⊕ Concatenate image and clinical vectors</text>
+  <text x="1348" y="553" class="body center">3616-dimensional multimodal vector</text>
+
+  <!-- Joint classification head, training and inference -->
+  <rect x="36" y="644" width="1528" height="196" rx="14" fill="#f6f3fa" stroke="#b8a9cf"/>
+  <text x="56" y="676" class="section">Joint classification head</text>
+  <path d="M1348 572V622H180V700" class="wire"/>
+  <rect x="56" y="700" width="248" height="66" rx="7" class="purple"/>
+  <text x="180" y="727" class="label center">FC 3616 → 128</text>
+  <text x="180" y="750" class="body center">Linear</text>
+  <rect x="335" y="700" width="108" height="66" rx="7" class="purple"/>
+  <text x="389" y="739" class="label center">ReLU</text>
+  <rect x="474" y="700" width="168" height="66" rx="7" class="purple"/>
+  <text x="558" y="727" class="label center">Dropout</text>
+  <text x="558" y="750" class="body center">Rate = 0.5</text>
+  <rect x="673" y="700" width="161" height="66" rx="7" class="purple"/>
+  <text x="753.5" y="727" class="label center">FC 128 → 1</text>
+  <text x="753.5" y="750" class="body center">Linear</text>
+  <rect x="865" y="700" width="163" height="66" rx="7" class="purple"/>
+  <text x="946.5" y="739" class="label center">Raw logit</text>
+  <rect x="1072" y="700" width="182" height="66" rx="7" class="purple"/>
+  <text x="1163" y="727" class="label center">Sigmoid</text>
+  <text x="1163" y="750" class="body center">Inference only</text>
+  <rect x="1285" y="700" width="259" height="66" rx="7" fill="#e7dcf4" stroke="#a495c3" stroke-width="1.4"/>
+  <text x="1414.5" y="727" class="label center">Predicted probability</text>
+  <text x="1414.5" y="750" class="body center">of RCT</text>
+  <path d="M304 733H335 M443 733H474 M642 733H673 M834 733H865 M1028 733H1072 M1254 733H1285 M946.5 766V785" class="wire"/>
+  <rect x="746" y="785" width="401" height="38" rx="7" class="purple"/>
+  <text x="946.5" y="810" class="body center">Training: binary cross-entropy on raw logits</text>
+
+  <text x="56" y="876" class="small muted">FC: fully connected layer   ·   BN: batch normalization   ·   ReLU: rectified linear unit   ·   ⊕: concatenation</text>
+</svg>

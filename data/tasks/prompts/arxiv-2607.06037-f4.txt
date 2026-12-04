@@ -1,0 +1,50 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract A shared electrocardiogram (ECG) is itself a biometric fingerprint that can re-identify a patient and reveal personal information. Recent ECG anonymizers transform the signal before sharing to reduce privacy leakage. However, existing methods still face a privacy–utility trade-off, in which preserving privacy often compromises utility while preserving utility reveals personal information. We propose REAN ( RE construction-aware ECG AN onymizer), a raw ECG signal anonymizer, to address this privacy–utility trade-off. REAN reconstructs the signal using a 1-D U-Net trained with losses from frozen privacy and utility classifiers to reduce privacy leakage while preserving utility. The privacy and utility gradients are near-orthogonal ( \approx 93.8 ∘ ), so reducing privacy leakage leaves utility almost unchanged. On four public PhysioNet databases, REAN achieves the strongest privacy–utility balance among raw ECG signal baselines. It drives re-identification to chance (0.96 \to 0.00), keeps arrhythmia macro-AUROC at the clean level (Clean 0.9982 vs. REAN 0.9991), and maintains re-identification protection under unseen privacy-classifier architectures.
+
+## Caption of the target figure
+
+Fig. 4: REAN framework, shown as three design steps above the training and inference pipelines. (1) On clean ECG the utility and privacy gradients ∇ ℒ util \nabla\mathcal{L}_{\mathrm{util}} and ∇ ℒ priv \nabla\mathcal{L}_{\mathrm{priv}} are nearly orthogonal ( ≈ 90 ∘ \approx 90^{\circ} ). (2) This geometry motivates a single orthogonality-aware objective ℒ = ℒ util − ℒ priv + 𝒟 \mathcal{L}=\mathcal{L}_{\mathrm{util}}-\mathcal{L}_{\mathrm{priv}}+\mathcal{D} that preserves diagnosis, suppresses biometric leakage, and limits distortion. (3) A 1-D U-Net reconstructs the waveform by adding a bounded, input-conditioned residual (Eq. 3 ), turning a raw ECG into an anonymized ECG. In training, a frozen utility classifier (arrhythmia) and three frozen privacy classifiers (identity, gender, age) score the anonymized output, and only the U-Net is updated. At inference, the trained U-Net anonymizes each window in a single forward pass.
+
+## S5: III REAN: Reconstruction-aware ECG Anonymizer
+
+REAN anonymizes an ECG window in a single forward pass by exploiting the orthogonality of Section II-B (Fig. 4 ). We first design the training objective that suppresses biometrics without harming diagnosis (Section III-A ), then realize it as a 1-D U-Net that reconstructs the waveform along the privacy direction (Section III-B ).
+
+## S7: III-B Reconstruction with a 1-D U-Net
+
+REAN realizes the objective as a 1-D U-Net that reconstructs the ECG by adding a bounded, input-conditioned residual. Given a window \mathbf{x}\in\mathbb{R}^{L} , REAN outputs
+
+Here \delta_{\theta} is the residual predictor, implemented as a U-Net with an encoder–decoder structure, strided convolutions, skip connections, base width C{=}32 , and four resolution levels [ 10 ] . The \tanh bounds the residual to [-\varepsilon_{\max},\varepsilon_{\max}] and keeps \hat{\mathbf{x}} within the normalized signal range.
+
+A learned residual is what lets REAN follow the privacy direction rather than move blindly. Section II-B shows that a privacy direction exists that suppresses biometric information while leaving diagnosis intact. Blind noise moves the signal in every direction at once, so it disturbs diagnosis and does not exploit this direction, whereas a residual conditioned on the input can align with it. REAN therefore reconstructs the signal with a U-Net rather than adding undirected noise.
+
+The amplitude bound is selected to suppress protected attributes without leaving the diagnostic-quality range. We set \varepsilon_{\max}{=}0.08 , the smallest validation-selected value at which biometric inference reaches random-chance levels while PRD stays in the diagnostic-quality band [ 11 ] . REAN needs no per-signal detection or recalibration at inference; it conditions the perturbation on the input and produces it in one pass.
+
+Training and inference. Training updates only REAN, and inference uses only REAN. The three frozen biometric classifiers are ECGViT models and the frozen diagnostic classifier is a 1-D ResNet [ 17 ] . REAN is trained with AdamW ( \mathrm{lr}{=}10^{-3} , \mathrm{wd}{=}10^{-4} ) [ 18 ] , cosine annealing [ 19 ] , batch size 64, and 100 epochs on a balanced 30,000-window subsample; the test set is never used for selection. At inference, a single U-Net forward pass anonymizes each window independent of cohort statistics, which is why REAN is faster than per-sample methods (Section IV-E ).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="882" viewBox="0 0 1600 882">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 882 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

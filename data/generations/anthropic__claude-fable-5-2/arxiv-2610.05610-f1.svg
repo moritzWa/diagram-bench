@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="605" viewBox="0 0 1600 605">
+<defs>
+<marker id="ah" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.c{text-anchor:middle}
+.b{font-weight:bold}
+.op{fill:#f2f2f2;stroke:#555;stroke-width:1.5}
+.enc{fill:#e9e1f5;stroke:#6a4a9c;stroke-width:1.5}
+.dat{fill:#e4f3df;stroke:#4a8a3a;stroke-width:1.5}
+.fr{fill:#dbe7f5;stroke:#3b6ea5;stroke-width:1.5}
+.tr{fill:#fde3c3;stroke:#c26a00;stroke-width:1.5}
+.ar{stroke:#333;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ln{stroke:#333;stroke-width:1.6;fill:none}
+.s{font-size:12px}
+</style>
+</defs>
+<rect x="0" y="0" width="1600" height="605" fill="#fff"/>
+
+<!-- LEFT PANEL -->
+<rect x="10" y="10" width="560" height="585" rx="8" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="24" y="36" class="b" font-size="18">FOACoder: spatial audio encoder</text>
+
+<rect class="dat" x="24" y="52" width="260" height="80" rx="6"/>
+<text class="c b" x="154" y="74">Multi-channel complex</text>
+<text class="c" x="154" y="98">spectrogram X ∈ ℂ<tspan class="s" dy="-7">B×F×T×C</tspan></text>
+<text class="c" x="154" y="120">F = 161, T = 3000, C = 5</text>
+<path class="ar" d="M154,132 V150"/>
+
+<rect class="op" x="24" y="150" width="260" height="56" rx="6"/>
+<text class="c b" x="154" y="173">Interleave real / imag parts</text>
+<text class="c" x="154" y="195">[B, F, T, 2C = 10]</text>
+<path class="ar" d="M154,206 V224"/>
+
+<rect class="op" x="24" y="224" width="260" height="56" rx="6"/>
+<text class="c b" x="154" y="247">Flatten frequency × channel</text>
+<text class="c" x="154" y="271">X′ ∈ ℝ<tspan class="s" dy="-7">B×T×(F·2C)</tspan></text>
+<path class="ar" d="M154,280 V298"/>
+
+<rect class="op" x="24" y="298" width="260" height="80" rx="6"/>
+<text class="c b" x="154" y="320">1D Conv temporal patches</text>
+<text class="c" x="154" y="342">kernel = stride = P = 10 (100 ms)</text>
+<text class="c" x="154" y="366">E ∈ ℝ<tspan class="s" dy="-7">B×L×D</tspan><tspan dy="7">, L = 300, D = 512</tspan></text>
+<path class="ar" d="M154,378 V396"/>
+
+<rect class="op" x="24" y="396" width="260" height="56" rx="6"/>
+<text class="c b" x="154" y="418">Add learnable 1D positional</text>
+<text class="c" x="154" y="442">embeddings P ∈ ℝ<tspan class="s" dy="-7">1×L×D</tspan><tspan dy="7"> → H</tspan><tspan class="s" dy="-7">(0)</tspan></text>
+<path class="ar" d="M154,452 V476"/>
+
+<rect class="enc" x="32" y="470" width="260" height="106" rx="6" opacity="0.5"/>
+<rect class="enc" x="24" y="476" width="260" height="106" rx="6"/>
+<text class="c b" x="154" y="504">N × Transformer block</text>
+<text class="c" x="154" y="530">causal self-attention mask</text>
+<text class="c" x="154" y="556">padding attention mask [B, L]</text>
+
+<path class="ar" d="M284,540 H430 V500"/>
+<rect class="dat" x="304" y="420" width="252" height="80" rx="6"/>
+<text class="c b" x="430" y="444">Encoded spatial tokens</text>
+<text class="c" x="430" y="468">H ∈ ℝ<tspan class="s" dy="-7">B×L×D</tspan></text>
+<text class="c" x="430" y="490">L = 300, D = 512</text>
+<text class="c" x="430" y="574" font-style="italic">then frozen → used by SEA-LM</text>
+
+<rect x="298" y="52" width="264" height="316" rx="6" fill="none" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text class="c b" x="430" y="74">Training-only MLP heads</text>
+<text class="c" x="430" y="94">(discarded after pre-training)</text>
+<text class="c" x="430" y="120">L = L<tspan class="s" dy="4">VAD</tspan><tspan dy="-4"> + L</tspan><tspan class="s" dy="4">SELD</tspan><tspan dy="-4">  (λ = 1.0 each)</tspan></text>
+
+<path class="ln" d="M314,420 V174"/>
+<path class="ar" d="M314,174 H330"/>
+<path class="ar" d="M314,294 H330"/>
+
+<rect class="op" x="330" y="134" width="222" height="80" rx="6"/>
+<text class="c b" x="441" y="156">VAD head (MLP)</text>
+<text class="c" x="441" y="180">ŷ<tspan class="s" dy="-7">vad</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan class="s" dy="-7">B×L</tspan></text>
+<text class="c" x="441" y="202">wearer speech, BCE loss</text>
+
+<rect class="op" x="330" y="232" width="222" height="124" rx="6"/>
+<text class="c b" x="441" y="254">SELD head (MLP)</text>
+<text class="c" x="441" y="279">P̂ ∈ ℝ<tspan class="s" dy="-7">B×L×Nc×Nt×3</tspan></text>
+<text class="c" x="441" y="301">Multi-ACCDOA: 2 classes</text>
+<text class="c" x="441" y="323">× 3 tracks, unit (x, y, z)</text>
+<text class="c" x="441" y="345">LBT training, MSE loss</text>
+
+<!-- RIGHT PANEL -->
+<rect x="580" y="10" width="1010" height="585" rx="8" fill="#fcfcfc" stroke="#888" stroke-width="1.5"/>
+<text x="594" y="36" class="b" font-size="18">SEA-LM: dual-pathway MLLM</text>
+<text x="594" y="68" class="b" fill="#6a4a9c">Spatial audio pathway</text>
+
+<rect class="op" x="594" y="78" width="150" height="92" rx="6"/>
+<text class="c b" x="669" y="104">ASM beamforming</text>
+<text class="c" x="669" y="126">→ FOA</text>
+<text class="c" x="669" y="150">X<tspan class="s" dy="4">foa</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan class="s" dy="-7">4×T</tspan></text>
+<path class="ar" d="M744,124 H772"/>
+
+<rect class="op" x="772" y="78" width="150" height="92" rx="6"/>
+<text class="c b" x="847" y="98">Concatenate</text>
+<text class="c" x="847" y="118">FOA (4 ch) +</text>
+<text class="c" x="847" y="138">raw mic (1 ch)</text>
+<text class="c" x="847" y="158">→ 5 channels</text>
+<path class="ar" d="M922,124 H950"/>
+
+<rect class="op" x="950" y="78" width="150" height="92" rx="6"/>
+<text class="c b" x="1025" y="98">STFT, Hann</text>
+<text class="c" x="1025" y="118">win 320 (20 ms)</text>
+<text class="c" x="1025" y="138">hop 160 (10 ms)</text>
+<text class="c" x="1025" y="158">→ F × T × C</text>
+<path class="ar" d="M1100,124 H1132"/>
+
+<rect class="fr" x="1132" y="78" width="160" height="92" rx="6"/>
+<text class="c b" x="1212" y="118">FOACoder</text>
+<text class="c" x="1212" y="140">(frozen encoder)</text>
+<path class="ar" d="M1212,170 V232"/>
+<text x="1226" y="194">300 × 512-dim embeddings</text>
+<text x="1226" y="214">(1 per 100 ms) + validity mask</text>
+
+<rect class="tr" x="1132" y="232" width="160" height="52" rx="6"/>
+<text class="c b" x="1212" y="254">Spatial projector</text>
+<text class="c" x="1212" y="274">(trainable)</text>
+<path class="ar" d="M1212,284 V340"/>
+<text x="1226" y="318">spatial embeddings</text>
+
+<!-- legend -->
+<rect x="1400" y="60" width="178" height="84" rx="6" fill="#fff" stroke="#999"/>
+<rect class="fr" x="1412" y="72" width="24" height="18" rx="3"/>
+<text x="1446" y="87">frozen</text>
+<rect class="tr" x="1412" y="98" width="24" height="18" rx="3"/>
+<text x="1446" y="113">trainable</text>
+<text x="1412" y="136" font-style="italic">(SEA-LM training)</text>
+
+<!-- recording -->
+<rect class="dat" x="594" y="262" width="150" height="130" rx="6"/>
+<text class="c b" x="669" y="286">Smart-glasses</text>
+<text class="c b" x="669" y="306">multichannel</text>
+<text class="c b" x="669" y="326">recording</text>
+<text class="c" x="669" y="352">X<tspan class="s" dy="4">raw</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan class="s" dy="-7">Nmics×T</tspan></text>
+<text class="c" x="669" y="378">30 s, 16 kHz</text>
+<path class="ar" d="M669,262 V170"/>
+<path class="ar" d="M744,278 H847 V170"/>
+<text x="858" y="226">1 random raw mic channel</text>
+
+<text x="770" y="306" class="b" fill="#3b6ea5">Native (mono) audio pathway</text>
+<path class="ar" d="M744,353 H770"/>
+<rect class="op" x="770" y="318" width="100" height="70" rx="6"/>
+<text class="c" x="820" y="340">mono signal</text>
+<text class="c b" x="820" y="359">→ Mel</text>
+<text class="c b" x="820" y="378">features</text>
+<path class="ar" d="M870,353 H888"/>
+<rect class="fr" x="888" y="318" width="112" height="70" rx="6"/>
+<text class="c b" x="944" y="340">Gemma audio</text>
+<text class="c b" x="944" y="359">tower</text>
+<text class="c" x="944" y="378">(frozen)</text>
+<path class="ar" d="M1000,353 H1018"/>
+<rect class="fr" x="1018" y="318" width="94" height="70" rx="6"/>
+<text class="c b" x="1065" y="340">Audio</text>
+<text class="c b" x="1065" y="359">projection</text>
+<text class="c" x="1065" y="378">(frozen)</text>
+<path class="ar" d="M1112,353 H1132"/>
+<text class="c" x="950" y="412">750 mono-audio embeddings (1 per 40 ms)</text>
+
+<!-- text -->
+<rect class="dat" x="770" y="456" width="130" height="58" rx="6"/>
+<text class="c b" x="835" y="480">Text query</text>
+<text class="c" x="835" y="502">(6 task types)</text>
+<path class="ar" d="M900,485 H940"/>
+<rect class="fr" x="940" y="456" width="152" height="58" rx="6"/>
+<text class="c b" x="1016" y="480">Token embeddings</text>
+<text class="c" x="1016" y="502">(frozen)</text>
+<path class="ar" d="M1092,485 H1132"/>
+
+<!-- LLM -->
+<rect class="fr" x="1132" y="340" width="160" height="200" rx="8"/>
+<text class="c b" x="1212" y="400" font-size="20">LLM</text>
+<text class="c" x="1212" y="426">Gemma-4-E4B-it</text>
+<text class="c" x="1212" y="450">frozen base</text>
+<rect class="tr" x="1146" y="462" width="132" height="50" rx="5"/>
+<text class="c" x="1212" y="482">+ LoRA adapters</text>
+<text class="c" x="1212" y="502">(Stage 2)</text>
+<path class="ar" d="M1292,412 H1330"/>
+
+<rect class="dat" x="1330" y="340" width="248" height="146" rx="6"/>
+<text class="c b" x="1454" y="362">Structured JSON response</text>
+<text class="c" x="1454" y="384">list of sound sources:</text>
+<text class="c" x="1454" y="406">type, start / end time,</text>
+<text class="c" x="1454" y="428">azimuth, elevation, distance,</text>
+<text class="c" x="1454" y="450">direction / distance bins,</text>
+<text class="c" x="1454" y="472">transcript (speech)</text>
+<path class="ar" d="M1454,486 V506"/>
+
+<rect x="1330" y="506" width="248" height="80" rx="6" fill="#fbe0e0" stroke="#a33" stroke-width="1.5"/>
+<text class="c b" x="1454" y="527">Spatio-temporal weighted CE</text>
+<text class="c" x="1454" y="551">L = Σ w<tspan class="s" dy="4">t</tspan><tspan dy="-4"> ℓ</tspan><tspan class="s" dy="4">t</tspan><tspan dy="-4"> / Σ w</tspan><tspan class="s" dy="4">t</tspan></text>
+<text class="c" x="1454" y="574">α<tspan class="s" dy="4">spatial</tspan><tspan dy="-4"> = α</tspan><tspan class="s" dy="4">temporal</tspan><tspan dy="-4"> = 5</tspan></text>
+</svg>

@@ -1,0 +1,113 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Accurate on-device fluid identification is essential for microfluidic applications, yet maintaining reliability under varying flow, pressure, and temperature remains a key challenge. Existing learning-based methods often treat sensor signals as domain-agnostic features, neglecting the underlying physical relationships that govern fluid behavior, thereby limiting generalization and interpretability. To address this, we propose PRIMS , a physics-aware multimodal Transformer that integrates physical knowledge into representation learning and attention mechanisms through three dedicated modules: (1) Physics-based Token Vectorization transforms raw Coriolis and pressure sensor signals into physically meaningful token embeddings; (2) Physical Component Synthesizer models viscosity-related dependencies among flow, pressure, and density; and (3) Physics-guided Fusion captures cross-physical correlations through attention-based integration. By embedding these physics-based relationships directly into the model architecture, PRIMS bridges analytical fluid mechanics and deep learning, enabling interpretable, data-efficient, and resilient fluid classification. Evaluations on a five-fluid benchmark under dynamic flow, pressure, and temperature conditions show that PRIMS achieves 98.92% average F1-score with only 0.46 million parameters, a 14 \times reduction compared to state-of-the-art Transformer-based methods. PRIMS also consistently outperforms prior SOTA models under out-of-distribution shifts to unseen temperature ranges and unseen flow-rate ranges, indicating strong robustness to operating conditions not observed during training. These findings suggest that designing architectures that explicitly mirror governing physical relationships can make them learn transferable, environment-independent representations, improving real-world reliability for microfluidic sensing.
+
+## Caption of the target figure
+
+Figure 2 : Overview of the proposed PRIMS. The model consists of three components: (1) Physics-based Token Vectorization (PTV) that transforms raw Coriolis and pressure signals into compact physics-informed representations; (2) Physical Component Synthesizer (PCS) that models relationships among physical quantities through cross-attention-based viscosity modules; and (3) Physics-guided Fusion (PGF) that integrates multimodal features via self-attention and adaptive spatial synchronization. The fused representation is passed to a classification head for fluid-type prediction. Here T T denotes the embedding dimension d embed d_{\text{embed}} .
+
+## S4: 4 Methodology
+
+Motivation. Among existing fluid sensing technologies, micro-fabricated Coriolis mass-flow sensors integrated with resistive pressure sensors introduced in [ 2 ] represent the state-of-the-art, offering direct and high-precision measurements of mass flow and density, and enabling viscosity estimation when combined with pressure sensors (Figure 1 ). These sensors provide stability and compact integration, making them well suited for embedded microfluidic applications. However, physics-based analytical approaches relying solely on these sensors struggle with nonlinear flow regimes, environmental variation, and overlapping fluid properties. PRIMS addresses these challenges by embedding fluid-domain knowledge directly into a multimodal Transformer architecture.
+
+Problem Formulation. The objective of this study is to classify fluid types from time-series signals acquired by an integrated Coriolis mass-flow and pressure sensing system (Figure 1 ). The Coriolis sensor produces two sinusoidal signals, C_{1}(t) and C_{2}(t) , whose phase difference \Delta\phi is proportional to the mass flow rate, while the resonance frequency depends on the fluid density \rho [ 1 ] . Two resistive pressure sensors located upstream and downstream provide voltage signals P_{u}(t) and P_{d}(t) , from which the pressure drop is obtained as \Delta P=P_{u}-P_{d} . By combining the Coriolis and pressure modalities, the system enables simultaneous estimation of fluid properties, including density \rho , dynamic viscosity \eta , and kinematic viscosity \nu , which serve as discriminative features for fluid classification.
+
+Each measurement window \mathcal{X}^{i} from the Coriolis and pressure modalities spans a fixed temporal duration \mathcal{T} (milliseconds), sampled at a frequency F_{s} (samples per second), resulting in \mathbf{D}=\frac{F_{s}}{1000}\mathcal{T} time steps. The recorded data are represented as multivariate time series from two modalities as:
+
+where \mathbf{X}_{c},\mathbf{X}_{p}\in\mathbb{R}^{2\times\mathbf{D}} . Each training example is thus expressed as \mathcal{X}^{i}=[\mathbf{X}_{c}^{i};\mathbf{X}_{p}^{i}]\in\mathbb{R}^{4\times\mathbf{D}} . Given a dataset of N labeled samples \{(\mathcal{X}^{i},\mathbf{Y}^{i})\}_{i=1}^{N} , where \mathbf{Y}^{i}\in\{0,1\}^{K} is a one-hot vector denoting one of K fluid categories, the goal is to learn a classification function as:
+
+that predicts the fluid type \mathbf{Y} from the multimodal input \mathcal{X} . In probabilistic terms, \mathcal{G} aims to approximate the conditional distribution p(\mathbf{Y}|\mathcal{X}) , enabling identification of fluids under varying flow conditions and sensor noise. Figure 2 illustrates the overview of the proposed PRIMS method.
+
+## S5: 4.1 Physics-based Token Vectorization
+
+In the first stage of PRIMS, we convert raw Coriolis and pressure signals into compact and physically meaningful representations. Given two sensing modalities, the Coriolis mass flow \mathbf{X}_{c}=[C_{1};C_{2}] and the pressure \mathbf{X}_{p}=[P_{u};P_{d}] , the signals are processed using physics-based transformations that align with fluid dynamic principles. This aims to reduce the model’s reliance on purely data-driven feature extraction and to embed physical interpretability into the learned representations.
+
+Coriolis Physics Model. The Coriolis mass flow sensor contains a vibrating microchannel that converts fluid motion into measurable electrical signals [ 23 ] . Two electrodes positioned symmetrically along the channel detect oscillatory signals C_{1}(t) and C_{2}(t) . According to [ 1 ] , the phase shift \Delta\phi and resonance frequency f_{0} are proportional to the mass flow rate \dot{m} and fluid density \rho :
+
+where k_{\mathrm{eff}} is the effective stiffness of the vibrating tube, m_{c} is the tube mass, and V_{f} is the internal fluid volume. To extract these physical cues, the Short-Time Fourier Transform (STFT) is applied to C_{1} and C_{2} to obtain their spectra \mathcal{F}_{1_{k}} and \mathcal{F}_{2_{k}} for 0\leq k<F . The corresponding magnitude and phase spectra are computed as:
+
+where H_{\mathrm{notch}}(k) is a notch filter [ 16 ] used to suppress noise. The resulting Coriolis embedding is Z_{c}=[A;\Delta\varphi]\in\mathbb{R}^{2\times F} , which encodes frequency and phase information correlated with mass flow and density.
+
+Pressure Physics Model. The pressure modality \mathbf{X}_{p}=[P_{u};P_{d}] provides static and dynamic information from upstream and downstream sensors. We compute the mean and differential pressure features as:
+
+yielding the representation Z_{p}=[\mu_{P};\Delta P]\in\mathbb{R}^{2\times D} . These features describe steady-state and transient pressure variations that are essential for flow and viscosity estimation.
+
+Embedding and Positional Encoding. The physics-derived features (Z_{c},Z_{p}) are projected through modality-specific Multi-layer Perceptrons into an embedding space of dimension d_{\text{embed}} as:
+
+where W_{c} and W_{p} are learnable weights. To encode temporal dependencies, sinusoidal positional embeddings are added as:
+
+with \text{PE}_{(pos,2i)}=\sin\left(\frac{pos}{10000^{2i/d_{\text{embed}}}}\right) and \text{PE}_{(pos,2i+1)}=\cos\left(\frac{pos}{10000^{2i/d_{\text{embed}}}}\right) . The outputs E^{\prime}_{c},E^{\prime}_{p}\in\mathbb{R}^{2\times d_{\text{embed}}} are then used as input tokens for subsequent physics-based reasoning.
+
+## S6: 4.2 Physical Component Synthesizer
+
+We design this module to model the interdependencies among flow, pressure, and density, and to extract viscosity-related representations that are both physically consistent and data-driven. According to the Hagen–Poiseuille law [ 4 ] , the pressure drop \Delta P across a microchannel is proportional to the flow rate \dot{m} , modulated by viscosity and geometric parameters:
+
+where \eta and \nu denote the dynamic and kinematic viscosities, respectively, L is the channel length, \rho is the fluid density, and r_{\text{eff}} is the effective radius. This relationship forms the foundation for learning viscosity representations within the model. We capture the dependencies among these quantities through an attention-based module that estimates kinematic and dynamic viscosity in a physics-based approach.
+
+Kinematic Viscosity Module. We model kinematic viscosity by jointly encoding Coriolis and pressure representations through bidirectional cross-attention. Given embeddings E^{\prime}_{c} and E^{\prime}_{p} , two Multi-Head Attention (MHA) blocks establish cross-modal alignment:
+
+where \text{MHA}(X_{Q},X_{K},X_{V}) follows the standard formulation of [ 25 ] . This bidirectional design allows pressure features to attend to flow and density cues while Coriolis features attend to pressure dynamics, encouraging the learned kinematic viscosity representations to respect the physical coupling between modalities. We use two separate attention blocks rather than a single cross-attention because the Hagen–Poiseuille relation expresses kinematic viscosity as the ratio \nu\propto\Delta P/\dot{m} , where the pressure drop \Delta P and the mass flow \dot{m} contribute equally. A single cross-attention would make one modality the query and reduce the other to context, breaking this balance, whereas two blocks let each modality query the other in turn, giving both an equal role in the kinematic viscosity representation. The two cross-attention outputs are then fused via a point-wise 1\!\times\!1 convolution that reduces the channel dimension:
+
+where [h_{\mathcal{V}_{1}};\;h_{\mathcal{V}_{2}}]\in\mathbb{R}^{4\times d_{\text{embed}}} denotes the channel-wise concatenation of the two cross-attention outputs and the 1\!\times\!1 convolution applies a learnable linear projection W_{\text{conv}}\in\mathbb{R}^{2\times 4} independently at each embedding position, reducing four channels back to two.
+
+Dynamic Viscosity Module. Since dynamic viscosity relates to kinematic viscosity scaled by density, we derive its representation by attending the fused kinematic viscosity embedding to density-related features via cross-attention:
+
+where E^{\prime}_{c} carries density-related information from the Coriolis modality. By conditioning on E^{\prime}_{c} as keys and values, the module learns to modulate the kinematic viscosity representation with density cues, producing a dynamic viscosity feature that reflects the underlying physical coupling between the two quantities.
+
+## S7: 4.3 Physics-guided Fusion
+
+To unify all physics-informed representations for fluid classification, we introduce the Physics-Guided Fusion (PGF) module based on multi-head self-attention. This mechanism jointly processes embeddings of flow, pressure, density, and viscosity, enabling token-level interactions that capture cross-physical dependencies in a shared latent space:
+
+We retain the two directional outputs h_{\mathcal{V}_{1}} and h_{\mathcal{V}_{2}} here, rather than their fused form h_{\mathcal{V}} , so that self-attention can weigh each coupling direction independently per fluid. The fused h_{\mathcal{V}} is instead optimized for the dynamic viscosity synthesis step, which could introduce unexpected biases. The attended representations are then refined through a residual connection with the Adaptive Spatial Sync (ASS) module [ 14 ] , which recalibrates channel-wise features through spatially adaptive gating, followed by layer normalization:
+
+A position-wise feed-forward network (FFN) with GeLU activation is subsequently applied to enrich the per-token representations:
+
+where W_{1}\in\mathbb{R}^{d_{\text{embed}}\times d_{\text{ff}}} , W_{2}\in\mathbb{R}^{d_{\text{ff}}\times d_{\text{embed}}} , and b_{1},b_{2} are learnable biases. A second residual connection with ASS and layer normalization yields the final fused output:
+
+The output representation S_{\text{out}}\in\mathbb{R}^{10\times d_{\text{embed}}} , serves as a universal, physics-integrated summary of the entire signal ensemble.
+
+## S8: 4.4 Classification Head
+
+The fused representation from the PGF module is mapped to the target fluid category through a lightweight classification head. We aggregate across all modality-channel tokens via global average pooling:
+
+where M corresponds to the total number of tokens. The pooled vector is then passed through two fully connected layers with dropout regularization. The network is trained by minimizing the cross-entropy loss:
+
+where y and \hat{y} denote the ground-truth and predicted probabilities, respectively.
+
+## S10: 5.1 Experimental Conditions
+
+Measuring Conditions. We obtain the data under controlled variations in environmental and flow conditions. Temperature is varied from 288\text{\,}\mathrm{K} to 308\text{\,}\mathrm{K} in 5\text{\,}\mathrm{K} increments, pressure from 4\text{\,}\mathrm{bar} to 6\text{\,}\mathrm{bar} in 0.5\text{\,}\mathrm{bar} steps, and mass flow from 0\text{\,}\mathrm{g}\text{\,}{\mathrm{h}}^{-1} to 5\text{\,}\mathrm{g}\text{\,}{\mathrm{h}}^{-1} with increments between 0.3\text{\,}\mathrm{g}\text{\,}{\mathrm{h}}^{-1} and 1\text{\,}\mathrm{g}\text{\,}{\mathrm{h}}^{-1} . We conduct experiments with five representative fluids: Nitrogen (N 2 ), Water (H 2 O), Isopropanol (IPA), Ethanol (EtOH), and Acetone (Ace). A total of 5,540 measurement streams are acquired, each containing four synchronized sensor signals (two Coriolis electrodes and two pressure channels) sampled at 10\text{\,}\mathrm{kHz} for one second. Each stream is divided into 50 non-overlapping segments of 20\text{\,}\mathrm{ms} , yielding 277,000 samples in total. The key physical properties of the five fluids are summarized in Table 1 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The Coriolis and pressure embeddings skip the viscosity synthesizer and are joined with the three viscosity features (two kinematic directions, one dynamic) into one signal before fusion.
+- The joined signal feeds both the self-attention and the Adaptive Spatial Sync branch, whose output is added back after the attention and again after the feed-forward step.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 639 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

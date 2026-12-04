@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+<defs>
+ <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#405466"/></marker>
+ <marker id="p" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#82549b"/></marker>
+ <marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#bd6833"/></marker>
+ <style>
+ text{font-family:sans-serif;fill:#203342;font-size:16px}
+ .title{font-size:25px;font-weight:700}
+ .head{font-size:20px;font-weight:700}
+ .bold{font-weight:700}
+ .box{fill:white;stroke:#9aacb9;stroke-width:1.5}
+ .flow{fill:none;stroke:#405466;stroke-width:2;marker-end:url(#a)}
+ .cal{fill:none;stroke:#82549b;stroke-width:2;stroke-dasharray:5 4;marker-end:url(#p)}
+ .pending{fill:none;stroke:#bd6833;stroke-width:2;stroke-dasharray:9 5;marker-end:url(#r)}
+ </style>
+</defs>
+<rect width="1600" height="920" fill="white"/>
+<text x="30" y="33" class="title">GEMOR-GS</text>
+<text x="210" y="32" font-size="20">Calibrated geometry → globally refined Gaussian world model → re-entry after tracking loss</text>
+
+<!-- Independent calibration -->
+<rect x="30" y="52" width="1510" height="101" rx="12" fill="#f5eff9" stroke="#b89acb"/>
+<text x="48" y="79" class="head" fill="#70438a">③ Independent extrinsic calibration • once per sensor rig</text>
+<text x="49" y="105">Dedicated LiDAR–camera segments</text>
+<text x="49" y="130">Rig geometry initialization</text>
+<path d="M337 113H379" class="flow"/>
+<rect x="380" y="88" width="540" height="51" rx="6" class="box"/>
+<text x="396" y="109" class="bold">Targetless direct alignment • two-stage BFGS</text>
+<text x="396" y="130">min NID(LiDAR intensity projections, image gradients)</text>
+<path d="M921 113H963" class="flow"/>
+<text x="980" y="105" class="bold">Fixed LiDAR–camera extrinsic T<tspan dy="4" font-size="12">c</tspan><tspan dy="-10" font-size="12">l*</tspan><tspan dy="6"> • no runtime updates</tspan></text>
+<text x="980" y="132">Only calibration output → filter, refinement, relocalization</text>
+
+<!-- Online -->
+<rect x="30" y="180" width="1510" height="234" rx="12" fill="#edf6fc" stroke="#85b7d2"/>
+<text x="48" y="207" class="head">① Online track • causal, real time</text>
+<rect x="48" y="226" width="205" height="153" rx="7" class="box"/>
+<text x="64" y="251" class="bold">Rigid sensor rig</text>
+<text x="64" y="279">3D LiDAR: metric cloud</text>
+<text x="64" y="304">Color camera: image</text>
+<text x="64" y="329">IMU: high-rate motion</text>
+<text x="64" y="359">Fixed δt + interpolation</text>
+<path d="M253 295H286" class="flow"/>
+<rect x="287" y="226" width="365" height="153" rx="7" class="box"/>
+<text x="303" y="251" class="head">IESKF front end</text>
+<text x="303" y="276">IMU propagation; LiDAR point-to-plane</text>
+<text x="303" y="298">updates against an ikd-Tree map</text>
+<text x="303" y="320">+ rendered photometric residuals</text>
+<text x="303" y="346">δx = [δp, δv, δq, δb<tspan dy="4" font-size="12">a</tspan><tspan dy="-4">, δb</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4">]ᵀ</tspan></text>
+<text x="303" y="369" fill="#82549b">Fixed extrinsic input</text>
+
+<rect x="713" y="226" width="355" height="153" rx="7" class="box"/>
+<text x="729" y="251" class="head">Compact Gaussian reference</text>
+<text x="729" y="276">One Gaussian / LiDAR return; image color</text>
+<text x="729" y="298">FoV-only Adam; N<tspan dy="4" font-size="12">max</tspan><tspan dy="-4"> steps (e.g. 50)</tspan></text>
+<text x="729" y="320">No densification; freeze each FoV snapshot</text>
+<text x="729" y="342">G<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">frozen</tspan><tspan dy="6"> → subsequent frames only</tspan></text>
+<text x="729" y="365">No retroactive supervision</text>
+<path d="M652 264H713" class="flow"/>
+<text x="660" y="251">Poses</text>
+<path d="M713 351H686V367H652" class="flow"/>
+<text x="665" y="399">Rendered reference observations</text>
+
+<rect x="1132" y="221" width="388" height="178" rx="7" fill="#fffdf2" stroke="#b9a861" stroke-width="2"/>
+<text x="1148" y="246" class="head">Shared keyframe schema A</text>
+<text x="1148" y="269">Select: translation / rotation thresholds</text>
+<text x="1148" y="290">with a time-interval floor</text>
+<text x="1148" y="314" class="bold">Five-channel contract</text>
+<text x="1148" y="337">I<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> image · D</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> sparse depth · M</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> dynamic mask</tspan></text>
+<text x="1148" y="359">P<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> rectified world cloud · T</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> pose</tspan></text>
+<text x="1148" y="383">Atomic writes + versioning; fixed extrinsic</text>
+<path d="M652 233V216H1105V273H1132" class="flow"/>
+<text x="868" y="211">Archive selected keyframes</text>
+
+<!-- Offline -->
+<rect x="30" y="444" width="1510" height="232" rx="12" fill="#eef7f1" stroke="#8bb79b"/>
+<text x="48" y="471" class="head">② Offline track • only interface from online: keyframe schema • no real-time constraints</text>
+<rect x="48" y="487" width="568" height="171" rx="7" class="box"/>
+<text x="64" y="513" class="head">Alternating pose–map refinement</text>
+<text x="64" y="538">Train G (poses fixed) → refine poses (G fixed) → retrain G ↻</text>
+<text x="64" y="560">Differentiable rendering + regularization + cloud consistency</text>
+<text x="64" y="582">Gates: valid pixels ≥ N<tspan dy="4" font-size="12">min</tspan><tspan dy="-4">; opacity coverage &gt; η</tspan><tspan dy="4" font-size="12">min</tspan></text>
+<text x="64" y="604">Pose step ≤ (Δt<tspan dy="4" font-size="12">max</tspan><tspan dy="-4">, Δθ</tspan><tspan dy="4" font-size="12">max</tspan><tspan dy="-4">); failed frames archived, not refined</tspan></text>
+<text x="64" y="627">Iterate to convergence; fixed calibrated extrinsic</text>
+<text x="64" y="649">Archive refined poses {T<tspan dy="4" font-size="12">k</tspan><tspan dy="-10" font-size="12">*</tspan><tspan dy="6">} + T</tspan><tspan dy="4" font-size="12">c</tspan><tspan dy="-10" font-size="12">l*</tspan><tspan dy="6"> into schema</tspan></text>
+<path d="M1320 399V429H335V487" class="flow"/>
+<text x="810" y="431">Consume schema</text>
+
+<rect x="662" y="497" width="216" height="139" rx="7" fill="#fffdf2" stroke="#b9a861" stroke-width="2"/>
+<text x="678" y="523" class="head">Refined schema</text>
+<text x="678" y="549">Updated poses {T<tspan dy="4" font-size="12">k</tspan><tspan dy="-10" font-size="12">*</tspan><tspan dy="6">}</tspan></text>
+<text x="678" y="574">Fixed T<tspan dy="4" font-size="12">c</tspan><tspan dy="-10" font-size="12">l*</tspan><tspan dy="6">, clouds {P</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4">}</tspan></text>
+<text x="678" y="599">Reproject sparse depth</text>
+<text x="678" y="622">under calibrated geometry</text>
+<path d="M616 566H662" class="flow"/>
+<path d="M878 566H918" class="flow"/>
+<rect x="918" y="487" width="382" height="171" rx="7" class="box"/>
+<text x="934" y="513" class="head">Global reconstruction</text>
+<text x="934" y="538">Re-initialize Gaussians; optimize G only</text>
+<text x="934" y="560">Refined poses + extrinsic held fixed</text>
+<text x="934" y="582">Global densification; opacity pruning</text>
+<text x="934" y="604">SH degree 0 → 3; no online budgets</text>
+<text x="934" y="626">L₁ + SSIM rendering; robust weighted depth</text>
+<text x="934" y="648">Depth weight decays → photometric priority</text>
+<path d="M1300 568H1332" class="flow"/>
+<rect x="1332" y="510" width="188" height="119" rx="9" fill="#d8ecdf" stroke="#52926b" stroke-width="2"/>
+<text x="1350" y="544" class="head">Final 3DGS</text>
+<text x="1350" y="570" class="head">world model</text>
+<text x="1350" y="600">Renderable + queryable</text>
+
+<!-- calibration bus outside tracks -->
+<path d="M1511 143H1565V688H402V750" class="cal"/>
+<path d="M1565 166H470V226" class="cal"/>
+<path d="M1565 454H638V478H327V487" class="cal"/>
+<text x="1583" y="425" transform="rotate(-90 1583 425)" fill="#82549b">Same fixed extrinsic</text>
+
+<!-- Relocalization -->
+<rect x="30" y="712" width="1510" height="159" rx="12" fill="#fff4eb" stroke="#d5a57d"/>
+<text x="48" y="739" class="head">④ Bypass relocalization • outside online training</text>
+<rect x="48" y="751" width="240" height="101" rx="7" class="box"/>
+<text x="64" y="777" class="bold">Tracking-loss query image</text>
+<text x="64" y="803">XFeat descriptor matching</text>
+<text x="64" y="830">to confirmed 3D landmarks</text>
+<path d="M288 802H330" class="flow"/>
+<rect x="330" y="762" width="202" height="90" rx="7" class="box"/>
+<text x="346" y="790" class="head">RANSAC-PnP</text>
+<text x="346" y="815">2D–3D matches</text>
+<text x="346" y="839">Coarse pose T<tspan dy="4" font-size="12">coarse</tspan></text>
+<path d="M532 809H579" class="flow"/>
+<rect x="579" y="762" width="259" height="90" rx="7" class="box"/>
+<text x="595" y="789" class="head">RGB-D warp alignment</text>
+<text x="595" y="814">Render from coarse pose</text>
+<text x="595" y="839">Refined global pose T<tspan dy="4" font-size="12">fine</tspan></text>
+<rect x="927" y="751" width="593" height="101" rx="7" class="box"/>
+<text x="943" y="776" class="head">Relocalization database • built once; query only</text>
+<text x="943" y="800">Keyframe XFeat + archived depth → back-project; dynamic-mask filtering</text>
+<text x="943" y="823">Anchor to nearest Gaussian; fuse descriptors over observations</text>
+<text x="943" y="845">Discard low-observation landmarks; no 3DGS training changes</text>
+<path d="M1132 360H1100V700H1220V751" class="flow"/>
+<text x="1140" y="703">Keyframe descriptors / geometry</text>
+<path d="M1428 629V680H886V752H706V762" class="flow"/>
+<text x="905" y="696">Final-map RGB-D reference</text>
+<path d="M927 814H869V861H168V852" class="flow"/>
+
+<!-- trigger and proposed reset around left margin -->
+<path d="M287 357H17V787H48" class="flow"/>
+<text x="38" y="693">Tracking loss triggers bypass</text>
+<path d="M708 852V891H7V210H319V226" class="pending"/>
+<rect x="344" y="878" width="845" height="29" fill="white"/>
+<text x="359" y="899" fill="#a95526">Proposed filter reset with T<tspan dy="4" font-size="12">fine</tspan><tspan dy="-4"> • unvalidated design loop; end-to-end testing pending</tspan></text>
+<text x="1230" y="900" fill="#82549b">Dashed purple: fixed calibration</text>
+</svg>

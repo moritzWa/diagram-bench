@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.s{font-size:16px}.b{font-weight:bold}.t{font-size:22px;font-weight:bold}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+</defs>
+<rect width="1600" height="873" fill="#fff"/>
+<text x="20" y="34" class="t">(a) SwanWeave training &amp; inference pipeline</text>
+<text x="1010" y="34" class="t">(b) SE-MoE module (dual-level routing)</text>
+<line x1="990" y1="20" x2="990" y2="860" stroke="#999" stroke-dasharray="6 4" style="marker-end:none"/>
+<!-- inputs -->
+<rect x="20" y="70" width="170" height="60" rx="8" fill="#eef" stroke="#447"/>
+<text x="105" y="96" text-anchor="middle">Source FOA a<tspan dy="5" font-size="12">src</tspan></text>
+<text x="105" y="120" text-anchor="middle" class="s">(W,Y,Z,X)</text>
+<rect x="20" y="160" width="170" height="60" rx="8" fill="#eef" stroke="#447"/>
+<text x="105" y="186" text-anchor="middle">Target FOA a<tspan dy="5" font-size="12">tgt</tspan></text>
+<text x="105" y="210" text-anchor="middle" class="s">(training only)</text>
+<rect x="20" y="250" width="170" height="70" rx="8" fill="#ffe" stroke="#874"/>
+<text x="105" y="278" text-anchor="middle">Instruction c</text>
+<text x="105" y="302" text-anchor="middle" class="s">(natural language)</text>
+<rect x="230" y="70" width="170" height="150" rx="8" fill="#ddd" stroke="#555"/>
+<text x="315" y="120" text-anchor="middle" class="b">FOA VAE</text>
+<text x="315" y="144" text-anchor="middle">Encoder ℰ</text>
+<text x="315" y="172" text-anchor="middle" class="s">❄ frozen</text>
+<rect x="230" y="250" width="170" height="70" rx="8" fill="#ddd" stroke="#555"/>
+<text x="315" y="278" text-anchor="middle" class="b">Instruction</text>
+<text x="315" y="300" text-anchor="middle">Encoder ❄ frozen</text>
+<line x1="190" y1="100" x2="228" y2="100"/><line x1="190" y1="190" x2="228" y2="190"/><line x1="190" y1="285" x2="228" y2="285"/>
+<text x="440" y="96">z<tspan dy="5" font-size="12">src</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">L×d</tspan></text>
+<text x="440" y="186">z<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">=z</tspan><tspan dy="5" font-size="12">tgt</tspan><tspan dy="-5">, d=128</tspan></text>
+<line x1="400" y1="104" x2="610" y2="104"/>
+<line x1="400" y1="194" x2="430" y2="194" style="marker-end:none"/>
+<path class="c" d="M430,194 L430,370 L470,370"/>
+<rect x="470" y="345" width="170" height="70" rx="8" fill="#fff" stroke="#555"/>
+<text x="555" y="372" text-anchor="middle">z<tspan dy="5" font-size="12">t</tspan><tspan dy="-5">=(1−t)z</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">+t z</tspan><tspan dy="5" font-size="12">1</tspan></text>
+<text x="555" y="400" text-anchor="middle" class="s">z₀~𝒩(0,I), t~𝒰(0,1)</text>
+<path class="c" d="M640,380 L660,380 L660,140"/>
+<rect x="610" y="80" width="140" height="56" rx="6" fill="#fff" stroke="#555"/>
+<text x="680" y="104" text-anchor="middle" class="s">Concat (feature</text>
+<text x="680" y="124" text-anchor="middle" class="s">dim) + in-proj</text>
+<line x1="680" y1="136" x2="680" y2="0" style="display:none"/>
+<!-- DiT -->
+<rect x="560" y="440" width="410" height="250" rx="10" fill="#fde9d9" stroke="#c63" stroke-width="2"/>
+<text x="765" y="466" text-anchor="middle" class="b">Diffusion Transformer (trainable 🔥) × N</text>
+<rect x="590" y="480" width="350" height="44" rx="6" fill="#fff" stroke="#c63"/><text x="765" y="508" text-anchor="middle">① Self-Attention</text>
+<rect x="590" y="540" width="350" height="44" rx="6" fill="#fff" stroke="#c63"/><text x="765" y="568" text-anchor="middle">② Cross-Attention (instruction)</text>
+<rect x="590" y="600" width="350" height="44" rx="6" fill="#f9c" stroke="#c36"/><text x="765" y="628" text-anchor="middle">③ SE-MoE (replaces FFN)</text>
+<line x1="765" y1="524" x2="765" y2="538"/><line x1="765" y1="584" x2="765" y2="598"/>
+<text x="765" y="672" text-anchor="middle" class="s">timestep embedding eₜ</text>
+<path class="c" d="M750,136 L750,430 L765,430 L765,478"/>
+<path class="c" d="M315,320 L315,562 L588,562"/>
+<text x="330" y="552" class="s">instruction states</text>
+<line x1="990" y1="622" x2="990" y2="622" style="display:none"/>
+<path class="c" d="M940,622 L978,622 L978,150 L1100,150" style="stroke-dasharray:5 4"/>
+<!-- outputs -->
+<path class="c" d="M765,690 L765,720"/>
+<text x="780" y="712" class="s">predicted v<tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">(z</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">,t,z</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">,c)</tspan></text>
+<rect x="560" y="722" width="410" height="60" rx="8" fill="#e6f4e6" stroke="#393"/>
+<text x="765" y="748" text-anchor="middle" class="b">Training: ℒ<tspan dy="5" font-size="12">FM</tspan><tspan dy="-5"> = 𝔼‖v</tspan><tspan dy="5" font-size="12">θ</tspan><tspan dy="-5"> − (z</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> − z</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">)‖²</tspan></text>
+<text x="765" y="772" text-anchor="middle" class="s">vs. target latent z_tgt at timestep t ; + ℒ_moe regularizer</text>
+<path class="c" d="M430,370 L430,752 L558,752" style="stroke-dasharray:5 4"/>
+<rect x="20" y="420" width="380" height="250" rx="8" fill="#eef7ff" stroke="#36a"/>
+<text x="210" y="446" text-anchor="middle" class="b">Inference: staircase CFG</text>
+<text x="34" y="476" class="s">v<tspan dy="5" font-size="12">∅</tspan><tspan dy="-5">: unconditional</tspan></text>
+<text x="34" y="500" class="s">v<tspan dy="5" font-size="12">src</tspan><tspan dy="-5">: input audio only</tspan></text>
+<text x="34" y="524" class="s">v<tspan dy="5" font-size="12">all</tspan><tspan dy="-5">: input audio + instruction</tspan></text>
+<text x="34" y="556" class="s">ṽ = v<tspan dy="5" font-size="12">∅</tspan><tspan dy="-5"> + s</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">(v</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">−v</tspan><tspan dy="5" font-size="12">∅</tspan><tspan dy="-5">)</tspan></text>
+<text x="56" y="582" class="s">+ s<tspan dy="5" font-size="12">inst</tspan><tspan dy="-5">(v</tspan><tspan dy="5" font-size="12">all</tspan><tspan dy="-5">−v</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">)</tspan></text>
+<text x="34" y="612" class="s">path: ∅ → z<tspan dy="5" font-size="12">src</tspan><tspan dy="-5"> → (z</tspan><tspan dy="5" font-size="12">src</tspan><tspan dy="-5">, c)</tspan></text>
+<text x="34" y="640" class="s">integrate t = 0 → 1 ⇒ ẑ<tspan dy="5" font-size="12">tgt</tspan></text>
+<path class="c" d="M560,800 L560,830 L402,830"/>
+<text x="420" y="822" class="s">final ẑ_tgt</text>
+<rect x="230" y="800" width="170" height="56" rx="8" fill="#ddd" stroke="#555"/>
+<text x="315" y="824" text-anchor="middle" class="b">VAE Decoder 𝒟</text>
+<text x="315" y="846" text-anchor="middle" class="s">❄ frozen</text>
+<line x1="230" y1="828" x2="192" y2="828"/>
+<rect x="20" y="800" width="170" height="56" rx="8" fill="#eef" stroke="#447"/>
+<text x="105" y="834" text-anchor="middle">â<tspan dy="5" font-size="12">tgt</tspan><tspan dy="-5">=𝒟(ẑ</tspan><tspan dy="5" font-size="12">tgt</tspan><tspan dy="-5">)</tspan></text>
+<!-- SE-MoE -->
+<rect x="1010" y="60" width="575" height="790" rx="10" fill="#fff5f8" stroke="#c36" stroke-width="2"/>
+<rect x="1100" y="130" width="160" height="44" rx="6" fill="#fff" stroke="#555"/><text x="1180" y="158" text-anchor="middle">hidden xᵢ</text>
+<rect x="1330" y="80" width="230" height="44" rx="6" fill="#ffe" stroke="#874"/><text x="1445" y="108" text-anchor="middle">instruction states (c)</text>
+<rect x="1030" y="220" width="300" height="80" rx="6" fill="#fff" stroke="#36a"/>
+<text x="1180" y="244" text-anchor="middle" class="b">Frame-level router (per token)</text>
+<text x="1180" y="268" text-anchor="middle" class="s">pᵢ = softmax(W<tspan dy="5" font-size="12">g</tspan><tspan dy="-5">(xᵢ + W</tspan><tspan dy="5" font-size="12">t</tspan><tspan dy="-5">eₜ))</tspan></text>
+<text x="1180" y="290" text-anchor="middle" class="s">top-p: smallest 𝒮ᵢ with Σp &gt; ρ</text>
+<rect x="1345" y="160" width="230" height="140" rx="6" fill="#fff" stroke="#874"/>
+<text x="1460" y="184" text-anchor="middle" class="b">Instruction-level</text>
+<text x="1460" y="206" text-anchor="middle" class="b">task router</text>
+<text x="1460" y="230" text-anchor="middle" class="s">pool w/ learned task</text>
+<text x="1460" y="250" text-anchor="middle" class="s">queries → q(c)</text>
+<text x="1460" y="272" text-anchor="middle" class="s">top-p → 𝒯(c), weights β<tspan dy="5" font-size="12">e</tspan></text>
+<text x="1460" y="292" text-anchor="middle" class="s">fixed for all frames</text>
+<line x1="1180" y1="174" x2="1180" y2="218"/><line x1="1445" y1="124" x2="1445" y2="158"/>
+<rect x="1030" y="340" width="300" height="200" rx="6" fill="#eef7ff" stroke="#36a"/>
+<text x="1180" y="364" text-anchor="middle" class="b">Routed experts ℰ<tspan dy="5" font-size="12">r</tspan></text>
+<rect x="1045" y="380" width="80" height="50" fill="#9cf" stroke="#36a"/><text x="1085" y="410" text-anchor="middle">f<tspan dy="-7" font-size="12">r</tspan><tspan dy="12" font-size="12">1</tspan></text>
+<rect x="1140" y="380" width="80" height="50" fill="#9cf" stroke="#36a"/><text x="1180" y="410" text-anchor="middle">f<tspan dy="-7" font-size="12">r</tspan><tspan dy="12" font-size="12">2</tspan></text>
+<text x="1265" y="410" text-anchor="middle">…</text>
+<rect x="1045" y="450" width="175" height="50" fill="#fff" stroke="#36a" stroke-dasharray="5 3"/><text x="1132" y="480" text-anchor="middle">Null experts → 0</text>
+<text x="1045" y="526" class="s">weights αᵢ,ₑ (normalized)</text>
+<rect x="1345" y="340" width="230" height="200" rx="6" fill="#fff3e0" stroke="#874"/>
+<text x="1460" y="364" text-anchor="middle" class="b">Task experts</text>
+<rect x="1360" y="380" width="90" height="50" fill="#fc9" stroke="#874"/><text x="1405" y="410" text-anchor="middle">f<tspan dy="-7" font-size="12">t</tspan><tspan dy="12" font-size="12">1</tspan></text>
+<rect x="1465" y="380" width="90" height="50" fill="#fc9" stroke="#874"/><text x="1510" y="410" text-anchor="middle">f<tspan dy="-7" font-size="12">t</tspan><tspan dy="12" font-size="12">2</tspan></text>
+<text x="1460" y="470" text-anchor="middle" class="s">… (edit families /</text>
+<text x="1460" y="492" text-anchor="middle" class="s">compound instructions)</text>
+<line x1="1180" y1="300" x2="1180" y2="338"/><line x1="1460" y1="300" x2="1460" y2="338"/>
+<path class="c" d="M1260,152 L1300,152 L1300,320 L1400,320 L1400,338"/>
+<text x="1305" y="200" class="s">xᵢ</text>
+<rect x="1030" y="590" width="545" height="90" rx="6" fill="#fff" stroke="#c36"/>
+<text x="1302" y="618" text-anchor="middle" class="b">Output combination</text>
+<text x="1302" y="650" text-anchor="middle">yᵢ = Σ<tspan dy="5" font-size="12">e∈𝒮ᵢ∩ℰr</tspan><tspan dy="-5"> αᵢ,ₑ f</tspan><tspan dy="-7" font-size="12">r</tspan><tspan dy="12" font-size="12">e</tspan><tspan dy="-5">(xᵢ) + Σ</tspan><tspan dy="5" font-size="12">e∈𝒯(c)</tspan><tspan dy="-5"> β</tspan><tspan dy="5" font-size="12">e</tspan><tspan dy="-5"> f</tspan><tspan dy="-7" font-size="12">t</tspan><tspan dy="12" font-size="12">e</tspan><tspan dy="-5">(xᵢ)</tspan></text>
+<text x="1302" y="672" text-anchor="middle" class="s">null experts contribute zero (omitted)</text>
+<line x1="1180" y1="540" x2="1180" y2="588"/><line x1="1460" y1="540" x2="1460" y2="588"/>
+<line x1="1302" y1="680" x2="1302" y2="718"/>
+<rect x="1200" y="720" width="205" height="44" rx="6" fill="#fff" stroke="#555"/><text x="1302" y="748" text-anchor="middle">output yᵢ</text>
+<text x="1030" y="800" class="s">Regularizer ℒ_moe prevents degenerate expert usage.</text>
+<text x="1030" y="826" class="s">Few experts for unchanged frames; more for edited regions.</text>
+</svg>

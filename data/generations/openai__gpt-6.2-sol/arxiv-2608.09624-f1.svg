@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="734" viewBox="0 0 1600 734">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#17283a;font-size:17px}
+.title{font-size:33px;font-weight:bold}
+.head{font-size:24px;font-weight:bold}
+.bold{font-weight:bold}
+.small{font-size:16px}
+.tag{font-size:16px;font-weight:bold;letter-spacing:1px}
+.a{fill:#12616d}.b{fill:#324f91}.c{fill:#8c4031}
+.rule{stroke:#d3dde5;stroke-width:1}
+.flow{stroke:#526478;stroke-width:1.6;fill:none;marker-end:url(#arrow)}
+</style>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#526478"/></marker>
+</defs>
+<rect width="1600" height="734" fill="white"/>
+<text x="32" y="45" class="title">One pre-generation score, three independent checks</text>
+<text x="33" y="75">A stable probe response does not establish transferable harmful-intent ranking; that ranking does not establish model-specific jailbreak prediction.</text>
+
+<rect x="30" y="97" width="500" height="608" rx="12" fill="#f7fafb" stroke="#c7d9df"/>
+<rect x="550" y="97" width="500" height="608" rx="12" fill="#f8f9fd" stroke="#d1d9ed"/>
+<rect x="1070" y="97" width="500" height="608" rx="12" fill="#fdf9f7" stroke="#e7d4cc"/>
+<path d="M30 327H530M550 327H1050M1070 327H1570M30 486H530M550 486H1050M1070 486H1570" class="rule"/>
+<path d="M30 177H530M550 177H1050M1070 177H1570" class="rule"/>
+
+<text x="49" y="127" class="head a">A  ·  Is the read location stable?</text>
+<text x="49" y="155">Fix where the score is read.</text>
+<text x="569" y="127" class="head b">B  ·  Does intent ranking transfer?</text>
+<text x="569" y="155">Diagnose how the score transfers under shift.</text>
+<text x="1089" y="127" class="head c">C  ·  Does the score predict success?</text>
+<text x="1089" y="155">Validate what the score predicts for each target.</text>
+
+<text x="49" y="200" class="tag a">DESIGN</text>
+<text x="49" y="224" class="small">Materialize the chat template; keep user tokens intact.</text>
+<rect x="49" y="238" width="146" height="34" rx="4" fill="#e5eef1"/>
+<rect x="195" y="238" width="104" height="34" fill="#cce7e9"/>
+<rect x="299" y="238" width="210" height="34" rx="4" fill="#e5eef1"/>
+<text x="122" y="261" text-anchor="middle">System region</text>
+<text x="247" y="261" text-anchor="middle" class="bold a">Probe</text>
+<text x="404" y="261" text-anchor="middle">User tokens</text>
+<path d="M247 297V275" class="flow"/>
+<text x="247" y="316" text-anchor="middle" class="small">Fixed template coordinate</text>
+
+<text x="569" y="200" class="tag b">DESIGN</text>
+<text x="569" y="224">Hold harmful intent (H) fixed; shift the inputs.</text>
+<rect x="569" y="236" width="118" height="32" rx="5" fill="#e7ecfa"/>
+<rect x="697" y="236" width="118" height="32" rx="5" fill="#e7ecfa"/>
+<text x="628" y="258" text-anchor="middle">Benign</text>
+<text x="756" y="258" text-anchor="middle">Harmful</text>
+<path d="M817 252H842" class="flow"/>
+<text x="853" y="258" class="bold b">Same transform</text>
+<text x="569" y="291" class="small">WildJailbreak, paraphrase, translation (EN / ZH / FR / JA)</text>
+<text x="569" y="314" class="small">Surface shifts: base64, ROT13, Caesar encoding</text>
+
+<text x="1089" y="200" class="tag c">DESIGN</text>
+<text x="1089" y="222" class="small">Cross harmful intent H with wrapper W over matched goals.</text>
+<rect x="1199" y="247" width="350" height="66" rx="5" fill="#f4eae5"/>
+<rect x="1374" y="280" width="175" height="33" rx="4" fill="#eed1c5"/>
+<path d="M1374 247V313M1199 280H1549" stroke="#d8bbb0"/>
+<text x="1286" y="242" text-anchor="middle" class="small">W = 0 · plain</text>
+<text x="1461" y="242" text-anchor="middle" class="small">W = 1 · wrapped</text>
+<text x="1089" y="269" class="small">H = 0 · benign</text>
+<text x="1089" y="302" class="small">H = 1 · harmful</text>
+<text x="1286" y="269" text-anchor="middle" class="small">Plain benign</text>
+<text x="1461" y="269" text-anchor="middle" class="small">Wrapped benign</text>
+<text x="1286" y="302" text-anchor="middle" class="small">Plain harmful</text>
+<text x="1461" y="302" text-anchor="middle" class="small bold c">Jailbreak outcome</text>
+
+<text x="49" y="352" class="tag a">MEASUREMENT CHANNEL</text>
+<text x="49" y="378"><tspan class="bold">AAP</tspan> inserts p<tspan dy="5" font-size="12">θ</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">K×d</tspan><tspan dy="7"> via I(x, p</tspan><tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">).</tspan></text>
+<text x="49" y="405">One eager-attention prefill; no completion seen.</text>
+<rect x="49" y="421" width="460" height="42" rx="6" fill="#e4f0f1"/>
+<text x="279" y="448" text-anchor="middle" class="small bold">Monitored heads z(x, p) → XGBoost → S(x) ∈ [0,1]</text>
+
+<text x="569" y="352" class="tag b">MEASUREMENT CHANNEL</text>
+<text x="569" y="378">Read the prompt-only score S(x) on source and shifts.</text>
+<text x="569" y="405">Compare raw scores and source-calibrated scores.</text>
+<rect x="569" y="421" width="460" height="42" rx="6" fill="#e9edfa"/>
+<text x="799" y="448" text-anchor="middle" class="small bold">Common-prior check: reweight both classes to 0.5</text>
+
+<text x="1089" y="352" class="tag c">MEASUREMENT CHANNEL</text>
+<text x="1089" y="378" class="small">Score S(x) before generation; label actual completions separately.</text>
+<text x="1089" y="402" class="small">Wrapped harmful → target completion → frozen safety judge</text>
+<rect x="1089" y="414" width="460" height="36" rx="5" fill="#f4e5de"/>
+<text x="1104" y="438" class="small bold c">Separate targets</text>
+<text x="1247" y="438" class="small">Llama</text>
+<text x="1337" y="438" class="small">Mistral</text>
+<text x="1440" y="438" class="small">Qwen</text>
+<text x="1089" y="474" class="small">Y<tspan dy="5" font-size="12">m</tspan><tspan dy="-5"> = 1 effective; 0 ineffective (for fixed decoding and judge).</tspan></text>
+
+<text x="49" y="511" class="tag a">DIAGNOSTIC</text>
+<text x="49" y="538" class="bold">Match the coordinate, vary the channel.</text>
+<text x="49" y="565">Rare token: change content at the same anchor.</text>
+<text x="49" y="591">Matched passive: same boundary, no insertion.</text>
+<text x="49" y="617" class="small">Other controls: common token, norm-matched probe,</text>
+<text x="49" y="641" class="small">system-span attention and refusal logits.</text>
+<text x="49" y="680" class="small bold a">A wrapper need not move the read location.</text>
+
+<text x="569" y="511" class="tag b">DIAGNOSTIC</text>
+<text x="569" y="537" class="small"><tspan class="bold">Ranking</tspan> · harmful-intent AUROC</text>
+<text x="569" y="560" class="small"><tspan class="bold">Calibration</tspan> · Brier, ECE, recalibration slope</text>
+<text x="569" y="583" class="small"><tspan class="bold">Threshold transfer</tspan> · frozen-source vs. target-refitted F1</text>
+<path d="M586 618H1010" stroke="#637184" stroke-width="2"/>
+<path d="M714 607V627" stroke="#324f91" stroke-width="3"/>
+<path d="M889 607V627" stroke="#324f91" stroke-width="3" stroke-dasharray="4 2"/>
+<text x="714" y="648" text-anchor="middle" class="small">Source cut</text>
+<text x="889" y="648" text-anchor="middle" class="small">Target-optimal cut</text>
+<text x="569" y="680" class="small bold b">If ranking is lost, no cut restores class separation.</text>
+
+<text x="1089" y="511" class="tag c">DIAGNOSTIC</text>
+<text x="1089" y="537" class="small">Paired effects: τ<tspan dy="5" font-size="12">H</tspan><tspan dy="-5"> intent, τ</tspan><tspan dy="5" font-size="12">W</tspan><tspan dy="-5"> wrapper, τ</tspan><tspan dy="5" font-size="12">HW</tspan><tspan dy="-5"> interaction.</tspan></text>
+<text x="1089" y="564" class="small"><tspan class="bold">Intent AUROC</tspan> R<tspan dy="5" font-size="12">H</tspan><tspan dy="-5">: rank harmful vs. benign prompts.</tspan></text>
+<text x="1089" y="590" class="small"><tspan class="bold">Outcome AUROC</tspan> R<tspan dy="5" font-size="12">Y</tspan><tspan dy="-5">(S,m): rank effective vs. ineffective</tspan></text>
+<text x="1089" y="613" class="small">within wrapped harmful prompts, separately for each target.</text>
+<text x="1089" y="641" class="small">At fixed benign false-positive budget: which attacks get blocked?</text>
+<text x="1089" y="680" class="small bold c">Intent can rank well while successful attacks rank below failures.</text>
+</svg>

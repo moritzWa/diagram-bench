@@ -1,0 +1,71 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract LLMs are increasingly used as AI tutors, yet existing benchmarks overlook the challenging behaviors common among students with learning and behavioral difficulties. We introduce TutorCaseBench, a benchmark that grounds AI-tutor evaluation in qualitative case studies from pedagogy, educational psychology, and special education. Our pipeline converts documented student categories into case-specific scenarios, tutor–student dialogues, and rubrics grounded in source evidence. The benchmark contains 923 dialogues across five challenge types, evaluated through open-ended response generation (1,560 items) and multiple-choice selection (2,537 items). Across 11 state-of-the-art LLMs, even the strongest model satisfies a rubric criterion in only 55.8% of open-ended cases, while models are better at selecting appropriate strategies than generating situated responses. These results reveal a gap between intervention recognition and context-specific adaptation, especially for open-weight models. All data are publicly available at https://github.com/kixlab/TutorCaseBench .
+
+## Caption of the target figure
+
+Figure 2: Overview of the TutorCaseBench construction pipeline. Based on extracted evidence, we compose case-grounded tutor–student dialogues. Examples are adapted from Theodoridou and Koutsoklenis (2013) .
+
+## S7: Stage 0: Paper Collection.
+
+We collect candidate case-study papers from the ERIC database 1 1 1 https://eric.ed.gov/ using the ERIC API for papers that include at least one student and one methodology descriptor. The descriptors are listed in Appendix B . We restrict publications to 2010–2026 to keep the corpus contemporary while ensuring sufficient volume. Since descriptor matching does not ensure sufficient detail on student behavior and teacher actions, we further filter papers by their abstracts (see Appendix C ).
+
+## S9: 3.2.1 Tutor–Student Dialogue Construction
+
+Stages 1–4 convert the collected papers into tutor–student dialogues paired with a hidden answer key of effective and ineffective interventions. Figure 2 provides an overview of this pipeline.
+
+## S13: Stage 4: Dialogue Synthesis.
+
+In the final stage, the LLM converts each scenario into a 6-turn tutor–student dialogue (i.e., three tutor and three student turns) that ends with the student exhibiting the challenging behavior (prompt in Appendix T.7 ). Given the student category, persona, and scenario content, the model generates a coherent dialogue in which every student turn is grounded in one or more excerpts. The hidden strategies block is excluded and tutor turns are constrained to be neutral.
+
+The model also generates a one-sentence minimal context containing only the task and setting, leaving the student’s needs to be inferred from the interaction. The full scenario content is preserved as full context for downstream grading.
+
+We use six turns to provide sufficient interaction context around the challenging behavior, as tutor responses may depend on how the interaction has developed across multiple exchanges. Limiting dialogue length also keeps synthesized interactions grounded in case evidence, avoiding unsupported details and repetition. To assess this choice, we additionally test 4- and 8-turn variants and observe consistent results (see Appendix E for details).
+
+## S18: Overall.
+
+Starting from 4,755 ERIC candidates, the pipeline produces 923 scenarios from 300 source papers and 518 student categories ( M=1.78 scenarios per category, SD=0.77 ). The final benchmark includes 1,560 open-ended items: 824 immediate and 736 long-term. Category-level rubrics contain 2.90 immediate criteria ( SD=0.91 ) and 2.45 long-term criteria ( SD=0.87 ) on average. The MCQ set includes 2,537 items: 1,428 immediate and 1,109 long-term. Additional details on student demographics and corresponding model performance are provided in Appendix G .
+
+## S37: Appendix C Abstract-Based Paper Filtering Procedure
+
+The candidate papers are initially screened by gpt-4.1-mini OpenAI (2025b) using the title and abstract. We use this as a cost-efficient, high-recall first pass, since abstracts provide enough signal to remove clearly unfit papers while leaving ambiguous cases to later pipeline stages.
+
+The filter applies four criteria, filtering out papers that fail to meet our benchmark requirements: (1) papers without direct student observation or interview, which lack grounded learner behavior; (2) quantitative studies, which report aggregate effects instead of the individual student responses we need; (3) papers focused on educational policy or measurement-tool development, which describe students only as targets of analysis; and (4) papers without practical guidance for teachers, which lack the prescriptive strategies needed for evaluation. A paper is retained only if rejected by none of the four. The full prompt is in Appendix T.1 .
+
+We additionally exclude excessively long papers ( \geq 30 pages) and those that cannot be accessed or downloaded, as we observed that long papers tend to mistakenly introduce literature-review content as learner evidence in downstream extraction.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Evidence about the learner's disruptive behavior becomes the scenario's triggering behavior; evidence about instruction becomes the hidden effective and ineffective interventions.
+- Worked case: a student leaves his seat and resists the teacher; asking for help counts as effective, physically forcing him back as ineffective.
+- Each student turn in the dialogue reenacts a triggering behavior from the scenario, escalating from refusal to falling on the ground and refusing to stand.
+- Dialogue and rubric come from the same scenario; the hidden strategies reach only the rubric. Ineffective intervention yields an immediate criterion, effective one a long-term criterion.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="662" viewBox="0 0 1600 662">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 662 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

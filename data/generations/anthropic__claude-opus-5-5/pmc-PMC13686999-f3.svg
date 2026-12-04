@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="865" viewBox="0 0 1600 865">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-weight:bold;font-size:18px}.d{fill:#8a1c1c;font-family:monospace;font-size:16px}line,path.c{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="34" text-anchor="middle" class="t" style="font-size:22px">GLHF-Net: Network Engineering Details and Tensor Dimension Evolution</text>
+<rect x="20" y="70" width="260" height="130" rx="8" fill="#eef4fb" stroke="#4a78b0"/>
+<text x="150" y="96" text-anchor="middle" class="t">Input Image</text>
+<text x="150" y="122" text-anchor="middle">Dermoscopic image ⊙ ROI mask</text>
+<text x="150" y="146" text-anchor="middle">(background artifact removal)</text>
+<text x="150" y="176" text-anchor="middle" class="d">224×224×3</text>
+<rect x="330" y="70" width="270" height="130" rx="8" fill="#eef4fb" stroke="#4a78b0"/>
+<text x="465" y="96" text-anchor="middle" class="t">① Patch Embedding</text>
+<text x="465" y="124" text-anchor="middle">Swin-T (lightweight)</text>
+<text x="465" y="150" text-anchor="middle">image → patch tokens</text>
+<rect x="650" y="70" width="290" height="130" rx="8" fill="#eef4fb" stroke="#4a78b0"/>
+<text x="795" y="96" text-anchor="middle" class="t">② Swin Block</text>
+<text x="795" y="124" text-anchor="middle">global visual feature</text>
+<text x="795" y="152" text-anchor="middle" class="d">F_img ∈ ℝ^768</text>
+<line x1="280" y1="135" x2="328" y2="135"/><line x1="600" y1="135" x2="648" y2="135"/>
+<rect x="20" y="400" width="260" height="130" rx="8" fill="#eefaf0" stroke="#3c9a50"/>
+<text x="150" y="426" text-anchor="middle" class="t">Clinical Metadata</text>
+<text x="150" y="452" text-anchor="middle">age, sex, location</text>
+<text x="150" y="476" text-anchor="middle">one-hot + normalization</text>
+<text x="150" y="506" text-anchor="middle" class="d">x_meta ∈ ℝ^K</text>
+<rect x="330" y="390" width="270" height="150" rx="8" fill="#eefaf0" stroke="#3c9a50"/>
+<text x="465" y="416" text-anchor="middle" class="t">③ Meta Encoder</text>
+<text x="465" y="444" text-anchor="middle">h = LayerNorm(GELU(W₁x_meta+b₁))</text>
+<text x="465" y="470" text-anchor="middle">W₁ ∈ ℝ^(K×64), b₁ ∈ ℝ^64</text>
+<text x="465" y="516" text-anchor="middle" class="d">K → h ∈ ℝ^64</text>
+<line x1="280" y1="465" x2="328" y2="465"/>
+<rect x="650" y="250" width="290" height="190" rx="8" fill="#fff6e8" stroke="#d08a20"/>
+<text x="795" y="276" text-anchor="middle" class="t">④ Gating Purification</text>
+<text x="795" y="300" text-anchor="middle">(Meta-Gate)</text>
+<text x="795" y="328" text-anchor="middle">α = σ(W₂h + b₂) ∈ (0,1)^d</text>
+<text x="795" y="352" text-anchor="middle">W₂ ∈ ℝ^(64×d), d = 768</text>
+<text x="795" y="380" text-anchor="middle">F_gated = F_img ⊕ (F_img ⊙ α)</text>
+<text x="795" y="420" text-anchor="middle" class="d">768 → F_gated ∈ ℝ^768</text>
+<line x1="795" y1="200" x2="795" y2="248"/>
+<path class="c" d="M600,440 L648,400"/>
+<text x="560" y="372" fill="#3c9a50">h (use 1)</text>
+<rect x="990" y="230" width="280" height="370" rx="8" fill="#f4eefb" stroke="#7a4ab0"/>
+<text x="1130" y="256" text-anchor="middle" class="t">⑤ Hypernetwork Fusion</text>
+<text x="1130" y="278" text-anchor="middle">(LR-HDF, low-rank)</text>
+<rect x="1020" y="300" width="220" height="56" rx="6" fill="#fff" stroke="#7a4ab0"/><text x="1130" y="334" text-anchor="middle">U generator</text>
+<rect x="1020" y="390" width="220" height="56" rx="6" fill="#fff" stroke="#7a4ab0"/><text x="1130" y="424" text-anchor="middle">V generator</text>
+<rect x="1020" y="480" width="220" height="56" rx="6" fill="#fff" stroke="#7a4ab0"/><text x="1130" y="514" text-anchor="middle">bias generator</text>
+<line x1="1130" y1="356" x2="1130" y2="388"/><line x1="1130" y1="446" x2="1130" y2="478"/>
+<text x="1130" y="580" text-anchor="middle" class="d">inputs: F_gated, h</text>
+<line x1="940" y1="330" x2="1018" y2="330"/>
+<path class="c" d="M600,500 L960,500 L960,420 L1018,420"/>
+<text x="700" y="520" fill="#3c9a50">h (use 2)</text>
+<rect x="1310" y="230" width="270" height="290" rx="8" fill="#fbeef0" stroke="#b04a5a"/>
+<text x="1445" y="256" text-anchor="middle" class="t">Fusion Layer</text>
+<rect x="1335" y="272" width="220" height="50" rx="6" fill="#fff" stroke="#b04a5a"/><text x="1445" y="303" text-anchor="middle">Static component</text>
+<rect x="1335" y="342" width="220" height="50" rx="6" fill="#fff" stroke="#b04a5a"/><text x="1445" y="373" text-anchor="middle">Dynamic component</text>
+<rect x="1335" y="412" width="220" height="50" rx="6" fill="#fff" stroke="#b04a5a"/><text x="1445" y="443" text-anchor="middle">Bias component</text>
+<text x="1445" y="500" text-anchor="middle" class="d">F_fused ∈ ℝ^256</text>
+<path class="c" d="M940,290 L960,290 L960,215 L1290,215 L1290,297 L1333,297"/>
+<text x="1000" y="208">F_gated (unchanged, static)</text>
+<path class="c" d="M1240,508 L1300,508 L1300,437 L1333,437"/>
+<path class="c" d="M1240,520 L1310,520 L1310,540 L1320,540 L1320,367 L1333,367"/>
+<rect x="990" y="650" width="590" height="190" rx="8" fill="#eef4f4" stroke="#2e7d7d"/>
+<text x="1285" y="676" text-anchor="middle" class="t">⑥ Classifier Head</text>
+<text x="1285" y="706" text-anchor="middle">static + dynamic + bias → Linear → Dropout (p = 0.6) → Linear → Sigmoid</text>
+<text x="1285" y="736" text-anchor="middle" class="d">256 → 1 : P_malignant</text>
+<text x="1285" y="766" text-anchor="middle">Trained with Focal Loss (γ = 2.0, α_t = 0.25)</text>
+<text x="1285" y="794" text-anchor="middle">L = −Σ[yα_t(1−p)^γ log p + (1−y)(1−α_t)p^γ log(1−p)]</text>
+<text x="1285" y="822" text-anchor="middle">P = H_cls(F_LR-HDF(F_Gate(F_img, x_meta), x_meta))</text>
+<line x1="1445" y1="520" x2="1445" y2="648"/>
+<rect x="20" y="650" width="560" height="120" rx="8" fill="#fafafa" stroke="#999"/>
+<text x="40" y="678" class="t">Legend</text>
+<text x="40" y="706" class="d">red monospace = tensor dimensions</text>
+<text x="40" y="732">Blue: visual branch · Green: metadata branch</text>
+<text x="40" y="758">Orange: gating · Purple: low-rank fusion</text>
+</svg>

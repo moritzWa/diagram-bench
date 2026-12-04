@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="821" viewBox="0 0 1600 821">
+<defs>
+  <marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#17618b"/></marker>
+  <marker id="green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#237363"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#182c40;font-size:17px}
+    .math{font-family:serif;font-size:20px}
+    .sub,.sup{font-size:13px}
+    .note{font-size:16px;fill:#385265}
+    .heading{font-size:21px;font-weight:bold}
+    .label{font-size:16px;font-weight:bold;letter-spacing:1px}
+    .public{fill:#ebf5fc;stroke:#82aec8;stroke-width:1.4}
+    .private{fill:#edf8f3;stroke:#8bb9aa;stroke-width:1.4}
+    .blue{fill:none;stroke:#17618b;stroke-width:2;marker-end:url(#blue)}
+    .green{fill:none;stroke:#237363;stroke-width:2;marker-end:url(#green)}
+  </style>
+</defs>
+<rect width="1600" height="821" fill="#fff"/>
+<text x="32" y="48" style="font-size:32px;font-weight:bold">FAVoR workflow</text>
+<text x="33" y="75" class="note">Federated Authorial Voice Retention · one communication round</text>
+
+<rect x="32" y="94" width="1536" height="125" rx="15" class="public"/>
+<text x="55" y="126" class="label">SERVER · SHARED ADAPTER ONLY</text>
+<text x="55" y="155">Sample a subset of authors <tspan class="math">𝒮<tspan class="sub" dy="5">t</tspan></tspan></text>
+<text x="55" y="185" class="note">Uniform weighting over sampled clients in the main experiments</text>
+<path d="M560 115 V199 M1036 115 V199" stroke="#a6c4d6"/>
+<text x="584" y="135" class="heading">Aggregate shared deltas</text>
+<text x="584" y="174" class="math">ΔA<tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> = (1 / |𝒮</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5">|) ∑</tspan><tspan class="sub" dy="5">i ∈ 𝒮ₜ</tspan><tspan dy="-5"> ΔA</tspan><tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan></text>
+<text x="1060" y="135" class="heading">Update shared adapter</text>
+<text x="1060" y="174" class="math">A<tspan class="sub" dy="5">t+1</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> = A</tspan><tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> + η</tspan><tspan class="sub" dy="5">g</tspan><tspan dy="-5"> ΔA</tspan><tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan></text>
+<text x="1060" y="199" class="note">η<tspan class="sub" dy="5">g</tspan><tspan dy="-5">: server learning rate</tspan></text>
+
+<rect x="32" y="294" width="1536" height="454" rx="16" fill="#fafcfd" stroke="#536e81" stroke-width="1.6" stroke-dasharray="7 5"/>
+<rect x="52" y="356" width="402" height="350" rx="12" class="public"/>
+<rect x="484" y="356" width="1064" height="350" rx="12" class="private"/>
+
+<path d="M83 219 V356" class="blue"/>
+<path d="M357 356 V262 H667 V219" class="blue"/>
+<text x="99" y="247" fill="#17618b">Broadcast A<tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan></text>
+<text x="379" y="249" fill="#17618b">Upload only ΔA<tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan></text>
+<text x="1519" y="322" text-anchor="end" class="label">ON DEVICE · ONE AUTHOR PER CLIENT</text>
+<text x="1519" y="344" text-anchor="end" class="note">Shared then private on each sampled client i</text>
+
+<text x="72" y="388" class="heading">1 · Local shared update</text>
+<text x="72" y="418">Initialize from broadcast adapter.</text>
+<text x="72" y="445">Train on local corpus 𝒟<tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">train</tspan><tspan dy="7">, frozen base θ.</tspan></text>
+<text x="72" y="478" class="label">CONTINUATION OBJECTIVE</text>
+<text x="72" y="509" class="math">ℒ<tspan class="sub" dy="5">task</tspan><tspan dy="-5"> + (μ/2) ‖A − A</tspan><tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7">‖</tspan><tspan class="sub" dy="5">F</tspan><tspan class="sup" dy="-12">2</tspan></text>
+<text x="72" y="539" class="note">Task loss: response-token negative log-likelihood</text>
+<text x="72" y="562" class="note">Proximal penalty over LoRA factors</text>
+<text x="72" y="585" class="note">No explicit style-alignment loss</text>
+<path d="M72 604 H434" stroke="#a6c4d6"/>
+<text x="72" y="633" class="heading">Local shared endpoint</text>
+<text x="72" y="672" class="math">ΔA<tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> = A</tspan><tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> − A</tspan><tspan class="sub" dy="5">t</tspan><tspan class="sup" dy="-12">(g)</tspan></text>
+<path d="M454 628 H471 V542 H502" class="green"/>
+
+<text x="504" y="387" class="heading">2 · Local private update</text>
+<text x="1527" y="386" text-anchor="end" class="note">No private-stage artifacts enter aggregation</text>
+
+<rect x="502" y="406" width="319" height="75" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<rect x="843" y="406" width="334" height="75" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<rect x="1199" y="406" width="329" height="75" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<text x="516" y="433">Local author references</text>
+<text x="516" y="461" class="math">𝒟<tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">ref</tspan><tspan dy="7"> ⊆ 𝒟</tspan><tspan class="sub" dy="5">i</tspan><tspan class="sup" dy="-12">train</tspan></text>
+<text x="857" y="433">Frozen ASCE · pretrained before FL</text>
+<text x="857" y="461" class="math">e(x) = norm(E<tspan class="sub" dy="5">φ</tspan><tspan dy="-5">(x))</tspan></text>
+<text x="1213" y="433">Local author target</text>
+<text x="1213" y="461" class="math">q<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = norm(mean reference e(x))</tspan></text>
+<path d="M821 444 H843 M1177 444 H1199" class="green"/>
+<path d="M1430 481 V496" class="green"/>
+
+<rect x="502" y="496" width="319" height="100" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<rect x="843" y="496" width="334" height="100" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<rect x="1199" y="496" width="329" height="100" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<path d="M821 548 H843 M1177 548 H1199" class="green"/>
+<text x="516" y="520" font-weight="bold">Personalized LM · teacher forcing</text>
+<text x="516" y="548" class="math">θ ⊕ (A<tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7"> + ΔA</tspan><tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(p)</tspan><tspan dy="7">)</tspan></text>
+<text x="516" y="579" class="note">Stop gradients at shared endpoint</text>
+<text x="857" y="520" font-weight="bold">Final-layer hidden states H</text>
+<text x="857" y="548" class="math">h = ∑(M H) / ∑M</text>
+<text x="857" y="579" class="note">Mask M selects supervised response tokens</text>
+<text x="1213" y="520" font-weight="bold">Projection and cosine alignment</text>
+<text x="1213" y="548" class="math">z = norm(P<tspan class="sub" dy="5">ψ</tspan><tspan dy="-5">(h)); ℒ</tspan><tspan class="sub" dy="5">align</tspan><tspan dy="-5"> = 1 − z · q</tspan><tspan class="sub" dy="5">i</tspan></text>
+<text x="1213" y="579" class="note">2-layer MLP · reset each stage, then discard</text>
+
+<path d="M662 596 V616 M1318 596 V606 H990 V616" class="green"/>
+<rect x="502" y="616" width="548" height="76" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<rect x="1082" y="616" width="446" height="76" rx="8" fill="#fff" stroke="#8bb9aa"/>
+<path d="M1050 654 H1082" class="green"/>
+<text x="516" y="642" class="math">ℒ<tspan class="sub" dy="5">private</tspan><tspan dy="-5"> = ℒ</tspan><tspan class="sub" dy="5">task</tspan><tspan dy="-5"> + κ</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5"> λ</tspan><tspan class="sub" dy="5">align</tspan><tspan dy="-5"> ℒ</tspan><tspan class="sub" dy="5">align</tspan></text>
+<text x="516" y="674" class="note">λ<tspan class="sub" dy="5">align</tspan><tspan dy="-5"> = 0.3; κ</tspan><tspan class="sub" dy="5">t</tspan><tspan dy="-5"> ramps 0→1 over the first 5% of private steps</tspan></text>
+<text x="1097" y="642" font-weight="bold">Store local residual pack</text>
+<text x="1097" y="674" class="math">ΔA<tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(p)</tspan><tspan dy="7"> = A</tspan><tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(p)</tspan><tspan dy="7"> − A</tspan><tspan class="sub" dy="5">i,t</tspan><tspan class="sup" dy="-12">(g)</tspan><tspan dy="7" class="note">  (factor-wise)</tspan></text>
+
+<text x="54" y="732" class="note">Local inference: add residuals to the matching shared LoRA factors (U, V) to recover the trained rank-r adapter; no projection head or effective-weight addition.</text>
+<text x="34" y="784" class="note">Data locality is not a formal privacy guarantee: shared deltas may still carry author-identifying or memorized information.</text>
+</svg>

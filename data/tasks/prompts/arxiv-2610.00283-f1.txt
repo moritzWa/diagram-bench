@@ -1,0 +1,38 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract The extensive diversity of viral genomes challenges alignment-free representations to capture both nucleotide composition and the higher-order organization of recurring sequence patterns. Conventional k -mer representations quantify pattern abundance but do not explicitly encode how these patterns are organized across scales. Here, we introduce CANN, an alignment-free framework that combines persistent commutative-algebraic descriptors with neural representation learning for viral family classification. CANN uses persistent facet descriptors to encode the multiscale organization of k -mer patterns and complementary k -mer counts to capture sequence composition. Convolutional and Transformer encoders independently learn latent representations of these features, and cosine distances within their respective embedding spaces are averaged before k -nearest-neighbor classification. Across multiple NCBI viral genome collections, CANN achieves robust family-level performance, with the fusion of encoder-specific distances consistently improving classification relative to either encoder alone. Evaluation on genomes present in the 2026 NCBI collection but absent from the 2024 reference set further supports generalization to unseen members of families already represented in the reference data. Together, these findings show that persistent commutative-algebraic descriptors can complement neural representations of viral genomes, linking algebraic descriptions of genomic organization with data-driven classification.
+
+## Caption of the target figure
+
+Figure 1 : CANN workflow for viral family classification. (a-c) Family-labeled genomes are converted from k k -mer occurrence positions into five feature blocks: filtration-based persistent facet-number features for k = 3 , 4 , 5 k=3,4,5 and within-genome normalized k k -mer frequency features for k = 6 , 7 k=6,7 . (d) Stratified five-fold cross-validation is repeated with a new partition for each of 30 random seeds, using fold-specific facet normalization fitted on the training data. (e-f) The unified five-block representation is used as input to CNN and Transformer encoders, which are initialized and trained independently within each cross-validation split. After checkpoint selection, cosine distances from held-out genomes to the common labeled training and validation reference set are computed in each encoder space and averaged with equal weights to produce consensus distances. (g) Each held-out genome is assigned to the family of its closest reference genome using consensus 1-NN, the primary CANN prediction. As an additional evaluation, consensus 5-NN assigns the genome to the family receiving the majority vote among its five closest reference genomes, with all five neighbors contributing equally. Predictions from the five held-out folds are pooled to obtain one performance result for each seed, and final results are reported as the mean ± \pm sample standard deviation across the 30 seed-level results. Sequence examples and feature arrays are schematic.
+
+## S3: 2.1 An Overview of CANN
+
+Viral family classification benefits from representations that capture both sequence composition and the positional organization of genomic patterns. CANN addresses this need by combining commutative algebra descriptors, conventional k -mer frequency features, and supervised representation learning (Fig. 1 ). Commutative algebra enters the framework through persistent facet-number descriptors, which encode the positional organization of k -mer occurrences.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1139" viewBox="0 0 1600 1139">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1139 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

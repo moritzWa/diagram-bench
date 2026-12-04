@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<marker id="d" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#6a3d9a"/></marker>
+</defs>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;font-size:18px;fill:#111}
+.b{font-weight:bold}
+.box{fill:#eef3fa;stroke:#2b4c7e;stroke-width:2}
+.pot{fill:#fdf1e6;stroke:#b5651d;stroke-width:2}
+.ln{stroke:#222;stroke-width:2;fill:none}
+.dl{stroke:#6a3d9a;stroke-width:2;fill:none;stroke-dasharray:7,5}
+</style>
+
+<rect x="0" y="0" width="1600" height="889" fill="#ffffff"/>
+<text x="800" y="45" text-anchor="middle" font-size="26" class="b">Energy-Mamba: network and Energy-Mamba block</text>
+
+<!-- Top network row -->
+<rect class="box" x="40" y="90" width="120" height="80" rx="6"/>
+<text x="100" y="124" text-anchor="middle">Input</text>
+<text x="100" y="148" text-anchor="middle">image</text>
+
+<rect class="box" x="195" y="90" width="165" height="80" rx="6"/>
+<text x="277" y="118" text-anchor="middle">Patch</text>
+<text x="277" y="140" text-anchor="middle">embedding</text>
+<text x="277" y="162" text-anchor="middle">→ 28×28</text>
+
+<rect class="box" x="395" y="90" width="150" height="80" rx="6"/>
+<text x="470" y="118" text-anchor="middle">Energy-Mamba</text>
+<text x="470" y="140" text-anchor="middle">Block 1</text>
+
+<rect class="box" x="580" y="90" width="150" height="80" rx="6"/>
+<text x="655" y="118" text-anchor="middle">Energy-Mamba</text>
+<text x="655" y="140" text-anchor="middle">Block 2</text>
+
+<text x="780" y="142" text-anchor="middle" font-size="28">…</text>
+
+<rect class="box" x="830" y="90" width="150" height="80" rx="6"/>
+<text x="905" y="118" text-anchor="middle">Energy-Mamba</text>
+<text x="905" y="140" text-anchor="middle">Block L</text>
+
+<rect class="box" x="1015" y="90" width="120" height="80" rx="6"/>
+<text x="1075" y="130" text-anchor="middle">LayerNorm</text>
+
+<rect class="box" x="1170" y="90" width="120" height="80" rx="6"/>
+<text x="1230" y="118" text-anchor="middle">Average</text>
+<text x="1230" y="140" text-anchor="middle">pooling</text>
+
+<rect class="box" x="1320" y="90" width="140" height="80" rx="6"/>
+<text x="1390" y="118" text-anchor="middle">Classification</text>
+<text x="1390" y="140" text-anchor="middle">head</text>
+
+<rect class="box" x="1485" y="90" width="95" height="80" rx="6"/>
+<text x="1532" y="130" text-anchor="middle">Logits</text>
+
+<path class="ln" marker-end="url(#a)" d="M160,130 H195"/>
+<path class="ln" marker-end="url(#a)" d="M360,130 H395"/>
+<path class="ln" marker-end="url(#a)" d="M545,130 H580"/>
+<path class="ln" marker-end="url(#a)" d="M730,130 H760"/>
+<path class="ln" marker-end="url(#a)" d="M800,130 H830"/>
+<path class="ln" marker-end="url(#a)" d="M980,130 H1015"/>
+<path class="ln" marker-end="url(#a)" d="M1135,130 H1170"/>
+<path class="ln" marker-end="url(#a)" d="M1290,130 H1320"/>
+<path class="ln" marker-end="url(#a)" d="M1460,130 H1485"/>
+
+<!-- Static features bus Φ -->
+<path class="dl" d="M277,170 V215 H905"/>
+<path class="dl" marker-end="url(#d)" d="M470,215 V172"/>
+<path class="dl" marker-end="url(#d)" d="M655,215 V172"/>
+<path class="dl" marker-end="url(#d)" d="M905,215 V172"/>
+<text x="600" y="240" text-anchor="middle" font-size="16">Φ: static patch embedding, supplied unchanged to every block</text>
+
+<!-- Frame for block detail -->
+<rect x="30" y="255" width="1540" height="610" rx="10" fill="none" stroke="#888" stroke-width="2"/>
+<text x="50" y="282" class="b" font-size="20">Energy-Mamba block (detail)</text>
+
+<!-- Skip 1 (block input to first add) -->
+<path class="ln" d="M135,390 V310 H1340 V405" marker-end="url(#a)"/>
+<text x="620" y="302" text-anchor="middle" font-size="16">residual skip (block input)</text>
+
+<!-- Z input -->
+<rect class="box" x="60" y="390" width="150" height="70" rx="6"/>
+<text x="135" y="417" text-anchor="middle">Dynamic state</text>
+<text x="135" y="441" text-anchor="middle">Z (block input)</text>
+<path class="ln" marker-end="url(#a)" d="M210,425 H250"/>
+
+<!-- LayerNorm -->
+<rect class="box" x="250" y="390" width="150" height="70" rx="6"/>
+<text x="325" y="417" text-anchor="middle">LayerNorm</text>
+<text x="325" y="441" text-anchor="middle">→ H<tspan dy="4" font-size="12">norm</tspan></text>
+
+<!-- Split -->
+<path class="ln" d="M400,425 H430"/>
+<circle cx="430" cy="425" r="4" fill="#222"/>
+
+<!-- Kinetic branch -->
+<path class="ln" marker-end="url(#a)" d="M430,425 V370 H470"/>
+<rect class="box" x="470" y="340" width="200" height="60" rx="6"/>
+<text x="570" y="366" text-anchor="middle">SS2D</text>
+<text x="570" y="388" text-anchor="middle">kinetic branch</text>
+
+<!-- Potential branch -->
+<text x="470" y="550" font-size="16" font-style="italic">potential energy branch</text>
+<path class="ln" marker-end="url(#a)" d="M430,425 V605 H470"/>
+<rect class="pot" x="470" y="560" width="240" height="90" rx="6"/>
+<text x="590" y="586" text-anchor="middle" class="b" font-size="17">Energy MLP</text>
+<text x="590" y="609" text-anchor="middle">E(H<tspan dy="4" font-size="12">norm</tspan><tspan dy="-4">, Φ)</tspan></text>
+<text x="590" y="632" text-anchor="middle" font-size="16">3 linear, 2 GeLU</text>
+
+<!-- Φ input -->
+<rect class="box" x="60" y="600" width="150" height="60" rx="6"/>
+<text x="135" y="627" text-anchor="middle">Φ (static)</text>
+<text x="135" y="649" text-anchor="middle" font-size="16">patch features</text>
+<path class="dl" marker-end="url(#d)" d="M210,630 H470"/>
+
+<!-- Gradient -->
+<path class="ln" marker-end="url(#a)" d="M710,605 H760"/>
+<rect class="pot" x="760" y="560" width="200" height="90" rx="6"/>
+<text x="860" y="588" text-anchor="middle" class="b">Gradient</text>
+<text x="860" y="611" text-anchor="middle">∇<tspan dy="4" font-size="12">h</tspan><tspan dy="-4"> E</tspan></text>
+<text x="860" y="634" text-anchor="middle" font-size="16">(automatic differentiation)</text>
+
+<!-- Force -->
+<path class="ln" marker-end="url(#a)" d="M960,605 H1000"/>
+<rect class="pot" x="1000" y="560" width="200" height="90" rx="6"/>
+<text x="1100" y="588" text-anchor="middle" class="b">Force</text>
+<text x="1100" y="611" text-anchor="middle">F = −η∇<tspan dy="4" font-size="12">h</tspan><tspan dy="-4"> E</tspan></text>
+<text x="1100" y="634" text-anchor="middle" font-size="16">η: learnable positive scalar</text>
+
+<!-- Sum 1: SS2D + force -->
+<path class="ln" marker-end="url(#a)" d="M670,370 H1100 V405"/>
+<path class="ln" marker-end="url(#a)" d="M1100,560 V445"/>
+<circle cx="1100" cy="425" r="20" fill="#fff" stroke="#222" stroke-width="2"/>
+<path class="ln" d="M1090,425 H1110 M1100,415 V435"/>
+
+<!-- Stochastic depth 1 -->
+<path class="ln" marker-end="url(#a)" d="M1120,425 H1150"/>
+<rect class="box" x="1150" y="395" width="150" height="60" rx="6"/>
+<text x="1225" y="421" text-anchor="middle">Stochastic</text>
+<text x="1225" y="443" text-anchor="middle">depth</text>
+
+<!-- Add 1: intermediate state -->
+<path class="ln" marker-end="url(#a)" d="M1300,425 H1320"/>
+<circle cx="1340" cy="425" r="20" fill="#fff" stroke="#222" stroke-width="2"/>
+<path class="ln" d="M1330,425 H1350 M1340,415 V435"/>
+<text x="1180" y="682" text-anchor="middle" font-size="16">intermediate state</text>
+
+<!-- Intermediate state bus to second block part -->
+<path class="ln" d="M1340,445 V690 H165 V720" marker-end="url(#a)"/>
+<circle cx="740" cy="690" r="4" fill="#222"/>
+<path class="ln" marker-end="url(#a)" d="M740,690 V735"/>
+
+<!-- Channel part -->
+<rect class="box" x="90" y="720" width="150" height="70" rx="6"/>
+<text x="165" y="760" text-anchor="middle">LayerNorm</text>
+<path class="ln" marker-end="url(#a)" d="M240,755 H290"/>
+<rect class="box" x="290" y="720" width="190" height="70" rx="6"/>
+<text x="385" y="744" text-anchor="middle">Channel MLP</text>
+<text x="385" y="768" text-anchor="middle" font-size="16">2 linear, 1 GeLU</text>
+<path class="ln" marker-end="url(#a)" d="M480,755 H530"/>
+<rect class="box" x="530" y="720" width="150" height="70" rx="6"/>
+<text x="605" y="747" text-anchor="middle">Stochastic</text>
+<text x="605" y="769" text-anchor="middle">depth</text>
+<path class="ln" marker-end="url(#a)" d="M680,755 H720"/>
+
+<!-- Add 2: block output -->
+<circle cx="740" cy="755" r="20" fill="#fff" stroke="#222" stroke-width="2"/>
+<path class="ln" d="M730,755 H750 M740,745 V765"/>
+<path class="ln" marker-end="url(#a)" d="M760,755 H800"/>
+<rect class="box" x="800" y="720" width="160" height="70" rx="6"/>
+<text x="880" y="747" text-anchor="middle">Block output</text>
+<text x="880" y="769" text-anchor="middle" font-size="16">→ next block</text>
+
+<text x="60" y="842" font-size="16">Solid arrows: dynamic state Z. Dashed arrows: static features Φ, identical for every block.</text>
+</svg>

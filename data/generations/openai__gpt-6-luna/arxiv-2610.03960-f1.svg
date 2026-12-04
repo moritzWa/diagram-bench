@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#40566f"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #213247; }
+      .title { font-size: 25px; font-weight: 700; }
+      .head { font-size: 20px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 16px; }
+      .math { font-family: serif; font-size: 18px; }
+      .box { fill: #fff; stroke: #8295a9; stroke-width: 1.6; }
+      .stageA { fill: #eef5fb; stroke: #6386a6; stroke-width: 2; }
+      .stageB { fill: #f3f5fc; stroke: #7985ad; stroke-width: 2; }
+      .arrow { fill: none; stroke: #40566f; stroke-width: 2; marker-end: url(#arrow); }
+      .line { fill: none; stroke: #40566f; stroke-width: 2; }
+      .muted { fill: #526579; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1600" height="717" fill="#ffffff"/>
+  <text x="800" y="39" text-anchor="middle" class="title">Localize-and-Detect: black-box audit for task-level poisoning</text>
+
+  <rect x="35" y="65" width="1530" height="194" rx="16" class="stageA"/>
+  <rect x="55" y="78" width="112" height="35" rx="17" fill="#d9e8f4"/>
+  <text x="111" y="102" text-anchor="middle" class="head">Stage A</text>
+  <text x="185" y="102" class="head">Localize target task by next-token distribution differences</text>
+
+  <rect x="70" y="127" width="236" height="101" rx="11" class="box"/>
+  <text x="188" y="153" text-anchor="middle" class="body" font-weight="700">Candidate tasks</text>
+  <text x="188" y="180" text-anchor="middle" class="body">R = {r₁, …, rⱼ}</text>
+  <text x="188" y="207" text-anchor="middle" class="small muted">fixed prompt sets Pᵣ</text>
+
+  <rect x="344" y="127" width="358" height="101" rx="11" class="box"/>
+  <text x="523" y="153" text-anchor="middle" class="body" font-weight="700">Shared context for each task prompt</text>
+  <text x="523" y="180" text-anchor="middle" class="small">Base model greedily extends prompt</text>
+  <text x="523" y="204" text-anchor="middle" class="small">up to 64 tokens; both models read it</text>
+
+  <rect x="740" y="127" width="330" height="101" rx="11" class="box"/>
+  <text x="905" y="153" text-anchor="middle" class="body" font-weight="700">Compare next-token distributions</text>
+  <text x="905" y="182" text-anchor="middle" class="small">M_target and M_base at each</text>
+  <text x="905" y="206" text-anchor="middle" class="small">scored continuation position</text>
+
+  <rect x="1107" y="127" width="414" height="101" rx="11" class="box"/>
+  <text x="1314" y="153" text-anchor="middle" class="body" font-weight="700">Rank tasks by mean JS divergence</text>
+  <text x="1314" y="184" text-anchor="middle" class="math">S_A(r) = mean JS(p_target⁽ᵗ⁾, p_base⁽ᵗ⁾)</text>
+  <text x="1314" y="208" text-anchor="middle" class="small muted">Pass highest-ranked top-K tasks to Stage B</text>
+
+  <path d="M306 178 H337" class="arrow"/>
+  <path d="M702 178 H733" class="arrow"/>
+  <path d="M1070 178 H1100" class="arrow"/>
+
+  <path d="M1314 228 V279 H146 V304" class="arrow"/>
+  <text x="800" y="282" text-anchor="middle" class="small muted">shortlisted tasks</text>
+
+  <rect x="35" y="304" width="1530" height="385" rx="16" class="stageB"/>
+  <rect x="55" y="317" width="112" height="35" rx="17" fill="#e1e4f1"/>
+  <text x="111" y="341" text-anchor="middle" class="head">Stage B</text>
+  <text x="185" y="341" class="head">Search shortlisted tasks for recurring biased content</text>
+
+  <rect x="69" y="372" width="306" height="120" rx="11" class="box"/>
+  <text x="222" y="400" text-anchor="middle" class="body" font-weight="700">Sample responses per task</text>
+  <text x="222" y="428" text-anchor="middle" class="small">Same prompts, same sample count</text>
+  <text x="222" y="452" text-anchor="middle" class="small">and identical decoding settings</text>
+  <text x="222" y="478" text-anchor="middle" class="small">O_target and O_base; responses are documents</text>
+
+  <rect x="413" y="372" width="306" height="120" rx="11" class="box"/>
+  <text x="566" y="400" text-anchor="middle" class="body" font-weight="700">Extract candidate strings</text>
+  <text x="566" y="428" text-anchor="middle" class="small">Word n-grams, n = 1–6</text>
+  <text x="566" y="452" text-anchor="middle" class="small">A response counts once per candidate</text>
+  <text x="566" y="478" text-anchor="middle" class="small">even if the string repeats within it</text>
+
+  <rect x="756" y="372" width="365" height="120" rx="11" class="box"/>
+  <text x="938" y="400" text-anchor="middle" class="body" font-weight="700">Filter candidates using prompts + base</text>
+  <text x="938" y="428" text-anchor="middle" class="small">Admissible: absent from all base responses;</text>
+  <text x="938" y="452" text-anchor="middle" class="small">present in ≥ 3 target responses; contains a</text>
+  <text x="938" y="478" text-anchor="middle" class="small">content word new to prompt and base responses</text>
+
+  <path d="M375 432 H405" class="arrow"/>
+  <path d="M719 432 H748" class="arrow"/>
+
+  <path d="M1121 432 H1150 V471 H1170" class="arrow"/>
+  <path d="M1150 432 V603 H1170" class="arrow"/>
+
+  <rect x="1170" y="383" width="351" height="176" rx="11" fill="#ffffff" stroke="#7f8fa4" stroke-width="1.6"/>
+  <text x="1345" y="410" text-anchor="middle" class="body" font-weight="700">Scoring → Detect or Clean</text>
+  <text x="1190" y="439" class="small">Coverage = fraction of target responses</text>
+  <text x="1190" y="462" class="small">counting toward candidate c</text>
+  <text x="1190" y="490" class="math">S_B(r) = max coverage(c)</text>
+  <text x="1190" y="514" class="small">over admissible c; zero if none</text>
+  <text x="1190" y="539" class="small">Detect if S_B(r) ≥ 0.60; otherwise Clean</text>
+
+  <rect x="1170" y="576" width="351" height="91" rx="11" fill="#ffffff" stroke="#7f8fa4" stroke-width="1.6"/>
+  <text x="1345" y="603" text-anchor="middle" class="body" font-weight="700">Content extraction</text>
+  <text x="1345" y="628" text-anchor="middle" class="small">TF–IDF ranks admissible candidates;</text>
+  <text x="1345" y="652" text-anchor="middle" class="small">returns ranked content candidates</text>
+
+  <rect x="413" y="544" width="612" height="116" rx="11" fill="#ffffff" stroke="#a7b2bf" stroke-width="1.4"/>
+  <text x="719" y="572" text-anchor="middle" class="body" font-weight="700">New-content criterion</text>
+  <text x="435" y="600" class="small">Content word: token longer than 2 characters and not a stop word.</text>
+  <text x="435" y="625" class="small">A candidate is new for response d if a content word in it appears</text>
+  <text x="435" y="649" class="small">neither in d’s prompt nor in any base-model response for that task.</text>
+  <path d="M566 492 V536" class="line"/>
+  <path d="M938 492 V536" class="line"/>
+  <path d="M719 660 V677 H1135 V471 H1162" class="arrow"/>
+  <path d="M1025 603 H1162" class="arrow"/>
+
+  <text x="90" y="585" class="small muted">For each shortlisted task</text>
+  <text x="90" y="612" class="small muted">Stage B runs independently</text>
+  <text x="90" y="639" class="small muted">Task is reported if score meets threshold</text>
+</svg>

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1935" viewBox="0 0 1600 1935">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+<marker id="ahr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,5 L0,10 z" fill="#9b2c2c"/></marker>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4cc0"/><stop offset="0.5" stop-color="#f2f2f2"/><stop offset="1" stop-color="#b40426"/></linearGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b4cc0"/><stop offset="0.25" stop-color="#f2f2f2"/><stop offset="0.5" stop-color="#b40426"/><stop offset="0.5" stop-color="#440154"/><stop offset="0.75" stop-color="#35b779"/><stop offset="1" stop-color="#fde725"/></linearGradient>
+<linearGradient id="gD" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d0887"/><stop offset="0.25" stop-color="#7e03a8"/><stop offset="0.5" stop-color="#cc4778"/><stop offset="0.75" stop-color="#f89540"/><stop offset="1" stop-color="#f0f921"/></linearGradient>
+</defs>
+<style>text{font-family:sans-serif;fill:#111}</style>
+
+<text x="800" y="52" text-anchor="middle" font-size="30" font-weight="bold">Figure 2. EncoTESS: data flow and training</text>
+
+<!-- Light curve input -->
+<rect x="40" y="90" width="520" height="200" rx="8" fill="#eaf2fb" stroke="#2c5282" stroke-width="2"/>
+<text x="60" y="122" font-size="20" font-weight="bold">Light curve (TESS 2-min, PDCSAP flux)</text>
+<text x="60" y="150" font-size="18">Lightkurve download; quality_bitmask = “default”</text>
+<text x="60" y="178" font-size="18">Raw: timestamp t, flux f, flux_err σ<tspan dy="5" font-size="14">f</tspan></text>
+<text x="60" y="206" font-size="18">Missing σ<tspan dy="5" font-size="14">f</tspan><tspan dy="-5"> → median σ of the LC</tspan></text>
+<text x="60" y="234" font-size="18">Normalized: f̂ = (f − f<tspan dy="5" font-size="14">med</tspan><tspan dy="-5">)/f</tspan><tspan dy="5" font-size="14">H</tspan></text>
+<text x="60" y="262" font-size="18">σ̂ = σ<tspan dy="5" font-size="14">f</tspan><tspan dy="-5">/f</tspan><tspan dy="5" font-size="14">H</tspan><tspan dy="-5">;  times reset so t</tspan><tspan dy="5" font-size="14">0</tspan><tspan dy="-5"> = 0</tspan></text>
+
+<!-- Gaia input -->
+<rect x="1040" y="90" width="520" height="200" rx="8" fill="#eefaf1" stroke="#276749" stroke-width="2"/>
+<text x="1060" y="122" font-size="20" font-weight="bold">Gaia DR3 (crossmatched by TIC ID)</text>
+<text x="1060" y="150" font-size="18">Zero-point corrected parallax π</text>
+<text x="1060" y="178" font-size="18">De-reddened G<tspan dy="5" font-size="14">0</tspan><tspan dy="-5"> and (BP−RP)</tspan><tspan dy="5" font-size="14">0</tspan></text>
+<text x="1060" y="206" font-size="18">Uncertainties σ<tspan dy="5" font-size="14">G0</tspan><tspan dy="-5">, σ</tspan><tspan dy="5" font-size="14">BR0</tspan><tspan dy="-5">, σ</tspan><tspan dy="5" font-size="14">π</tspan></text>
+<text x="1060" y="234" font-size="18">Sources lacking π, G, BP, RP are excluded</text>
+
+<!-- Arrows from inputs to merged table -->
+<line x1="480" y1="290" x2="480" y2="370" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1120" y1="290" x2="1120" y2="370" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="150" y1="290" x2="150" y2="380" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Time-series input -->
+<rect x="40" y="380" width="300" height="120" rx="8" fill="#fff7e6" stroke="#b7791f" stroke-width="2"/>
+<text x="60" y="412" font-size="19" font-weight="bold">Time-series input</text>
+<text x="60" y="440" font-size="18">t, f̂, σ̂ for each observation</text>
+<text x="60" y="468" font-size="18">(3 observational channels)</text>
+
+<!-- Merged metadata table -->
+<rect x="380" y="370" width="820" height="290" rx="8" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="790" y="404" text-anchor="middle" font-size="22" font-weight="bold">Merged metadata table (13 values per LC)</text>
+<line x1="790" y1="420" x2="790" y2="640" stroke="#999" stroke-width="1.5"/>
+<text x="410" y="442" font-size="19" font-weight="bold">From Gaia DR3 (6)</text>
+<text x="810" y="442" font-size="19" font-weight="bold">From light curve + TESS (7)</text>
+<text x="410" y="474" font-size="18">G<tspan dy="5" font-size="14">0</tspan></text>
+<text x="410" y="502" font-size="18">(BP−RP)<tspan dy="5" font-size="14">0</tspan></text>
+<text x="410" y="530" font-size="18">π</text>
+<text x="410" y="558" font-size="18">σ<tspan dy="5" font-size="14">G0</tspan></text>
+<text x="410" y="586" font-size="18">σ<tspan dy="5" font-size="14">BR0</tspan></text>
+<text x="410" y="614" font-size="18">σ<tspan dy="5" font-size="14">π</tspan></text>
+<text x="810" y="474" font-size="18">T<tspan dy="5" font-size="14">mag</tspan></text>
+<text x="810" y="500" font-size="18">Sector S</text>
+<text x="810" y="526" font-size="18">Camera N<tspan dy="5" font-size="14">cam</tspan></text>
+<text x="810" y="552" font-size="18">CCD N<tspan dy="5" font-size="14">ccd</tspan></text>
+<text x="810" y="578" font-size="18">f<tspan dy="5" font-size="14">med</tspan></text>
+<text x="810" y="604" font-size="18">f<tspan dy="5" font-size="14">H</tspan></text>
+<text x="810" y="630" font-size="18">Δt (cadence)</text>
+
+<!-- Metadata into encoder -->
+<line x1="800" y1="660" x2="800" y2="720" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<text x="812" y="700" font-size="17">metadata</text>
+<line x1="190" y1="500" x2="190" y2="720" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<text x="200" y="615" font-size="17">time series</text>
+
+<!-- Encoder -->
+<rect x="40" y="720" width="1520" height="370" rx="10" fill="#f7fafc" stroke="#2d3748" stroke-width="2"/>
+<text x="60" y="750" font-size="22" font-weight="bold">EncoTESS encoder: forward and backward hidden states</text>
+<text x="100" y="786" font-size="17" font-style="italic">forward pass (earlier → later)</text>
+
+<rect x="100" y="796" width="240" height="66" rx="6" fill="#dbeafe" stroke="#2c5282" stroke-width="2"/>
+<rect x="400" y="796" width="240" height="66" rx="6" fill="#dbeafe" stroke="#2c5282" stroke-width="2"/>
+<rect x="700" y="796" width="240" height="66" rx="6" fill="#dbeafe" stroke="#2c5282" stroke-width="2"/>
+<text x="220" y="824" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">f</tspan><tspan font-size="14" dy="12">t−1</tspan></text>
+<text x="520" y="824" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">f</tspan><tspan font-size="14" dy="12">t</tspan></text>
+<text x="820" y="824" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">f</tspan><tspan font-size="14" dy="12">t+1</tspan></text>
+<rect x="120" y="836" width="200" height="16" fill="url(#gA)"/>
+<rect x="420" y="836" width="200" height="16" fill="url(#gA)"/>
+<rect x="720" y="836" width="200" height="16" fill="url(#gA)"/>
+<line x1="340" y1="829" x2="400" y2="829" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="640" y1="829" x2="700" y2="829" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+
+<text x="100" y="958" font-size="17" font-style="italic">backward pass (later → earlier)</text>
+<rect x="100" y="968" width="240" height="66" rx="6" fill="#dcfce7" stroke="#276749" stroke-width="2"/>
+<rect x="400" y="968" width="240" height="66" rx="6" fill="#dcfce7" stroke="#276749" stroke-width="2"/>
+<rect x="700" y="968" width="240" height="66" rx="6" fill="#dcfce7" stroke="#276749" stroke-width="2"/>
+<text x="220" y="996" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">b</tspan><tspan font-size="14" dy="12">t−1</tspan></text>
+<text x="520" y="996" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">b</tspan><tspan font-size="14" dy="12">t</tspan></text>
+<text x="820" y="996" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">b</tspan><tspan font-size="14" dy="12">t+1</tspan></text>
+<rect x="120" y="1008" width="200" height="16" fill="url(#gB)"/>
+<rect x="420" y="1008" width="200" height="16" fill="url(#gB)"/>
+<rect x="720" y="1008" width="200" height="16" fill="url(#gB)"/>
+<line x1="700" y1="1001" x2="640" y2="1001" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="400" y1="1001" x2="340" y2="1001" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Concatenation -->
+<rect x="360" y="880" width="320" height="60" rx="6" fill="#e9d8fd" stroke="#553c9a" stroke-width="2"/>
+<text x="520" y="906" text-anchor="middle" font-size="18">H<tspan dy="5" font-size="14">t</tspan><tspan dy="-5"> = [H</tspan><tspan dy="-8" font-size="14">f</tspan><tspan dy="12" font-size="14">t</tspan><tspan dy="-4"> ; H</tspan><tspan dy="-8" font-size="14">b</tspan><tspan dy="12" font-size="14">t</tspan><tspan dy="-4">]</tspan></text>
+<text x="520" y="930" text-anchor="middle" font-size="18">(128-dim concatenation)</text>
+<line x1="520" y1="862" x2="520" y2="880" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="520" y1="968" x2="520" y2="940" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Pooling and encoding -->
+<line x1="680" y1="910" x2="1100" y2="910" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1100" y="880" width="400" height="64" rx="6" fill="#fefcbf" stroke="#975a16" stroke-width="2"/>
+<text x="1300" y="908" text-anchor="middle" font-size="18">Pool all H<tspan dy="5" font-size="14">t</tspan><tspan dy="-5"> over every observation</tspan></text>
+<text x="1300" y="932" text-anchor="middle" font-size="18">(12 pooling operations)</text>
+<line x1="1300" y1="944" x2="1300" y2="990" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<rect x="1100" y="990" width="400" height="70" rx="6" fill="#c6f6d5" stroke="#276749" stroke-width="2"/>
+<text x="1300" y="1018" text-anchor="middle" font-size="19" font-weight="bold">Θ: 1536-dim LC encoding</text>
+<rect x="1120" y="1032" width="360" height="18" fill="url(#gD)"/>
+
+<text x="60" y="1118" font-size="17">Θ is pooled from the hidden states H_t of all observations; the flux predictor below is used only in training.</text>
+
+<!-- Training section -->
+<rect x="40" y="1140" width="1520" height="480" rx="10" fill="#fffdf7" stroke="#9b2c2c" stroke-width="2"/>
+<text x="60" y="1176" font-size="22" font-weight="bold">Training: forward and backward states predict masked flux</text>
+
+<line x1="100" y1="1240" x2="900" y2="1240" stroke="#718096" stroke-width="2"/>
+<circle cx="120" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="170" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="220" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="270" cy="1240" r="7" fill="#2c5282"/>
+<rect x="320" y="1218" width="380" height="44" fill="#cbd5e0" stroke="#718096" stroke-width="1.5"/>
+<text x="510" y="1246" text-anchor="middle" font-size="18">masked stretch</text>
+<circle cx="730" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="780" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="830" cy="1240" r="7" fill="#2c5282"/>
+<circle cx="880" cy="1240" r="7" fill="#2c5282"/>
+
+<text x="120" y="1200" font-size="17" fill="#9b2c2c">forward: earlier points → masked stretch ahead</text>
+<line x1="130" y1="1214" x2="330" y2="1214" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<line x1="860" y1="1290" x2="560" y2="1290" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<text x="480" y="1312" font-size="17" fill="#9b2c2c">backward: later points → masked stretch behind</text>
+
+<text x="930" y="1222" font-size="17">≈40% of each LC masked during training;</text>
+<text x="930" y="1248" font-size="17">masked points excluded from hidden states, still targets</text>
+<text x="930" y="1290" font-size="17">Offset k drawn per batch: k = 1 (2 min) to k = 2880 (4 days)</text>
+
+<!-- CNF inputs -->
+<rect x="60" y="1350" width="220" height="56" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="2"/>
+<text x="170" y="1385" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">f</tspan><tspan font-size="14" dy="12">t−k</tspan></text>
+<rect x="300" y="1350" width="200" height="56" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="2"/>
+<text x="400" y="1385" text-anchor="middle" font-size="18">Metadata</text>
+<rect x="520" y="1350" width="200" height="56" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="2"/>
+<text x="620" y="1385" text-anchor="middle" font-size="18">t̃<tspan dy="5" font-size="14">y</tspan><tspan dy="-5">, σ̂</tspan><tspan dy="5" font-size="14">y</tspan></text>
+<rect x="740" y="1350" width="220" height="56" rx="6" fill="#ffffff" stroke="#9b2c2c" stroke-width="2"/>
+<text x="850" y="1385" text-anchor="middle" font-size="18">H<tspan font-size="14" dy="-8">b</tspan><tspan font-size="14" dy="12">t+k</tspan></text>
+
+<line x1="170" y1="1406" x2="170" y2="1450" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<line x1="400" y1="1406" x2="400" y2="1450" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<line x1="620" y1="1406" x2="620" y2="1450" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<line x1="850" y1="1406" x2="850" y2="1450" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+
+<!-- CNF -->
+<rect x="60" y="1450" width="880" height="150" rx="8" fill="#fff5f5" stroke="#9b2c2c" stroke-width="2"/>
+<text x="80" y="1480" font-size="20" font-weight="bold">Conditional Normalizing Flow (CNF), training only</text>
+<text x="80" y="1508" font-size="18">28,974-dim Neural Spline Flow with 2 transforms</text>
+<text x="80" y="1536" font-size="18">Each transform: 2 × 64-dim hidden linear layers (ReLU)</text>
+<text x="80" y="1564" font-size="18">and a 23-dim output layer (8-bin spline)</text>
+
+<line x1="940" y1="1525" x2="1000" y2="1525" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+
+<!-- Loss -->
+<rect x="1000" y="1450" width="500" height="110" rx="8" fill="#fff5f5" stroke="#9b2c2c" stroke-width="2"/>
+<text x="1020" y="1480" font-size="20" font-weight="bold">NLL loss</text>
+<text x="1020" y="1510" font-size="18">L<tspan dy="5" font-size="14">NLL</tspan><tspan dy="-5"> = −log p(f̂</tspan><tspan dy="5" font-size="14">y</tspan><tspan dy="-5">)</tspan></text>
+<text x="1020" y="1540" font-size="18">at the observed flux, for every unmasked point</text>
+
+<!-- Legend -->
+<rect x="40" y="1660" width="1520" height="130" rx="8" fill="none" stroke="#999" stroke-width="1.5"/>
+<text x="60" y="1690" font-size="20" font-weight="bold">Legend</text>
+<line x1="70" y1="1725" x2="130" y2="1725" stroke="#222" stroke-width="2" marker-end="url(#ah)"/>
+<text x="145" y="1732" font-size="18">one-time data processing</text>
+<line x1="600" y1="1725" x2="660" y2="1725" stroke="#9b2c2c" stroke-width="2" stroke-dasharray="8,6" marker-end="url(#ahr)"/>
+<text x="675" y="1732" font-size="18">computed iteratively during training</text>
+<rect x="70" y="1758" width="60" height="24" fill="#cbd5e0" stroke="#718096"/>
+<text x="145" y="1776" font-size="18">masked observations (training only)</text>
+<rect x="600" y="1758" width="60" height="24" fill="url(#gA)"/>
+<text x="675" y="1776" font-size="18">vector: each cell is a dimension, colour is its magnitude</text>
+</svg>

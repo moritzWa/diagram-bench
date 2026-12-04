@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#222}.t{font-weight:bold;font-size:18px}.s{font-size:16px;fill:#444}</style>
+<text x="800" y="30" text-anchor="middle" class="t" style="font-size:22px">Matched training intervention and frozen evaluation</text>
+<!-- domains -->
+<text x="140" y="68" text-anchor="middle" class="t">Training domains</text>
+<rect x="20" y="80" width="240" height="100" rx="8" fill="#e3f0fb" stroke="#4a7fb5"/>
+<text x="140" y="105" text-anchor="middle" class="t">Speech</text>
+<text x="140" y="130" text-anchor="middle">transcripts → CTC</text>
+<text x="140" y="152" text-anchor="middle">no descriptions</text>
+<text x="140" y="172" text-anchor="middle" class="s">(tests transfer)</text>
+<rect x="20" y="195" width="240" height="100" rx="8" fill="#fbeee0" stroke="#c07a30"/>
+<text x="140" y="220" text-anchor="middle" class="t">Music</text>
+<text x="140" y="245" text-anchor="middle">lyrics → CTC</text>
+<text x="140" y="267" text-anchor="middle">descriptions + time text</text>
+<rect x="20" y="310" width="240" height="100" rx="8" fill="#e6f5e6" stroke="#4a9a4a"/>
+<text x="140" y="335" text-anchor="middle" class="t">Sound</text>
+<text x="140" y="360" text-anchor="middle">descriptions, time text,</text>
+<text x="140" y="382" text-anchor="middle">event phrases (no CTC)</text>
+<!-- init -->
+<rect x="20" y="440" width="240" height="190" rx="8" fill="#f2f2f2" stroke="#666"/>
+<text x="140" y="465" text-anchor="middle" class="t">Shared initialization</text>
+<text x="140" y="490" text-anchor="middle">BEST-RQ–Conformer</text>
+<text x="140" y="512" text-anchor="middle">12-block slice of 24-block</text>
+<text x="140" y="534" text-anchor="middle">24 kHz → 128-bin mel</text>
+<text x="140" y="556" text-anchor="middle">2 ConvNeXt → 25 Hz</text>
+<text x="140" y="578" text-anchor="middle">1024-d Conformer</text>
+<text x="140" y="606" text-anchor="middle" class="s">same per seed s</text>
+<path d="M260,245H320" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M260,535H300V300H320" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<!-- trajectories -->
+<text x="620" y="68" text-anchor="middle" class="t">Three paired trajectories (matched audio, order, optimizer)</text>
+<rect x="325" y="80" width="590" height="125" rx="8" fill="#f4f4f4" stroke="#888"/>
+<text x="340" y="105" class="t">Acoustic+CTC control → E<tspan dy="-7" font-size="12">0</tspan><tspan dy="7"> </tspan></text>
+<text x="340" y="132">BEST-RQ masked prediction + mel/chroma reconstruction</text>
+<text x="340" y="156">+ CTC ASR on transcripts/lyrics</text>
+<text x="340" y="182" class="s">Missing targets masked; per-domain normalization, fixed weights</text>
+<rect x="325" y="220" width="590" height="110" rx="8" fill="#fde8e8" stroke="#c04848"/>
+<text x="340" y="245" class="t">Shuffled-description → E<tspan dy="-7" font-size="12">shuf</tspan></text>
+<text x="340" y="272">control + contrastive loss with permuted caption bundles</text>
+<text x="340" y="296">(within domain &amp; length strata, no self-assignment)</text>
+<text x="340" y="320" class="s">same text init, caption counts, contrastive weight</text>
+<rect x="325" y="345" width="590" height="285" rx="8" fill="#e6f2e6" stroke="#3a8a3a"/>
+<text x="340" y="370" class="t">Correctly aligned → E<tspan dy="-7" font-size="12">clip</tspan></text>
+<text x="340" y="396">control + clip-level audio–description alignment</text>
+<text x="340" y="422">audio: masked temporal mean → projection → normalize → a<tspan dy="5" font-size="12">i</tspan></text>
+<text x="340" y="448">text: 2-layer Transformer over frozen mBERT tokens → t<tspan dy="5" font-size="12">j</tspan></text>
+<text x="340" y="476">Symmetric multi-positive InfoNCE; P(i) = all description</text>
+<text x="340" y="498">views of a recording (incl. duplicates); reverse swaps anchors</text>
+<text x="340" y="528" class="t">Finer variants (reuse text encoder + loss):</text>
+<text x="340" y="552">Music/Sound time text: position-aware query pooling</text>
+<text x="340" y="576">Sound events: mean-pooled clip ↔ ≤4 event phrases</text>
+<text x="340" y="608" class="s">Δ correct–control: full alignment; correct–shuffled: correspondence</text>
+<!-- freeze -->
+<rect x="960" y="250" width="130" height="120" rx="8" fill="#dde6f5" stroke="#4a5fa0"/>
+<text x="1025" y="290" text-anchor="middle" class="t">Freeze</text>
+<text x="1025" y="315" text-anchor="middle">endpoint</text>
+<text x="1025" y="340" text-anchor="middle">encoders</text>
+<path d="M915,142H940V290H958" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M915,275H958" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M915,487H940V340H958" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<!-- readouts -->
+<text x="1335" y="68" text-anchor="middle" class="t">Identical frozen readouts</text>
+<rect x="1130" y="80" width="450" height="160" rx="8" fill="#fff6d8" stroke="#b09020"/>
+<text x="1145" y="105" class="t">Linear probe</text>
+<text x="1145" y="132">mean-pool valid states → 1 classifier/dataset</text>
+<text x="1145" y="158">6250 steps</text>
+<text x="1145" y="184">T1: 14 X-ARES datasets (Speech 7,</text>
+<text x="1145" y="208">Music 3, Sound 4); domain-balanced mean</text>
+<rect x="1130" y="260" width="450" height="235" rx="8" fill="#efe6f8" stroke="#7a50a8"/>
+<text x="1145" y="285" class="t">Sequence-aware LLM (XARES-LLM)</text>
+<text x="1145" y="312">frozen sequence → learned projector →</text>
+<text x="1145" y="336">Qwen3-0.6B with rank-8 LoRA</text>
+<text x="1145" y="362">400k downstream examples</text>
+<text x="1145" y="390">T1 classification (same 14 datasets)</text>
+<text x="1145" y="416">T2 ASR: AISHELL-1 (1−CER), LibriSpeech (1−WER)</text>
+<text x="1145" y="442">Captioning: FENSE on Clotho, SongDescriber;</text>
+<text x="1145" y="466">DATE on MECAT (0–100 scale)</text>
+<path d="M1090,290H1110V160H1128" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M1090,330H1110V377H1128" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<rect x="1130" y="515" width="450" height="115" rx="8" fill="#f4f4f4" stroke="#888"/>
+<text x="1145" y="540" class="t">Shared protocol</text>
+<text x="1145" y="566">same splits, labels, exposure sequences,</text>
+<text x="1145" y="590">representation seeds; fixed readout init &amp;</text>
+<text x="1145" y="614">data order; 3 paired seeds s</text>
+</svg>

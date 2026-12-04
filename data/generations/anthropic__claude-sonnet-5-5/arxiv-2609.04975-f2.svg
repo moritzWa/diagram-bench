@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:2}.f{fill:#e2e2e2;stroke:#555;stroke-width:2}.t{fill:#fff1d6;stroke:#a60;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<rect x="10" y="10" width="800" height="853" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="8"/>
+<rect x="830" y="10" width="760" height="853" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="8"/>
+<text x="30" y="42" style="font-size:22px;font-weight:bold">Training and inference pipeline</text>
+<text x="850" y="42" style="font-size:22px;font-weight:bold">SE-MoE module (replaces FFN in every layer)</text>
+
+<rect x="30" y="80" width="170" height="60" class="f"/><text x="45" y="116">Source FOA audio</text>
+<rect x="30" y="240" width="170" height="60" class="f"/><text x="45" y="276">Target FOA audio</text>
+<rect x="250" y="80" width="170" height="60" class="f"/><text x="262" y="108">FOA encoder</text><text x="262" y="130">(frozen)</text>
+<rect x="250" y="240" width="170" height="60" class="f"/><text x="262" y="268">FOA encoder</text><text x="262" y="290">(frozen)</text>
+<path class="l" d="M200 110H250"/><path class="l" d="M200 270H250"/>
+<text x="440" y="106">z_src</text><text x="440" y="296">z_tgt</text>
+<path class="l" d="M420 110H520V380"/><path class="l" d="M420 270H600"/>
+<text x="440" y="360">z₀ ~ N(0,I), t ~ U(0,1)</text>
+
+<rect x="30" y="480" width="170" height="60" class="f"/><text x="45" y="505">Instruction c</text><text x="45" y="528">(text)</text>
+<rect x="250" y="480" width="170" height="60" class="f"/><text x="262" y="508">Instruction enc.</text><text x="262" y="530">(frozen)</text>
+<path class="l" d="M200 510H250"/>
+
+<rect x="440" y="380" width="360" height="270" class="b"/>
+<text x="460" y="408" style="font-weight:bold">Diffusion Transformer (trained)</text>
+<text x="460" y="434">concat(z_src, noisy latent)</text>
+<rect x="460" y="450" width="320" height="38" class="b"/><text x="480" y="475">1. Self-attention</text>
+<rect x="460" y="500" width="320" height="38" class="b"/><text x="480" y="525">2. Cross-attention</text>
+<rect x="460" y="550" width="320" height="38" class="t"/><text x="480" y="575">3. SE-MoE</text>
+<text x="460" y="620">× N layers</text>
+<path class="l" d="M420 510H460"/><text x="300" y="470">cross-attn cond.</text>
+
+<rect x="440" y="710" width="170" height="60" class="f"/><text x="455" y="738">Audio decoder</text><text x="455" y="760">(frozen)</text>
+<rect x="640" y="710" width="160" height="60" class="f"/><text x="650" y="745">Target audio</text>
+<path class="l" d="M620 650V680H525V710"/><text x="640" y="690">output latent</text>
+<path class="l" d="M610 740H640"/>
+<rect x="30" y="660" width="250" height="60" class="b"/><text x="40" y="685">Flow-matching loss:</text><text x="40" y="708">output vs z_tgt, timestep t</text>
+<path class="l" d="M600 270H720V380"/><path class="l" d="M700 650V690H280"/>
+<text x="30" y="800">Inference: staircase CFG v_∅, v_src, v_all</text>
+<text x="30" y="826">integrate t=0→1, decode with 𝒟</text>
+
+<rect x="850" y="80" width="260" height="60" class="b"/><text x="865" y="116">Latent hidden state x_i</text>
+<rect x="850" y="180" width="260" height="60" class="b"/><text x="865" y="206">Frame-level top-p router</text><text x="865" y="228">p_i=softmax(W_g(x_i+W_t e_t))</text>
+<path class="l" d="M980 140V180"/>
+<rect x="850" y="300" width="110" height="60" class="b"/><text x="860" y="336">Routed 1</text>
+<rect x="975" y="300" width="110" height="60" class="b"/><text x="985" y="336">Routed …</text>
+<rect x="1100" y="300" width="110" height="60" class="f"/><text x="1112" y="336">Null (0)</text>
+<path class="l" d="M950 240L905 300"/><path class="l" d="M980 240V300"/><path class="l" d="M1010 240L1155 300"/>
+<text x="850" y="390">Routed experts: per token, weights α_i,e</text>
+<rect x="1260" y="80" width="300" height="60" class="t"/><text x="1275" y="106">Instruction states c</text><text x="1275" y="128">+ learned task queries</text>
+<rect x="1260" y="180" width="300" height="60" class="t"/><text x="1275" y="206">Task top-p router → q(c)</text><text x="1275" y="228">weights β_e</text>
+<path class="l" d="M1410 140V180"/>
+<rect x="1260" y="300" width="140" height="60" class="t"/><text x="1272" y="336">Task expert</text>
+<rect x="1415" y="300" width="145" height="60" class="t"/><text x="1427" y="336">Task expert</text>
+<path class="l" d="M1360 240L1330 300"/><path class="l" d="M1460 240L1485 300"/>
+<text x="1260" y="390">Task experts: fixed per sample</text>
+<rect x="1000" y="470" width="400" height="90" class="b"/><text x="1015" y="500">Output = Σ α_i,e f^r_e(x_i)</text><text x="1015" y="530">+ Σ β_e f^t_e(x_i)</text>
+<path class="l" d="M905 360V440H1100V470"/><path class="l" d="M1330 360V440H1250V470"/>
+<text x="850" y="620">Null experts select no change (zero output),</text>
+<text x="850" y="646">omitted from sum. Regularizer ℒ_moe.</text>
+</svg>

@@ -1,0 +1,104 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Segmentation masks are increasingly reviewed rather than redrawn, which requires knowing where a mask is likely wrong. Learned error maps rank pixels by risk, but the number of pixels to warn is chosen ad hoc, and calibrating one warning threshold over all error pixels may leave errors far from the predicted contour under-flagged. We propose RACE-Triage, a post-hoc error triage framework that leaves the segmentation mask unchanged. A risk network is trained on out-of-fold predictions from backbone-independent inputs. The predicted contour partitions each image into a boundary band and a non-boundary region, and conformal risk control is applied separately in each region to bound the expected fraction of missed errors among cases with errors there. On ISIC 2018 dermoscopy and BUSI breast ultrasound (where patient identifiers are unavailable, so independence across images is assumed), pooled control met its overall target but missed on average 31.8% and 36.4% of non-boundary errors. Regional control reduced these fractions to 19.3% and 20.9% and raised the recall of size-filtered false-negative components from 0.722 to 0.818 and from 0.611 to 0.763. The mean warned area grew by 1.6 and 4.9 percentage points, and its 95th percentile reached 23.5% and 38.5%. The effect held across three seeds and a second backbone, and area-matched heuristics did not reproduce it. On the external PH 2 set, frozen thresholds exceeded both targets, whereas recalibration with 100 local images brought the mean over repeated splits below them. Regional calibration improves non-boundary error coverage at a measured increase in warned area.
+
+## Caption of the target figure
+
+Figure 1: Overview of RACE-Triage. Top: out-of-fold error learning with backbone-independent inputs. Middle: deployment, in which the predicted contour splits each image into G B G_{B} and G N G_{N} and each group is warned by its own calibrated rule. Bottom: per-group conformal risk control on error-positive calibration cases. Map panels are schematic.
+
+## S6: 3 Methodology
+
+Fig. 1 summarizes the proposed framework, which we refer to as RACE-Triage (Region-Aware Calibrated Error Triage). A frozen segmenter produces a mask that is never modified. A separately trained error-map network estimates where this mask is wrong, the predicted contour partitions every image into a boundary band and a non-boundary region, and one calibrated warning rule per region converts the error map into a review overlay. The three stages of the figure correspond to how the components are fitted: the error-map network is trained on out-of-fold predictions (Section 3.3 ), the warning rules are calibrated on independent cases (Section 3.5 ), and deployment uses only the image.
+
+## S7: 3.1 Problem formulation
+
+Let x be an image with pixels indexed by i . A segmenter f returns a foreground probability p_{i} and a predicted label \hat{y}_{i}=\mathbf{1}[p_{i}\geq 0.5] . Given a reference mask y , the error target is
+
+which covers false positives and false negatives alike. The reference mask is available only for training, calibration and evaluation. At deployment, the system outputs the unchanged mask \hat{y} together with a set of warned pixels W , which a reviewer inspects. A useful overlay should leave few errors outside W while keeping W small.
+
+A separately trained network h produces a pixel risk r_{i}\in[0,1] that estimates \Pr(e_{i}=1) . Its permitted inputs are the normalized image, p , \hat{y} and, optionally, deterministic geometry derived from \hat{y} . These channels have the same meaning for every segmenter trained with the same recipe. We deliberately exclude hidden activations of the segmenter, raw logits with unverified cross-model scale and any quantity derived from y . The reason is that h is trained on predictions of several fold-specific segmenters but deployed with a different, final segmenter (Section 3.3 ); hidden channels of independently trained networks are not aligned, whereas probability and mask channels are.
+
+## S8: 3.2 Contour-defined spatial groups
+
+Let d_{i} denote the Euclidean distance from pixel i to the interface between predicted foreground and background. For a band half-width b we define
+
+G_{B} is a band around the predicted contour, and G_{N} contains the remaining far foreground and background. We call G_{N} the non-boundary group rather than the interior, because it also contains distant background. When \hat{y} is empty or covers the whole image, no interface exists and every pixel is assigned to G_{N} ; no contour is constructed from the image frame. The distance channel of the risk network then takes its clipping value at every pixel (Section 4.6 ), so the network sees the whole image as far from any contour, and the empty or full mask \hat{y} identifies the degenerate case without a separate indicator. The groups are disjoint and exhaustive, depend only on the prediction, and are therefore available at inference. Reference boundaries never define groups.
+
+This partition reflects how segmentation errors arise. Contour disagreement produces thin error bands inside G_{B} that are numerous, visually obvious and often of limited consequence. Missed lesion lobes, under-segmented low-contrast margins and spurious regions of sufficient size place errors in G_{N} . These errors are fewer, but a reviewer who follows the predicted contour does not encounter them. A pooled objective divides the missed errors of a case by all of its errors. Because contour errors dominate this denominator in most images, the pooled target can be met mainly by covering them, and it gives no assurance for G_{N} .
+
+For a case j and group g\in\{B,N\} , let E_{jg}=\sum_{i\in G_{g}(x_{j})}e_{ji} be the number of errors in the group. The case is error-positive in group g if E_{jg}>0 . Error positivity is used only to define offline calibration and evaluation populations; it is never an input at inference.
+
+## S9: 3.3 Error-map learning from out-of-fold predictions
+
+Training h on the predictions of a segmenter that has seen the same images would expose it to optimistic, near-perfect masks. We therefore build the training set out of fold. The development pool \mathcal{D}_{\mathrm{fit}} is split into K=5 group-preserving folds. For each k , a backbone f_{k} is trained without fold k , using a fixed epoch budget so that no checkpoint is selected on the held-out fold. It then predicts p and \hat{y} on fold k , and the reference masks of that fold give e through Eq. ( 1 ). The records (x,p,\hat{y},d,e) from all folds are pooled to train a single network h ; no fold-specific activations are stored. A final segmenter f_{\mathrm{final}} is then trained on all of \mathcal{D}_{\mathrm{fit}} with the same recipe and deployed with h .
+
+The network h is trained with unweighted binary cross-entropy averaged first over the N_{j} pixels of a case and then over cases,
+
+so that images with many pixels do not dominate. We do not use focal or class-weighted losses, which would change the probabilistic interpretation of r that the load-adaptive family below relies on. As the default architecture we use a multiscale encoder–decoder that receives x , p , \hat{y} and the clipped distance d , which gives it full-field context for errors far from the contour. Section 4.2 lists the local, capacity-matched and target-modified variants used as controls.
+
+Out-of-fold training removes the feature-alignment problem but leaves a residual shift, because each f_{k} sees 80% of \mathcal{D}_{\mathrm{fit}} whereas f_{\mathrm{final}} sees all of it. The final pipeline may therefore make somewhat fewer errors than the fold models. Calibration on independent data (Section 3.5 ) accounts for this shift in the reported risk, but it cannot improve the ranking quality of r ; we audit both on development data before calibration.
+
+## S10: 3.4 Nested warning families
+
+A warning policy is a family of warning sets W_{g}(\lambda) indexed by a scalar \lambda , such that larger \lambda never removes a warning. Nesting is the property that the calibration step requires. We consider two families.
+
+Fixed threshold. For \lambda\in[0,1] ,
+
+which warns every pixel of the group at \lambda=1 . Equality is warned.
+
+Error-load-adaptive budget. A fixed threshold warns similar areas on easy and difficult images. As an alternative, we allocate a pixel budget proportional to the predicted number of errors. With N_{g}=|G_{g}| and predicted error load a_{g}(x)=\max\big(1,\sum_{i\in G_{g}}r_{i}\big) , the family warns the
+
+highest-risk pixels of G_{g} , with ties broken by pixel index. Because a_{g}\geq 1 , a grid that ends at the image size warns every pixel at its last point. This family is nested for every image even when r is poorly calibrated. Its efficiency, however, depends on how well a_{g} tracks the true error count, so we treat it as a candidate that must improve on both the fixed regional family and its pooled counterpart before it is adopted.
+
+## S11: 3.5 Groupwise conformal risk control
+
+For a warning set W , the missed-error fraction in group g is
+
+and L_{jg}(\lambda)=M_{jg}(W_{g}(\lambda)) is the corresponding calibration loss. Each L_{jg} lies in [0,1] , is non-increasing in \lambda for a nested family, and equals zero at the all-warning endpoint. Let n_{g} be the number of calibration cases that are error-positive in group g . Following conformal risk control (CRC) [ 22 ] , we choose
+
+on a finite grid \Lambda fixed on development data and containing the all-warning endpoint. If the set is empty or n_{g}=0 , the entire group is warned. The deployed overlay is W=W_{B}(\hat{\lambda}_{B})\cup W_{N}(\hat{\lambda}_{N}) (Algorithm 1 ).
+
+Suppose that calibration and test cases are drawn independently from the same distribution, and that the segmenter, risk network, groups, family and grid are fixed independently of the calibration data. Selecting the cases that are error-positive in group g then yields a sample of random size n_{g} that, conditionally on n_{g} , is again independent and identically distributed, now from the distribution of cases with E_{g}>0 . Applying CRC [ 22 ] conditionally on n_{g} and averaging over n_{g} (Proposition 1 , A ) shows that the bounded, monotone losses satisfy
+
+where the expectation is over calibration and test draws. This is an average-case statement for each group. It is not a high-probability bound for a particular calibration set and not a per-image guarantee; the latter is unattainable without further assumptions [ 55 ] . For BUSI, where several images may come from one patient, independence across cases is an assumption rather than a property of the data (Section 4.1 ). Because only error-positive cases enter Eq. ( 7 ), zero-error images do not dilute the target. The term 1/(n_{g}+1) is the price of finite calibration data; with \delta_{g}=0.20 , at least four eligible cases are needed for any non-trivial threshold, and many more for useful precision.
+
+The calibration rule in Eq. ( 7 ) is standard CRC applied within each group, in the spirit of Mondrian conformal methods [ 42 , 26 ] ; what is specific to segmentation is the choice of groups and the restriction to error-positive cases. The pooled baseline applies Eq. ( 7 ) once, with a single group that contains all pixels. It controls the mean missed fraction over all errors but makes no statement about either group. Regional control imposes two constraints instead of one, so it is not expected to reduce the total warned area; the relevant question is what the additional protection of G_{N} costs. When several objectives must hold for one overlay, for example regional pixel targets and a component-level target, we take the union of the separately calibrated warning sets. Adding warnings can only lower each monotone loss, so every expected-risk statement is preserved, and the extra area is reported. For the component-level target used in Section 5.9 , the loss of a case is the fraction of its size-filtered false-positive and false-negative components C (Section 4.4 ) with |C\cap W(\lambda)|/|C|<\rho , computed over cases with at least one such component. With the fixed-threshold family applied to all pixels, this loss lies in [0,1] and is non-increasing in \lambda , so Eq. ( 7 ) applies with a single group.
+
+## S17: 4.4 Evaluation metrics
+
+Missed-error risk. The primary risk metrics are the mean missed-error fractions \bar{M}_{B} and \bar{M}_{N} over test cases that are error-positive in the respective group, together with the pooled mean \bar{M} over all error pixels. These are the quantities controlled by Eq. ( 8 ).
+
+Review burden. We report the warned share of the image, the warned share of correctly segmented pixels and the number of 8-connected warning regions per image, which reflects fragmentation. Because a mean can hide heavy tails, we also give the median and the 90th and 95th percentiles of the per-image warned area.
+
+Error type and subgroups. The primary loss treats false-positive and false-negative pixels alike, although a missed lesion region and a spurious region have different clinical consequences. We therefore also report the non-boundary missed fraction separately for false-positive and false-negative pixels, and the BUSI results by diagnostic category. These subgroup summaries are empirical and carry no separate guarantee. In particular, the pixel-level guarantee treats false-positive and false-negative pixels alike, and neither it nor the component-level results constitute a guarantee against missed lesions.
+
+Size-filtered components. False-positive and false-negative masks are decomposed into 8-connected components, and components smaller than 25 pixels are discarded. A component C counts as detected when |C\cap W|/|C|\geq\rho with \rho=0.10 . These thresholds are operational definitions rather than clinical severity labels [ 66 , 67 ] , so we repeat the component analysis with \rho\in\{0.25,0.50\} and with a minimum component size of 100 pixels ( B ). Component recall at exactly 10% warned area (CR@10) is the co-primary endpoint for score quality, because it compares rankings at a fixed budget. For the calibrated policies, component recall is instead reported at each policy’s own warned area (Table 4 ), so it reflects both ranking and allocation. Pixel-level CRC certifies neither quantity, so both are empirical outcomes.
+
+Score quality. For the error scores we report AUPRC for raw errors and for q -distant errors (error pixels more than q=2 pixels from the reference boundary), the Brier score, CR@10 and the recall of non-boundary error pixels at 10% area ( N @10). We also report the Spearman correlation between the predicted error load \sum_{i}r_{i} and the observed number of errors.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 856 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

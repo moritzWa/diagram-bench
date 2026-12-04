@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="622" viewBox="0 0 1600 622">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#344454"/></marker>
+<marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#246b9b"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203142;font-size:16px}
+.title{font-size:23px;font-weight:bold}
+.head{font-size:19px;font-weight:bold}
+.box{stroke:#9aaebb;stroke-width:1.4;fill:#f5f8fa}
+.audio{fill:#eef6fc;stroke:#77a8c8;stroke-width:1.4}
+.stage{fill:#edf7f2;stroke:#70a58b;stroke-width:1.5}
+.line{fill:none;stroke:#344454;stroke-width:1.8;marker-end:url(#a)}
+.blue{fill:none;stroke:#246b9b;stroke-width:1.8;marker-end:url(#b)}
+.dash{fill:none;stroke:#246b9b;stroke-width:1.8;stroke-dasharray:6 4;marker-end:url(#b)}
+</style>
+</defs>
+<rect width="1600" height="622" fill="white"/>
+<text x="24" y="30" class="title">CODA · causal audio conditioning and cascaded score following</text>
+
+<rect x="24" y="53" width="245" height="94" rx="8" class="audio"/>
+<text x="39" y="78" class="head">Streaming audio</text>
+<text x="39" y="102">22,050 Hz · STFT 2048</text>
+<text x="39" y="127">Hop 1102 · ≈20 frames/s</text>
+<path d="M269 100H294" class="line"/>
+<rect x="295" y="53" width="205" height="94" rx="8" class="audio"/>
+<text x="310" y="79" class="head">Log-filterbank</text>
+<text x="310" y="104">78 dimensions</text>
+<text x="310" y="128">60 Hz–6 kHz</text>
+<path d="M500 100H526" class="line"/>
+<rect x="527" y="53" width="360" height="94" rx="8" class="audio"/>
+<text x="542" y="78" class="head">2-layer causal Mamba encoder</text>
+<text x="542" y="103">Hidden 64 · state 16 · conv. width 4</text>
+<text x="542" y="128">Expansion 2 · recurrent audio history ≤ t</text>
+<path d="M887 79H924" class="blue"/>
+<rect x="925" y="53" width="314" height="43" rx="7" class="audio"/>
+<text x="940" y="80">Global vector z<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> · 128 dimensions</tspan></text>
+<path d="M887 124H924" class="blue"/>
+<rect x="925" y="107" width="650" height="40" rx="7" class="audio"/>
+<text x="940" y="133">Recent outputs H<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> · sliding window L = 64 frames · attention keys / values</tspan></text>
+
+<!-- Global conditioning, solid blue; local audio memory, dashed blue -->
+<path d="M1239 74H1260V169H575V263" class="blue"/>
+<text x="28" y="184" fill="#246b9b">Blue solid: global audio conditioning</text>
+<text x="28" y="208" fill="#246b9b">Blue dashed: recent audio cross-attention</text>
+<path d="M825 169V236" class="blue"/>
+<path d="M1115 169V236" class="blue"/>
+<path d="M1260 169H1410V236" class="blue"/>
+<path d="M1555 147V198H850V236" class="dash"/>
+<path d="M1140 198V236" class="dash"/>
+
+<!-- Visual stream -->
+<rect x="24" y="264" width="172" height="124" rx="8" class="box"/>
+<text x="39" y="291" class="head">Score page</text>
+<text x="39" y="317">Grayscale image</text>
+<text x="39" y="342">Width 416 px</text>
+<g stroke="#8c9aa5" stroke-width="1">
+<path d="M41 356H175M41 362H175M41 368H175M41 374H175"/>
+<path d="M76 356V374M120 356V374M164 356V374"/>
+</g>
+<path d="M196 323H220" class="line"/>
+<rect x="221" y="264" width="202" height="124" rx="8" class="box"/>
+<text x="237" y="293" class="head">Shared CNN</text>
+<text x="237" y="318" class="head">visual backbone</text>
+<text x="237" y="348">FiLM at deeper</text>
+<text x="237" y="372">stages, driven by z<tspan dy="4" font-size="11">t</tspan></text>
+<path d="M575 250H322V264" class="blue"/>
+<path d="M423 323H447" class="line"/>
+<rect x="448" y="264" width="190" height="124" rx="8" class="box"/>
+<text x="464" y="292" class="head">FPN</text>
+<text x="464" y="319">Shared feature F</text>
+<text x="464" y="345">Stride 8</text>
+<text x="464" y="371">⅛ image resolution</text>
+<path d="M638 323H670V221H1518" fill="none" stroke="#344454" stroke-width="1.8"/>
+<path d="M710 221V236" class="line"/>
+<path d="M1000 221V236" class="line"/>
+<path d="M1518 221V236" class="line"/>
+<text x="462" y="243">Visual features</text>
+
+<!-- Cascaded heads -->
+<rect x="695" y="237" width="270" height="126" rx="9" class="stage"/>
+<text x="710" y="265" class="head">1  System selection</text>
+<text x="710" y="291">Global z<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> + H</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> cross-attention</tspan></text>
+<text x="710" y="317">4 attention heads</text>
+<text x="710" y="343">Score candidate systems</text>
+<rect x="985" y="237" width="270" height="126" rx="9" class="stage"/>
+<text x="1000" y="265" class="head">2  Bar selection</text>
+<text x="1000" y="291">Global z<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> + H</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> cross-attention</tspan></text>
+<text x="1000" y="317">4 attention heads</text>
+<text x="1000" y="343">Bars within candidate system</text>
+<rect x="1275" y="237" width="300" height="126" rx="9" class="stage"/>
+<text x="1290" y="265" class="head">3  Note localization</text>
+<text x="1290" y="291">Global z<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> only · no audio buffer</tspan></text>
+<text x="1290" y="317">Within the selected bar</text>
+<text x="1290" y="343">Predict note coordinates</text>
+<path d="M965 308H985" class="line"/>
+<path d="M1255 308H1275" class="line"/>
+
+<!-- Temporal decoder -->
+<path d="M805 363V410" class="line"/>
+<text x="695" y="391">System scores</text>
+<path d="M1108 363V410" class="line"/>
+<text x="1120" y="391">Bar scores</text>
+<rect x="695" y="411" width="560" height="86" rx="9" fill="#fff7e8" stroke="#c5a15b" stroke-width="1.5"/>
+<text x="711" y="437" class="head">Beam search + learned temporal priors</text>
+<text x="711" y="462">Jointly rank system and bar scores over time</text>
+<text x="711" y="485">Retain k = 3 systems; m = 3 bars per system / frame</text>
+<path d="M1255 435H1300V382H1400V363" class="line"/>
+<text x="1309" y="407">Winning bar</text>
+<path d="M1538 363V431" class="line"/>
+<rect x="1318" y="432" width="257" height="65" rx="8" class="stage"/>
+<text x="1334" y="458" class="head">Predicted position</text>
+<text x="1334" y="483">Note in the winning bar</text>
+
+<rect x="24" y="411" width="614" height="86" rx="8" class="box"/>
+<text x="40" y="438" class="head">Consistent coarse-to-fine search</text>
+<text x="40" y="464">System → bar within system → note within bar</text>
+<text x="40" y="487">Shared visual features at all three stages</text>
+
+<!-- Break mode -->
+<rect x="24" y="522" width="1551" height="82" rx="8" fill="#fbf3f3" stroke="#c99c9c" stroke-width="1.3"/>
+<text x="40" y="549" class="head">Silence-driven break mode</text>
+<text x="40" y="574">Normalized-energy thresholds:</text>
+<text x="40" y="595">onset 0.1 · release 0.25 (hysteresis)</text>
+<text x="448" y="549">3 low-energy frames ≈150 ms</text>
+<text x="448" y="574">8-frame grace window ≈400 ms</text>
+<text x="448" y="595">Post-resumption evidence</text>
+<text x="850" y="549">During break: temporal priors = 0</text>
+<text x="850" y="574">Beam covers all systems; m = 3 bars per system</text>
+<text x="850" y="595">Recover from repeats, D.C. and coda jumps without repeat structure</text>
+<path d="M975 522V497" class="line"/>
+</svg>

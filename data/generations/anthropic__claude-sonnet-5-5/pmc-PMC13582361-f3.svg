@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="617" viewBox="0 0 1600 617">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+</defs>
+<rect width="1600" height="617" fill="#fff"/>
+<text x="20" y="30" style="font-size:22px;font-weight:bold">MMBs_TransNeXt overall architecture</text>
+
+<rect class="b" x="20" y="150" width="90" height="60" rx="6"/>
+<text x="30" y="176">Input video</text><text x="30" y="196">clips</text>
+<rect class="b" x="140" y="150" width="90" height="60" rx="6"/>
+<text x="162" y="186">Stem layer</text>
+<path class="l" d="M110 180H140"/>
+
+<g>
+<rect x="260" y="60" width="200" height="270" rx="8" fill="#fafafa" stroke="#345" stroke-width="1.5"/>
+<text x="270" y="82" style="font-weight:bold">Stage 1</text>
+<rect class="b" x="275" y="95" width="170" height="50" rx="6"/><text x="283" y="116">Patch embedding</text><text x="283" y="136">7×7, stride 4</text>
+<rect class="b" x="275" y="175" width="170" height="50" rx="6" style="fill:#fdf0dc"/><text x="305" y="206">MDFC</text>
+<rect class="b" x="275" y="255" width="170" height="50" rx="6" style="fill:#e3f4e3"/><text x="305" y="286">BMFF</text>
+<path class="l" d="M360 145V175M360 225V255"/>
+</g>
+<g>
+<rect x="490" y="60" width="200" height="270" rx="8" fill="#fafafa" stroke="#345" stroke-width="1.5"/>
+<text x="500" y="82" style="font-weight:bold">Stage 2</text>
+<rect class="b" x="505" y="95" width="170" height="50" rx="6"/><text x="513" y="116">Patch embedding</text><text x="513" y="136">3×3, stride 2</text>
+<rect class="b" x="505" y="175" width="170" height="50" rx="6" style="fill:#fdf0dc"/><text x="535" y="206">MDFC</text>
+<rect class="b" x="505" y="255" width="170" height="50" rx="6" style="fill:#e3f4e3"/><text x="535" y="286">BMFF</text>
+<path class="l" d="M590 145V175M590 225V255"/>
+</g>
+<g>
+<rect x="720" y="60" width="200" height="270" rx="8" fill="#fafafa" stroke="#345" stroke-width="1.5"/>
+<text x="730" y="82" style="font-weight:bold">Stage 3</text>
+<rect class="b" x="735" y="95" width="170" height="50" rx="6"/><text x="743" y="116">Patch embedding</text><text x="743" y="136">3×3, stride 2</text>
+<rect class="b" x="735" y="175" width="170" height="50" rx="6" style="fill:#fdf0dc"/><text x="765" y="206">MDFC</text>
+<rect class="b" x="735" y="255" width="170" height="50" rx="6" style="fill:#e3f4e3"/><text x="765" y="286">BMFF</text>
+<path class="l" d="M820 145V175M820 225V255"/>
+</g>
+<g>
+<rect x="950" y="60" width="200" height="270" rx="8" fill="#fafafa" stroke="#345" stroke-width="1.5"/>
+<text x="960" y="82" style="font-weight:bold">Stage 4</text>
+<rect class="b" x="965" y="95" width="170" height="50" rx="6"/><text x="973" y="116">Patch embedding</text><text x="973" y="136">3×3, stride 2</text>
+<rect class="b" x="965" y="175" width="170" height="50" rx="6" style="fill:#fdf0dc"/><text x="995" y="206">MDFC</text>
+<rect class="b" x="965" y="255" width="170" height="50" rx="6" style="fill:#e3f4e3"/><text x="995" y="286">BMFF</text>
+<path class="l" d="M1050 145V175M1050 225V255"/>
+</g>
+<path class="l" d="M230 180H252V120H275"/>
+<path class="l" d="M460 120H490M690 120H720M920 120H950" style="stroke-width:0"/>
+<path class="l" d="M445 280H468V120H505"/>
+<path class="l" d="M675 280H698V120H735"/>
+<path class="l" d="M905 280H928V120H965"/>
+<text x="260" y="352">Resolution halves, channels double per stage</text>
+
+<path class="l" d="M360 305V400"/><path class="l" d="M590 305V400"/><path class="l" d="M820 305V400"/><path class="l" d="M1050 305V400"/>
+<text x="366" y="372">F₁</text><text x="596" y="372">F₂</text><text x="826" y="372">F₃</text><text x="1056" y="372">F₄</text>
+<rect x="260" y="400" width="890" height="120" rx="8" fill="#fff6ee" stroke="#a63" stroke-width="1.5"/>
+<text x="270" y="422" style="font-weight:bold">MAFF: stage-adaptive weights</text>
+<g class="b"><rect class="b" x="300" y="440" width="120" height="40" rx="6"/><rect class="b" x="530" y="440" width="120" height="40" rx="6"/><rect class="b" x="760" y="440" width="120" height="40" rx="6"/><rect class="b" x="990" y="440" width="120" height="40" rx="6"/></g>
+<text x="330" y="466">⊙ α₁</text><text x="560" y="466">⊙ α₂</text><text x="790" y="466">⊙ α₃</text><text x="1020" y="466">⊙ α₄</text>
+<text x="270" y="508">α_i = Softmax(W_i·F_i + b_i);  F_final = Σ α_i ⊙ F_i</text>
+<path class="l" d="M1150 460H1200"/>
+<circle cx="1220" cy="460" r="20" class="b"/><text x="1210" y="467" style="font-size:20px">Σ</text>
+<path class="l" d="M1240 460H1290"/>
+<rect class="b" x="1290" y="430" width="120" height="60" rx="6"/><text x="1310" y="466">F_final</text>
+<path class="l" d="M1410 460H1440"/>
+<rect class="b" x="1440" y="430" width="130" height="60" rx="6"/><text x="1470" y="456">sLSTM</text><text x="1452" y="478">(temporal)</text>
+
+<g transform="translate(1180,60)">
+<rect width="400" height="300" rx="8" fill="#fafafa" stroke="#345"/>
+<text x="10" y="24" style="font-weight:bold">BMFF (within stage)</text>
+<text x="10" y="54">Att → MDFC → CGLU (LN, residual)</text>
+<text x="10" y="84">Modulation weights M from Conv_d</text>
+<text x="10" y="114">F̃ = Concat of weighted Att,</text>
+<text x="10" y="134">MDFC, CGLU features</text>
+<text x="10" y="164">Y = Conv_fuse(Concat(...))</text>
+<text x="10" y="194">Output = F̄ + Y</text>
+<text x="10" y="234">MDFC: 3×3 + 7×7 summed →</text>
+<text x="10" y="254">1×1, GELU, projection, ×</text>
+<text x="10" y="274">full-map conv branch</text>
+</g>
+</svg>

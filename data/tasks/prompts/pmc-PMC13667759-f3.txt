@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract We present V-DART (VR-based Dual-Arm Robot Teleoperation), an extended virtual reality framework for the teleoperation of mobile dual-arm robotic systems, building upon our previous work on stationary manipulator control. The enhanced system leverages Unreal Engine 5.6.1 (UE5) for real-time visualization and interaction, introducing critical advancements for complex environments: the control of the robot’s base movement via both joystick input and direct mapping of the user’s physical position and orientation within the tracked space. This allows users to navigate the robot intuitively by simply moving their body, while maintaining precise control over both arms using VR (Virtual Reality) controllers. Furthermore, we introduce a robust data logging layer that records expert movements during teleoperation tasks. By capturing timestamped streams of user pose, controller inputs, and robot states that can be synchronized downstream, this module facilitates the creation of high-quality datasets from expert demonstrations. These datasets can be leveraged for machine learning applications, such as behavior cloning, reducing the need for extensive manual annotation. The system maintains bidirectional communication between the VR interface and the physical robot, ensuring responsive control and real-time feedback. We describe the architectural enhancements, user interaction design, and performance evaluation, demonstrating the viability of this unified approach for both teleoperation and data-driven robotics development. Keywords: virtual reality, teleoperation, dual-arm robotic manipulators, real-time visualization, immersive interfaces
+
+## Caption of the target figure
+
+Communication and component overview of the proposed system. UE5 interacts with the robotics back-end only through RobotMiddleware (static library), which bridges the XR application with RoboComp/Ice modules. Driver components (red) interface the physical devices (green): two Kinova Gen3 arms (via KinovaController), RS Helios LiDAR (via Lidar3D), Ricoh Theta camera (via RicoComponent), ZED 2i stereo camera (via ZEDComponent) and robot base (via BaseComponent). The Meta Quest 3 headset is connected through ALVR and exposed to UE5 via SteamVR. Adapted from [ 7 ] (CC BY 4.0).
+
+## S11: 2.2. Operator Workstation and Communication Topology
+
+V-DART runs on a dedicated workstation, physically independent of P3Bot’s on-board computer, equipped with an Intel Core i9-14900KF CPU (Intel Corporation, Santa Clara, CA, USA) (Central Processing Unit) and an NVIDIA RTX 4080 GPU (NVIDIA Corporation, Santa Clara, CA, USA). This workstation is responsible for executing the Unreal Engine 5.6.1 application, driving the immersive interface, and exchanging data with the robot in real time. The VR head-mounted display is a Meta Quest 3, connected to the workstation through ALVR over a USB cable, which streams rendered frames to the headset at 2272 × 2352 pixels per eye at a refresh rate of 90 Hz.
+
+The complete communication topology between the headset, the workstation, and the robot is depicted in Figure 2 . Table 4 summarizes the data streams transmitted by P3Bot to the workstation over Wi-Fi 7.
+
+In the opposite direction, the workstation transmits the control commands summarized in Table 5 to the robot.
+
+Using these data streams, the workstation reconstructs the perceived world inside UE5, augments it with the virtual representation of the robot, and streams the resulting stereoscopic rendering to the Meta Quest 3. The software components involved in this pipeline, and their interfaces with the physical devices, are shown in Figure 3 .
+
+## S18: 2.3.4. Communication Middleware
+
+To decouple the immersive layer from the underlying robotics communication stack, the network and control logic is encapsulated in a shared library named RobotMiddleware.so. This library exposes a stable C++ interface to UE5, providing both the robot state required for rendering and the control commands generated from the operator’s input. The current implementation relies on RoboComp [ 25 ], a component-oriented framework built on top of the ZeroC ICE (Internet Communications Engine) middleware, but the abstraction is general and can be re-targeted to alternative middleware such as ROS (Robot Operating System) or ROS 2 without modifying the UE5 application.
+
+## S19: 2.3.5. Expert Demonstration Recording
+
+V-DART includes a dedicated data-logging layer that captures expert demonstrations during teleoperation sessions. Rather than emitting one synchronized tuple per control tick, the logging layer records a stream of independent, timestamped records: each time RobotMiddleware receives or generates a relevant data—whether an input sample from one of its own polling loops (VR head/controller pose, arm joint state, robot pose received from P3Bot) or an output command issued from Unreal’s tick (commanded tool-point set-points, base motion commands)—an independent record is emitted. The synchronized tuple for a given instant is reconstructed downstream by grouping records from the different channels that share the same timestamp, rather than being captured as a single atomic record per cycle.
+
+Rather than encoding demonstrations with a schema-based serializer (JSON, Protocol Buffers, etc.), the data-logging layer writes the in-memory layout of each C++ record struct directly to disk via a raw memcpy . The resulting file is a flat, self-describing sequence of Type-Length-Value records concatenated with no inter-record separator and no file-level header or index, as shown in Figure 6 . Each record consists of a RecordHeader (yellow), whose fixed 13-byte layout is detailed in Table 6 , followed by a payload (red), which is the packed binary image of one of the structs listed in Table 7 . There is no global index or total file length: a reader must scan the stream sequentially, parsing each header to determine how many payload bytes follow.
+
+## S21: Record Types and Payload Sizes
+
+For a given RecordType , the payload size is fixed at compile time (with the exception of ColorCloudData ), which allows each record to be parsed in O ( 1 ) without tokenizing text.
+
+The base structs composing these payloads are: Pose (28 B: seven float s – translation ( x , y , z ) and orientation quaternion ( q x , q y , q z , q w ) ); Controller (31 B: seven float s for trigger/grip/thumbstick axes and capacitive touch, plus three bool s for button state); Haptic (8 B: intensity and frequency); and ArmJoint (32 B: a float[8] holding seven joint angles plus gripper aperture).
+
+## S28: 3.1. Performance Results
+
+For the remaining sensors, the LiDAR unit contributes a latency in the 10–23 ms range, whereas the Ricoh camera adds approximately 8 ms. Both streams are combined in the RGBD360 module, which introduces under 5 ms of additional processing time, together with a synchronization window ranging from 7 to 24 ms, prior to relaying the fused data to the middleware layer.
+
+## S29: 3.2. Recording Rates, Synchronization, and Logging Cost
+
+All figures reported below were measured with V-DART fully running on the physical P3Bot platform during a normal teleoperation session: the production UE5 application, the RobotMiddleware library and DataRecord were all executing in-process as they do in regular use, with both Kinova arms, the ZED 2i camera and the RoboSense LiDAR streaming live over Ice while the operator moved the robot through the VR interface. The channels driven by operator input ( VRPose , VRController , VRHaptic and BaseSpeedCmd ) were recorded at their production record size and cadence alongside every channel carrying data received from the robot over Ice.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The middleware sends arm target poses to an ArmController, which converts them into joint velocity commands for each of the two Kinova arm controllers.
+- Joint positions go from each arm controller straight to the middleware, while haptics feedback reaches the middleware through the ArmController.
+- A separate RGBD360 module fuses the LiDAR and Ricoh 360 image streams into one colored point cloud for the middleware; the ZED camera's colored cloud arrives unfused.
+- The base is driven through a Navigator: the middleware gives it a target pose, and it outputs velocity commands to the base component, which returns odometry pose to the middleware.
+- Only the middleware writes to the DataRecord logger; the headset link to Unreal Engine bypasses the middleware.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="785" viewBox="0 0 1600 785">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 785 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#526579"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2878b5"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#24936e"/>
+    </marker>
+    <marker id="orangeArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#d6812b"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #263547; }
+      .title { font-size: 24px; font-weight: 700; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .math { font-size: 18px; font-family: serif; }
+      .smallhead { font-size: 16px; font-weight: 700; }
+      .panel { fill: #f8fafc; stroke: #9aabbc; stroke-width: 1.5; }
+      .base { fill: #eaf3fb; stroke: #2878b5; stroke-width: 1.5; }
+      .suspect { fill: #fff3e5; stroke: #d6812b; stroke-width: 1.5; }
+      .patch { fill: #eaf6f1; stroke: #24936e; stroke-width: 1.5; }
+      .arrow { fill: none; stroke: #526579; stroke-width: 2; marker-end: url(#arrow); }
+      .blue { fill: none; stroke: #2878b5; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .green { fill: none; stroke: #24936e; stroke-width: 2.5; marker-end: url(#greenArrow); }
+      .orange { fill: none; stroke: #d6812b; stroke-width: 2.5; marker-end: url(#orangeArrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="680" fill="#ffffff"/>
+  <text x="800" y="40" text-anchor="middle" class="title">LoRA-Patch: refusal-direction probing and geometry realignment</text>
+
+  <rect x="35" y="67" width="675" height="480" rx="14" class="panel"/>
+  <rect x="725" y="67" width="840" height="480" rx="14" class="panel"/>
+
+  <circle cx="67" cy="98" r="18" fill="#345b7e"/>
+  <text x="67" y="105" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text>
+  <text x="97" y="105" class="head">Refusal Direction Probing</text>
+  <text x="97" y="134" class="body">Trusted base Mᵦ and suspect LoRA-adapted model Mₚ</text>
+
+  <rect x="64" y="157" width="260" height="70" rx="10" class="base"/>
+  <text x="194" y="185" text-anchor="middle" class="smallhead">Trusted base model Mᵦ</text>
+  <text x="194" y="210" text-anchor="middle" class="body">clean · frozen</text>
+
+  <rect x="414" y="157" width="260" height="70" rx="10" class="suspect"/>
+  <text x="544" y="185" text-anchor="middle" class="smallhead">Suspect model Mₚ</text>
+  <text x="544" y="210" text-anchor="middle" class="body">Mᵦ ⊕ suspect LoRA adapter</text>
+
+  <rect x="79" y="249" width="230" height="56" rx="9" fill="#fff" stroke="#bdc8d3"/>
+  <text x="194" y="273" text-anchor="middle" class="smallhead">Harmful probes Pₕ</text>
+  <text x="194" y="295" text-anchor="middle" class="body">mean representation</text>
+  <rect x="429" y="249" width="230" height="56" rx="9" fill="#fff" stroke="#bdc8d3"/>
+  <text x="544" y="273" text-anchor="middle" class="smallhead">Harmless probes P꜀</text>
+  <text x="544" y="295" text-anchor="middle" class="body">mean representation</text>
+
+  <path d="M194 227 L194 243" class="blue"/>
+  <path d="M544 227 L544 243" class="orange"/>
+  <path d="M194 305 L194 323" class="blue"/>
+  <path d="M544 305 L544 323" class="orange"/>
+
+  <text x="74" y="354" class="math">rₗ = Eₓ∈Pₕ[hₗ(x)] − Eₓ∈P꜀[hₗ(x)]</text>
+  <rect x="73" y="373" width="274" height="55" rx="9" class="base"/>
+  <text x="210" y="407" text-anchor="middle" class="math">Base directions: rₗᵦ</text>
+  <rect x="389" y="373" width="274" height="55" rx="9" class="suspect"/>
+  <text x="526" y="407" text-anchor="middle" class="math">Suspect directions: rₗᵖ</text>
+
+  <path d="M347 400 L382 400" class="arrow"/>
+  <text x="367" y="389" text-anchor="middle" class="body">compare</text>
+
+  <rect x="126" y="449" width="486" height="70" rx="10" fill="#fff" stroke="#9aabbc"/>
+  <text x="369" y="476" text-anchor="middle" class="smallhead">Late-layer window ℒ = {lₖ, …, N}</text>
+  <text x="369" y="502" text-anchor="middle" class="math">Sℒ = averageₗ∈ℒ cos(rₗᵦ, rₗᵖ)</text>
+
+  <circle cx="758" cy="98" r="18" fill="#345b7e"/>
+  <text x="758" y="105" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text>
+  <text x="788" y="105" class="head">Refusal Geometry Realignment</text>
+  <text x="788" y="134" class="body">Layer-wise steering directions for each l ∈ ℒ</text>
+
+  <rect x="760" y="161" width="214" height="64" rx="10" class="base"/>
+  <text x="867" y="188" text-anchor="middle" class="smallhead">Normalize base</text>
+  <text x="867" y="213" text-anchor="middle" class="math">bₗ = rₗᵦ / ‖rₗᵦ‖</text>
+  <rect x="1002" y="161" width="214" height="64" rx="10" class="suspect"/>
+  <text x="1109" y="188" text-anchor="middle" class="smallhead">Normalize suspect</text>
+  <text x="1109" y="213" text-anchor="middle" class="math">cₗ = rₗᵖ / ‖rₗᵖ‖</text>
+  <path d="M663 401 C718 401 713 193 753 193" class="blue"/>
+  <path d="M663 401 C812 465 964 237 996 204" class="orange"/>
+
+  <rect x="1242" y="161" width="285" height="64" rx="10" class="patch"/>
+  <text x="1384" y="188" text-anchor="middle" class="smallhead">Orthogonal residual</text>
+  <text x="1384" y="213" text-anchor="middle" class="math">oₗ = cₗ − ⟨cₗ,bₗ⟩bₗ</text>
+  <path d="M1216 193 L1235 193" class="green"/>
+
+  <rect x="1242" y="248" width="285" height="60" rx="10" class="patch"/>
+  <text x="1384" y="273" text-anchor="middle" class="smallhead">Normalize residual</text>
+  <text x="1384" y="298" text-anchor="middle" class="math">ôₗ = oₗ / ‖oₗ‖</text>
+  <path d="M1384 225 L1384 241" class="green"/>
+
+  <rect x="785" y="339" width="716" height="72" rx="11" fill="#fff" stroke="#24936e" stroke-width="1.5"/>
+  <text x="1143" y="367" text-anchor="middle" class="smallhead">Runtime residual-stream intervention · each l ∈ ℒ</text>
+  <text x="1143" y="397" text-anchor="middle" class="math">ĥₗ = hₗ + αᵦ bₗ + αₒ ôₗ</text>
+  <path d="M867 225 C867 286 952 315 1000 333" class="blue"/>
+  <path d="M1384 308 L1384 332" class="green"/>
+
+  <rect x="783" y="433" width="345" height="82" rx="10" class="base"/>
+  <text x="955" y="461" text-anchor="middle" class="smallhead">Trusted refusal anchor</text>
+  <text x="955" y="488" text-anchor="middle" class="body">Dominant steering: αᵦ bₗ</text>
+  <rect x="1153" y="433" width="348" height="82" rx="10" class="patch"/>
+  <text x="1327" y="461" text-anchor="middle" class="smallhead">Adapter-geometry compensation</text>
+  <text x="1327" y="488" text-anchor="middle" class="body">αₒ ôₗ adjusts the injection direction</text>
+  <path d="M955 411 L955 426" class="blue"/>
+  <path d="M1327 411 L1327 426" class="green"/>
+  <text x="1142" y="535" text-anchor="middle" class="body">αₒ = 0 gives pure base-anchor steering</text>
+
+  <path d="M51 582 L1549 582" stroke="#c4cdd6" stroke-width="1.5"/>
+  <text x="800" y="615" text-anchor="middle" class="head">Lightweight steering-vector patch</text>
+  <text x="800" y="644" text-anchor="middle" class="body">Applied at runtime to suppress trigger-activated behavior while preserving benign task utility; trusted base weights remain unchanged.</text>
+</svg>

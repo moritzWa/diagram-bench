@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#344054"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2673b8"/></marker>
+  <marker id="orangeArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#dc7a26"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#182230}
+    .title{font-size:20px;font-weight:700}
+    .label{font-size:16px}
+    .small{font-size:16px}
+    .box{fill:#fff;stroke:#667085;stroke-width:1.6}
+    .soft{fill:#f7f9fc;stroke:#667085;stroke-width:1.6}
+    .blue{fill:#eef6ff;stroke:#2673b8;stroke-width:1.7}
+    .orange{fill:#fff5e9;stroke:#dc7a26;stroke-width:1.7}
+    .solid{fill:none;stroke:#344054;stroke-width:2;marker-end:url(#arrow)}
+    .cond{fill:none;stroke:#2673b8;stroke-width:2;stroke-dasharray:7 5;marker-end:url(#blueArrow)}
+    .train{fill:none;stroke:#dc7a26;stroke-width:2.4;marker-end:url(#orangeArrow)}
+  </style>
+</defs>
+<rect width="1600" height="496" fill="#ffffff"/>
+
+<!-- Inputs -->
+<text x="28" y="39" class="title">Inputs</text>
+<rect x="28" y="60" width="136" height="54" rx="8" class="box"/>
+<text x="96" y="94" text-anchor="middle" class="label">Text  t</text>
+<rect x="28" y="146" width="136" height="54" rx="8" class="box"/>
+<text x="96" y="180" text-anchor="middle" class="label">Face image  f</text>
+<rect x="28" y="232" width="136" height="54" rx="8" class="box"/>
+<text x="96" y="266" text-anchor="middle" class="label">Reference audio  r</text>
+
+<!-- Encoders -->
+<rect x="202" y="136" width="196" height="76" rx="10" class="blue"/>
+<text x="300" y="165" text-anchor="middle" class="label">Frozen face encoder</text>
+<text x="300" y="190" text-anchor="middle" class="small">enc₍f₎ · ResNet-50</text>
+<rect x="202" y="240" width="196" height="70" rx="10" class="blue"/>
+<text x="300" y="268" text-anchor="middle" class="label">Frozen audio encoder</text>
+<text x="300" y="292" text-anchor="middle" class="small">enc₍r₎ · ECAPA-TDNN</text>
+<text x="414" y="165" class="small" fill="#2673b8">e₍f₎ (768-d)</text>
+<text x="414" y="276" class="small" fill="#2673b8">z (192-d)</text>
+<path d="M164 173 H202" class="solid"/>
+<path d="M164 259 H202" class="solid"/>
+
+<!-- Style construction -->
+<rect x="448" y="183" width="160" height="72" rx="10" class="blue"/>
+<text x="528" y="211" text-anchor="middle" class="label">Concatenate</text>
+<text x="528" y="236" text-anchor="middle" class="label">and project</text>
+<text x="528" y="278" text-anchor="middle" class="small">s = Wₛ[e₍f₎; z]</text>
+<path d="M398 174 H428 V207 H448" class="cond"/>
+<path d="M398 275 H428 V230 H448" class="cond"/>
+
+<!-- FS2 -->
+<rect x="650" y="42" width="688" height="288" rx="14" fill="#fbfcfe" stroke="#98a2b3" stroke-width="1.6"/>
+<text x="672" y="71" class="title">Pretrained multi-speaker FastSpeech2  G</text>
+<rect x="677" y="105" width="138" height="64" rx="9" class="box"/>
+<text x="746" y="143" text-anchor="middle" class="label">Phoneme encoder</text>
+<rect x="850" y="105" width="142" height="64" rx="9" class="box"/>
+<text x="921" y="143" text-anchor="middle" class="label">Variance adaptor</text>
+<rect x="1027" y="105" width="142" height="64" rx="9" class="box"/>
+<text x="1098" y="143" text-anchor="middle" class="label">Mel decoder</text>
+<rect x="1202" y="105" width="108" height="64" rx="9" class="soft"/>
+<text x="1256" y="143" text-anchor="middle" class="label">Mel  m</text>
+<path d="M815 137 H850" class="solid"/>
+<path d="M992 137 H1027" class="solid"/>
+<path d="M1169 137 H1202" class="solid"/>
+<path d="M164 87 H646 V137 H677" class="solid"/>
+<text x="448" y="76" class="small">Text content</text>
+<path d="M608 219 H638 V92 H746 V105" class="cond"/>
+<path d="M638 219 V88 H1098 V105" class="cond"/>
+<text x="668" y="91" class="small" fill="#2673b8">style s conditions encoder and decoder</text>
+<text x="850" y="194" class="small">No style conditioning</text>
+
+<!-- Refinement and prediction -->
+<rect x="202" y="335" width="196" height="66" rx="10" class="blue"/>
+<text x="300" y="362" text-anchor="middle" class="label">Intensity head</text>
+<text x="300" y="386" text-anchor="middle" class="small">h₍int₎(Wf e₍f₎)</text>
+<path d="M300 212 V335" class="cond"/>
+<rect x="430" y="343" width="146" height="52" rx="9" class="blue"/>
+<text x="503" y="375" text-anchor="middle" class="label">Predicted level  ℓ̂</text>
+<path d="M398 368 H430" class="cond"/>
+<rect x="650" y="350" width="178" height="70" rx="10" class="orange"/>
+<text x="739" y="378" text-anchor="middle" class="label">Refinement  R</text>
+<text x="739" y="402" text-anchor="middle" class="small">level-gated residual</text>
+<path d="M1256 169 V385 H828" class="solid"/>
+<path d="M576 369 H650" class="cond"/>
+<path d="M608 219 H632 V408 H650" class="cond"/>
+<text x="841" y="382" class="small">s</text>
+<text x="616" y="444" class="small">ℓ̂ &lt; 2: bypass R</text>
+<rect x="871" y="350" width="144" height="70" rx="10" class="orange"/>
+<text x="943" y="378" text-anchor="middle" class="label">Refined mel</text>
+<text x="943" y="402" text-anchor="middle" class="small">m′</text>
+<path d="M828 385 H871" class="solid"/>
+
+<!-- Output -->
+<rect x="1164" y="350" width="148" height="70" rx="10" class="box"/>
+<text x="1238" y="378" text-anchor="middle" class="label">Vocoder</text>
+<text x="1238" y="402" text-anchor="middle" class="small">speech  x̂</text>
+<path d="M1015 385 H1164" class="solid"/>
+
+<!-- Feature matching training only -->
+<rect x="1390" y="332" width="184" height="58" rx="9" class="soft"/>
+<text x="1482" y="357" text-anchor="middle" class="label">Frozen universal</text>
+<text x="1482" y="379" text-anchor="middle" class="label">HiFi-GAN vocoder</text>
+<rect x="1390" y="411" width="184" height="58" rx="9" class="orange"/>
+<text x="1482" y="436" text-anchor="middle" class="label">Feature-matching</text>
+<text x="1482" y="458" text-anchor="middle" class="small">speech-emotion loss</text>
+<path d="M1312 385 H1360 V361 H1390" class="train"/>
+<rect x="1164" y="438" width="148" height="42" rx="8" class="box"/>
+<text x="1238" y="465" text-anchor="middle" class="label">Real mel  m⋆</text>
+<path d="M1312 459 H1360 V440 H1390" class="train"/>
+<path d="M1482 390 V411" class="train"/>
+<text x="1333" y="321" class="small" fill="#dc7a26">Training only</text>
+
+<!-- Legend -->
+<path d="M28 326 H82" class="solid"/>
+<text x="92" y="332" class="small">Signal</text>
+<path d="M28 362 H82" class="cond"/>
+<text x="92" y="368" class="small">Conditioning</text>
+<path d="M28 398 H82" class="train"/>
+<text x="92" y="404" class="small">Training loss</text>
+<text x="28" y="454" class="small">Text → content · Face → emotion + intensity · Audio → speaker timbre</text>
+</svg>

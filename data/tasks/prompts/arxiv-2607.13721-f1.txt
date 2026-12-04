@@ -1,0 +1,63 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract L2 speech assessment has traditionally focused on phonetic assessment, leaving the scoring of suprasegmental features such as rhythm and intonation underexplored. Moreover, assessment methods often require training with labeled L2 speech data, making them difficult to apply in low-resource settings. We investigate whether DTW over self-supervised WavLM representations can provide a text-free framework for assessing phonetic accuracy, rhythm, and intonation in English and Japanese L2 speech. Results show that a basic DTW-based approach that compares learner speech to native templates exceeds human agreement on holistic and sentence-level phonetic scoring. For rhythm, we introduce methods that measure the degree of warping in the DTW alignment path; our best method approaches human-level performance. For intonation, we combine DTW distance over prosodic residuals with pitch and intensity features, but performance remains more modest on some tasks. Our results point to self-supervised representations as a promising, text-free basis for multi-aspect pronunciation assessment.
+
+## Caption of the target figure
+
+Fig. 1: Our L2 pronunciation assessment approach. Self-supervised speech representations from second-language learners are compared with native references to identify differences in phones, rhythm, and intonation. The raw scores are then converted to ordinal scores.
+
+## S1: I Introduction
+
+Most work in automatic second-language (L2) speech evaluation focuses on segmental features (i.e., phones), disregarding suprasegmental (prosodic) features such as rhythm and intonation [ 1 ] . However, suprasegmental aspects of speech play a vital role in how listeners process and understand spoken language [ 2 , 3 , 4 ] . Skilled expression of these speech aspects is known to improve comprehensibility and reduce accentedness of L2 speech [ 5 , 6 , 7 ] .
+
+In this work, we predict phonetic and prosody scores of L2 utterances by comparing their self-supervised speech representations to those of native speech templates. Our methods only use a few native templates of the target content and are therefore viable for L2 assessment in low-resource languages where gathering scored L2 speech is challenging. Our approach is summarized in Figure 1 : We align self-supervised speech representations of native templates with L2 learner speech using dynamic time warping (DTW). We use this alignment in various comparison methods, each of which targets phonetics, rhythm, or intonation. We then average the raw results of these methods over all native references into one representative comparison score. To evaluate each method, we calculate the correlations of these aggregate scores with human ratings, and compare with pairwise human agreement.
+
+In experiments on English and Japanese, we demonstrate that self-supervised speech representations combined with DTW provide useful information for automated pronunciation scoring. For phonetic assessment, they perform well and sometimes exceed expert inter-rater agreement. For rhythm, we show that the warping path itself is a rich source of information: our two novel rhythm metrics approach human inter-rater agreement, while significantly outperforming the conventional baseline. We introduce k -means residuals of SSL features as a prosodic signal for intonation scoring, and show that they outperform F_{0} and intensity features, although overall performance is modest when compared to human experts.
+
+Our primary contribution is the introduction of novel DTW-based approaches for assessing suprasegmental speech aspects in L2 speech. To our knowledge, we also provide the first comparison of template-based assessment methods to inter-human agreement for both segmentals and suprasegmentals. Upon acceptance, we will release our methods and evaluation code.
+
+## S3: III Speech Scoring Methods
+
+We propose a range of methods for scoring phonetics and prosody. Where phonetics (the segmentals) relate to what you say, prosody (the suprasegmentals) pertains to how you say it. We further split prosody into intonation and rhythm.
+
+As seen in Figure 1 , our methods compare learner speech to a native template using DTW alignment of WavLM-Large [ 24 ] representations. We define the distance between two frames by their cosine distance. We apply DTW, which temporally aligns the learner and native-speaker utterances to minimize the sum of the distances between aligned frames. This alignment is computed as a path between the learner utterance on the x -axis and template utterance on the y -axis (see the left of Figure 2 ).
+
+Each method uses this alignment differently: phone scoring uses the DTW distance directly, rhythm scoring uses the path, and intonation scoring uses alternative distance metrics over the warp path. Since our methods are reference-based, we compute a similarity score for every native template available in the respective task subset, and average all those scores.
+
+## S5: III-B Rhythm scoring
+
+We train two logistic regression models on TIMIT [ 31 ] to classify frames: one for silence and one for vowels. At inference time, the silence classifier first filters out non-speech regions, and the vowel classifier then distinguishes vocalic from consonantal segments among the remaining frames, as seen in Figure 3 . For each such interval in the template, the warping path determines how many learner frames it maps onto. The log-ratio of learner to native duration is computed per interval, as can be seen in the bottom tier of Figure 3 , where positive segments (red) are fast relative to the template, and negative segments (blue) are slow. As with tempo irregularity, we calculate the absolute difference of these relative durations from their mean, and take their average over the utterance. This final metric measures how well the learner matched native speakers’ local rhythm.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each comparison method may be used alone or combined in an ensemble, and the assessment gives separate scores for segmental, rhythm and intonation, never one overall score.
+- The phonetic and rhythm comparisons also locate where the learner differs: individual units flagged as mismatched, and individual intervals marked as shorter or longer than the native speech.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1589" viewBox="0 0 1600 1589">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1589 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

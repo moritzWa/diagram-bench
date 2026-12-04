@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="639" viewBox="0 0 1600 639">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{font-weight:bold}.bx{fill:#fff;stroke:#333;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="639" fill="#fff"/>
+<text x="20" y="28" class="b" style="font-size:20px">PRIMS overview (T = d_embed)</text>
+<rect x="10" y="50" width="450" height="570" fill="#eef5ff" stroke="#4a78b8" stroke-width="2" rx="8"/>
+<text x="20" y="74" class="b">(1) Physics-based Token Vectorization</text>
+<rect x="10" y="50" width="0" height="0"/>
+<rect x="30" y="100" width="170" height="50" class="bx"/><text x="42" y="120">Coriolis X</text><text x="115" y="125" style="font-size:12px">c</text><text x="125" y="120">=[C₁;C₂]</text><text x="42" y="141" style="font-size:16px">2×D</text>
+<rect x="270" y="100" width="170" height="50" class="bx"/><text x="282" y="120">Pressure X</text><text x="358" y="125" style="font-size:12px">p</text><text x="368" y="120">=[Pᵤ;P_d]</text><text x="282" y="141">2×D</text>
+<rect x="30" y="190" width="170" height="90" class="bx"/><text x="40" y="212">STFT + notch filter</text><text x="40" y="234">Magnitude A, phase Δφ</text><text x="40" y="256">Z_c=[A;Δφ] (2×F)</text>
+<rect x="270" y="190" width="170" height="90" class="bx"/><text x="280" y="212">Mean &amp; differential</text><text x="280" y="234">Z_p=[μ_P;ΔP]</text><text x="280" y="256">(2×D)</text>
+<rect x="30" y="330" width="170" height="70" class="bx"/><text x="40" y="355">MLP (W_c)</text><text x="40" y="380">+ positional enc.</text>
+<rect x="270" y="330" width="170" height="70" class="bx"/><text x="280" y="355">MLP (W_p)</text><text x="280" y="380">+ positional enc.</text>
+<text x="40" y="440">E′_c  (2×T)</text><text x="280" y="440">E′_p  (2×T)</text>
+<path class="l" d="M115 150V188M355 150V188M115 280V328M355 280V328M115 400V420M355 400V420"/>
+<rect x="480" y="50" width="340" height="570" fill="#fff4e6" stroke="#c07a20" stroke-width="2" rx="8"/>
+<text x="490" y="74" class="b">(2) Physical Component Synthesizer</text>
+<rect x="500" y="100" width="300" height="270" fill="#fff" stroke="#c07a20" stroke-dasharray="5"/>
+<text x="510" y="122">Kinematic Viscosity Module</text>
+<rect x="510" y="135" width="130" height="55" class="bx"/><text x="518" y="158">MHA (Q=E′_c,</text><text x="518" y="178">K,V=E′_p)</text>
+<rect x="660" y="135" width="130" height="55" class="bx"/><text x="668" y="158">MHA (Q=E′_p,</text><text x="668" y="178">K,V=E′_c)</text>
+<text x="545" y="215">h_V1</text><text x="695" y="215">h_V2</text>
+<rect x="560" y="235" width="180" height="50" class="bx"/><text x="570" y="256">1×1 conv (W_conv)</text><text x="570" y="276">concat 4T → 2T: h_V</text>
+<rect x="510" y="310" width="280" height="50" class="bx"/><text x="518" y="332">Dynamic Viscosity: MHA</text><text x="518" y="352">Q=h_V, K,V=E′_c → h_η</text>
+<path class="l" d="M575 190V225M725 190V225M650 285V308"/>
+<path class="l" d="M115 450V470H575V450" style="display:none"/>
+<path class="l" d="M200 445H505V190" style="display:none"/>
+<path class="l" d="M115 445V500H480" />
+<path class="l" d="M355 445V480H490V190" style="display:none"/>
+<path class="l" d="M440 440H500V160H508"/>
+<text x="500" y="410" style="font-size:16px">E′_c,E′_p feed both MHA blocks</text>
+<text x="500" y="540" class="b">Skip: E′_c, E′_p bypass PCS</text>
+<path class="l" d="M790 335H850V330" style="display:none"/>
+<rect x="840" y="50" width="520" height="570" fill="#effaf0" stroke="#3a9a4a" stroke-width="2" rx="8"/>
+<text x="850" y="74" class="b">(3) Physics-guided Fusion</text>
+<rect x="860" y="100" width="480" height="60" class="bx"/><text x="870" y="124">Joined signal: [E′_c; E′_p; h_V1; h_V2; h_η]</text><text x="870" y="146">S ∈ ℝ^(10×T)</text>
+<rect x="860" y="200" width="200" height="50" class="bx"/><text x="870" y="230">Multi-head self-attn</text>
+<rect x="1100" y="200" width="240" height="50" class="bx"/><text x="1110" y="230">Adaptive Spatial Sync</text>
+<rect x="860" y="290" width="480" height="40" class="bx"/><text x="870" y="316">Add (residual with ASS) + LayerNorm</text>
+<rect x="860" y="370" width="200" height="50" class="bx"/><text x="870" y="400">FFN (GeLU)</text>
+<rect x="860" y="460" width="480" height="40" class="bx"/><text x="870" y="486">Add (residual with ASS) + LayerNorm</text>
+<text x="870" y="540">S_out ∈ ℝ^(10×T)</text>
+<path class="l" d="M960 160V198M1220 160V198M960 250V288M1220 250V288M960 330V368M960 420V458M960 500V520"/>
+<path class="l" d="M1220 250V440H1342V480H1342" style="display:none"/>
+<path class="l" d="M1345 230H1355V480H1342"/>
+<text x="1090" y="360">ASS added again</text>
+<path class="l" d="M790 335H830V130H858"/>
+<path class="l" d="M480 500H470V560H830V140H858" style="display:none"/>
+<path class="l" d="M575 190V210" style="display:none"/>
+<rect x="1380" y="50" width="210" height="570" fill="#f6eefa" stroke="#8a4ab0" stroke-width="2" rx="8"/>
+<text x="1390" y="74" class="b">Classification head</text>
+<rect x="1395" y="120" width="180" height="60" class="bx"/><text x="1405" y="146">Global average</text><text x="1405" y="166">pooling</text>
+<rect x="1395" y="220" width="180" height="60" class="bx"/><text x="1405" y="246">2 FC layers</text><text x="1405" y="266">+ dropout</text>
+<rect x="1395" y="320" width="180" height="60" class="bx"/><text x="1405" y="346">Fluid type</text><text x="1405" y="366">(cross-entropy)</text>
+<path class="l" d="M1342 540H1370V150H1393M1485 180V218M1485 280V318"/>
+<path class="l" d="M480 500H470" style="display:none"/>
+<path class="l" d="M480 590H830V145H858" style="display:none"/>
+</svg>

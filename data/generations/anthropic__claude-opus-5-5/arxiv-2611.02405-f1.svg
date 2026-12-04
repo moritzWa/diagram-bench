@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="822" viewBox="0 0 1600 822">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.b{fill:#fff;stroke:#333;stroke-width:1.5}.l{stroke:#333;stroke-width:1.6;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="822" fill="#fff"/>
+<text x="20" y="28" class="t">(a) Overall framework of MirrorComm</text>
+<rect x="15" y="40" width="1570" height="160" fill="#eef4ff" stroke="#5577bb" stroke-dasharray="5,3"/>
+<text x="25" y="62" font-weight="bold">Transmitter (agent i)</text>
+<rect x="15" y="215" width="1570" height="160" fill="#fff3e8" stroke="#bb7733" stroke-dasharray="5,3"/>
+<text x="25" y="237" font-weight="bold">Receiver (agent j)</text>
+<rect x="30" y="75" width="120" height="50" class="b"/><text x="40" y="97">LiDAR X</text><text x="40" y="117">(i, t)</text>
+<rect x="175" y="75" width="150" height="50" class="b"/><text x="185" y="97">BEV Encoder E</text><text x="185" y="117">→ F<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">H×W×D</tspan></text>
+<rect x="30" y="140" width="295" height="50" class="b"/><text x="40" y="162">Shared history ℋ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">: F̂</tspan><tspan dy="4" font-size="12">t−4</tspan><tspan dy="-4">…F̂</tspan><tspan dy="4" font-size="12">t−1</tspan></text><text x="40" y="182">(identical at both ends)</text>
+<rect x="355" y="140" width="165" height="50" class="b" fill="#e8f5e8"/><text x="365" y="162">World model W<tspan dy="4" font-size="12">ψ</tspan></text><text x="365" y="182" dy="2">→ F̃<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M325,165H355" class="l"/>
+<rect x="550" y="75" width="240" height="60" class="b"/><text x="560" y="97">Score s<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">[p]=‖F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">[p]−F̃</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">[p]‖</tspan><tspan dy="4" font-size="12">2</tspan></text><text x="560" y="123">top positions in budget → 𝒮<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M325,100H550" class="l"/><path d="M520,160H600V135" class="l"/>
+<rect x="820" y="75" width="150" height="60" class="b"/><text x="830" y="97">RVQ encode</text><text x="830" y="120">(Fig. c)</text>
+<path d="M790,105H820" class="l"/>
+<rect x="1000" y="75" width="150" height="50" class="b"/><text x="1010" y="97">RVQ decode</text><text x="1010" y="117">→ U<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M970,100H1000" class="l"/>
+<rect x="1180" y="70" width="390" height="65" class="b"/><text x="1190" y="92">Feature update (no params):</text><text x="1190" y="120">F̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">=m</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">⊙U</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">+(1−m</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)⊙F̃</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<path d="M1150,100H1180" class="l"/><path d="M520,150H1375V135" class="l"/>
+<path d="M1375,70V50H175V140" class="l"/><text x="700" y="66">append F̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, drop oldest</tspan></text>
+<path d="M895,135V300H1000" class="l" stroke-dasharray="6,3"/><text x="903" y="210" font-weight="bold">Message: positions 𝒮<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + 4 indices; b</tspan><tspan dy="4" font-size="12">h</tspan><tspan dy="-4">+b</tspan><tspan dy="4" font-size="12">r</tspan><tspan dy="-4">|𝒮</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">| ≤ C</tspan><tspan dy="4" font-size="12">link</tspan></text>
+<rect x="30" y="250" width="295" height="50" class="b"/><text x="40" y="272">Shared history ℋ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (per link)</tspan></text><text x="40" y="292">pose-aligned, masks, Δtime</text>
+<rect x="355" y="250" width="165" height="50" class="b" fill="#e8f5e8"/><text x="365" y="272">World model W<tspan dy="4" font-size="12">ψ</tspan></text><text x="365" y="292">(mirrored) → F̃<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M325,275H355" class="l"/>
+<rect x="1000" y="275" width="150" height="50" class="b"/><text x="1010" y="297">RVQ decode</text><text x="1010" y="317">→ U<tspan dy="4" font-size="12">t</tspan></text>
+<rect x="1180" y="265" width="190" height="65" class="b"/><text x="1190" y="290">Same feature</text><text x="1190" y="315">update → F̂<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M1150,300H1180" class="l"/><path d="M520,285H560V340H1275V330" class="l"/>
+<path d="M1220,265V245H175V250" class="l"/><text x="560" y="240" font-size="16">append F̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (only transmitter features)</tspan></text>
+<rect x="1400" y="265" width="80" height="65" class="b"/><text x="1412" y="302">Fusion</text>
+<path d="M1370,297H1400" class="l"/>
+<rect x="1495" y="265" width="80" height="65" class="b"/><text x="1503" y="290">Task</text><text x="1503" y="312">head</text>
+<path d="M1480,297H1495" class="l"/>
+<rect x="1180" y="345" width="300" height="25" class="b"/><text x="1186" y="363">Own LiDAR → BEV encoder (fusion only)</text>
+<path d="M1440,345V330" class="l"/>
+<text x="560" y="365">No update: F̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">=F̃</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">. Init: all positions sent for 4 frames.</tspan></text>
+<text x="20" y="405" class="t">(b) World model W<tspan dy="4" font-size="14">ψ</tspan></text>
+<rect x="15" y="415" width="1030" height="395" fill="#f4fbf4" stroke="#559955" stroke-dasharray="5,3"/>
+<rect x="30" y="430" width="150" height="80" class="b"/><text x="40" y="452">𝒜<tspan dy="4" font-size="12">τ→t</tspan><tspan dy="-4">(F̂</tspan><tspan dy="4" font-size="12">τ</tspan><tspan dy="-4">)</tspan></text><text x="40" y="474">+ masks</text><text x="40" y="496">+ elapsed times</text>
+<rect x="205" y="440" width="120" height="60" class="b"/><text x="215" y="465">History</text><text x="215" y="487">embedding</text>
+<path d="M180,470H205" class="l"/>
+<rect x="355" y="430" width="200" height="40" class="b"/><text x="362" y="456">Stage1: 2 ST, H×W</text>
+<rect x="355" y="490" width="200" height="40" class="b"/><text x="362" y="516">Stage2: 2 ST, H/2</text>
+<rect x="355" y="550" width="200" height="40" class="b"/><text x="362" y="576">Stage3: 2 ST, H/4</text>
+<path d="M325,450H355" class="l"/><path d="M455,470V490" class="l"/><path d="M455,530V550" class="l"/>
+<text x="565" y="456">Z<tspan dy="-6" font-size="12">(1)</tspan><tspan dy="10" font-size="12">4</tspan></text><text x="565" y="516">Z<tspan dy="-6" font-size="12">(2)</tspan><tspan dy="10" font-size="12">4</tspan></text><text x="565" y="576">Z<tspan dy="-6" font-size="12">(3)</tspan><tspan dy="10" font-size="12">4</tspan></text>
+<rect x="640" y="430" width="140" height="160" class="b"/><text x="650" y="480">Decoder f<tspan dy="4" font-size="12">d</tspan></text><text x="650" y="505">upsample +</text><text x="650" y="528">skip conn.</text><text x="650" y="555">→ ΔF<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M600,450H640M600,510H640M600,570H640" class="l"/>
+<rect x="805" y="470" width="225" height="80" class="b"/><text x="815" y="500">F̃<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">=𝒜</tspan><tspan dy="4" font-size="12">t−1→t</tspan><tspan dy="-4">(F̂</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4">)</tspan></text><text x="830" y="530">+ ΔF<tspan dy="4" font-size="12">t</tspan></text>
+<path d="M780,510H805" class="l"/>
+<rect x="30" y="610" width="1000" height="190" fill="#fff" stroke="#999"/>
+<text x="40" y="632" font-weight="bold">ST block</text>
+<rect x="45" y="645" width="120" height="40" class="b"/><text x="55" y="671">PE (dwconv)</text>
+<rect x="195" y="645" width="140" height="40" class="b"/><text x="205" y="671">LN → SA (+res)</text>
+<rect x="365" y="645" width="140" height="40" class="b"/><text x="375" y="671">LN → TA (+res)</text>
+<rect x="535" y="645" width="150" height="40" class="b"/><text x="545" y="671">LN → FFN (+res)</text>
+<path d="M165,665H195M335,665H365M505,665H535" class="l"/><text x="695" y="671">→ Z<tspan dy="4" font-size="12">out</tspan></text>
+<text x="45" y="715">SA: within each frame; local windows (scales 1,2), global (scale 3)</text>
+<text x="45" y="740">TA: per location along time, causal mask B added before softmax:</text>
+<text x="45" y="765">B<tspan dy="4" font-size="12">ab</tspan><tspan dy="-4"> = 0 if b ≤ a, −∞ if b &gt; a (attend to self and earlier steps)</tspan></text>
+<text x="45" y="790">Z<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="10" font-size="12">4</tspan><tspan dy="-4"> = last time step (t−1); all 4 steps kept between stages</tspan></text>
+<text x="1065" y="405" class="t">(c) Four-stage RVQ encoding</text>
+<rect x="1060" y="415" width="525" height="395" fill="#fbf4fb" stroke="#995599" stroke-dasharray="5,3"/>
+<text x="1075" y="445">r<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> = F</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">[p], p ∈ 𝒮</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<g>
+<rect x="1075" y="465" width="110" height="50" class="b"/><text x="1085" y="495">Stage 1 𝒞<tspan dy="4" font-size="12">1</tspan></text>
+<rect x="1200" y="465" width="110" height="50" class="b"/><text x="1210" y="495">Stage 2 𝒞<tspan dy="4" font-size="12">2</tspan></text>
+<rect x="1325" y="465" width="110" height="50" class="b"/><text x="1335" y="495">Stage 3 𝒞<tspan dy="4" font-size="12">3</tspan></text>
+<rect x="1450" y="465" width="110" height="50" class="b"/><text x="1460" y="495">Stage 4 𝒞<tspan dy="4" font-size="12">4</tspan></text>
+<path d="M1185,490H1200M1310,490H1325M1435,490H1450" class="l"/>
+<text x="1188" y="540" font-size="16">r</text><text x="1313" y="540">r</text><text x="1438" y="540">r</text>
+</g>
+<text x="1075" y="575">k<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> = argmin</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> ‖r</tspan><tspan dy="4" font-size="12">ℓ−1</tspan><tspan dy="-4"> − c</tspan><tspan dy="4" font-size="12">ℓ,k</tspan><tspan dy="-4">‖</tspan></text>
+<text x="1075" y="605">r<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> = r</tspan><tspan dy="4" font-size="12">ℓ−1</tspan><tspan dy="-4"> − c</tspan><tspan dy="4" font-size="12">ℓ,k</tspan><tspan dy="2" font-size="11">ℓ</tspan><tspan dy="-6">,  ℓ = 1…4</tspan></text>
+<text x="1075" y="640">Send indices (k<tspan dy="4" font-size="12">1</tspan><tspan dy="-4">, k</tspan><tspan dy="4" font-size="12">2</tspan><tspan dy="-4">, k</tspan><tspan dy="4" font-size="12">3</tspan><tspan dy="-4">, k</tspan><tspan dy="4" font-size="12">4</tspan><tspan dy="-4">) + position</tspan></text>
+<text x="1075" y="675">Decode (both ends, same codebooks):</text>
+<text x="1075" y="700">U<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">[p] = Σ</tspan><tspan dy="4" font-size="12">ℓ=1..4</tspan><tspan dy="-4"> c</tspan><tspan dy="4" font-size="12">ℓ,k</tspan><tspan dy="2" font-size="11">ℓ</tspan><tspan dy="-6">; 0 at unselected p</tspan></text>
+<text x="1075" y="735">K codewords per codebook: 4K stored, K<tspan dy="-6" font-size="12">4</tspan><tspan dy="6"> combinations</tspan></text>
+<text x="1075" y="770">Training: codebook + commitment, reconstruction,</text>
+<text x="1075" y="793">task losses; straight-through estimator</text>
+</svg>

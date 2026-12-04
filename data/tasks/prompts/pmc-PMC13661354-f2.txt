@@ -1,0 +1,106 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In this work, we propose Molrep-SCF, a multimodal self-supervised pretraining framework for molecular representation learning using SMILES sequences, 2D molecular graphs, and 3D geometric structures. The three modalities are encoded using a Transformer, a graph neural network, and an invariant 3D graph neural network, respectively. To enrich geometric supervision beyond a single conformation, Molrep-SCF incorporates three selected and complementary 3D conformational views. We further introduce a 2D-guided conformational consistency refinement mechanism that uses molecular topology to guide the fusion and refinement of their geometric representations. Instead of relying on a single static conformation, our method enforces structural consistency across conformers under the guidance of 2D topological priors. Furthermore, we design a structure-aware cross-modal learning strategy with atomic-level alignment via position-specific masking, enabling fine-grained correspondence across modalities. In addition, masked reconstruction across modalities enhances deep semantic coupling and facilitates information exchange between heterogeneous representations. Extensive experiments demonstrate that Molrep-SCF consistently outperforms existing multi-modal frameworks on molecular property prediction and other tasks, showing stronger generalization and representation quality. Keywords: conformational consistency refinement, molecular property prediction, molecular representation, multi-modal representation learning, self-supervised learning
+
+## Caption of the target figure
+
+Overview of Molrep-SCF. (A) Input molecular data, including SMILES sequences, molecule graphs, and 3D molecular structures, are processed for feature encoding. (B) Different masking strategies. (C) Embeddings from the same atom positions across different modalities are aligned using attention pooling, minimizing contrastive loss to improve representation consistency. (D) Embeddings from multiple modalities are fused, and decoding strategies are employed to predict masked atoms and atom positions. (E) Illustration of the proposed 2D-guided conformational consistency refinement module, where three selected 3D conformational views are fused and refined under 2D structural guidance under 2D structural guidance, followed by attention-based interaction to produce the final 3D representation. (F) Fine-tuning is performed using downstream task datasets.
+
+## S3: Data preparation
+
+To ensure the model learns generalized molecular representations across modalities, this study encompasses a complete data pipeline from large-scale unsupervised pre-training to multi-scenario downstream task fine-tuning. We utilize the PCQM4Mv2 dataset ( Lu et al., 2024 ) (from the OGB large-scale benchmark) for multi-modal pre-training, which contains 3.37 million molecules with SMILES sequences, 2D molecular graphs, and 3D geometric structures.
+
+During the data preprocessing stage, we perform several specific operations:
+
+Element Filtering: The BPE (Byte Pair Encoding) vocabulary used in this model is statistically generated from the ChEMBL database SMILES corpus. Since this vocabulary does not include Germanium (Ge), we remove all molecules containing Ge from the PCQM4Mv2 dataset to ensure encoding consistency.
+
+3D Augmentation: In addition to the original 3D coordinates provided by PCQM4Mv2, we generate multiple candidate conformers using the RDKit toolkit and optimize them with the MMFF94 force field. The conformers are ranked according to their MMFF94 energies, and the first- and fifth-lowest-energy conformers among the five lowest-energy candidates are selected as two additional 3D inputs. Together with the original structure, these conformers provide three complementary geometric views that capture both stable and moderately varied molecular configurations.
+
+To evaluate generalization, the dataset is divided into training, validation, and test sets with a ratio of 98:1:1. All baseline models are trained and evaluated under the same experimental settings to ensure a fair comparison. The overall workflow of the proposed framework is illustrated in Figure 2 , encompassing multi-modal encoding, synergistic alignment, and structure-driven deep fusion.
+
+## S8: Cross-modal synergistic semantic consistency alignment
+
+To capture the deep semantic coupling relationships of molecules across different modalities and obtain shared feature information, this framework designs a cross-modal synergistic alignment strategy. This strategy employs a co-masking mechanism and contrastive learning to force the model to align 1D, 2D, and 3D features within a unified latent space, thereby achieving the complementarity and integration of multi-dimensional information. During the pre-training stage, if an atom or substructure in one modality (e.g., 1D SMILES) is masked, the corresponding atom nodes in the 2D topological graph and 3D geometric structure will be synchronously masked.
+
+As shown in Figure 2C , the masked representations processed by their respective encoders are aggregated through an Attention Pooling layer. By learning the weights of different atoms or fragments, this layer compresses variable-length sequence or graph node features into fixed-dimensional global modal embedding vectors: H 1 D captures the chemical substructure semantics in the sequence, H 2 D captures the topological connection relationships of the molecule, and H 3 D captures complementary spatial features from the selected conformational views.
+
+To pull the different modal representations of the same molecule closer in the latent space while pushing those of different molecules apart, we employ three pairs of cross-aligned InfoNCE losses Parulekar et al. (2023) . InfoNCE aims to maximize the mutual information between positive sample pairs through contrastive learning. For a given pair of modal embedding vectors ( H x , H y ) , the loss function in a single direction is defined as as shown in Equation 8 :
+
+where sim ( ⋅ , ⋅ ) denotes cosine similarity, B is the current batch size, and τ is the temperature hyperparameter used to adjust the concentration of the similarity distribution. The total contrastive loss L con is composed of three pairwise alignment terms as shown in Equation 9 :
+
+This tri-modal cyclic alignment architecture ensures that 1D–2D–3D information is jointly learned during the pre-training stage. This effectively avoids representation bias from any single modality and significantly enhances the model’s capability to model complex molecular properties.
+
+## S9: Structure-driven cross-modal deep fusion
+
+To address the limitations of traditional multi-modal methods that focus solely on embedding space alignment while lacking deep semantic coupling, this framework proposes a structure-driven deep fusion mechanism. By employing a complementary masking strategy and a shared feature evolution process, the model captures complex high-order structural relationships and non-linear cross-modal dependencies.
+
+As illustrated in Figure 2D , a Different Atom Masking strategy is introduced during the deep fusion stage, which differs from the strategy used in the alignment phase. Under this mechanism, if the i -th atom is masked in one modality (e.g., 1D SMILES), the corresponding i -th atom in the 2D topological graph and 3D geometric representation must remain visible. This non-overlapping masking design forces the model to utilize cross-modal complementary information—such as 2D neighborhood topology and 3D spatial geometry—to infer missing 1D tokens, thereby achieving deep semantic coupling and information flow at the feature level.
+
+To further enhance cross-modal geometric consistency, we introduce a 2D-guided conformational consistency refinement (CCR) mechanism at the 3D representation level, as shown in Figure 2E . Unlike conventional approaches that directly aggregate several conformational views, our method uses 2D topology to guide the refinement of the fused representations obtained from the three selected views.
+
+For each molecule, we use three selected conformational views, consisting of the original structure and two MMFF94-ranked conformers. Their atom-level representations are denoted as { h 3 D , ( m ) } m = 1 3 . We perform deterministic feature fusion by concatenation followed by linear projection as shown in Equation 10 :
+
+where ‖ denotes feature concatenation.
+
+To inject geometric information into the molecular topology, the fused 3D features are used as node inputs to the 2D GNN as shown in Equation 11 :
+
+where 3D features serve as additional node-level geometric priors.
+
+Finally, we perform cross-modal attention from 2D-to-3D for conformational refinement. Given 2D node embeddings h 2 D ′ and original 3D representations h 3 D , attention weights are computed as shown in Equation 12 :
+
+where i indexes atoms in the 3D conformations, while j indexes atoms in the 2D graph. The attention operation is restricted to atoms belonging to the same molecule through batch-wise masking. B ( i ) denotes the set of 2D atoms belonging to the same molecule as the i -th 3D atom.
+
+The refined 3D representation is as shown in Equation 13 :
+
+where ρ ( ⋅ ) is a nonlinear projection network with LayerNorm.
+
+This design enables a unidirectional interaction from topology to geometry, where 2D structural priors guide and refine 3D conformational representations, leading to molecular representations that are more stable across the selected conformational views. After this, the masked representations generated by each branch are integrated through a concatenation operation to form a long sequence feature encompassing 1D, 2D, and 3D information as shown in Equation 14 :
+
+Subsequently, these concatenated features are fed into a shared Transformer encoder. By leveraging the multi-head self-attention mechanism, the model performs non-linear modeling of structural information across modal boundaries, ultimately outputting a fusion embedding with deeply coupled semantics.
+
+Based on the fusion representation, the model executes three parallel masked prediction tasks through dedicated decoding heads to verify the depth of its structural understanding:
+
+## S12: 3D Geometric Denoising Prediction ( L 3 D )
+
+The perturbed conformer is processed by the 3D encoder. Rather than reconstructing absolute Cartesian coordinates, the model predicts the clean pairwise distances between perturbed atoms and their local neighbors as shown in Equation 18 :
+
+## S14: Fine-tuning for downstream tasks
+
+Following the completion of multi-modal pre-training, the model possesses the capability to capture cross-modal consistency and deep semantic coupling within molecular structures. As depicted in Figure 2F , the pre-trained encoders and the fusion module are transferred to downstream tasks for molecular property prediction via supervised learning.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In fine-tuning, embeddings with no atom masking pass through the same conformational refinement step, concatenation and shared transformer encoder before a predictor head.
+- In pretraining fusion, the refinement step acts on the 3D embeddings before they are concatenated with the 1D and 2D embeddings.
+- Fused embeddings predict masked 1D tokens, masked 2D atoms and 3D atom distances, and these three predictions combine into one custom masked loss.
+- In refinement, the original 3D embedding supplies the queries, while the 2D-guided fused 3D representation supplies keys and values.
+- The two losses use different masks: contrastive alignment uses same-atom masking across modalities, while fusion and prediction use different-atom masking.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 952 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

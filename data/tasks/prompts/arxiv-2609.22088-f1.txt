@@ -1,0 +1,89 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Brain–computer interfaces (BCIs) decode neural activity into commands, yet most existing systems rely on fixed-window decoding that may result in redundant observation or unreliable predictions due to insufficient evidence. Adaptive temporal decision-making (ATDM) addresses this accuracy–time trade-off by progressively accumulating EEG evidence and deciding when to stop. However, existing EEG encoders are mainly designed for fixed-window decoding and may not provide reliable state representations under variable observation lengths. In addition, current ATDM-oriented encoders are typically tailored to specific EEG paradigms, limiting their applicability across different BCI tasks. To address these limitations, we propose ProtoTrigger, a two-stage prototype learning-based EEG state encoder for ATDM. ProtoTrigger uses prototype matching to extract stable local EEG embeddings and prototype-based attention to aggregate decision-relevant temporal evidence during progressive observation. Offline evaluations across three EEG paradigms demonstrated state-of-the-art accuracy-time trade-offs and strong generalizability across different EEG paradigms. An online human-in-the-loop augmented reality-based BCI experiment further demonstrated its real-time feasibility. These results suggest that ProtoTrigger provides a general EEG state encoding framework for efficient ATDM-based BCI systems.
+
+## Caption of the target figure
+
+Figure 1: Illustration of (a) FW-based BCI and (b) ATDM-based BCI. In ATDM-based BCI, the decision policy adaptively determines the EEG observation duration based on progressively accumulated evidence.
+
+## S1: I Introduction
+
+Electroencephalography (EEG)-based brain–computer interfaces (BCIs) constitute an intuitive neural interaction modality for human–machine interaction and embodied intelligence [ 19 , 11 ] . Representative EEG paradigms, such as steady-state visual evoked potentials (SSVEPs) [ 30 ] and motor imagery (MI) [ 33 ] , have been widely adopted in BCI applications. Currently, most BCI systems adopt a fixed-window (FW) strategy, in which decoding is performed after a predefined EEG observation window [ 14 , 27 , 22 ] . As illustrated in Fig. 1 (a), FW decoding overlooks inter-subject differences in the required EEG observation duration, potentially resulting in redundant observation or insufficient EEG evidence and compromising the BCI user experience [ 35 ] .
+
+As illustrated in Fig. 1 (b), adaptive temporal decision-making (ATDM) dynamically determines the stopping time based on the accumulated EEG evidence, enabling timely and reliable feedback in human-in-the-loop (HITL) BCI systems [ 31 , 35 ] . Specifically, ATDM can be formulated as a reinforcement learning (RL)-based Markov decision process (MDP), where EEG-derived states guide reward-aware temporal decisions [ 36 ] . Accordingly, temporally comparable representations of variable-length EEG observations are desirable for reliable policy evaluation and value estimation [ 32 ] . Moreover, state representations should preserve decision-relevant information and reflect prediction uncertainty during progressive evidence accumulation [ 5 , 6 ] .
+
+However, most existing EEG encoders were developed for FW decoding rather than ATDM state construction. Although deep neural encoders, such as CNNs and transformers, can learn discriminative EEG representations [ 14 , 9 , 27 ] , they do not explicitly promote temporal comparability across progressively accumulated observations, which may affect reliable policy learning in ATDM. Consequently, encoded states may exhibit cross-length drift as the discriminative quality of EEG evidence varies over time within a trial, potentially reducing the reliability of extend-or-stop decisions. Existing ATDM-oriented EEG encoders are predominantly based on canonical correlation analysis (CCA) for SSVEP BCIs [ 35 , 31 ] . These methods represent EEG states using correlations with predefined frequency-specific templates, providing a fixed comparison basis across progressively extended observation windows. However, these predefined references are paradigm-specific and cannot be generalized across different EEG tasks.
+
+Prototype learning offers a potential solution by replacing manually designed references with learnable prototypes [ 26 ] . This strategy has been explored in EEG transfer learning and domain adaptation, where shared prototypes capture cross-subject neural patterns and mitigate distribution shifts [ 7 , 12 ] . In prototype learning, variable-length EEG observations are represented by their similarities to a shared set of learnable prototypes. This mapping establishes a common reference space for aligning EEG evidence across different observation lengths. Prototype-based representations may therefore facilitate the construction of temporally comparable states for ATDM.
+
+To enable general EEG state encoding for ATDM, we propose ProtoTrigger, a prototype learning-based EEG state encoder. The encoder consists of two complementary prototype-based stages. Local temporal-spatial features are extracted by matching EEG patches to learnable prototypes, while prototype-based attention assigns adaptive importance to evidence from different temporal segments during progressive observation. This design supports state encoding from progressively accumulated EEG observations while adaptively aggregating decision-relevant temporal evidence. The proposed method is evaluated under RL-based ATDM settings on datasets from three distinct EEG paradigms, achieving superior accuracy-time trade-offs. The practical feasibility of the proposed ProtoTrigger-based ATDM BCI system is further validated through an HITL online experiment.
+
+The contributions of this study are summarized as follows:
+
+Prototype learning-Based EEG State Encoding: A two-stage prototype learning-based EEG state encoder is proposed for learning reliable state representations from variable-length observations across different EEG paradigms in ATDM-based BCIs.
+
+Cross-Paradigm Offline Validation: ProtoTrigger is evaluated across three EEG paradigms, demonstrating state-of-the-art accuracy–time trade-offs and strong generalizability across different paradigms.
+
+Online Feasibility Validation: ProtoTrigger is deployed in a real-time HITL BCI system, demonstrating improved accuracy–time trade-off over FW strategies with negligible computational latency.
+
+## S6: III-A Preprocessing
+
+A single EEG trial is denoted as \mathbf{X}\in\mathbb{R}^{C\times L} , where C and L represent the numbers of channels and time points, respectively. To emulate progressive evidence accumulation for model training, each trial is segmented into variable-length observations from T_{0} to T_{M} with an increment of \Delta T . Butterworth band-pass filtering and channel-wise z-score normalization are applied before encoder and policy training.
+
+## S11: III-C Reinforcement Learning Policy for ATDM
+
+As illustrated in Fig. 2 (b), ATDM can be formulated as a Markov decision process in which progressively extended EEG observations are encoded as a state sequence [ 35 , 31 ]
+
+where \mathbf{s}_{t} denotes the EEG state at step t . At each step, an action a_{t}\in\mathcal{A}=\{0,1\} is selected, where a_{t}=0 corresponds to extending the observation, while a_{t}=1 corresponds to outputting the current prediction. The reward is defined to trade off accuracy and decision time (DT):
+
+where r_{E}<0 penalizes additional observation time, and
+
+The action value is estimated using a dueling deep Q-network (DQN) as:
+
+During inference, the optimal action is selected as
+
+The current prediction is output when a_{t}^{*}=1 or when the maximum observation length ( T_{M} ) is reached. Otherwise, the observation is further extended ( a_{t}^{*}=0 ).
+
+## S25: VI-C Sensitivity to RL Reward Parameters
+
+To assess the influence of RL reward configurations on the experimental conclusions, a grid-search analysis was conducted over the extension penalty r_{E} , correct-stopping reward r_{\mathrm{correct}} , and wrong-stopping penalty r_{\mathrm{wrong}} . Specifically, r_{E} was varied from -0.01 to -0.05 with an interval of -0.01 , r_{\mathrm{correct}} was varied from 0.2 to 1.0 with an interval of 0.2 , and r_{\mathrm{wrong}} was varied from -0.2 to -1.0 with an interval of -0.2 , resulting in 5\times 5\times 5 reward combinations.
+
+All settings were kept identical to those used in the offline experiments, with only the reward values varied. To visualize the grid-search results, three two-dimensional reward-ITR surfaces were constructed for each method. In each surface, two reward parameters defined the horizontal axes, and the ITR at each grid point was averaged over the five values of the remaining parameter. For each dataset, grid-search results are reported for ProtoTrigger and the second-best method. The complete results are provided in Supplementary Fig. 1.
+
+Reward sensitivity on RFH-VEP is shown in Fig. 4 . Overall, the ITR of ProtoTrigger remained stable across reward combinations. Across the three pairwise averaged reward surfaces, ProtoTrigger exhibited a narrow mean ITR variation from 129.56 to 135.99 bits/min, indicating low sensitivity to moderate variations in r_{E} , r_{\mathrm{correct}} , and r_{\mathrm{wrong}} . Moreover, ProtoTrigger consistently outperformed EEGNet, the second-best baseline on RFH-VEP, across the tested reward configurations. EEGNet also exhibited a relatively smooth response surface, with pairwise averaged ITRs ranging from 110.86 to 119.41 bits/min, consistently below those of ProtoTrigger.
+
+Overall, ProtoTrigger remained superior across the tested reward configurations, demonstrating robustness to reward-parameter variation. Consistent results were observed on the SSVEP and MI datasets (see Supplementary Fig. 1).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- With one fixed window for everyone, a good subject gets correct but needlessly delayed feedback, while a poor subject, lacking enough evidence in that window, gets wrong feedback.
+- In the adaptive version, the decoder is run only once, on the EEG accumulated up to the step where the agent decides to stop.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1441" viewBox="0 0 1600 1441">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1441 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Summary Batch effects, which arise due to technical variations across different experimental factors, pose a significant challenge for single-cell transcriptomic analysis. Although various batch correction methods have been developed to mitigate these effects, they often indiscriminately mix data from different batches, leading to the removal of biologically meaningful signals. This limitation hinders comparative analyses across multiple conditions, an essential aspect of scientific research. Recent approaches attempt to address this issue by mapping data to separate spaces, but they prevent direct comparisons between conditions. Here, we propose Kanade, a batch correction method based on a variational autoencoder. Kanade explicitly disentangles batch effects from biological signals by specializing latent variables for different types of information. Using both simulated and real datasets, we demonstrate that Kanade selectively corrects batch effects while preserving essential biological features, enabling more accurate comparative analyses in single-cell transcriptomics. Keywords: single-cell omics, batch correction, Deep learning
+
+## Caption of the target figure
+
+Overview of Kanade (A) A schematic illustration of the confounding of conditional effects and batch effects. Each sample obtained from different conditions is confounded by batch effects (left). The observed difference reflects the combined effects of both factors (center-left). Conventional correction methods remove both the conditional effect and the batch effect (center-right). Ideally, only the batch effect should be selectively removed while preserving the conditional effect (right). Illustrations of mice in the figure were adapted from materials by Irasutoya. (B) Schematic diagram of Kanade model structure.
+
+## S1: Introduction
+
+To overcome the problem, many correction methods for the batch effect have been developed. For example, Seurat 7 , 8 has a data integration tool, and Harmony 9 shows high performance in correcting batch effects. 10 In addition, variational autoencoder (VAE)-based methods including scVI 11 are often used. However, these methods unintentionally often remove biological signals between different conditions (e.g., health and disease), which should be preserved ( Figure 1 A, center-right), together with batch effects. This occurs because different conditions are often independently sampled and processed as separate batches, causing condition and batch effects to become confounded. Since comparisons between multiple conditions are fundamental to scientific research, this issue severely limits single-cell transcriptome analyses.
+
+Here, we propose a batch correction method called Key Approach for Noise Adjustment and DisEntanglement (Kanade; Figure 1 B). The most distinctive feature of this tool is that it is designed to disentangle batch effects in transcriptomic data from biological signals between different conditions. Kanade is based on a variational autoencoder and uses predictors to assign distinct roles, such as batch-, condition-, and cell-type-related information, to separate subsets of latent variables. This makes it possible to separate batch effects from biological signals and to correct batch effects by replacing only the latent variables for batch effects with zeros or other uniform values. First, we demonstrated that Kanade was able to selectively correct batch effects and conserve conditional features using simulated datasets. Next, Kanade was applied to the single-cell RNA sequencing (scRNA-seq) atlas of pancreatic cells and corrected batch effects without losing diabetes-related features. In addition, we showed that the corrected counts by Kanade can be used for RNA velocity calculation.
+
+## S3: The Kanade model
+
+Kanade is a VAE-based model ( Figure 1 B). Conventional VAE employs a neural network encoder to project input data into a latent space and a decoder to reconstruct the data from the latent variables. By training the neural networks to minimize the discrepancy between the reconstructed and original data, VAEs compress the information contained in the data into the latent space. However, due to the high flexibility of neural networks, it becomes unclear which features of the input are encoded in which latent variables and to what extent. As a consequence, in the context of batch correction, batch effects and condition-specific biological signals tend to be entangled in the latent space, making selective correction difficult. To address this issue, Kanade uses label predictors to guide what information is encoded in the latent variables, thereby organizing the flow of information and enabling disentanglement of batch effects from condition-dependent signals.
+
+In the Kanade model, the expression x i , g of gene g in cell i is assumed to be sampled from a zero-inflated negative binomial distribution (ZINB). ZINB is parameterized by the scale factor s , the normalized mean ρ , the dispersion parameter θ , and the zero-inflated rate π . Kanade uses a neural network to encode x i , a gene expression vector in cell i , into a latent variable vector z i and a latent variable for scale factor z s i . z s i is converted into the scale factor s , and z i is decoded into other ZINB parameters. To disentangle batch effects from biological signals across different conditions, Kanade employs specific predictors. The latent variable space is partitioned into distinct sets of variables: one set is designated to predict batch labels for individual cells, while several other sets are assigned to predict the respective condition labels. The remaining set is dedicated to predicting cell types. Then, the entire model is trained so that the likelihood of ZINB for the input gene expression vector and predictability of each predictor are jointly maximized. This makes each latent variable retain corresponding information to the predictor to which it is assigned.
+
+## S12: Kanade model
+
+Kanade assumes that x g , i , the gene expression count of gene g in cell i , is sampled from the zero-inflated negative binomial (ZINB) distribution defined by latent variables. This process can be written down as follows:
+
+The prior distributions of latent variables z i ∈ Z K and z s i ∈ ℤ are assumed to be independent normal distributions. The scale factor s i is calculated as an exponential of z s i . From z i , the parameters of ZINB ρ g , i and π g , i are calculated by function f g ρ ( z i ) and f g π ( z i ) , respectively. These functions are modeled by a neural network (NN_decoder), and outputs are scaled by softmax function for ρ g , i and logistic function for π g , I , respectively. The parameter θ i , common in all genes, is calculated by a function f g θ ( z i ) , the softplus function of the weighted sum of elements of z i .
+
+The parameter λ g , i of Poisson distribution is sampled from the Gamma distribution with shape parameter θ and rate parameter θ / s i ρ g , i , and a true count y g , i is sampled from Poisson distribution with the sampled λ g , i . To inflate zero-values, the count x g , i is forced to zero with probability π g , i , otherwise x g , i = y g , i .
+
+Kanade modeled this process as a variational autoencoder-based model using PyTorch. 42 The input of Kanade is x i , and the encoder neural network, NN_encoder, projected the input into means μ and variances σ 2 ( σ 2 is log-scaled) of latent variable z i and z s i . z i and z s i are sampled using the parameterization trick based on calculated mean and variance. From z i , ZINB parameters are calculated in the way explained above. In this paper, the NN_encoder had three layers, and the numbers of nodes were 2000, 400, and 200 from input, respectively. Each layer consisted of batch normalization, ReLU activation, and dropout sublayers in this order. NN_decoder had three layers with the same sublayers as NN_encoder, and the numbers of nodes were 200, 400, and 2,000 from input, respectively.
+
+In Kanade model, a predictor Pred_ l is provided to predict the label l to be considered. The Pred_ l is a linear predictor that predicts the label l from the set of elements z i ( l ) of z i . Each z i ( l ) has no common elements with each other. For the continuous label (time point of Continuous data and the ages of mice in the pancreatic atlas), the predictor functions as a regressor by computing a weighted sum of z i ( l ) , whereas for discrete labels (the other labels), it acts as a classifier by applying a softmax function to the weighted sum of z i ( l ) .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The condition, cell-type and batch variable groups are all recombined into one latent vector z, which is what the decoder receives.
+- Each variable group is read by its own predictor only; the scale-factor latent variable is separate and bypasses the decoder, going straight to the scale factor.
+- The dispersion parameter is computed directly from z without the decoder network, while the normalized mean and zero-inflation rate come from the decoder.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1462" viewBox="0 0 1600 1462">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1462 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

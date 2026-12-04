@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="712" viewBox="0 0 1600 712">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="30" class="t" text-anchor="middle">EDWARD-NMT: Elastic MoE Encoder-Decoder Block</text>
+<rect x="20" y="50" width="290" height="640" rx="10" fill="#f4f6fa" stroke="#99a"/>
+<text x="165" y="78" class="t" text-anchor="middle">Transformer Block</text>
+<text x="165" y="100" text-anchor="middle">(×8 enc, ×8 dec, d=512, h=8)</text>
+<rect x="70" y="620" width="190" height="40" rx="6" fill="#fff" stroke="#333"/><text x="165" y="646" text-anchor="middle">Input tokens</text>
+<rect x="70" y="530" width="190" height="40" rx="6" fill="#e8eef8" stroke="#333"/><text x="165" y="556" text-anchor="middle">RMSNorm</text>
+<rect x="70" y="440" width="190" height="56" rx="6" fill="#dde8ff" stroke="#333"/><text x="165" y="464" text-anchor="middle">Attention</text><text x="165" y="486" text-anchor="middle">(RoPE, QK-norm)</text>
+<rect x="70" y="350" width="190" height="40" rx="6" fill="#e8eef8" stroke="#333"/><text x="165" y="376" text-anchor="middle">RMSNorm</text>
+<rect x="70" y="250" width="190" height="56" rx="6" fill="#ffe7c7" stroke="#c70" stroke-width="2"/><text x="165" y="274" text-anchor="middle">Dynamic MoE layer</text><text x="165" y="296" text-anchor="middle">(replaces FFN)</text>
+<rect x="70" y="140" width="190" height="56" rx="6" fill="#fff" stroke="#333"/><text x="165" y="164" text-anchor="middle">Output (tied emb.,</text><text x="165" y="186" text-anchor="middle">logit soft-cap 30)</text>
+<path class="l" d="M165 620V572"/><path class="l" d="M165 530V498"/><path class="l" d="M165 440V392"/><path class="l" d="M165 350V308"/><path class="l" d="M165 250V198"/>
+<path d="M260 278H330" stroke="#c70" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="330" y="50" width="840" height="640" rx="10" fill="#fffaf2" stroke="#c70"/>
+<text x="750" y="78" class="t" text-anchor="middle">Dynamic MoE Layer with Adaptive Sigmoid Router</text>
+<rect x="350" y="380" width="110" height="44" rx="6" fill="#fff" stroke="#333"/><text x="405" y="408" text-anchor="middle">Token x</text>
+<rect x="350" y="560" width="110" height="60" rx="6" fill="#e6f5e6" stroke="#393"/><text x="405" y="585" text-anchor="middle">Direction</text><text x="405" y="607" text-anchor="middle">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> (64-d)</tspan></text>
+<circle cx="540" cy="500" r="16" fill="#fff" stroke="#333"/><text x="540" y="506" text-anchor="middle">⊕</text>
+<path class="l" d="M405 424V500H522"/><path class="l" d="M460 590H540V518"/>
+<rect x="580" y="430" width="240" height="140" rx="8" fill="#fdeedd" stroke="#333"/><text x="700" y="454" text-anchor="middle" font-weight="bold">Adaptive Sigmoid Router</text>
+<rect x="595" y="468" width="100" height="44" rx="5" fill="#fff" stroke="#333"/><text x="645" y="495" text-anchor="middle">Score σ(s)</text>
+<rect x="705" y="468" width="100" height="44" rx="5" fill="#fff" stroke="#333"/><text x="755" y="495" text-anchor="middle">Threshold τ</text>
+<text x="700" y="548" text-anchor="middle">gate: σ(s) &gt; τ</text>
+<path class="l" d="M556 500H580"/>
+<rect x="860" y="100" width="290" height="250" rx="8" fill="#fff" stroke="#333"/><text x="1005" y="124" text-anchor="middle" font-weight="bold">E = 4 Routed Matryoshka Experts</text>
+<rect x="880" y="140" width="250" height="40" fill="#ffd9a0" stroke="#333"/><text x="1005" y="166" text-anchor="middle">Expert 1 (active)</text>
+<rect x="880" y="190" width="250" height="40" fill="#eee" stroke="#999"/><text x="1005" y="216" text-anchor="middle" fill="#555">Expert 2 (inactive)</text>
+<rect x="880" y="240" width="250" height="40" fill="#ffd9a0" stroke="#333"/><text x="1005" y="266" text-anchor="middle">Expert 3 (active)</text>
+<rect x="880" y="290" width="250" height="40" fill="#eee" stroke="#999"/><text x="1005" y="316" text-anchor="middle" fill="#555">Expert 4 (inactive)</text>
+<path class="l" d="M405 380V230H878"/>
+<path class="l" d="M820 470H845V340H878" stroke-dasharray="5 3"/><text x="760" y="410" text-anchor="middle">select active experts</text>
+<rect x="860" y="430" width="290" height="140" rx="8" fill="#e6f5e6" stroke="#393"/><text x="1005" y="454" text-anchor="middle" font-weight="bold">Shared Expert (DASE)</text><text x="1005" y="480" text-anchor="middle">dense, every token</text><text x="1005" y="506" text-anchor="middle">+ FiLM (γ<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4">, β</tspan><tspan dy="4" font-size="12">dir</tspan><tspan dy="-4">), damping α</tspan></text>
+<path class="l" d="M405 424V410H470V640H1005V572"/><path class="l" d="M460 610H1080V572" stroke="#393"/>
+<text x="770" y="632" fill="#363">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> → FiLM (on output)</tspan></text>
+<path class="l" d="M540 518V530H580" stroke="#393"/><text x="610" y="600" fill="#363">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> → τ</tspan></text>
+<circle cx="1005" cy="390" r="16" fill="#fff" stroke="#333"/><text x="1005" y="396" text-anchor="middle">+</text>
+<path class="l" d="M1005 350V372"/><path class="l" d="M1005 430V408"/>
+<path class="l" d="M1021 390H1160"/><text x="1085" y="380" text-anchor="middle">output</text>
+<rect x="1190" y="50" width="390" height="330" rx="10" fill="#fff4e6" stroke="#c70"/>
+<text x="1385" y="78" class="t" text-anchor="middle">Matryoshka Expert (SwiGLU)</text>
+<text x="1385" y="102" text-anchor="middle">nested inner widths D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> ∈ {256, 512, 1024, 2048}</tspan></text>
+<rect x="1220" y="120" width="330" height="170" fill="#fde2c0" stroke="#333"/>
+<rect x="1220" y="120" width="165" height="170" fill="#f9c98a" stroke="#333"/>
+<rect x="1220" y="120" width="83" height="170" fill="#f3ab55" stroke="#333"/>
+<rect x="1220" y="120" width="41" height="170" fill="#e08a20" stroke="#333"/>
+<text x="1240" y="310" text-anchor="middle">256</text><text x="1290" y="310" text-anchor="middle">512</text><text x="1370" y="310" text-anchor="middle">1024</text><text x="1520" y="310" text-anchor="middle">2048</text>
+<text x="1385" y="340" text-anchor="middle">shared weights; activations truncated</text>
+<text x="1385" y="364" text-anchor="middle">to first D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> dims: h[:D</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4">]</tspan></text>
+<rect x="1190" y="400" width="390" height="290" rx="10" fill="#effaef" stroke="#393"/>
+<text x="1385" y="428" class="t" text-anchor="middle">Direction-Aware Shared Expert</text>
+<rect x="1220" y="445" width="150" height="44" rx="5" fill="#fff" stroke="#333"/><text x="1295" y="472" text-anchor="middle">Token x</text>
+<rect x="1220" y="520" width="150" height="44" rx="5" fill="#fff" stroke="#333"/><text x="1295" y="547" text-anchor="middle">Dense SwiGLU</text>
+<rect x="1220" y="600" width="150" height="56" rx="5" fill="#d6f0d6" stroke="#393"/><text x="1295" y="624" text-anchor="middle">FiLM: γ<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4">⊙h+β</tspan><tspan dy="4" font-size="12">dir</tspan></text><text x="1295" y="646" text-anchor="middle">× α (0&lt;α&lt;1)</text>
+<rect x="1410" y="600" width="150" height="56" rx="5" fill="#fff" stroke="#393"/><text x="1485" y="624" text-anchor="middle">e<tspan dy="4" font-size="12">dir</tspan><tspan dy="-4"> indexes</tspan></text><text x="1485" y="646" text-anchor="middle">γ, β ∈ ℝ<tspan dy="-6" font-size="12">M</tspan></text>
+<path class="l" d="M1295 489V518"/><path class="l" d="M1295 564V598"/><path class="l" d="M1410 628H1372"/>
+<text x="1440" y="530">→ to MoE sum</text>
+</svg>

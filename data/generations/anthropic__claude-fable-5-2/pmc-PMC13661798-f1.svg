@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1451" viewBox="0 0 1600 1451">
+<defs>
+<marker id="ak" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#c0392b"/></marker>
+<marker id="ap" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7a4fb0"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2f6fb5"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#2e8b47"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.b{font-weight:bold}
+.m{text-anchor:middle}
+.k{stroke:#333;stroke-width:2;fill:none}
+.r{stroke:#c0392b;stroke-width:2;fill:none;stroke-dasharray:7 5}
+.p{stroke:#7a4fb0;stroke-width:2;fill:none}
+.bl{stroke:#2f6fb5;stroke-width:2;fill:none}
+.g{stroke:#2e8b47;stroke-width:2;fill:none}
+.s{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="1451" fill="#ffffff"/>
+<text x="40" y="42" class="b" style="font-size:24px">PEAT — Prior-Enhanced Axial TransUNet: overall architecture</text>
+
+<!-- Input -->
+<rect x="300" y="70" width="320" height="60" rx="8" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="460" y="96" class="m b">Input X ∈ ℝ<tspan dy="-7" class="s">H×W×C</tspan></text>
+<text x="460" y="120" class="m">axial CT slice</text>
+<path class="k" d="M460,130 L460,200" marker-end="url(#ak)"/>
+<path class="k" d="M460,165 L160,165 L160,200" marker-end="url(#ak)"/>
+<path class="r" d="M160,165 L30,165 L30,1200 L60,1200" marker-end="url(#ar)"/>
+<text transform="translate(22,650) rotate(-90)" class="m" style="fill:#c0392b">X → MedSAM (training only)</text>
+
+<!-- MaxViT group -->
+<rect x="40" y="200" width="240" height="545" rx="10" fill="#f7f2fc" stroke="#7a4fb0" stroke-width="2"/>
+<text x="160" y="224" class="m b">MaxViT encoder (θ<tspan dy="5" class="s">mv</tspan><tspan dy="-5">)</tspan></text>
+<text x="160" y="248" class="m">contextual features f<tspan dy="5" class="s">l</tspan></text>
+<rect x="55" y="335" width="210" height="70" rx="6" fill="#e4d6f5" stroke="#7a4fb0" stroke-width="1.5"/>
+<text x="160" y="376" class="m">MaxViT stage 1</text>
+<rect x="55" y="495" width="210" height="70" rx="6" fill="#e4d6f5" stroke="#7a4fb0" stroke-width="1.5"/>
+<text x="160" y="536" class="m">MaxViT stage 2</text>
+<rect x="55" y="655" width="210" height="70" rx="6" fill="#e4d6f5" stroke="#7a4fb0" stroke-width="1.5"/>
+<text x="160" y="696" class="m">MaxViT stage 3</text>
+<path class="k" d="M160,405 L160,495" marker-end="url(#ak)"/>
+<path class="k" d="M160,565 L160,655" marker-end="url(#ak)"/>
+
+<!-- CNN group -->
+<rect x="340" y="200" width="240" height="650" rx="10" fill="#f0f6fd" stroke="#2f6fb5" stroke-width="2"/>
+<text x="460" y="224" class="m b">ResNet-50 CNN (θ<tspan dy="5" class="s">cnn</tspan><tspan dy="-5">)</tspan></text>
+<text x="460" y="248" class="m">ImageNet-pretrained, local</text>
+<rect x="355" y="270" width="210" height="80" rx="6" fill="#d3e4f8" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="460" y="302" class="m">CNN stage 1</text>
+<text x="460" y="330" class="m">F<tspan dy="5" class="s">1</tspan><tspan dy="-5">: H/2 × W/2 × C</tspan><tspan dy="5" class="s">1</tspan></text>
+<rect x="355" y="430" width="210" height="80" rx="6" fill="#d3e4f8" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="460" y="462" class="m">CNN stage 2</text>
+<text x="460" y="490" class="m">F<tspan dy="5" class="s">2</tspan><tspan dy="-5">: H/4 × W/4 × C</tspan><tspan dy="5" class="s">2</tspan></text>
+<rect x="355" y="590" width="210" height="80" rx="6" fill="#d3e4f8" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="460" y="622" class="m">CNN stage 3</text>
+<text x="460" y="650" class="m">F<tspan dy="5" class="s">3</tspan><tspan dy="-5">: H/8 × W/8 × C</tspan><tspan dy="5" class="s">3</tspan></text>
+<rect x="355" y="750" width="210" height="80" rx="6" fill="#d3e4f8" stroke="#2f6fb5" stroke-width="1.5"/>
+<text x="460" y="782" class="m">CNN stage 4</text>
+<text x="460" y="810" class="m">F<tspan dy="5" class="s">4</tspan><tspan dy="-5">: H/16 × W/16 × C</tspan><tspan dy="5" class="s">4</tspan></text>
+<path class="k" d="M460,350 L460,430" marker-end="url(#ak)"/>
+<path class="k" d="M460,510 L460,590" marker-end="url(#ak)"/>
+<path class="k" d="M460,670 L460,750" marker-end="url(#ak)"/>
+
+<!-- DAF group -->
+<rect x="645" y="200" width="270" height="530" rx="10" fill="#f1faf2" stroke="#2e8b47" stroke-width="2"/>
+<text x="780" y="224" class="m b">DAF: Dual-path Attention-</text>
+<text x="780" y="246" class="m b">enhanced Fusion</text>
+
+<rect x="660" y="265" width="240" height="130" rx="6" fill="#d5eeda" stroke="#2e8b47" stroke-width="1.5"/>
+<text x="780" y="298" class="m b">Merge block 1</text>
+<text x="780" y="330" class="m">CoordAtt → Conv → SENetV2</text>
+<text x="780" y="366" class="m">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">1</tspan><tspan dy="8"> = Merge(F</tspan><tspan dy="5" class="s">1</tspan><tspan dy="-5">, f</tspan><tspan dy="5" class="s">1</tspan><tspan dy="-5">)</tspan></text>
+
+<rect x="660" y="425" width="240" height="130" rx="6" fill="#d5eeda" stroke="#2e8b47" stroke-width="1.5"/>
+<text x="780" y="458" class="m b">Merge block 2</text>
+<text x="780" y="490" class="m">CoordAtt → Conv → SENetV2</text>
+<text x="780" y="526" class="m">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">2</tspan><tspan dy="8"> = Merge(F</tspan><tspan dy="5" class="s">2</tspan><tspan dy="-5">, f</tspan><tspan dy="5" class="s">2</tspan><tspan dy="-5">)</tspan></text>
+
+<rect x="660" y="585" width="240" height="130" rx="6" fill="#d5eeda" stroke="#2e8b47" stroke-width="1.5"/>
+<text x="780" y="618" class="m b">Merge block 3</text>
+<text x="780" y="650" class="m">CoordAtt → Conv → SENetV2</text>
+<text x="780" y="686" class="m">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">3</tspan><tspan dy="8"> = Merge(F</tspan><tspan dy="5" class="s">3</tspan><tspan dy="-5">, f</tspan><tspan dy="5" class="s">3</tspan><tspan dy="-5">)</tspan></text>
+
+<!-- F_l arrows -->
+<path class="bl" d="M565,310 L660,310" marker-end="url(#ab)"/>
+<text x="612" y="301" class="m" style="fill:#1f4f8a">F<tspan dy="5" class="s">1</tspan></text>
+<path class="bl" d="M565,470 L660,470" marker-end="url(#ab)"/>
+<text x="612" y="461" class="m" style="fill:#1f4f8a">F<tspan dy="5" class="s">2</tspan></text>
+<path class="bl" d="M565,630 L660,630" marker-end="url(#ab)"/>
+<text x="612" y="621" class="m" style="fill:#1f4f8a">F<tspan dy="5" class="s">3</tspan></text>
+
+<!-- f_l arrows with halo over CNN chain -->
+<path d="M446,370 L474,370" stroke="#f0f6fd" stroke-width="10"/>
+<path class="p" d="M265,370 L660,370" marker-end="url(#ap)"/>
+<text x="310" y="361" class="m" style="fill:#5b3590">f<tspan dy="5" class="s">1</tspan></text>
+<path d="M446,530 L474,530" stroke="#f0f6fd" stroke-width="10"/>
+<path class="p" d="M265,530 L660,530" marker-end="url(#ap)"/>
+<text x="310" y="521" class="m" style="fill:#5b3590">f<tspan dy="5" class="s">2</tspan></text>
+<path d="M446,690 L474,690" stroke="#f0f6fd" stroke-width="10"/>
+<path class="p" d="M265,690 L660,690" marker-end="url(#ap)"/>
+<text x="310" y="681" class="m" style="fill:#5b3590">f<tspan dy="5" class="s">3</tspan></text>
+
+<!-- Decoder group -->
+<rect x="1030" y="200" width="270" height="670" rx="10" fill="#eef9f9" stroke="#1f8a8a" stroke-width="2"/>
+<text x="1165" y="222" class="m b">Decoder (U-Net-style)</text>
+<text x="1165" y="244" class="m">up block: DoubleConv,</text>
+<text x="1165" y="266" class="m">Concat, UpSample</text>
+<rect x="1045" y="285" width="240" height="90" rx="6" fill="#cfecec" stroke="#1f8a8a" stroke-width="1.5"/>
+<text x="1165" y="322" class="m b">Up block 1</text>
+<text x="1165" y="350" class="m">skip input: F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">1</tspan></text>
+<rect x="1045" y="445" width="240" height="90" rx="6" fill="#cfecec" stroke="#1f8a8a" stroke-width="1.5"/>
+<text x="1165" y="482" class="m b">Up block 2</text>
+<text x="1165" y="510" class="m">skip input: F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">2</tspan></text>
+<rect x="1045" y="605" width="240" height="90" rx="6" fill="#cfecec" stroke="#1f8a8a" stroke-width="1.5"/>
+<text x="1165" y="642" class="m b">Up block 3</text>
+<text x="1165" y="670" class="m">skip input: F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">3</tspan></text>
+<rect x="1045" y="765" width="240" height="90" rx="6" fill="#cfecec" stroke="#1f8a8a" stroke-width="1.5"/>
+<text x="1165" y="802" class="m b">Up block 4 (deepest)</text>
+<text x="1165" y="830" class="m">F<tspan dy="5" class="s">bottleneck</tspan><tspan dy="-5"> only, no skip</tspan></text>
+<path class="k" d="M1165,765 L1165,695" marker-end="url(#ak)"/>
+<path class="k" d="M1165,605 L1165,535" marker-end="url(#ak)"/>
+<path class="k" d="M1165,445 L1165,375" marker-end="url(#ak)"/>
+
+<!-- skip arrows -->
+<path class="g" d="M900,330 L1045,330" marker-end="url(#ag)"/>
+<text x="972" y="318" class="m" style="fill:#1e6a34">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">1</tspan></text>
+<path class="g" d="M900,490 L1045,490" marker-end="url(#ag)"/>
+<text x="972" y="478" class="m" style="fill:#1e6a34">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">2</tspan></text>
+<path class="g" d="M900,650 L1045,650" marker-end="url(#ag)"/>
+<text x="972" y="638" class="m" style="fill:#1e6a34">F<tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">3</tspan></text>
+
+<!-- F4 to BRA -->
+<path class="bl" d="M460,830 L460,930" marker-end="url(#ab)"/>
+<text x="476" y="897" style="fill:#1f4f8a">F<tspan dy="5" class="s">4</tspan><tspan dy="-5"> — deepest CNN feature, fed directly to BRA (no Merge)</tspan></text>
+
+<!-- BRA -->
+<rect x="340" y="930" width="660" height="125" rx="10" fill="#fde9d0" stroke="#d07a12" stroke-width="2"/>
+<text x="670" y="958" class="m b">BRA — Bi-granular Region-Aware Attention (bottleneck Transformer)</text>
+<text x="670" y="984" class="m">Stage 1: Top-k routing — coarse window-level region selection</text>
+<text x="670" y="1010" class="m">Stage 2: fine patch-level interaction within the selected regions</text>
+<text x="670" y="1038" class="m">F<tspan dy="5" class="s">bottleneck</tspan><tspan dy="-5"> = BRA(F</tspan><tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">4</tspan><tspan dy="8">), deepest input F</tspan><tspan dy="5" class="s">enh</tspan><tspan dy="-13" class="s">4</tspan><tspan dy="8"> is F</tspan><tspan dy="5" class="s">4</tspan></text>
+
+<!-- bottleneck to decoder -->
+<path class="k" d="M1000,990 L1165,990 L1165,855" marker-end="url(#ak)"/>
+<text x="1080" y="978" class="m">F<tspan dy="5" class="s">bottleneck</tspan></text>
+<circle cx="1165" cy="990" r="4" fill="#333"/>
+<path class="r" d="M1165,990 L1165,1150" marker-end="url(#ar)"/>
+
+<!-- BSA group -->
+<rect x="40" y="1100" width="1270" height="195" rx="10" fill="#fff7f6" stroke="#c0392b" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="60" y="1128" class="b" style="font-size:18px;fill:#a02a1e">BSA — Bottleneck Semantic Alignment (training only; not used at inference)</text>
+<rect x="60" y="1150" width="260" height="100" rx="6" fill="#fbdcd8" stroke="#c0392b" stroke-width="1.5"/>
+<text x="190" y="1192" class="m b">MedSAM image encoder</text>
+<text x="190" y="1220" class="m">frozen · no gradient update</text>
+<rect x="440" y="1150" width="490" height="100" rx="6" fill="#fbdcd8" stroke="#c0392b" stroke-width="1.5"/>
+<text x="685" y="1184" class="m b">L1 alignment loss</text>
+<text x="685" y="1222" class="m">L<tspan dy="5" class="s">align</tspan><tspan dy="-5"> = 1/(h·w·D</tspan><tspan dy="5" class="s">sam</tspan><tspan dy="-5">) · ‖ P(F</tspan><tspan dy="5" class="s">bottleneck</tspan><tspan dy="-5">) − E</tspan><tspan dy="5" class="s">MedSAM</tspan><tspan dy="-5"> ‖</tspan><tspan dy="5" class="s">1</tspan></text>
+<rect x="1080" y="1150" width="210" height="100" rx="6" fill="#fbdcd8" stroke="#c0392b" stroke-width="1.5"/>
+<text x="1185" y="1192" class="m b">Linear projection P(·)</text>
+<text x="1185" y="1220" class="m">aligns feature dimension</text>
+<path class="r" d="M320,1200 L440,1200" marker-end="url(#ar)"/>
+<text x="380" y="1188" class="m">E<tspan dy="5" class="s">MedSAM</tspan></text>
+<path class="r" d="M1080,1200 L930,1200" marker-end="url(#ar)"/>
+<text x="1005" y="1188" class="m">P(F<tspan dy="5" class="s">bottleneck</tspan><tspan dy="-5">)</tspan></text>
+<text x="60" y="1278">Gradients of L<tspan dy="5" class="s">align</tspan><tspan dy="-5"> update P and the PEAT segmentation network, but not MedSAM.</tspan></text>
+
+<!-- Output -->
+<rect x="1045" y="90" width="240" height="70" rx="8" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="1165" y="119" class="m b">Output: segmentation map Ŷ</text>
+<text x="1165" y="144" class="m">kidney / tumor</text>
+<path class="k" d="M1165,200 L1165,160" marker-end="url(#ak)"/>
+<path class="r" d="M1285,125 L1335,125" marker-end="url(#ar)"/>
+
+<!-- Seg loss -->
+<rect x="1335" y="70" width="250" height="220" rx="8" fill="#fff7f6" stroke="#c0392b" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="1460" y="98" class="m b">Segmentation loss</text>
+<text x="1350" y="151">L<tspan dy="5" class="s">dice</tspan><tspan dy="-5"> = 1 −</tspan></text>
+<text x="1515" y="139" class="m">2 Σ Ŷ ⊙ Y</text>
+<line x1="1458" y1="146" x2="1572" y2="146" stroke="#1a1a1a" stroke-width="1.5"/>
+<text x="1515" y="166" class="m">Σ Ŷ + Σ Y</text>
+<text x="1350" y="212">L<tspan dy="5" class="s">ce</tspan><tspan dy="-5"> = − Σ Y log(Ŷ)</tspan></text>
+<text x="1350" y="256">Y: ground-truth label</text>
+<path class="r" d="M1460,290 L1460,1380 L1240,1380" marker-end="url(#ar)"/>
+<text x="1350" y="1368" class="m">L<tspan dy="5" class="s">dice</tspan><tspan dy="-5"> + L</tspan><tspan dy="5" class="s">ce</tspan></text>
+
+<!-- Total loss -->
+<rect x="600" y="1335" width="640" height="90" rx="8" fill="#fff7f6" stroke="#c0392b" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="920" y="1366" class="m b">Total training objective (end-to-end)</text>
+<text x="920" y="1400" class="m">L<tspan dy="5" class="s">total</tspan><tspan dy="-5"> = L</tspan><tspan dy="5" class="s">dice</tspan><tspan dy="-5"> + L</tspan><tspan dy="5" class="s">ce</tspan><tspan dy="-5"> + λ · L</tspan><tspan dy="5" class="s">align</tspan><tspan dy="-5">,   λ = 1</tspan></text>
+<path class="r" d="M880,1250 L880,1335" marker-end="url(#ar)"/>
+<text x="892" y="1322">λ · L<tspan dy="5" class="s">align</tspan></text>
+
+<!-- Legend -->
+<rect x="40" y="1325" width="500" height="85" rx="8" fill="#fafafa" stroke="#888" stroke-width="1"/>
+<path class="k" d="M55,1350 L105,1350" marker-end="url(#ak)"/>
+<text x="118" y="1355">task-network flow (training + inference)</text>
+<path class="r" d="M55,1385 L105,1385" marker-end="url(#ar)"/>
+<text x="118" y="1390">training-only path (BSA reference, losses)</text>
+</svg>

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#344b60"/></marker>
+  <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#007799"/></marker>
+  <marker id="dash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8b4f29"/></marker>
+  <style>
+  text{font:16px sans-serif;fill:#172c40}
+  .title{font-size:32px;font-weight:bold}
+  .sub{font-size:17px;fill:#41566a}
+  .section{font-size:17px;font-weight:bold;letter-spacing:.6px}
+  .head{font-size:18px;font-weight:bold}
+  .small{font-size:12px}
+  .panel{fill:#f6f8fa;stroke:#c5d1dc}
+  .p{fill:#e6f3fb;stroke:#76aac9}
+  .n{fill:#e7f6ef;stroke:#75ab99}
+  .s{fill:#eeeafb;stroke:#a295ca}
+  .r{fill:#e8eef9;stroke:#849dc3}
+  .g{fill:#fff0de;stroke:#cda16c}
+  .w{fill:#fff;stroke:#a9b8c6}
+  .out{fill:#233e59;stroke:#233e59}
+  .white{fill:white}
+  .line,.wire,.native,.train{fill:none;stroke:#344b60;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .line{marker-end:url(#arrow)}
+  .native{stroke:#007799;marker-end:url(#blue)}
+  .train{stroke:#8b4f29;stroke-dasharray:5 5;marker-end:url(#dash)}
+  .accent{fill:#006982;font-weight:bold}
+  .muted{fill:#41566a}
+  </style>
+</defs>
+<rect width="1600" height="889" fill="white"/>
+<text x="24" y="41" class="title">SonicWorld architecture</text>
+<text x="25" y="68" class="sub">From first-order Ambisonics to persistent source states and spatial question answering</text>
+
+<!-- Input and the independent W-channel bypass -->
+<rect x="25" y="88" width="318" height="69" rx="10" class="w"/>
+<text x="42" y="114" class="head">10 s FOA waveform</text>
+<text x="42" y="139">X ∈ ℝ<tspan dy="-6" class="small">4×N</tspan><tspan dy="6">   ·   channel order [W, Y, Z, X]</tspan></text>
+<path d="M343 120H381" class="native"/>
+<rect x="381" y="101" width="178" height="38" rx="9" class="p"/>
+<text x="470" y="126" text-anchor="middle" class="accent">Omnidirectional W</text>
+<path d="M559 120H1266" class="native"/>
+<rect x="758" y="104" width="240" height="32" rx="8" fill="white"/>
+<text x="878" y="126" text-anchor="middle" class="accent">W-only native audio bypass</text>
+<path d="M470 139V482H442" class="native"/>
+<path d="M52 157V196" class="line"/>
+<path d="M42 157V365H56" class="line"/>
+
+<!-- Evidence -->
+<rect x="25" y="169" width="447" height="517" rx="13" class="panel"/>
+<!-- Input wires above cards -->
+<path d="M52 157V220H56M42 157V365H56" class="line"/>
+<path d="M470 139V482H442" class="native"/>
+<text x="66" y="191" class="section">01  ACOUSTIC EVIDENCE</text>
+
+<rect x="56" y="202" width="386" height="116" rx="9" class="p"/>
+<text x="70" y="225" class="head">Physical · STFT → Mel → 2D CNN</text>
+<text x="70" y="246">400-point STFT · Hann 400 · hop 160</text>
+<text x="70" y="266">4 log-mags + 3 each: active, reactive, coherence</text>
+<text x="70" y="286">ℜ / ℑ of W–directional cross-spectra ÷ W power</text>
+<text x="70" y="306">7-frame coherence · 64 Mel bands · 121 steps</text>
+
+<rect x="56" y="330" width="386" height="102" rx="9" class="n"/>
+<text x="70" y="353" class="head">Neural · learned waveform features</text>
+<text x="70" y="375">Shared 1D CNN per channel → H<tspan dy="4" class="small">c</tspan></text>
+<text x="70" y="396">[H<tspan dy="4" class="small">W</tspan><tspan dy="-4"> ⊙ H</tspan><tspan dy="4" class="small">X</tspan><tspan dy="-4"> ; H</tspan><tspan dy="4" class="small">W</tspan><tspan dy="-4"> ⊙ H</tspan><tspan dy="4" class="small">Y</tspan><tspan dy="-4"> ; H</tspan><tspan dy="4" class="small">W</tspan><tspan dy="-4"> ⊙ H</tspan><tspan dy="4" class="small">Z</tspan><tspan dy="-4">] → MLP 576→384→192</tspan></text>
+<text x="70" y="418">Interpolate to 121 steps + branch embedding</text>
+
+<rect x="56" y="444" width="386" height="103" rx="9" class="s"/>
+<text x="70" y="467" class="head">Semantic · frozen BEATs on W</text>
+<text x="70" y="489">J patches · LayerNorm + projection 768→192</text>
+<text x="70" y="510">Learned query q<tspan dy="4" class="small">c</tspan><tspan dy="-4"> · four-head attention pooling</tspan></text>
+<text x="70" y="532">Output normalization → shared clip token C</text>
+
+<path d="M56 288H34V583H56M56 402H46V605H56M249 547V561" class="line"/>
+<rect x="56" y="561" width="386" height="107" rx="9" class="w"/>
+<text x="70" y="585" class="head">Concatenate tokens at each step</text>
+<text x="70" y="608">64 physical + 1 neural + 1 shared semantic</text>
+<text x="70" y="630">E<tspan dy="4" class="small">t</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" class="small">66×192</tspan><tspan dy="6"> · T = 121</tspan></text>
+<text x="70" y="652" class="muted">Physical: active direction + coherence reliability</text>
+
+<!-- Source model -->
+<rect x="492" y="169" width="438" height="517" rx="13" class="panel"/>
+<text x="512" y="191" class="section">02  PERSISTENT SOURCE-STATE MODEL</text>
+<rect x="511" y="202" width="398" height="201" rx="9" class="r"/>
+<text x="527" y="225" class="head">Recurrent source binding · each step</text>
+<text x="527" y="247">2 source slots + 1 background · learned starts</text>
+<text x="527" y="268">256-D states · transition MLP 256→512→256</text>
+<text x="527" y="289">Residual + LayerNorm → prior z̄<tspan dy="4" class="small">t</tspan></text>
+<text x="527" y="310">Prior → queries; evidence E<tspan dy="4" class="small">t</tspan><tspan dy="-4"> → keys / values</tspan></text>
+<text x="527" y="331">Scaled dot product · softmax across slots</text>
+<text x="527" y="352">Normalize over tokens → weighted observation o<tspan dy="4" class="small">t</tspan></text>
+<text x="527" y="373">GRU(o<tspan dy="4" class="small">t</tspan><tspan dy="-4">, z̄</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">) + LayerNorm → recurrent state z</tspan><tspan dy="4" class="small">t</tspan></text>
+<text x="527" y="393" class="muted">Updated slots feed the next time step</text>
+<path d="M909 379H919V267H909" class="line"/>
+<path d="M442 615H481V314H511" class="line"/>
+
+<path d="M710 403V438" class="line"/>
+<rect x="647" y="408" width="126" height="24" rx="6" fill="#f6f8fa"/>
+<text x="710" y="426" text-anchor="middle">2 source slots</text>
+<rect x="511" y="438" width="398" height="105" rx="9" class="r"/>
+<text x="527" y="461" class="head">Temporal refinement · per source</text>
+<text x="527" y="483">Shared BiGRU (256 / direction) → linear → c<tspan dy="4" class="small">t</tspan></text>
+<text x="527" y="504">g<tspan dy="4" class="small">t</tspan><tspan dy="-4"> = σ(Linear([z</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> ; c</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">]))</tspan></text>
+<text x="527" y="525">h<tspan dy="4" class="small">t</tspan><tspan dy="-4"> = LayerNorm(z</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> + g</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> ⊙ c</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">)</tspan></text>
+<path d="M710 543V554" class="line"/>
+<rect x="511" y="554" width="398" height="114" rx="9" class="g"/>
+<text x="527" y="577" class="head">Geometry · four linear heads</text>
+<text x="527" y="599">Unit direction û<tspan dy="4" class="small">t</tspan><tspan dy="-4"> · log-distance d̂</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> · presence</tspan></text>
+<text x="527" y="620">Positional log-variance clipped to [−6, 4]</text>
+<text x="527" y="641">Clip d̂<tspan dy="4" class="small">t</tspan><tspan dy="-4"> to [log 0.05, log 20]</tspan></text>
+<text x="527" y="661">Receiver-centered p̂<tspan dy="4" class="small">t</tspan><tspan dy="-4"> = exp(d̂</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">) û</tspan><tspan dy="4" class="small">t</tspan></text>
+
+<!-- Projector -->
+<rect x="950" y="169" width="296" height="517" rx="13" class="panel"/>
+<text x="967" y="191" class="section">03  SPATIAL PROJECTOR</text>
+<rect x="967" y="202" width="262" height="194" rx="9" class="w"/>
+<text x="981" y="225" class="head">Frame features · per source</text>
+<text x="981" y="248">z̄<tspan dy="4" class="small">t</tspan><tspan dy="-4">, o</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">, z</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">, h</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4">, o</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> − z̄</tspan><tspan dy="4" class="small">t</tspan><tspan dy="-4"> + geometry</tspan></text>
+<text x="981" y="271">Direction anchor: active intensity</text>
+<text x="981" y="292">pooled by slot assignment</text>
+<text x="981" y="320">Frame MLP: 1,295 → 512</text>
+<text x="981" y="343">+ learned source-slot embedding</text>
+<text x="981" y="364">+ sinusoidal time encoding</text>
+<text x="981" y="385" class="muted">121 frames per source</text>
+<path d="M909 350H937V233H967M909 493H943V254H967M909 608H949V270H967" class="line"/>
+<path d="M1098 396V407H992V420M1098 407H1204V494" class="line"/>
+<rect x="967" y="420" width="226" height="65" rx="9" class="r"/>
+<text x="981" y="442" class="head">Local temporal tokens</text>
+<text x="981" y="462">Group 4 frames → map</text>
+<text x="981" y="480">31 tokens per source</text>
+<rect x="967" y="494" width="262" height="90" rx="9" class="s"/>
+<text x="981" y="516" class="head">Source summaries</text>
+<text x="981" y="536">2 learned queries + slot embedding</text>
+<text x="981" y="556">Transformer decoder · 2L / 8 heads</text>
+<text x="981" y="576">Attend to all frames → 2 per source</text>
+<path d="M967 453H958V595H1041V605M1100 584V605" class="line"/>
+<rect x="967" y="605" width="262" height="63" rx="9" class="r"/>
+<text x="981" y="628" class="head">66 spatial tokens</text>
+<text x="981" y="651">2 × (31 + 2) · output MLP 512→3584</text>
+
+<!-- Language input and answer -->
+<rect x="1266" y="88" width="309" height="78" rx="10" class="p"/>
+<text x="1282" y="113" class="head">Native audio encoder · frozen</text>
+<text x="1282" y="138">W waveform → native audio tokens</text>
+<rect x="1266" y="191" width="309" height="81" rx="10" class="w"/>
+<text x="1282" y="218" class="head">Question q → question tokens</text>
+<text x="1282" y="241">Target voice + time t or interval [t−1, t]</text>
+<text x="1282" y="261" class="muted">Single- or dual-source recording</text>
+<path d="M1530 166V310M1389 272V310" class="line"/>
+<rect x="1266" y="310" width="309" height="70" rx="10" class="r"/>
+<text x="1282" y="337" class="head">Language model inputs</text>
+<text x="1282" y="362">Spatial + native audio + question tokens</text>
+<path d="M1229 635H1256V350H1266" class="line"/>
+<path d="M1420 380V404" class="line"/>
+<rect x="1266" y="404" width="309" height="81" rx="10" class="out"/>
+<text x="1282" y="433" class="head white">Omni LLM</text>
+<text x="1282" y="458" class="white">Frozen base · attention LoRA in Stage II</text>
+<path d="M1420 485V510" class="line"/>
+<rect x="1266" y="510" width="309" height="158" rx="10" class="w"/>
+<text x="1282" y="537" class="head">Target-specific spatial answer</text>
+<text x="1282" y="563">At t: direction (8 sectors), azimuth,</text>
+<text x="1282" y="584">elevation, or distance</text>
+<text x="1282" y="612">Over [t−1, t]: movement from net</text>
+<text x="1282" y="633">horizontal displacement</text>
+<text x="1282" y="654">8 movement directions or Stationary</text>
+
+<!-- Training objectives -->
+<rect x="25" y="714" width="905" height="150" rx="12" class="g"/>
+<rect x="950" y="714" width="625" height="150" rx="12" class="g"/>
+<path d="M389 668V714M710 668V714M1098 668V714M1420 668V714" class="train"/>
+<text x="43" y="741" class="section">SOURCE-STATE PRETRAINING</text>
+<path d="M480 753V851" stroke="#cda16c"/>
+<text x="43" y="768" class="head">Masked state prediction</text>
+<text x="43" y="790">4 masks per clip · each spans 5–10 steps</text>
+<text x="43" y="812">6-step boundary margin · learned mask embedding</text>
+<text x="43" y="834">Shared recurrent filter runs forward and backward</text>
+<text x="497" y="768" class="head">Shared geometry supervision</text>
+<text x="497" y="790">Decode refined trajectories and transition priors</text>
+<text x="497" y="812">At mask center, decode before BiGRU refinement:</text>
+<text x="497" y="834">direction, log-distance, presence · mean over masks / directions</text>
+<text x="968" y="741" class="section">TWO-STAGE LLM FINE-TUNING</text>
+<text x="968" y="765"><tspan font-weight="bold">I</tspan>  Projector + alignment heads   ·   <tspan font-weight="bold">II</tspan>  Also train attention LoRA</text>
+<text x="968" y="787">Both: freeze source-state model, audio encoder and base LLM</text>
+<text x="968" y="809">Pre-compression frame heads align direction, log-distance and presence</text>
+<text x="968" y="831">ℒ<tspan dy="4" class="small">QA</tspan><tspan dy="-4"> + λ</tspan><tspan dy="4" class="small">P</tspan><tspan dy="-4">ℒ</tspan><tspan dy="4" class="small">align</tspan><tspan dy="-4"> · answer-token cross-entropy + geometric alignment</tspan></text>
+<text x="968" y="852">Alignment weight: max(frozen source-presence probability, 0.05)</text>
+</svg>

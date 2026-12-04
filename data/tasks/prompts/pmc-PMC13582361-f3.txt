@@ -1,0 +1,105 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Accurate recognition of pig behavior plays a critical role in enhancing animal welfare and management efficiency for precision livestock farming. Nevertheless, existing methods are commonly limited by rigid feature fusion strategies, insufficient preservation of spatial details, and weak interactions across hierarchical features, which severely compromise recognition performance in complex farm scenarios. To address these challenges, we present a novel deep learning architecture termed MMBs_TransNeXt for pig behavior recognition. This model establishes a unified, hierarchical and adaptive feature learning framework. It employs Multi-stage Adaptive Feature Fusion (MAFF) to adaptively integrate semantic and fine-grained information across different network stages. It enhances the representation of subtle behavioral traits through Multi-scale Detail Fusion Convolution (MDFC). Meanwhile, it facilitates effective information communication and interaction among multi-level features via Bidirectional Modulation Feature Fusion (BMFF). Extensive experiments on a real-world pig behavior dataset validate that MMBs_TransNeXt attains state-of-the-art performance with 95.77% accuracy, substantially outperforming representative CNN and Transformer baselines. This work offers a robust technical foundation for intelligent visual monitoring and welfare evaluation in modern precision pig farming systems.
+
+## Caption of the target figure
+
+The overall architecture of MMBs_TransNeXt. The network consists of N stages. The input is processed by a stem layer. Each stage contains an MDFC module followed by a BMFF mechanism for intra-stage feature refinement. Features from all stages F 1 , F 2 , F 3 , F 4 are adaptively fused by the MAFF mechanism to produce the final spatial feature representation F final . The fused spatial feature representation F final is processed by sLSTM for temporal modeling.
+
+## S4: MMBs_TransNeXt
+
+A novel pig behavior recognition model called MMBs_TransNeXt was proposed, as illustrated in Figure 3 . The model consists of three core components: the Multi-stage Adaptive Feature Fusion (MAFF) mechanism, the Multi-scale Detail Fusion Convolution (MDFC) module, and the Bidirectional Modulation Feature Fusion (BMFF) mechanism. The MMBs_TransNeXt was developed to address several challenges in complex scenarios, including the effective fusion of multi-scale features to enhance accuracy, the comprehensive capture of pig behavior information, and the achievement of efficient feature interaction and dynamic adaptation to varied pig environments ( 31 ).
+
+The overall architecture of the proposed MMBs_TransNeXt is illustrated in Figure 3 . It is designed as a deep network comprising N hierarchical stages, each responsible for extracting features at a specific scale. The input video clips are first processed by a stem convolutional layer to generate initial feature maps. The core innovation of our model lies in the synergistic integration of three dedicated mechanisms into this multi-stage backbone:
+
+1. The Multi-stage Adaptive Feature Fusion (MAFF) mechanism (Section 2.2.1) operates across the different stages. It dynamically fuses feature maps F 1 , F 2 , ..., F N from all stages to produce a comprehensive representation F final that preserves both fine-grained details and high-level semantics.
+
+2. The Multi-scale Detail Fusion Convolution (MDFC) module (Section 2.2.2) and the Bidirectional Modulation Feature Fusion (BMFF) mechanism (Section 2.2.3) operate within each stage. They are integrated as the fundamental building block to replace standard convolutional layers. Specifically, the output F i of the i -th stage is computed as F i = BMFF ( MDFC ( F i −1 )), where F i −1 is the output from the previous stage. This design ensures that features are refined in detail and enhanced through modulation at every level of the network.
+
+## S5: Multi-stage Adaptive Feature Fusion: MAFF
+
+As the inter-stage fusion component shown in Figure 3 , the Multi-stage Adaptive Feature Fusion (MAFF) mechanism is designed to address the limited data adaptability of feature fusion strategies across network stages. Traditional methods often rely on static fusion strategies, such as fixed-weight Concatenation or weighted summation, to tackle feature fusion rigidity. However, these strategies lack data-specific adaptability, preventing them from dynamically adjusting the contributions of multi-scale features and potentially obscuring discriminative information.
+
+The MAFF mechanism enables dynamic fusion through hierarchical weight-learning modules, which facilitates more accurate recognition of pig behavior. The MMBs_TransNeXt model consists of N stages, with feature maps denoted as F i ∈ ℝ B × C i × H i × W i produced at stage i ∈{0, …, N }. Here, B represents the batch size, C indicates the total number of channels, and H and W denote the height and width of F i . Before fusion, feature maps from different stages were first aligned to a common feature space in terms of spatial resolution and channel dimension, and the aligned features were then weighted by α i to obtain F final . The implementation of the MAFF is described in Equation 1 :
+
+where F final represents the output fused feature. ⊙ denotes element-wise multiplication. α i is the stage-adaptive weight for the i -th stage feature map F i . The MAFF mechanism effectively addresses shallow-deep feature complementarity. Shallow features like F 1 and F 2 are detail-rich but semantically weak. Deep features like F N −1 and F N are semantically strong but lose details. Complementary fusion is achieved by MAFF through stage-adaptive weights α i . This approach facilitates the capture of subtle pig movements while effectively mitigating issues related to feature fusion rigidity. Details regarding the stage-adaptive weights α i can be found in Equation 2 .
+
+where Softmax function is applied as activation. W i denotes learnable parameters. b i represents the bias.
+
+## S6: Multi-scale Detail Fusion Convolution: MDFC
+
+The Multi-scale Detail Fusion Convolution (MDFC) module serves as the first part of our intra-stage feature refinement block ( Figure 3 ). It is designed to mitigate the issue of feature detail blurring caused by cross-channel interference within a stage, as illustrated in Figure 4 . This module comprises two collaborative branches: an HW-dimensional convolution ( 32 ) branch and a dual-scale receptive field convolution branch.
+
+Specifically, the feature F i from the i -th stage is output by the MDFC module as F i M D F C . This is implemented as shown in Equation 3
+
+where F i H × W is the output from the HW-dimensional convolution channel branch, which is detailed in Equation 4 . F i D is represented as the output through the Dual-scale receptive field convolution channel branch, as specified in Equation 5 .
+
+The output of the HW-dimensional convolution channel branch is defined as:
+
+where SiLU is applied as the activation function. Conv 1 × 1 and Conv 3 × 3 represent convolution operations with kernels of size 1 × 1 and 3 × 3, respectively. The HW-dimensional convolution channel branch prevents cross-channel noise transmission through independent channel operations, thereby enhancing edge detail sharpening.
+
+For the Dual-scale receptive field convolution channel branch, there are two sub-branches: small and large receptive fields. The small receptive field branch captures fine-grained behavioral features using 3 × 3 channel convolution, while the large receptive field branch captures global contour features through 7 × 7 channel convolution. This design allows for cross-channel fusion, preventing structural information loss that can occur due to channel isolation.
+
+The output for the Dual-scale receptive field convolution channel branch is defined as follows:
+
+where GELU serves as the activation function. avg denotes the averaging operation, and Conv 7 × 7 indicates a convolution with a kernel size of 7 × 7.
+
+Specifically, the 3 × 3 branch mainly captures fine local behavioral details such as head movement, mouth movement, limb motion, and local body-edge changes, whereas the 7 × 7 branch captures broader spatial cues such as body contour, body orientation, and head–trunk–limb posture relationships.
+
+## S7: Bidirectional Modulation Feature Fusion: BMFF
+
+Following the MDFC module within each stage ( Figure 3 ), the Bidirectional Modulation Feature Fusion (BMFF) mechanism is proposed to enhance cross-level feature interactions. It takes the output of MDFC as its primary input. However, this limitation makes it challenging to fully integrate the features extracted at various levels, ultimately hindering the model's performance in recognizing pig behavior. To address this issue, we propose a Bidirectional Modulation Feature Fusion (BMFF) mechanism. This mechanism constructs cross-component interaction paths through three modules: Aggregated Attention ( 27 )/Multi-Head Self-Attention ( 33 ) (Att), Multi-scale Detail Fusion Convolution (MDFC), and Convolutional Gated Linear Unit (CGLU) ( 28 ). The details of the BMFF architecture are illustrated in Figure 5 .
+
+The BMFF processes the input feature map F i through two pathways: a self-modulation branch and a cross-modulation branch. The self-modulation branch applies sequential transformations to F i to produce a base feature F ¯ i , as shown in Figure 5a . The cross-modulation branch then utilizes intermediate outputs from this process to generate a modulated feature Y via cross-modulation operations, as depicted in Figure 5b . Finally, the output feature map F ¯ ¯ i is obtained by summing F ¯ i and the modulated Y , as described in Equation 6 :
+
+The calculation process of the self-modulation branch can be formally expressed in Equations 7 and 8 :
+
+where F i C G L U is denoted as the output feature map from the CGLU module. F i M D F C represents the output feature map from the MDFC module. F i A t t is defined as the output feature map from the Att module.
+
+The computational process of the cross-modulation branch is expressed as Equation 9 .
+
+where Conv fuse is implemented as a 3 × 3 convolutional layer, which is used to fuse the Concatenated features. Concat denotes channel-wise Concatenation. F i A t t , F i M D F C , and F i C G L U represent the weighted features from the Att, MDFC, and CGLU modules, respectively. Definitions are provided in Equation 10 .
+
+where M i A t t , M i M D F C and M i C G L U act as modulation weights for F i A t t , F i M D F C , and F i C G L U .
+
+Equation 10 embodies the core modulation mechanism of BMFF: cross-modulation and self-modulation. For cross-modulation, the spatial attention distribution is focused by the Att module, while the MDFC module emphasizes multi-scale texture fusion. The output features from both modules are weighted by modulation weights M i A t t and M i M D F C generated from each other. Spatial attention provides weighted guidance for multi-scale features, which in turn enhances the representation of details by the attention region. For self-modulation, the CGLU acts as a gating unit, controlling the information flow. It weights the output features via self-generated M i C G L U . Gating intensity is adaptively adjusted to avoid modulation interference from the Att and MDFC modules, ensuring stability and maintaining feature information flow efficiency. The mutual collaboration between the two modulations enhances cross-feature complementarity and gating control, ultimately improving the representation capability of pig behavior.
+
+The generation of the modulation weights is defined in Equation 11 :
+
+where Conv d 0 , Conv d 1 and Conv d 2 are implemented as three separate convolutional layers with 3 × 3 kernel sizes. This process extracts information from the corresponding module outputs, generating the modulation weights M .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Four stages each start with a patch embedding (7x7 stride 4 first, then 3x3 stride 2), so resolution halves and channels double from stage to stage.
+- Every stage output, including the last, feeds the next stage and also goes through its own adaptive weight into one sum that forms the final feature.
+- Within each stage block, attention, multi-scale convolution and a gated unit run in sequence with layer norm and residual additions; modulation fusion combines their outputs.
+- In the multi-scale convolution, parallel 3x3 and 7x7 convolutions are summed, then pass a 1x1 convolution, GELU and projection, and are multiplied by a separate full-map convolution branch.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="617" viewBox="0 0 1600 617">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 617 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

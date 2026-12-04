@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#46566a"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#2878a5"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#243244}
+    .title{font-size:25px;font-weight:700}
+    .head{font-size:19px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .box{fill:#f7f9fc;stroke:#60758b;stroke-width:1.5}
+    .blue{fill:#e9f4fa;stroke:#2878a5;stroke-width:1.7}
+    .gold{fill:#fff5dc;stroke:#bd8c25;stroke-width:1.7}
+    .green{fill:#eaf5ed;stroke:#4b8a5b;stroke-width:1.7}
+    .line{fill:none;stroke:#46566a;stroke-width:2;marker-end:url(#arrow)}
+    .blueline{fill:none;stroke:#2878a5;stroke-width:2;marker-end:url(#arrowBlue)}
+    .dash{fill:none;stroke:#bd8c25;stroke-width:1.8;stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="782" fill="#ffffff"/>
+<text x="800" y="36" text-anchor="middle" class="title">OrderFusion+: probabilistic buy–sell price trajectory forecasting</text>
+
+<!-- Inputs -->
+<rect x="28" y="70" width="264" height="238" rx="12" class="box"/>
+<text x="160" y="99" text-anchor="middle" class="head">Side-specific orderbooks</text>
+<text x="48" y="130" class="body">X⁽ˢ⁾ ∈ ℝᵀˣᴾˣᶠᵒ</text>
+<text x="48" y="157" class="body">s ∈ {buy, sell}</text>
+<text x="48" y="185" class="body">Features: price, traded volume,</text>
+<text x="48" y="208" class="body">time position, product position</text>
+<text x="48" y="239" class="body">T historical timesteps</text>
+<text x="48" y="262" class="body">P target + neighboring products</text>
+<text x="48" y="289" class="body">Fₒ feature dimension</text>
+
+<rect x="28" y="328" width="264" height="120" rx="12" class="box"/>
+<text x="160" y="358" text-anchor="middle" class="head">Calendar features</text>
+<text x="48" y="386" class="body">Xᶜ ∈ ℝᶠᶜ</text>
+<text x="48" y="413" class="body">ψ(x,r) = [sin(2πx/r), cos(2πx/r)]</text>
+<text x="48" y="438" class="body">q: 0–95; d: 0–6; m: 0–11; holiday h</text>
+
+<!-- embedding -->
+<rect x="326" y="78" width="208" height="99" rx="12" class="blue"/>
+<text x="430" y="109" text-anchor="middle" class="head">(a) Feature embedding</text>
+<text x="430" y="138" text-anchor="middle" class="body">2D convolution, 1×1</text>
+<text x="430" y="161" text-anchor="middle" class="body">Fₒ → H; T,P unchanged</text>
+<path d="M292 175 H326" class="line"/>
+<rect x="326" y="338" width="208" height="84" rx="12" class="blue"/>
+<text x="430" y="371" text-anchor="middle" class="head">(b) Calendar embedding</text>
+<text x="430" y="399" text-anchor="middle" class="body">Dense layer → H</text>
+<path d="M292 385 H326" class="line"/>
+
+<!-- fusion / attention -->
+<rect x="567" y="62" width="357" height="256" rx="14" class="blue"/>
+<text x="745" y="91" text-anchor="middle" class="head">(d) Buy–sell cross-attention</text>
+<text x="745" y="120" text-anchor="middle" class="body">Two side-specific passes, shared weights</text>
+<rect x="590" y="141" width="139" height="61" rx="8" fill="#fff" stroke="#8aa0b3"/>
+<text x="659" y="166" text-anchor="middle" class="body">Buy query</text><text x="659" y="190" text-anchor="middle" class="body">Sell key, value</text>
+<rect x="762" y="141" width="139" height="61" rx="8" fill="#fff" stroke="#8aa0b3"/>
+<text x="831" y="166" text-anchor="middle" class="body">Sell query</text><text x="831" y="190" text-anchor="middle" class="body">Buy key, value</text>
+<text x="745" y="230" text-anchor="middle" class="body">Interactions: timestep × feature × product</text>
+<text x="745" y="258" text-anchor="middle" class="body">Mask invalid key–value scores to −∞ before softmax;</text>
+<text x="745" y="282" text-anchor="middle" class="body">masked query outputs set to zero</text>
+<text x="745" y="307" text-anchor="middle" class="body">First pass uses observed-position mask B⁽ˢ⁾</text>
+<path d="M534 128 H567" class="line"/>
+
+<!-- dynamic mask -->
+<rect x="962" y="62" width="300" height="256" rx="14" class="gold"/>
+<text x="1112" y="91" text-anchor="middle" class="head">(e) Dynamic mask sampling</text>
+<text x="982" y="121" class="body">Candidate window W = {15, 30, 60,</text>
+<text x="982" y="144" class="body">120, 180} minutes</text>
+<text x="982" y="171" class="body">Neighbor count N = {0, 1, 2, 4, 8, 12}</text>
+<text x="982" y="198" class="body">Mask bank D: K = |W||N| = 30</text>
+<text x="982" y="225" class="body">Side-specific probabilities π⁽ˢ⁾</text>
+<text x="982" y="252" class="body">Training: draw D⁽ˢ⁾; prediction:</text>
+<text x="982" y="275" class="body">choose highest-probability candidate</text>
+<text x="982" y="302" class="body">D ∈ {0,1}ᵀˣᴾ; broadcast over H</text>
+<path d="M924 190 H962" class="line"/>
+
+<!-- recompute -->
+<path d="M1112 318 V348 H745 V318" class="dash"/>
+<text x="929" y="343" text-anchor="middle" class="small">sampled mask D⁽ˢ⁾</text>
+<path d="M745 348 V357" class="blueline"/>
+<rect x="567" y="357" width="357" height="84" rx="12" class="blue"/>
+<text x="745" y="389" text-anchor="middle" class="head">(d) Recompute cross-attention</text>
+<text x="745" y="418" text-anchor="middle" class="body">Observed mask B⁽ˢ⁾ combined with sampled D⁽ˢ⁾</text>
+
+<!-- aggregation -->
+<rect x="962" y="371" width="300" height="105" rx="12" class="green"/>
+<text x="1112" y="402" text-anchor="middle" class="head">(f) Aggregate fused features</text>
+<text x="1112" y="433" text-anchor="middle" class="body">Z = Σₜ,ₚ Mₜₚ Aₜₚ / max(1, Σₜ,ₚ Mₜₚ)</text>
+<text x="1112" y="460" text-anchor="middle" class="body">discarded positions do not affect scale</text>
+<path d="M924 401 H962" class="line"/>
+
+<!-- initial aggregation loop into selector -->
+<rect x="962" y="500" width="300" height="75" rx="12" class="green"/>
+<text x="1112" y="531" text-anchor="middle" class="head">(f) First aggregation</text>
+<text x="1112" y="558" text-anchor="middle" class="body">Z for mask probabilities</text>
+<path d="M745 318 V488 H962" class="line"/>
+<path d="M1112 500 V476" class="line"/>
+<text x="1275" y="544" class="body">side-specific dense</text>
+<text x="1275" y="568" class="body">layers → π⁽ˢ⁾</text>
+<path d="M1262 538 H1270" class="line"/>
+<path d="M1374 539 H1396 V300 H1262" class="dash"/>
+
+<!-- calendar combine and output -->
+<rect x="1300" y="371" width="268" height="105" rx="12" class="blue"/>
+<text x="1434" y="402" text-anchor="middle" class="head">Combine sides + calendar</text>
+<text x="1434" y="433" text-anchor="middle" class="body">concatenate aggregated buy,</text>
+<text x="1434" y="460" text-anchor="middle" class="body">sell and calendar embeddings</text>
+<path d="M1262 423 H1300" class="line"/>
+<path d="M534 380 H1290 V440 H1300" class="line"/>
+<rect x="1300" y="500" width="268" height="111" rx="12" class="green"/>
+<text x="1434" y="532" text-anchor="middle" class="head">(g) Probabilistic forecasts</text>
+<text x="1434" y="560" text-anchor="middle" class="body">Two dense layers, side-specific</text>
+<text x="1434" y="587" text-anchor="middle" class="body">Ŷ⁽ˢ⁾ ∈ ℝᴸˣQ; Q = {0.1, 0.5, 0.9}</text>
+<path d="M1434 476 V500" class="line"/>
+<text x="1434" y="640" text-anchor="middle" class="body">Buy and sell price trajectories</text>
+
+<!-- mask examples -->
+<rect x="28" y="476" width="1234" height="272" rx="14" class="box"/>
+<text x="645" y="506" text-anchor="middle" class="head">Dynamic mask examples (rows: time, newest at top; columns: products, target first)</text>
+<!-- four valid matrices -->
+<g class="body">
+<text x="95" y="540" text-anchor="middle">15 min, 0 neighbors</text>
+<text x="95" y="568" text-anchor="middle">1 0 0 ··· 0</text><text x="95" y="591" text-anchor="middle">0 0 0 ··· 0</text><text x="95" y="614" text-anchor="middle">⋮ ⋮ ⋮ ⋱ ⋮</text>
+<text x="285" y="540" text-anchor="middle">15 min, 12 neighbors</text>
+<text x="285" y="568" text-anchor="middle">1 1 1 ··· 1</text><text x="285" y="591" text-anchor="middle">0 0 0 ··· 0</text><text x="285" y="614" text-anchor="middle">⋮ ⋮ ⋮ ⋱ ⋮</text>
+<text x="475" y="540" text-anchor="middle">180 min, 1 neighbor</text>
+<text x="475" y="568" text-anchor="middle">1 1 0 ··· 0</text><text x="475" y="591" text-anchor="middle">1 1 0 ··· 0</text><text x="475" y="614" text-anchor="middle">⋮ ⋮ ⋮ ⋱ ⋮</text>
+<text x="665" y="540" text-anchor="middle">180 min, 12 neighbors</text>
+<text x="665" y="568" text-anchor="middle">1 1 1 ··· 1</text><text x="665" y="591" text-anchor="middle">1 1 1 ··· 1</text><text x="665" y="614" text-anchor="middle">⋮ ⋮ ⋮ ⋱ ⋮</text>
+<text x="855" y="540" text-anchor="middle">Invalid: skips newest time</text>
+<text x="855" y="568" text-anchor="middle">0 0 0 ··· 0</text><text x="855" y="591" text-anchor="middle">1 1 1 ··· 1</text><text x="855" y="614" text-anchor="middle">0 0 0 ··· 0</text>
+<text x="1045" y="540" text-anchor="middle">Invalid: excludes target</text>
+<text x="1045" y="568" text-anchor="middle">0 1 0 ··· 0</text><text x="1045" y="591" text-anchor="middle">0 1 0 ··· 0</text><text x="1045" y="614" text-anchor="middle">⋮ ⋮ ⋮ ⋱ ⋮</text>
+</g>
+<text x="645" y="658" text-anchor="middle" class="body">Valid priors retain the newest interval and target product; older times and farther products enter only with information.</text>
+<text x="645" y="687" text-anchor="middle" class="body">Masks (a)–(d): recent-only through full history/product span. Invalid examples (e)–(f) violate that structure.</text>
+<text x="645" y="721" text-anchor="middle" class="body">Order: embed features → fuse buy/sell → aggregate → sample masks → recompute attention → aggregate updated features → forecast</text>
+</svg>

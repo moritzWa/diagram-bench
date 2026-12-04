@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="605" viewBox="0 0 1600 605">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#415565"/></marker>
+<style>
+text{font-family:sans-serif;fill:#1a3343;font-size:16px}.title{font-size:27px;font-weight:bold}.head{font-size:18px;font-weight:bold}.tag{font-weight:bold;letter-spacing:1px}.s{fill:#e9f6f4;stroke:#76aaa4}.a{fill:#edf2fc;stroke:#92a8d0}.q{fill:#fff5e5;stroke:#c7a469}.n{fill:#f5f7f9;stroke:#a6b4bc}.line{fill:none;stroke:#415565;stroke-width:1.7;marker-end:url(#arrow)}.center{text-anchor:middle}
+</style></defs>
+<rect width="1600" height="605" fill="white"/>
+<path d="M602 18V553" stroke="#c6d2d7"/>
+<text x="24" y="37" class="title">A  FOACoder</text><text x="216" y="36">Causal spatial encoder</text>
+<text x="628" y="37" class="title">B  SEA-LM</text><text x="790" y="36">Spatial audio–language model</text>
+<!-- Encoder detail -->
+<g class="center">
+<rect x="24" y="56" width="554" height="59" rx="8" class="s"/>
+<text x="301" y="80" class="head">Multichannel complex spectrogram  X ∈ ℂ<tspan dy="-6" font-size="12">B×F×T×C</tspan></text>
+<text x="301" y="102">Hann STFT · 320-sample window · 160-sample hop</text>
+<path d="M301 115v13" class="line"/>
+<rect x="24" y="130" width="554" height="60" rx="8" class="n"/>
+<text x="301" y="154" class="head">Interleave real and imaginary parts; flatten F and 2C</text>
+<text x="301" y="177">[B, F, T, 2C] → [B, T, F · 2C]     ·     2C = 10</text>
+<path d="M301 190v13" class="line"/>
+<rect x="24" y="205" width="554" height="60" rx="8" class="s"/>
+<text x="301" y="229" class="head">Temporal patch projection · Conv1D</text>
+<text x="301" y="252">Kernel = stride = P = 10 frames → E : [B, L, D]</text>
+<path d="M301 265v12" class="line"/>
+<circle cx="301" cy="290" r="12" fill="#fff" stroke="#62817f"/><text x="301" y="296" class="head">+</text>
+<text x="144" y="286">Learned position embeddings</text><text x="144" y="305">[1, L, D]</text>
+<path d="M261 291h26" class="line"/>
+<path d="M301 302v13" class="line"/>
+<rect x="24" y="317" width="554" height="62" rx="8" class="s"/>
+<text x="301" y="342" class="head">N × transformer block · strictly causal self-attention</text>
+<text x="301" y="365">Validity mask [B, L] excludes zero-padded frames</text>
+<path d="M301 379v14" class="line"/>
+<rect x="24" y="395" width="554" height="42" rx="8" fill="#176e69"/>
+<text x="301" y="422" style="fill:white" class="head">Spatial tokens H : [B, 300, 512] · one per 100 ms</text>
+<path d="M160 437v15M437 437v15" fill="none" stroke="#667d86" stroke-dasharray="4 3"/>
+<rect x="24" y="453" width="266" height="60" rx="7" class="n"/>
+<text x="157" y="477" class="head">Wearer VAD · MLP</text><text x="157" y="501">[B, L] · binary cross-entropy</text>
+<rect x="302" y="453" width="276" height="60" rx="7" class="n"/>
+<text x="440" y="477" class="head">SELD · Multi-ACCDOA MLP</text><text x="440" y="501">[B, L, 2, 3, 3] · LBT / MSE</text>
+<text x="301" y="539">Equal-weight pretraining heads; discarded before SEA-LM.</text>
+</g>
+<!-- Multimodal pathways -->
+<rect x="628" y="56" width="650" height="44" rx="8" class="n"/>
+<text x="953" y="84" class="head center">Smart-glasses multichannel recording · 30 s at 16 kHz</text>
+<path d="M953 100v10H790v14" class="line"/><path d="M953 110h175v14" class="line"/>
+<g class="center">
+<rect x="628" y="126" width="325" height="65" rx="8" class="s"/>
+<text x="790" y="151" class="head">Array-specific ASM beamforming</text><text x="790" y="176">4 FOA channels + 1 random raw mic</text>
+<rect x="980" y="126" width="298" height="65" rx="8" class="a"/>
+<text x="1129" y="151" class="head">Mono audio</text><text x="1129" y="176">Mel features</text>
+<rect x="1305" y="126" width="270" height="65" rx="8" class="q"/>
+<text x="1440" y="151" class="head">Text query</text><text x="1440" y="176">Task instruction</text>
+<path d="M790 191v17M1129 191v17M1440 191v17" fill="none" stroke="#415565" stroke-width="1.7"/>
+<path d="M790 203v6" class="line"/><path d="M1129 203v6" class="line"/><path d="M1440 203v6" class="line"/>
+<rect x="628" y="212" width="325" height="59" rx="8" class="s"/>
+<text x="790" y="236" class="head">STFT → frozen FOACoder (A)</text><text x="790" y="258">300 × 512 features + validity mask</text>
+<rect x="980" y="212" width="298" height="59" rx="8" class="a"/>
+<text x="1129" y="236" class="head">Frozen Gemma audio tower</text><text x="1129" y="258">Non-causal semantic encoder</text>
+<rect x="1305" y="212" width="270" height="59" rx="8" class="q"/>
+<text x="1440" y="247" class="head">Frozen token embeddings</text>
+<path d="M790 271v16" class="line"/><path d="M1129 271v16" class="line"/>
+<rect x="628" y="290" width="325" height="42" rx="8" class="s"/><text x="790" y="317" class="head">Trainable spatial projector</text>
+<rect x="980" y="290" width="298" height="42" rx="8" class="a"/><text x="1129" y="317" class="head">Native audio projection</text>
+<path d="M790 332v44" class="line"/><path d="M1129 332v44" class="line"/><path d="M1440 271v105" class="line"/>
+<text x="790" y="357" fill="#176e69" stroke="white" stroke-width="6" paint-order="stroke">300 spatial tokens · 100 ms</text>
+<text x="1129" y="357" stroke="white" stroke-width="6" paint-order="stroke">750 audio tokens · 40 ms</text>
+<text x="1440" y="357" stroke="white" stroke-width="6" paint-order="stroke">Query tokens</text>
+<rect x="628" y="379" width="947" height="44" rx="8" fill="#273f55"/>
+<text x="1101" y="407" style="fill:white" class="head">Gemma-4-E4B-it LLM · frozen base with LoRA adapters in joint fine-tuning</text>
+</g>
+<path d="M888 423v16" class="line"/>
+<rect x="628" y="442" width="499" height="105" rx="8" class="n"/>
+<text x="645" y="467" class="head">Structured JSON · list of sources</text>
+<text x="645" y="491">Type, start and end times; transcript for speech.</text>
+<text x="645" y="514">External sources: azimuth, elevation, distance,</text>
+<text x="645" y="536">and categorical direction and distance.</text>
+<path d="M1127 493h22" class="line"/>
+<rect x="1152" y="442" width="423" height="105" rx="8" class="q"/>
+<text x="1167" y="467" class="head">Spatio-temporal weighted cross-entropy</text>
+<text x="1167" y="492">ℒ = Σ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> w</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> (−log p</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">) / Σ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> w</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="1167" y="515">Weight 5: coordinate and time-boundary tokens</text><text x="1167" y="536">Weight 1: other supervised target tokens</text>
+<rect x="24" y="564" width="1551" height="31" rx="5" fill="#edf2f4"/>
+<text x="40" y="585"><tspan font-weight="bold">Tensor key</tspan>    B batch size   ·   F = 161 frequency bins   ·   T = 3000 time frames   ·   C = 5 input channels   ·   P patch length   ·   L = 300 temporal tokens   ·   D = 512 embedding width   ·   N blocks</text>
+</svg>

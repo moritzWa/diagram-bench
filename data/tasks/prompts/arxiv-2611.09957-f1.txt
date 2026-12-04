@@ -1,0 +1,86 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large Vision-Language Models (LVLMs) have demonstrated strong capabilities in multimodal tasks. Nevertheless, their outputs remain prone to object hallucinations that are inconsistent with visual content. Contrastive decoding, as a training-free inference-time mitigation approach, typically intervenes in the output distribution at every decoding step. However, such indiscriminate full-stage intervention may disrupt originally correct generations and even induce new hallucinations. To address this issue, we first analyze the relationship between internal attention features and hallucinated token segments in LVLMs, revealing that hallucination-related abnormalities progressively emerge in preceding token segments. Based on this observation, we propose HALMES 1 1 1 HALMES is named after Sherlock Holmes, reflecting its role in detecting hallucination-prone token segments from internal attention patterns. , a lightweight plug-and-play module that identifies hallucination precursor segments from attention features during generation and selectively triggers contrastive decoding. HALMES can be integrated with various full-stage contrastive decoding methods, transforming indiscriminate intervention into on-demand targeted correction. Extensive experiments across different LVLM architectures and multiple benchmarks show that HALMES further improves the hallucination mitigation performance of existing contrastive decoding methods while reducing the negative impact of full-stage intervention on normal outputs, validating the importance of modeling and selectively intervening on hallucination-prone segments.
+
+## Caption of the target figure
+
+Figure 1 : Overview of HALMES. By detecting anomalous token segments from internal attention features, HALMES enables early hallucination warning and selectively triggers contrastive decoding, transforming full-stage indiscriminate intervention into on-demand targeted correction.
+
+## S3: 3 Preliminaries
+
+Autoregressive Generation in LVLMs. Given an LVLM \mathcal{M}_{\theta} parameterized by \theta , the input consists of an image \mathbf{I}\in\mathbb{R}^{H\times W\times 3} and a text query x . The text query is tokenized into a sequence of tokens \{\mathbf{x}_{1},\dots,\mathbf{x}_{m}\} , and a vision encoder maps \mathbf{I} into a set of d -dimensional visual tokens \{\mathbf{v}_{1},\dots,\mathbf{v}_{n}\} , which are then projected into the shared embedding space of the language model via a modality alignment module. Subsequently, the model generates a response in an autoregressive manner: at timestep t , the model processes the input tokens \{\mathbf{v}_{1},\dots,\mathbf{v}_{n},\mathbf{x}_{1},\dots,\mathbf{x}_{m}\} , followed by the previously generated tokens \{\mathbf{y}_{1},\dots,\mathbf{y}_{t-1}\} , to predict the next token \mathbf{y}_{t} . Let y_{t}\in\mathcal{V} denote the index of \mathbf{y}_{t} in the vocabulary \mathcal{V} . The probability distribution over \mathcal{V} is given by:
+
+where \mathrm{logit}_{\theta}(\cdot) denotes the unnormalized scores from the final layer. The next token is then sampled from this distribution according to the chosen decoding strategy.
+
+Contrastive Decoding. Contrastive decoding mitigates hallucinations by subtracting hallucination-amplified logits from the original logits before the softmax operation. Specifically, given the original input (\mathbf{I},x) , a contrastive branch is constructed by applying a predefined perturbation to the visual input \mathbf{I} , the text query x , or both, yielding a distorted input that amplifies hallucination biases. The contrastive distribution is computed as:
+
+where \alpha controls the strength of hallucination suppression, with \alpha=0 reducing to standard decoding. Various sampling strategies [ 20 , 24 ] can be applied to p_{\mathrm{cd}} . Notably, this correction is applied at every timestep t=1,2,\dots,T , uniformly modifying the output distribution regardless of whether the current token is at risk of hallucination. As discussed in Section 1 , such indiscriminate full-stage intervention may unnecessarily perturb correct outputs and even introduce new hallucinations.
+
+## S5: 4.1 Attention-based Hallucination Pattern Analysis
+
+Features Formulation. Based on the above analysis, we construct a set of implicit features derived from cross-modal attention distributions to characterize the internal state of the current decoding position in terms of visual reliance, textual reliance, the relative balance between textual and visual reliance, and the complexity of the outgoing attention distribution. Let \mathbf{y}_{t} denote the token generated at decoding step t . For the h -th attention head in the l -th layer, we denote by:
+
+Visual attention ratio (VAR). Following [ 31 ] , we use VAR to quantify the attention allocated to visual tokens:
+
+Prompt attention. To measure the dependence on the input prompt, we define:
+
+Generated-text attention. We define the average attention to prior generated tokens as:
+
+Text-visual ratio. To quantify the balance between textual and visual reliance, we define:
+
+Outgoing attention entropy. To quantify the dispersion of the current token’s attention over all visible tokens, we define the head-level entropy as:
+
+## S6: 4.2 HALMES
+
+Token-Segment-Level Detection Model. During training, each sample is represented as a prefix feature sequence and passed to a lightweight gate model g_{\phi} for hallucination precursor prediction. Let \mathbf{z}_{t}\in\mathbb{R}^{D} denote the feature vector at decoding step t , where \mathbf{z}_{t} is composed of the attention-based features defined above. For a training sample, let n-1 denote the length of the generated prefix preceding its corresponding noun token. The input sequence is then defined as:
+
+where W\in(0,1] denotes the retained tail ratio. Therefore, \mathbf{Z}_{n} is a local token-level feature segment that captures the attention-pattern evolution before the corresponding noun token. We aggregate \mathbf{Z}_{n} along the token dimension into a fixed-dimensional segment representation \mathbf{s}_{n} , which is then fed into the gate model to output a hallucination risk score:
+
+In our implementation, g_{\phi} is instantiated as a 2-layer MLP backbone, offering a lightweight and effective architecture that is well suited for efficient deployment at inference time.
+
+Inference-time Deployment. During inference, we attach the gate as an external lightweight module to the original decoding process. Let \mathbf{z}_{t}\in\mathbb{R}^{D} denote the feature vector extracted at decoding step t , which is appended to a feature buffer. To reduce distribution shifts across responses, we use the training-set mean and variance as priors and perform one Welford update [ 59 ] with the first sample of the current response. The resulting statistics are then fixed and used to normalize all subsequent window features for the rest of the response. At each step t , we extract the most recent K feature vectors from the buffer to form a local window and compute:
+
+where \boldsymbol{\mu} and \boldsymbol{\sigma} denote the mean and standard deviation after prior initialization and one-step adaptive calibration, K is the sliding-window size, \mathrm{Agg}(\cdot) is the training-time aggregation, and p_{t}\in[0,1] is the hallucination risk score. To remain consistent with the segment-level training paradigm, we apply the gate to aggregated local token segments rather than isolated token-level features. In practice, K is set slightly smaller than the average length of the training samples so that the input segment remains close to that used in training while still enabling early warning of abnormal segments. We further apply a trend-aware double-threshold hysteresis mechanism to the score sequence to reduce false triggering caused by local noise. The detailed inference procedure is provided in the appendix.
+
+## S16: A.3 Inference Strategy
+
+Inference-time Deployment. During inference, HALMES is integrated into the original LVLM decoding process as an external lightweight module. At each decoding step, we extract the attention-based feature vector from the current attention maps and append it to a feature buffer. To mitigate feature distribution shifts across different responses, we initialize the normalization statistics with the mean and variance computed from the training set, and perform a one-step Welford update using the first feature vector of the current response. The updated statistics are then fixed and used to normalize subsequent window features within the same response. Specifically, at each step, HALMES constructs a local token segment from the most recent K feature vectors in the buffer and outputs the hallucination risk score of the current window. To avoid frequent activation or deactivation caused by local noise, we adopt a trend-aware double-threshold hysteresis mechanism. Based on the resulting intervention state, HALMES uses the corresponding contrastive decoding branch for high-risk segments and keeps the original decoding branch for normal segments. The complete inference procedure is shown in Algorithm 1 .
+
+Threshold Calibration. The main inference hyperparameters include the local window size K , the activation threshold \theta_{\mathrm{high}} , and the deactivation threshold \theta_{\mathrm{low}} . Among them, K is mainly determined according to the length distribution of token segments in the training data. Since HALMES learns abnormal patterns from token segments preceding hallucinated nouns during training, the inference window should remain close to the effective length of training samples. Meanwhile, to preserve early-warning capability, we set the local window size slightly smaller than the average effective length of training samples. After fixing K , we further calibrate \theta_{\mathrm{high}} and \theta_{\mathrm{low}} on the validation set according to the trade-off between Recall and false positive rate (FPR). Since HALMES aims to identify high-risk token segments before hallucinated objects are generated, high Recall is prioritized to reduce missed detections. At the same time, an excessively high FPR may falsely trigger intervention during normal generation and reintroduce the over-intervention problem. Therefore, we select a threshold combination that controls FPR while maintaining high Recall, and set \theta_{\mathrm{low}}<\theta_{\mathrm{high}} to form a hysteresis interval, reducing frequent state switching caused by short-term score fluctuations. The effects of different threshold settings are reported in the Table 5 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In the example, a photo of a black dog on a sofa is captioned by plain decoding as a black cat on a sofa; only the object noun is wrong.
+- Applied at every step, contrastive decoding turns correct words wrong, giving a grey dog on a bench though the sofa and black were right.
+- The contrastive branch is run on a distorted copy of the same image, and its biased token scores are subtracted from the original scores.
+- The anomaly score rises over the stretch of tokens just before the wrong noun; intervention is switched on only for that stretch and off before and after it.
+- With targeted intervention the example caption comes out fully correct: a black dog lying on a sofa.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1389" viewBox="0 0 1600 1389">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1389 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

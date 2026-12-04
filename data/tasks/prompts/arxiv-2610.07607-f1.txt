@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Model-guided directed evolution seeks to identify high-fitness protein variants under limited oracle budgets. Protein language models (PLMs) provide rich representations for this task, but task-agnostic zero-shot scores can be misaligned with a target assay, while supervised search in high-dimensional embedding spaces can make surrogate modeling and uncertainty estimation sample-inefficient. We propose the Linear Fitness Subspace (LFS) hypothesis: within mutation-induced residue-level representation changes, a compact, assay-specific set of directions makes fitness variation linearly accessible from few labeled variants. This is a local, supervision-recoverable statement rather than a claim that protein fitness landscapes or global PLM geometry are universally linear. Building on this observation, we introduce Subspace-Guided Evolutionary Search (SGES), which estimates an LFS from a small initial sample and performs surrogate modeling, uncertainty estimation, and acquisition in the learned subspace. Across 10 core ProteinGym assays, 87 extended static-validation assays, and an 18-assay budgeted-search evaluation, SGES improves fitness prediction and search efficiency over zero-shot PLMs and recent ML-guided protein optimization baselines. Controlled comparisons with PCA, random projections, label-shuffled PLS, classical mutation features, and acquisition ablations further isolate the benefit of a fitness-aligned site-delta coordinate.
+
+## Caption of the target figure
+
+Figure 1: Overall pipeline of Subspace-Guided Evolutionary Search (SGES). SGES starts from the wild-type sequence and a small initial oracle budget, constructs mutation candidates, extracts mutation-aware PLM features, and performs iterative search through surrogate prediction, uncertainty-aware acquisition, oracle evaluation, and population update. This overview connects the representation-level discovery in Section 3 with the search algorithm introduced later: fitness prediction is not treated as generic high-dimensional embedding regression, but is guided by mutation-induced representation changes that expose a compact fitness-relevant structure.
+
+## S7: 4 Method: Subspace-Guided Evolutionary Search
+
+The LFS hypothesis implies that model-guided directed evolution should not search in the full PLM embedding space. SGES therefore follows a two-phase design, as summarized in Figure 1 : it first discovers an assay-specific fitness subspace from a small number of labeled variants, then performs surrogate modeling and acquisition directly in that subspace. The key distinction from standard PLM-guided search is that the surrogate is trained on the projected site-delta representation rather than on generic high-dimensional embeddings.
+
+## S8: 4.1 Subspace Discovery
+
+Given a wild-type sequence s_{\mathrm{wt}} , frozen PLM h , and oracle budget B , SGES first queries an initial labeled set of size N_{\mathrm{init}} for subspace discovery. In all main budgeted-search experiments, B_{\max}=500 and N_{\mathrm{init}}=32 ; the same initial-set size is used for every supervised baseline. An initial set of mutants D_{0}=\{(s_{i},y_{i})\}_{i=1}^{N_{\mathrm{init}}} is sampled around the wild type and evaluated by the oracle y_{i}=O(s_{i}) . For each labeled mutant, SGES extracts the mutation-induced displacement
+
+Let X=[\delta(s_{1}),\ldots,\delta(s_{N_{\mathrm{init}}})]^{\top} and y=[y_{1},\ldots,y_{N_{\mathrm{init}}}]^{\top} . The LFS projection matrix is learned by partial least squares regression:
+
+PLS is used because it selects directions that covary with fitness, rather than directions that merely explain high variance in the PLM representation. Thus, W defines an assay-specific coordinate system for downstream search. We use k=8 for the main SGES experiments. This value is fixed from the dimensionality-saturation analysis: performance typically saturates around k=5 – 10 , and the average smallest dimension reaching 95% of the saturated performance is k@95\%=8 . We additionally evaluate k\in\{3,5,8,10,15\} to verify that the conclusion is not tied to a single projection dimension.
+
+## S9: 4.2 Subspace-Guided Search
+
+After estimating W , SGES iteratively generates candidate variants from the current population, projects each candidate into the LFS, and scores it using a deep ensemble surrogate in the k -dimensional space. For ensemble member m ,
+
+The ensemble mean is
+
+and the predictive uncertainty combines data noise and model disagreement:
+
+Candidates are selected with an upper-confidence-bound acquisition function:
+
+where \beta controls exploration. For a multi-mutant variant s with mutated positions \mathcal{M}(s) , we compute one site-delta vector per mutated site,
+
+and use the additive variant-level LFS representation
+
+The sum aggregation is intentional: the current method is designed to capture an additive fitness backbone, not to claim a complete model of higher-order epistasis. For multi-mutation assays, SGES additionally applies Hamming-distance-based diversity filtering to avoid selecting nearly identical variants. Queried variants are added to the active dataset, and W is re-estimated every 50 oracle evaluations to adapt the subspace as search moves away from the wild-type neighborhood.
+
+## S27: B.5 Acquisition-function Ablation
+
+Figure S5 isolates the role of the acquisition rule after the representation space is fixed. It compares UCB, deterministic mean selection, and Thompson sampling across both fitness and robustness metrics.
+
+The ablation shows that UCB provides the most reliable stability–fitness trade-off. Deterministic mean selection can exploit early predictions too aggressively, while Thompson sampling introduces additional stochasticity. UCB is effective because uncertainty is computed after projection into the LFS; exploration is therefore concentrated along directions that have empirical covariance with fitness. This result supports the design choice of coupling subspace learning with uncertainty-aware acquisition rather than using the subspace only as a predictor.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The small initial oracle budget is spent on the wild-type fitness plus randomly sampled single mutants, which form the starting population.
+- Candidates come from a mutation prior that mixes single-mutation proposals with multi-mutation proposals; only multi-mutation batches get diversity-aware selection by Hamming distance.
+- The surrogate takes four inputs from the frozen ESM-2 650M model: pooled embedding, site delta, wild-type site embedding and a zero-shot score; five ensemble members predict the mean.
+- Total uncertainty adds epistemic uncertainty (variance of ensemble means) and aleatoric uncertainty (heteroscedastic regression, mean log-variance).
+- Oracle evaluation consumes experimental budget; the population then keeps the highest-fitness variants and the next round generates new candidates from it.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 763 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

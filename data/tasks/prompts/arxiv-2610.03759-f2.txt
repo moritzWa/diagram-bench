@@ -1,0 +1,73 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Ocean wave forecasting is essential for maritime safety, offshore operations, and coastal resilience, yet remains challenging due to systematic biases in physics-based models. Physical models, while widely used, rely on approximations and parameterizations that limit their accuracy under complex ocean-atmosphere conditions. To enhance ocean wave forecasting, we propose BridgeCast , within a physics-AI hybrid framework for bias correction. BridgeCast is a probabilistic model based on conditional flow matching (CFM) that learns to transform physical model forecasts into reanalysis-like fields. It treats physical forecasts as corrupted observations and employs a continuous-time generative process to bridge their distribution toward that of reanalysis data. BridgeCast is parameterized by a Transformer-based architecture that enables spatiotemporal modeling, incorporation of exogenous atmospheric variables, and flexible inference via both ordinary and stochastic differential equation formulations. Extensive experiments on real-world datasets demonstrate that BridgeCast consistently outperforms state-of-the-art baselines across regions and forecast lead times.
+
+## Caption of the target figure
+
+Figure 2: An illustration of the BridgeCast Architecture. (a) is an overview of the architecture with a zoom-in of the BridgeCast block. (b) illustrates the four modules in the BridgeCast block. τ \tau is the flow time. T l T_{l} is the lead time. 𝜶 \boldsymbol{\alpha} ’s, 𝜷 \boldsymbol{\beta} ’s, 𝜸 \boldsymbol{\gamma} ’s are scaling and shifting parameters.
+
+## S4: 3.1 BridgeCast Formulation
+
+which is a flow between \mathcal{X} and \mathcal{Y} . Specifically, we use \sigma_{\tau}=(1-\tau)\sigma where \sigma is a hyperparameter so that the noise \sigma_{\tau}\boldsymbol{\epsilon} gradually vanishes as \tau moves from 0 to 1. Thus, Eq. ( 1 ) can be rewritten as
+
+Eq. ( 2 ) can be interpreted as a flow between a perturbed source \mathcal{X}+\sigma\boldsymbol{\epsilon} and the clean target \mathcal{Y} . This corresponds to a one-sided noisy interpolation ( Albergo et al., 2025a ) . Empirically, it transports a smoothed version of the source sample that makes the training process more stable. Consequently, our conditional distribution p_{\tau}(\hat{\mathcal{Y}}_{\tau}|\mathcal{X},\mathcal{Y}) is a Gaussian distribution \mathcal{N}\big((1-\tau)\mathcal{X}+\tau\mathcal{Y},(1-\tau)^{2}\sigma^{2}{\bf I}\big) .
+
+## S5: 3.2 BridgeCast Architecture
+
+To parameterize v_{\boldsymbol{\theta}}(\cdot) and s_{\boldsymbol{\theta}}(\cdot) with \boldsymbol{\theta} , we propose a two-head DiT -alike architecture that is equipped with the capability of (1) spatiotemporal encoding, and (2) exogenous variable encoding. Fig. 2 illustrates BridgeCast ’s architecture.
+
+BridgeCast extends Diffusion Transformer backbone ( Peebles and Xie, 2023 ) for spatiotemporal and exogenous modeling. First, each image in the interpolant wave variables, i.e. , \hat{\mathcal{Y}}_{\tau} , which is of size H\times W\times C , is patchified via a 1\times 1 convolution into N=HW patch tokens. A linear layer then transforms each token from C channels to d dimensions. All of the T images in \hat{\mathcal{Y}}_{\tau} are then transformed to a tensor of size (T,N,d) . Similarly, the atmospheric variables \mathcal{Z} are projected to a tensor of size (T^{\prime},N^{\prime},d) with a 2\times 2 convolution, where N^{\prime}=H^{\prime}W^{\prime}/4 . Additionally, each token is added with a spatial position embedding {\bf P}_{\text{s}} based on sinusoidal function ( Vaswani et al., 2017 ) . The final input wave and atmospheric tokens are \tilde{{\bf Y}}_{\tau}\in\mathbb{R}^{T\times N\times d} and \tilde{{\bf Z}}\in\mathbb{R}^{T^{\prime}\times N^{\prime}\times d} .
+
+Conditioning via AdaLN-Zero . As illustrated by Fig. 2 (a), the wave and atmospheric tokens are fed to the proposed BridgeCast block, which also takes the flow time \tau in Eq. ( 1 ) and the physical model’s forecasting lead time T_{l} as the condition, enabling the model to be aware of the stochastic process during inference and the difficulty of the forecasting task. Inspired by DiT ( Peebles and Xie, 2023 ) and FiLM ( Perez et al., 2018 ) , we employ adaptive layer norm with zero initialization ( AdaLN-Zero ) to encode the condition: \tau and T_{l} are mapped through sinusoidal embeddings, concatenated, and passed through a 2-layer SiLU MLP to produce scales ( i.e. , \boldsymbol{\gamma} ’s in Fig. 2 ), shifts ( i.e. , \boldsymbol{\beta} ’s in Fig. 2 ), and gates ( i.e. , \boldsymbol{\alpha} ’s in Fig. 2 ). Particularly, the MLP is initialized to output the zero-vector for all gates \alpha ’s, ensuring every module in Fig. 2 (b) acts as the identity function initially for stable optimization of deep stacks, resembling the skip connections in ResNet ( He et al., 2016 ) .
+
+Factorized Attention Modules . Each BridgeCast block applies three attention modules and a feed forward module in sequence:
+
+where l\in\{0,...,L-1\} denotes the l -th BridgeCast block, and \tilde{{\bf Y}}^{0}=\tilde{{\bf Y}}_{\tau} . {\bf P}_{\text{t}} is a temporal position embedding based on sinusoidal function. \texttt{SpatialAttention}(\cdot) applies self-attention to the N patch tokens in \tilde{{\bf Y}}^{l}\in\mathbb{R}^{T\times N\times d} at each time step t ( 1\leq t\leq T ). \texttt{TemporalAttention}(\cdot) applies self-attention to the T patch tokens at the same location across T time steps in parallel. \texttt{CrossAttention}(\cdot) is applied to all patch tokens at each individual time step t , which uses scaled/shifted wave patch tokens in \tilde{{\bf Y}}^{l,1} as the Query, and uses atmospheric patch tokens \tilde{{\bf Z}} as the Key and Value. By factorizing spatiotemporal attention, BridgeCast block avoids O(N^{2}T^{2}) cost.
+
+Two-Head Output . The architecture terminates with two independent projection heads for realizing v_{\boldsymbol{\theta}}(\hat{\mathcal{Y}}_{\tau},\mathcal{Z},\tau) and s_{\boldsymbol{\theta}}(\hat{\mathcal{Y}}_{\tau},\mathcal{Z},\tau) and generating
+
+which are used in Eq. ( 3 ) for model training.
+
+## S9: 4.2 Ablation Analysis
+
+We validate the design of BridgeCast through ablation studies using GFS ’s dataset in Gulf of Mexico. Table 2 summarizes the analysis of BridgeCast -o ( BridgeCast -s uses the same trained parameter \boldsymbol{\theta} thus is omitted for brevity): (a) removes exogenous atmospheric variables \mathcal{Z} , along with the associated cross-attention module in Fig. 2 ; (b) removes the spatial attention in Fig. 2 ; (c) removes temporal attention ; (d) removes the lead-time T_{l} from the condition input in Fig. 2 (a); (e) removes the denoiser head s_{\boldsymbol{\theta}}(\cdot) in Fig. 2 (a); (f) removes the perturbation \boldsymbol{\epsilon} on \mathcal{X} in Eq. ( 2 ) by setting \sigma=0 ; and (g) switches the flow matching model by diffusion model DDIM ( Song et al., 2021a ) .
+
+Table 2 reveals key insights into BridgeCast ’s design. (a) suggests the usefulness of atmospheric variables, though slight as they have already been incorporated by physical models. (b)(c) indicate the importance of spatiotemporal modeling, while (d) shows conditioning on T_{l} enables BridgeCast to be aware of lead-time. The denoiser s_{\boldsymbol{\theta}}(\cdot) is beneficial in most cases as a regularizer of the model. (f) and (g) indicate perturbation and flow matching are critical to the performance of BridgeCast .
+
+## S55: Architecture.
+
+BridgeCast uses a two-head DiT ( Peebles and Xie, 2023 ) : hidden D{=}256 , depth 6 , 8 attention heads, head dim 32 , MLP ratio 4 , no dropout. Wave grid is tokenized per-pixel; atmospheric tokens are 2 \times 2 down-projected before cross-attention. Inputs are C_{\text{in}}{=}5 (4 wave channels + ocean mask), outputs C_{\text{out}}{=}4 (SWH, MWP, MWD-sin, MWD-cos), atmospheric channels C_{\text{atm}}{=}11 , trajectory length T{=}24 (3-h cadence, \ell_{\max}{=}168 h). T_{l} is injected via sinusoidal embedding concatenated with the \tau embedding through a 2-layer SiLU MLP and AdaLN-Zero modulation. The two heads ( \hat{b},\hat{\eta} ) share the trunk and split via separate AdaLN-Zero final projections (zero-init modulators, Xavier-init output projections); a 1 \times 1 residual \mathcal{X}\!\to\!\hat{b} skip is added on the velocity head only. The ocean mask is applied multiplicatively to both heads’ outputs. Total parameters: \approx 13.69 M.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each of the four modules in a block is wrapped in a residual connection that adds its output back to its input.
+- One condition vector, built from flow time and lead time, modulates every module in every block and also the layer before each of the two output heads.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="798" viewBox="0 0 1600 798">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 798 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

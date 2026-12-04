@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="726" viewBox="0 0 1600 726">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#344963"/></marker>
+  <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#08776b"/></marker>
+  <marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#765097"/></marker>
+  <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2364a5"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#182a40}
+    .title{font-size:28px;font-weight:bold}
+    .label{font-weight:bold}
+    .section{font-size:18px;font-weight:bold}
+    .muted{fill:#41556d}
+    .panel{fill:#f7f9fc;stroke:#c9d4e1}
+    .box{fill:white;stroke:#9cacc0}
+    .concept{fill:#eaf3ff;stroke:#80a8cd}
+    .head{fill:#f1ebfa;stroke:#ac94c6}
+    .feedback{fill:#e8f6f2;stroke:#77b5aa}
+    .wire,.fb,.same,.self,.cross{fill:none;stroke-width:1.8;stroke-linejoin:round}
+    .wire{stroke:#344963;marker-end:url(#arrow)}
+    .fb{stroke:#08776b;marker-end:url(#green)}
+    .same{stroke:#765097;marker-end:url(#purple)}
+    .self{stroke:#2364a5;marker-end:url(#blue)}
+    .cross{stroke:#08776b;stroke-dasharray:5 4;marker-end:url(#green)}
+    .sub,.sup{font-size:12px}
+    .edit{fill:#fff1d8;stroke:#b16e18}
+    .editText{fill:#7a4408;font-weight:bold}
+  </style>
+</defs>
+<rect width="1600" height="726" fill="#fff"/>
+<text x="25" y="36" class="title">TRACE-CBM</text>
+<text x="217" y="35" class="section muted">Temporal Relational Activity Concept Evolution</text>
+<rect x="1131" y="14" width="443" height="30" rx="7" class="edit"/>
+<text x="1144" y="35" class="editText">Editable at inference · no parameter updates</text>
+
+<!-- Observed inputs and shared refinement -->
+<g>
+  <rect x="25" y="62" width="265" height="114" rx="10" class="panel"/>
+  <text x="40" y="85" class="section">Observed video + vocabulary</text>
+  <text x="40" y="108">Windows 1 … T · 32 frames each</text>
+  <text x="40" y="131">8 uniformly sampled frames</text>
+  <text x="40" y="154">Concepts as short text phrases</text>
+
+  <rect x="313" y="62" width="440" height="114" rx="10" class="panel"/>
+  <text x="329" y="85" class="section">Frozen Perception Encoder → concept scores</text>
+  <text x="329" y="107">Video and text embed in a shared space</text>
+  <text x="329" y="130">c<tspan class="sub" dy="4">t,j</tspan><tspan dy="-4"> = (v</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> · e</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4">) / (‖v</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">‖ ‖e</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4">‖)</tspan></text>
+  <text x="329" y="154">Standardize scores using the training split</text>
+
+  <rect x="777" y="62" width="402" height="114" rx="10" class="concept"/>
+  <text x="793" y="85" class="section">Normalize named concept scores</text>
+  <text x="793" y="109">z<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = σ(s ⊙ (c</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> − τ))</tspan></text>
+  <text x="793" y="132">Learn threshold τ and scale s &gt; 0 per concept</text>
+  <text x="793" y="155">Validity mask m<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> excludes padding</tspan></text>
+
+  <rect x="1203" y="62" width="372" height="114" rx="10" class="concept"/>
+  <text x="1220" y="85" class="section">Shared refinement · 𝒢<tspan class="sub" dy="4">shared</tspan></text>
+  <text x="1220" y="112">Sparse spatio-temporal message passing</text>
+  <text x="1220" y="142">Refined observed history r<tspan class="sup" dy="-7">shared</tspan><tspan class="sub" dx="-40" dy="12">1:T</tspan></text>
+  <path class="wire" d="M290 118H313M753 118H777M1179 118H1203"/>
+  <path class="wire" d="M1378 176V194H237V266"/>
+</g>
+
+<!-- Recognition and autoregressive rollout -->
+<g>
+  <rect x="25" y="209" width="483" height="276" rx="10" class="panel"/>
+  <rect x="558" y="209" width="482" height="276" rx="10" class="panel"/>
+  <rect x="1090" y="209" width="485" height="276" rx="10" class="panel"/>
+  <text x="41" y="237" class="section">Recognition · T</text>
+  <text x="574" y="237" class="section">Forecast · T + 1</text>
+  <text x="1106" y="237" class="section">Forecast · T + 2 … T + H</text>
+
+  <rect x="41" y="266" width="225" height="43" rx="7" class="concept"/>
+  <text x="53" y="293">Recognition graph 𝒢<tspan class="sub" dy="4">act</tspan></text>
+  <rect x="286" y="266" width="204" height="43" rx="7" class="concept"/>
+  <text x="298" y="293">Forecast seed: shared history</text>
+  <path class="wire" d="M237 250H389V266"/>
+  <rect x="41" y="324" width="225" height="42" rx="7" class="head"/>
+  <text x="53" y="350">Head → initial activity beliefs</text>
+  <path class="wire" d="M153 309V324"/>
+
+  <rect x="41" y="387" width="225" height="36" rx="7" class="feedback"/>
+  <text x="53" y="410">Feedback → refined act state</text>
+  <rect x="286" y="387" width="204" height="36" rx="7" class="feedback"/>
+  <text x="298" y="410">Feedback → refined seed</text>
+  <path class="fb" d="M153 366V387"/>
+  <path class="fb" d="M153 376H351V387"/>
+  <path class="wire" d="M389 309V387"/>
+  <path class="wire" d="M53 309H33V405H41"/>
+
+  <rect x="41" y="438" width="449" height="33" rx="7" class="head"/>
+  <text x="53" y="460">Shared activity head → current distribution ŷ<tspan class="sub" dy="4">T</tspan></text>
+  <path class="wire" d="M153 423V438"/>
+
+  <rect x="574" y="266" width="450" height="43" rx="7" class="concept"/>
+  <text x="590" y="293" class="label">Forecast graph 𝒢<tspan class="sub" dy="4">fut</tspan><tspan dy="-4"> · tied weights</tspan></text>
+  <rect x="1106" y="266" width="452" height="43" rx="7" class="concept"/>
+  <text x="1122" y="293" class="label">Same forecast graph 𝒢<tspan class="sub" dy="4">fut</tspan><tspan dy="-4"> · tied weights</tspan></text>
+  <rect x="574" y="324" width="450" height="42" rx="7" class="feedback"/>
+  <text x="590" y="350">Activity history → concept feedback</text>
+  <rect x="1106" y="324" width="452" height="42" rx="7" class="feedback"/>
+  <text x="1122" y="350">Updated activity history → concept feedback</text>
+  <rect x="574" y="387" width="450" height="36" rx="7" class="concept"/>
+  <text x="590" y="410">Refined future concept state at T + 1</text>
+  <rect x="1106" y="387" width="452" height="36" rx="7" class="concept"/>
+  <text x="1122" y="410">Refined future concept state at T + h</text>
+  <rect x="574" y="438" width="450" height="33" rx="7" class="head"/>
+  <text x="590" y="460">Shared activity head → forecast distribution ŷ<tspan class="sub" dy="4">T+1</tspan></text>
+  <rect x="1106" y="438" width="452" height="33" rx="7" class="head"/>
+  <text x="1122" y="460">Shared activity head → forecast distribution ŷ<tspan class="sub" dy="4">T+h</tspan></text>
+  <path class="wire" d="M490 403H521V287H574M1024 403H1054V287H1106"/>
+  <path class="fb" d="M490 454H539V345H574M1024 454H1073V345H1106"/>
+  <path class="wire" d="M799 309V324M799 366V387M799 423V438M1332 309V324M1332 366V387M1332 423V438"/>
+  <path class="fb" d="M1558 454H1570V345H1558"/>
+
+  <rect x="574" y="493" width="439" height="24" rx="6" class="edit"/>
+  <text x="586" y="510" class="editText">Edit concept nodes before decoding or rollout</text>
+  <rect x="1090" y="493" width="485" height="24" rx="6" class="edit"/>
+  <text x="1103" y="510" class="editText">Edit activity beliefs before they feed back into concepts</text>
+</g>
+
+<!-- Graph detail and shared operators -->
+<g>
+  <rect x="25" y="528" width="768" height="180" rx="10" class="panel"/>
+  <text x="41" y="553" class="section">Inside each graph module · one message-passing layer</text>
+  <text x="75" y="580" text-anchor="middle">t − 1</text>
+  <text x="172" y="580" text-anchor="middle">t</text>
+  <path class="self" d="M86 603H159M86 647H159"/>
+  <path class="cross" d="M86 608L160 642"/>
+  <path class="same" d="M172 615V634"/>
+  <g fill="#d7eaff" stroke="#4877a4">
+    <circle cx="75" cy="603" r="11"/><circle cx="75" cy="647" r="11"/>
+    <circle cx="172" cy="603" r="11"/><circle cx="172" cy="647" r="11"/>
+  </g>
+  <text x="75" y="608" text-anchor="middle">i</text>
+  <text x="75" y="652" text-anchor="middle">j</text>
+  <text x="172" y="608" text-anchor="middle">i</text>
+  <text x="172" y="652" text-anchor="middle">j</text>
+  <text x="41" y="686">Named concept nodes</text>
+
+  <path class="same" d="M222 579H251"/>
+  <text x="263" y="584">Same-time (i ≠ j)</text>
+  <path class="self" d="M222 604H251"/>
+  <text x="263" y="609">Self-temporal (i → i)</text>
+  <path class="cross" d="M222 629H251"/>
+  <text x="263" y="634">Cross-temporal (i ≠ j)</text>
+  <rect x="222" y="665" width="197" height="28" rx="6" class="edit"/>
+  <text x="235" y="685" class="editText">Edit learned edges</text>
+
+  <text x="435" y="580" class="label">Logit-space update</text>
+  <text x="435" y="604">φ(u) = log(u / (1 − u))</text>
+  <text x="435" y="627">σ(identity logit + gated relation messages)</text>
+  <text x="435" y="650">Top-q per relation family; identity unpruned</text>
+  <text x="435" y="673">Same local patterns at every window;</text>
+  <text x="435" y="695">temporal edges span one window only</text>
+
+  <rect x="809" y="528" width="493" height="180" rx="10" class="feedback"/>
+  <text x="826" y="553" class="section">Activity-to-concept feedback</text>
+  <text x="826" y="579">Directed bipartite graph: K activities → C concepts</text>
+  <text x="826" y="603">A<tspan class="sub" dy="4">act</tspan><tspan dy="-4"> = A ⊙ σ(λ</tspan><tspan class="sub" dy="4">A</tspan><tspan dy="-4">) ⊙ M</tspan><tspan class="sub" dy="4">q</tspan><tspan class="sub">fb</tspan><tspan dy="-4">  ·  top-q outgoing per activity</tspan></text>
+  <text x="826" y="627">Each past belief sends ŷ<tspan class="sub" dy="4">t−δ</tspan><tspan dy="-4"> A</tspan><tspan class="sub" dy="4">act</tspan><tspan dy="-4"> to named concepts</tspan></text>
+  <text x="826" y="651">Aggregate over L<tspan class="sub" dy="4">hist</tspan><tspan dy="-4"> preceding windows with lag gates</tspan></text>
+  <text x="826" y="676">Use valid history only; observed states before T unchanged</text>
+
+  <rect x="1318" y="528" width="257" height="180" rx="10" class="head"/>
+  <text x="1334" y="553" class="section">Shared activity head</text>
+  <text x="1334" y="581">Logits = W r + b</text>
+  <text x="1334" y="605">Softmax → K probabilities</text>
+  <text x="1334" y="630">Same W, b at every step</text>
+  <text x="1334" y="656">Future states bypass 𝒢<tspan class="sub" dy="4">act</tspan></text>
+</g>
+</svg>

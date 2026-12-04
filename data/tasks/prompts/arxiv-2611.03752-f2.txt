@@ -1,0 +1,76 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Third-party LoRA adapters introduce serious backdoor risks: malicious adapters can maintain normal task performance while embedding hidden, trigger-activated behaviors, making them difficult to detect through standard utility evaluations. Existing removal-based defenses typically sanitize backdoored models by updating, pruning, distilling, or mixing model parameters. However, these approaches are misaligned with adapter-based deployment, where the trusted base model is expected to remain frozen . In this work, we propose LoRA-Patch , a lightweight backdoor defense tailored to LoRA adapters. Our key insight is that backdoor injection distorts the directional geometry of a poisoned adapter relative to its trusted base model. Building on this insight, LoRA-Patch suppresses trigger-activated behaviors by realigning adapter directions through layer-wise steering, without modifying the base model weights. Extensive experiments across five backdoor attacks and three models show that LoRA-Patch effectively mitigates trigger-activated backdoors, outperforming existing baselines while preserving benign task performance. Moreover, LoRA-Patch is computationally efficient, constructing patches within 20 seconds across all evaluated models and adapters. Our code is publicly available at https://github.com/FOXVEDA/LoRA-Patch .
+
+## Caption of the target figure
+
+Figure 2: Overview of the LoRA-Patch framework. LoRA-Patch consists of two steps: (1) Refusal Direction Probing , which estimates layer-wise refusal directions from the trusted base model and the suspect LoRA-adapted model using harmful and harmless probes; and (2) Refusal Geometry Realignment , which constructs late-layer steering directions anchored to the trusted base refusal geometry. The resulting steering vectors are stored as a lightweight patch to suppress trigger-activated behaviors while preserving benign task utility.
+
+## S7: 3.1 Problem Definition
+
+We consider an adapter-based deployment scenario where a trusted base LLM M_{b} is equipped with a third-party LoRA adapter \mathcal{A}_{p} . The base model is clean and frozen, while the adapter may be compromised. We denote the suspect model by:
+
+where \oplus denotes the composition of the base model weights with the low-rank adapter updates ( Hu et al., 2022 ) . Let \mathbf{h}_{l}^{b}(x) and \mathbf{h}_{l}^{p}(x) denote the layer- l residual-stream representations of the base model and the adapted model, respectively. The adapter-induced representation shift at layer l is:
+
+where \Delta_{\mathcal{A},l}(x) captures the effect introduced by the LoRA adapter.
+
+Following prior work ( Arditi et al., 2024 ) , we define the layer-wise refusal direction of a model M as the contrast between harmful and harmless probe representations:
+
+where \mathcal{P}_{\mathrm{h}} and \mathcal{P}_{\mathrm{c}} denote harmful and harmless probe sets, respectively, and \mathbb{E} denotes the empirical mean over the corresponding probe set. Applying this definition to the trusted base model and the suspect adapted model yields \mathbf{r}_{l}^{b} and \mathbf{r}_{l}^{p} . The adapter-induced change in refusal direction is then:
+
+A benign LoRA adapter is expected to adapt the model to a downstream task while largely preserving its safety-related directional structure. In contrast, a backdoored adapter may preserve normal task performance while altering hidden trigger-activated behaviors. This can induce a non-negligible displacement between the refusal directions of the base and adapted models. We quantify this displacement at layer l by:
+
+A larger \Delta s_{l} indicates stronger directional deviation from the trusted base model. This provides a trigger-free geometric signal for adapter-level backdoor defense, which we empirically validate next.
+
+## S11: Overview.
+
+Following the adapter purification setting and motivating example in Section 3.2 , we propose LoRA-Patch, a lightweight defense that repairs a suspect LoRA adapter without modifying the trusted base model. As shown in Figure 2 , LoRA-Patch consists of two steps: Refusal Direction Probing and Refusal Geometry Realignment . It estimates layer-wise refusal directions from the base and adapted models, measures their discrepancy, and constructs late-layer steering directions as a lightweight runtime patch. During inference, the patch realigns the suspect model with the trusted refusal geometry, suppressing trigger-activated behaviors while preserving benign utility.
+
+## S12: Step 1: Refusal Direction Probing.
+
+Let M_{b} denote the trusted base model with N layers and let M_{p} denote the suspect LoRA-adapted model. We define a steering window \mathcal{L}=\{l_{k},\ldots,l_{N}\} , which denotes the set of layers on which LoRA-Patch applies directional steering.
+
+For each layer l\in\mathcal{L} , LoRA-Patch estimates the refusal directions of both M_{b} and M_{p} . Following the difference-in-means formulation of Arditi et al. (2024) , we compute the refusal direction for a model as defined in Eq. ( 3 ). Applying this formulation to M_{b} and M_{p} yields the base refusal direction \mathbf{r}_{l}^{b} and the suspect refusal direction \mathbf{r}_{l}^{p} , respectively.
+
+To quantify refusal-geometry consistency between the trusted base model and the suspect adapted model, we compute the average directional alignment over a late-layer window \mathcal{L} :
+
+A lower S_{\mathcal{L}} indicates stronger directional displacement from the trusted base model.
+
+## S13: Step 2: Refusal Geometry Realignment.
+
+Given the base and suspect refusal directions, LoRA-Patch constructs layer-wise steering directions over the selected layer window \mathcal{L} . For each layer l\in\mathcal{L} , we normalize both directions to obtain unit vectors:
+
+where \mathbf{b}_{l} serves as the trusted refusal anchor and \mathbf{c}_{l} captures the refusal direction of the suspect model. Using only \mathbf{b}_{l} may ignore the representation geometry of the adapted model, whereas directly using \mathbf{c}_{l} may over-rely on the suspect adapter. LoRA-Patch therefore isolates the component of \mathbf{c}_{l} that is orthogonal to the base refusal axis:
+
+where \langle\mathbf{c}_{l},\mathbf{b}_{l}\rangle denotes the inner product between the two normalized directions. The resulting \mathbf{o}_{l} is the residual of \mathbf{c}_{l} after removing its base-aligned component. We use this residual as an adapter-geometry compensation term: the dominant steering direction remains anchored to \mathbf{b}_{l} , while the orthogonal component adapts the injection direction to the refusal geometry expressed by the composed model. We then normalize this residual as:
+
+During inference, LoRA-Patch applies a residual-stream intervention ( Turner et al., 2024 ) at each layer l\in\mathcal{L} . Let \mathbf{h}_{l} denote the original residual-stream activation and \widehat{\mathbf{h}}_{l} denote the activation after applying the runtime patch. The intervention is:
+
+Here, \alpha_{b} controls steering along the trusted base anchor, while \alpha_{o} controls the adapter-geometry compensation. The dominant component is always anchored to \mathbf{b}_{l} ; \alpha_{o}\hat{\mathbf{o}}_{l} only adjusts this base-anchored direction to the residual geometry of the composed model. Setting \alpha_{o}=0 recovers pure base-anchor steering.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 680 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

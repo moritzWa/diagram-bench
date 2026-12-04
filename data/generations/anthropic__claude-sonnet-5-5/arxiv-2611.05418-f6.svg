@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1938" viewBox="0 0 1600 1938">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:2}.f{fill:#dff0f7;stroke:#345;stroke-width:2}.g{fill:#fdf1d8;stroke:#345;stroke-width:2}.o{fill:#e6f4e0;stroke:#345;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-size:26px;font-weight:bold}.h{font-weight:bold}</style>
+<rect width="1600" height="1938" fill="#fff"/>
+<text x="40" y="45" class="t">Full BIOTRAM architecture (per bottle b, BIN i, replicate ρ)</text>
+<text x="40" y="75">Blue = frozen (barcode language model, geographic encoder); all other learned parts are trained.</text>
+
+<rect x="40" y="110" width="320" height="70" class="b"/><text x="60" y="140">Raw DNA barcode</text><text x="60" y="164">of BIN i</text>
+<rect x="420" y="110" width="320" height="70" class="f"/><text x="440" y="140">Frozen BarcodeMamba</text><text x="440" y="164">embedding (frozen)</text>
+<rect x="800" y="110" width="320" height="70" class="g"/><text x="820" y="140">Convolutional network on</text><text x="820" y="164">raw barcode (trained)</text>
+<rect x="1180" y="110" width="380" height="70" class="g"/><text x="1200" y="140">Learned taxonomy embedding</text><text x="1200" y="164">(trained)</text>
+<path d="M360,145H420" class="l"/>
+<rect x="40" y="230" width="1520" height="70" class="g"/><text x="60" y="260" class="h">Barcode features</text><text x="60" y="284">frozen-embedding path (through its own attention layer) + CNN output + taxonomy embedding</text>
+<path d="M580,180V230M960,180V230M1370,180V230M200,180V205H200V230" class="l"/>
+
+<rect x="40" y="350" width="460" height="110" class="f"/><text x="60" y="380">Bottle location (pretrained geographic</text><text x="60" y="404">encoder, frozen) and collection date</text><text x="60" y="428">(seasonal encoding) = covariates</text>
+<rect x="560" y="350" width="460" height="110" class="b"/><text x="580" y="380">Other inputs: predicted body size,</text><text x="580" y="404">two primer efficiencies, bottle specimen count ν</text><text x="580" y="428">read counts of BIN (3 replicates), replicate totals T</text>
+<path d="M300,300V350" class="l" stroke-dasharray="1"/>
+
+<rect x="40" y="540" width="470" height="150" class="g"/><text x="60" y="570" class="h">Body-mass head (MLP)</text><text x="60" y="600">barcode feats + covariates + body size</text><text x="60" y="640" class="h">→ m<tspan dy="5" font-size="13">i</tspan></text>
+<rect x="560" y="540" width="470" height="150" class="g"/><text x="580" y="570" class="h">Presence head (MLP)</text><text x="580" y="600">barcode feats + covariates + primer eff.,</text><text x="580" y="624">ν, replicate read counts</text><text x="580" y="660" class="h">→ logit z<tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i</tspan></text>
+<rect x="1080" y="540" width="480" height="150" class="g"/><text x="1100" y="570" class="h">Masked attention over all BINs of</text><text x="1100" y="594" class="h">the bottle, once per replicate</text><text x="1100" y="624">BIN identity, primer &amp; size features, own read</text><text x="1100" y="648">count, replicate total reads T<tspan dy="5" font-size="13">ρ</tspan></text><text x="1100" y="676" class="h">→ a<tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i,ρ</tspan></text>
+<path d="M270,300V540M800,300V540M1320,300V540M270,460V540M800,460V540M1320,460V540" class="l"/>
+
+<rect x="40" y="780" width="1520" height="190" class="o"/><text x="60" y="812" class="h">Equation 2 (per replicate ρ, with measured reads)</text>
+<text x="60" y="860" style="font-size:22px">n̂<tspan dy="-6" font-size="14">(b)</tspan><tspan dy="11" font-size="14">i,ρ</tspan><tspan dy="-5"> = ν</tspan><tspan dy="-6" font-size="14">(b)</tspan><tspan dy="6"> · (reads</tspan><tspan dy="5" font-size="14">i,ρ</tspan><tspan dy="-5">/T</tspan><tspan dy="5" font-size="14">ρ</tspan><tspan dy="-5">) / (m</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> · exp(a</tspan><tspan dy="5" font-size="14">i,ρ</tspan><tspan dy="-5">))</tspan></text>
+<text x="60" y="900">= read share ÷ reads per specimen (m<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> exp a), scaled by bottle specimen total</tspan></text>
+<text x="60" y="940">Three replicate estimates merged by learned network M<tspan dy="5" font-size="13">i</tspan><tspan dy="-5"> (starts from mean; channels smallest, median, largest), then gated by σ(z)</tspan></text>
+<path d="M270,690V780M800,690V780M1320,690V780" class="l"/>
+
+<rect x="40" y="1040" width="700" height="110" class="o"/><text x="60" y="1075" class="h">Count estimate n̂<tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i</tspan><tspan dy="-5"> = σ(z) · M(replicate estimates)</tspan></text><text x="60" y="1110">Mean of a negative binomial</text>
+<rect x="840" y="1040" width="720" height="110" class="g"/><text x="860" y="1075" class="h">Dispersion MLP → α<tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i</tspan></text><text x="860" y="1110">inputs: n̂<tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i</tspan><tspan dy="-5">, z</tspan><tspan dy="-6" font-size="13">(b)</tspan><tspan dy="11" font-size="13">i</tspan><tspan dy="-5">, m</tspan><tspan dy="5" font-size="13">i</tspan></text>
+<path d="M400,970V1040M740,1095H840" class="l"/>
+
+<rect x="40" y="1230" width="1520" height="420" class="b"/><text x="60" y="1265" class="t">Training objective (batch = 8 whole bottles, padded and masked)</text>
+<text x="60" y="1315">• Counts: negative-binomial likelihood (NB) with dispersion α</text>
+<text x="60" y="1360">• Composition: per-bottle Jensen–Shannon divergence L<tspan dy="5" font-size="13">comp</tspan></text>
+<text x="60" y="1405">• Presence: binary loss L<tspan dy="5" font-size="13">pres</tspan><tspan dy="-5"> on σ(z) vs. label 1[n ≥ 1]</tspan></text>
+<text x="60" y="1450">• Reads per specimen: L<tspan dy="5" font-size="13">rps</tspan><tspan dy="-5"> supervises intermediate ā + log m (log reads per specimen),</tspan></text>
+<text x="90" y="1480">Huber loss (δ = 1), target ℓ<tspan dy="5" font-size="13">i</tspan><tspan dy="-5">, scale s</tspan><tspan dy="5" font-size="13">i</tspan><tspan dy="-5">, only BINs in ≥3 training bottles</tspan></text>
+<text x="60" y="1530">ā = mean of a over the three replicates</text>
+<text x="60" y="1580" class="h">Frozen: BarcodeMamba and geographic encoder only. Everything else trained.</text>
+<path d="M400,1150V1230M1200,1150V1230" class="l"/>
+</svg>

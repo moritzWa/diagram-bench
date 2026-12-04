@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#c0392b"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1e8449"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#222}.t{font-size:20px;font-weight:bold}.h{font-size:18px;font-weight:bold}.m{font-family:monospace;font-size:16px}</style>
+<text x="800" y="34" text-anchor="middle" class="t" style="font-size:24px">LAFT: LLM-Assisted Fortran Translation workflow</text>
+<rect x="20" y="60" width="400" height="820" rx="12" fill="#eef4fb" stroke="#2e6da4" stroke-width="2"/>
+<text x="220" y="90" text-anchor="middle" class="t">Deterministic Front End</text>
+<rect x="60" y="110" width="320" height="60" rx="8" fill="#fff" stroke="#555"/><text x="220" y="137" text-anchor="middle" class="h">Input: Fortran source</text><text x="220" y="159" text-anchor="middle">(legacy physics, e.g. Kessler)</text>
+<rect x="40" y="200" width="360" height="140" rx="8" fill="#fff" stroke="#2e6da4"/><text x="220" y="225" text-anchor="middle" class="h">(1) Tree-sitter Parse</text>
+<text x="55" y="250">• procedures, modules, declarations</text><text x="55" y="272">• typed args: type, rank, dims, intent</text><text x="55" y="294">• USE deps, module vars, OpenMP</text><text x="55" y="316">• regex fallback (assumed-shape)</text>
+<rect x="40" y="370" width="360" height="100" rx="8" fill="#fff" stroke="#2e6da4"/><text x="220" y="395" text-anchor="middle" class="h">Dependency Analysis</text>
+<text x="55" y="420">module graph (USE edges): cycles,</text><text x="55" y="442">dependency levels → translation order</text>
+<rect x="40" y="500" width="360" height="160" rx="8" fill="#fff" stroke="#2e6da4"/><text x="220" y="525" text-anchor="middle" class="h">(2) Bridge Generation (no LLM)</text>
+<text x="55" y="550">(ncol, nz) ↔ (nz, ncol) via jnp.transpose</text><text x="55" y="572">inside jitted device wrapper</text><text x="55" y="594">reals → float64; scalars static</text><text x="55" y="616">module vars as INOUT args</text><text x="55" y="638">single batched jax.device_get</text>
+<rect x="40" y="690" width="360" height="110" rx="8" fill="#fff" stroke="#2e6da4"/><text x="220" y="715" text-anchor="middle" class="h">Bridge Validation</text>
+<text x="55" y="740">round-trip layout, shapes, contiguity,</text><text x="55" y="762">status fields, module state</text><text x="55" y="784">vs. direct JAX kernel call</text>
+<path d="M220 170V198M220 340V368M220 470V498M220 660V688" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="220" y="840" text-anchor="middle" class="h">→ metadata + validated bridge</text>
+<path d="M400 840H470V200H488" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="440" y="60" width="1140" height="820" rx="12" fill="#fbf7ee" stroke="#b9770e" stroke-width="2"/>
+<text x="1010" y="90" text-anchor="middle" class="t">LLM-Driven Workflow (artifact-mediated agents)</text>
+<rect x="490" y="110" width="330" height="230" rx="8" fill="#fff" stroke="#b9770e"/><text x="655" y="135" text-anchor="middle" class="h">(3) Translation Agent: 4 passes</text>
+<text x="505" y="162">1. initial draft</text><text x="505" y="186">2. JIT-safety pass</text><text x="505" y="210">3. vectorization / control flow</text><text x="505" y="234">4. finalize: dtypes, self-check, docs</text>
+<text x="505" y="266">scalar-only procs (kessler_init):</text><text x="505" y="288">single pass → plain Python</text><text x="505" y="318" style="font-size:16px">LLMs: Claude, GPT, Gemini, Qwen*</text>
+<rect x="870" y="110" width="330" height="400" rx="8" fill="#fff" stroke="#b9770e"/><text x="1035" y="135" text-anchor="middle" class="h">(4) Validation Ladder (PBS jobs)</text>
+<rect x="890" y="150" width="290" height="60" fill="#fdf2e9" stroke="#999"/><text x="1035" y="174" text-anchor="middle" class="h">Linting</text><text x="1035" y="196" text-anchor="middle">policy, wrapper + _core, no I/O</text>
+<rect x="890" y="230" width="290" height="60" fill="#fdf2e9" stroke="#999"/><text x="1035" y="254" text-anchor="middle" class="h">Runtime validation</text><text x="1035" y="276" text-anchor="middle">import, jax.jit, finite outputs</text>
+<rect x="890" y="310" width="290" height="60" fill="#fdf2e9" stroke="#999"/><text x="1035" y="334" text-anchor="middle" class="h">End-to-end JAX driver</text><text x="1035" y="356" text-anchor="middle">shared inputs via bridge</text>
+<rect x="890" y="390" width="290" height="100" fill="#fdf2e9" stroke="#999"/><text x="1035" y="414" text-anchor="middle" class="h">Numerical comparison</text><text x="1035" y="436" text-anchor="middle">MAE, rel. RMSE, max |diff| E<tspan dy="4" font-size="12">v</tspan></text><text x="1035" y="460" text-anchor="middle">accept if E<tspan dy="4" font-size="12">v</tspan><tspan dy="-4"> ≤ ε</tspan><tspan dy="4" font-size="12">v</tspan><tspan dy="-4"> (22 builds)</tspan></text><text x="1035" y="482" text-anchor="middle">+ shapes, physics sanity</text>
+<path d="M1035 210V228M1035 290V308M1035 370V388" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M820 220H868" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1250" y="110" width="310" height="400" rx="8" fill="#fff" stroke="#b9770e"/><text x="1405" y="135" text-anchor="middle" class="h">(5) Profiling Agent</text>
+<text x="1265" y="165">profile 1,000 &amp; 250 cols, 56 levels</text><text x="1265" y="190">HLO count: fusion, scatter,</text><text x="1265" y="212">gather, while</text><text x="1265" y="237">jax.profiler.trace timings</text>
+<text x="1265" y="270" class="h">Diagnosis:</text><text x="1265" y="295">critical: sequential column loop</text><text x="1265" y="317">  → batch (jax.vmap)</text><text x="1265" y="342">high: scatter → jnp.where</text><text x="1265" y="367">unfused gather: advisory only</text>
+<text x="1265" y="400">phases: profile → diagnose →</text><text x="1265" y="422">repair → revalidate</text>
+<path d="M1200 300H1248" stroke="#1e8449" stroke-width="2.5" marker-end="url(#g)"/><text x="1224" y="290" text-anchor="middle" fill="#1e8449" style="fill:#1e8449">pass</text>
+<rect x="870" y="560" width="330" height="90" rx="8" fill="#eaf2f8" stroke="#2e6da4" stroke-dasharray="6 4"/><text x="1035" y="588" text-anchor="middle" class="h">workflow.state.json</text><text x="1035" y="612" text-anchor="middle">validation status, repair log:</text><text x="1035" y="634" text-anchor="middle">stage, error, file, change</text>
+<rect x="1250" y="560" width="310" height="90" rx="8" fill="#eaf2f8" stroke="#2e6da4" stroke-dasharray="6 4"/><text x="1405" y="588" text-anchor="middle" class="h">profile_state.json</text><text x="1405" y="612" text-anchor="middle">profiling history,</text><text x="1405" y="634" text-anchor="middle">diagnostic outcomes</text>
+<path d="M1035 510V558M1405 510V558" stroke="#2e6da4" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="490" y="560" width="330" height="150" rx="8" fill="#fdedec" stroke="#c0392b" stroke-width="2"/><text x="655" y="588" text-anchor="middle" class="h">Shared LLM Repair</text><text x="505" y="614">edit final translated file</text><text x="505" y="638">≤ 5 attempts, else aborted</text><text x="505" y="662">+ durable report</text><text x="505" y="690">rerun ladder from linting</text>
+<path d="M870 470H845V600H822" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#r)"/><text x="760" y="500" style="fill:#c0392b">validation fail</text>
+<path d="M1405 650V760H700V712" fill="none" stroke="#c0392b" stroke-width="2.5" marker-end="url(#r)"/><text x="1000" y="752" style="fill:#c0392b">profiling issue (actionable)</text>
+<path d="M560 560V380H1035V150" fill="none" stroke="#c0392b" stroke-width="2.5" stroke-dasharray="8 4" marker-end="url(#r)"/><text x="575" y="372" style="fill:#c0392b">revalidate (never direct to final)</text>
+<rect x="1250" y="790" width="310" height="70" rx="8" fill="#e9f7ef" stroke="#1e8449" stroke-width="2"/><text x="1405" y="818" text-anchor="middle" class="h">Output: final JAX code</text><text x="1405" y="842" text-anchor="middle">validation ✓ then profiling ✓</text>
+<path d="M1540 650V788" stroke="#1e8449" stroke-width="2.5" marker-end="url(#g)"/><text x="1530" y="720" text-anchor="end" style="fill:#1e8449">no issues left</text>
+<text x="460" y="800">* Qwen2.5-32B: draft via API; Claude Code</text><text x="460" y="822">orchestrates validation and repair.</text>
+<text x="460" y="856">Legend: red = failure/repair path · green = success · dashed blue = state record</text>
+</svg>

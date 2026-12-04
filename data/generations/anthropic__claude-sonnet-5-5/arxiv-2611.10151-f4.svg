@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1292" viewBox="0 0 1600 1292">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:24px;font-weight:bold}.h{font-size:20px;font-weight:bold}.b{fill:#fff;stroke:#333;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="1292" fill="#fff"/>
+<text x="30" y="40" class="t">WorldMind: latent world simulation with a VLM and a world model</text>
+
+<rect x="20" y="60" width="1560" height="400" fill="#eef4fb" stroke="#69c"/>
+<text x="35" y="90" class="h">Inference: iterative reasoning with camera actions and latent world simulation</text>
+<rect x="40" y="120" width="220" height="70" class="b" fill="#fff"/>
+<text x="55" y="150">RGB frames I₁…I_N</text><text x="55" y="174">+ spatial query Q</text>
+<rect x="320" y="110" width="260" height="90" fill="#ffe9c9" stroke="#333"/>
+<text x="335" y="140" class="h">VLM</text><text x="335" y="168">visual tokens H</text><text x="335" y="190">rgb</text>
+<rect x="320" y="240" width="260" height="90" fill="#d8f0d8" stroke="#333"/>
+<text x="335" y="270" class="h">World model (pre-trained)</text><text x="335" y="298">latent Z_i → adapter P_w</text><text x="335" y="320">H_i^w = P_w(Z_i)</text>
+<path class="l" d="M260,150L320,150"/><path class="l" d="M150,190L150,285L320,285"/>
+<path class="l" d="M450,240L450,200"/>
+<rect x="650" y="120" width="360" height="80" class="b"/>
+<text x="665" y="150">Initial context X₀ =</text><text x="665" y="176">[H₁^rgb, H₁^w, …, H_N^rgb, H_N^w, Q]</text>
+<path class="l" d="M580,155L650,155"/>
+<rect x="1080" y="110" width="250" height="100" fill="#ffe9c9" stroke="#333"/>
+<text x="1095" y="140" class="h">VLM step t</text><text x="1095" y="170">text reasoning R_t</text><text x="1095" y="194">camera action A_t</text>
+<path class="l" d="M1010,160L1080,160"/>
+<rect x="1080" y="270" width="250" height="90" fill="#d8f0d8" stroke="#333"/>
+<text x="1095" y="300" class="h">World model</text><text x="1095" y="326">executes A_t, returns</text><text x="1095" y="348">latent H̃_t^w</text>
+<path class="l" d="M1205,210L1205,270"/>
+<path class="l" d="M1080,330L830,330L830,205"/>
+<text x="840" y="300">latent appended to context</text>
+<text x="650" y="400">X₀ → [R₁,A₁,H̃₁^w] → … → [R_T,A_T,H̃_T^w] → [J, Y]</text>
+<text x="650" y="430">J: final justification, Y: answer</text>
+<rect x="1380" y="120" width="170" height="70" class="b"/><text x="1395" y="150">Answer Y</text><text x="1395" y="174">+ justification J</text>
+<path class="l" d="M1330,160L1380,160"/>
+
+<text x="30" y="500" class="h">Training pipeline</text>
+<rect x="20" y="515" width="500" height="560" fill="#f6f6f6" stroke="#666"/>
+<text x="35" y="545" class="h">Stage 0: Latent alignment</text>
+<rect x="40" y="570" width="460" height="70" class="b"/><text x="55" y="598">World model feature bank h(ℓ,τ)</text><text x="55" y="622">layers ℓ, timesteps τ → top-K subset S*</text>
+<rect x="40" y="680" width="460" height="60" fill="#ffd6d6" stroke="#333"/><text x="55" y="708">Adapter P_w (trained)</text><text x="55" y="730">H_i^w = P_w({h_i(ℓ,τ)}, (ℓ,τ)∈S*)</text>
+<rect x="40" y="780" width="460" height="70" class="b"/><text x="55" y="808">Frozen VLM + frozen world model</text><text x="55" y="832">input: image tokens + selected features</text>
+<rect x="40" y="890" width="460" height="70" class="b"/><text x="55" y="918">Direct answering, no iterative reasoning</text><text x="55" y="942">L_ans = −Σ log p(y_k | X_align, y&lt;k)</text>
+<text x="40" y="995">Modality dropout: joint [H^rgb,H^w,Q]</text><text x="40" y="1018">or latent-only [H^w,Q], prob p_drop</text>
+<text x="40" y="1045">Optional compat. loss (train only)</text>
+<path class="l" d="M270,640L270,680"/><path class="l" d="M270,740L270,780"/><path class="l" d="M270,850L270,890"/>
+
+<rect x="560" y="515" width="490" height="560" fill="#f6f6f6" stroke="#666"/>
+<text x="575" y="545" class="h">Stage 1: Simulation-trajectory SFT</text>
+<rect x="580" y="570" width="450" height="80" fill="#e3e3ff" stroke="#333"/><text x="595" y="598">Frozen teacher VLM calls world model</text><text x="595" y="622">on training scenes → synthetic trajectories</text>
+<rect x="580" y="690" width="450" height="90" class="b"/><text x="595" y="718">[R₁*,A₁*,H̃₁^w,…,R_T*,A_T*,H̃_T^w,J*,Y*]</text><text x="595" y="745">latents are observations, not targets</text>
+<rect x="580" y="820" width="450" height="100" fill="#ffd6d6" stroke="#333"/><text x="595" y="848">Student VLM (LoRA) + adapter P_w trained</text><text x="595" y="872">VLM backbone and world model frozen</text><text x="595" y="896">loss on reasoning, actions, final response</text>
+<path class="l" d="M805,650L805,690"/><path class="l" d="M805,780L805,820"/>
+<path class="l" d="M500,820L580,860"/>
+
+<rect x="1090" y="515" width="490" height="740" fill="#f6f6f6" stroke="#666"/>
+<text x="1105" y="545" class="h">Stage 2: Process-verifiable RL</text>
+<rect x="1110" y="570" width="450" height="80" fill="#ffd6d6" stroke="#333"/><text x="1125" y="598">VLM policy π_θ trained (rollouts)</text><text x="1125" y="622">(R_t,A_t) ~ π_θ(·|C_t)</text>
+<rect x="1110" y="680" width="450" height="60" fill="#d8f0d8" stroke="#333"/><text x="1125" y="708">World model: called in rollouts only,</text><text x="1125" y="730">never updated</text>
+<path class="l" d="M1335,650L1335,680"/>
+<text x="1110" y="780" class="h">Step reward</text>
+<text x="1110" y="808">progress from V(C_t), probability of</text><text x="1110" y="830">correct answer</text>
+<text x="1110" y="860">gated by action validity c_t^action</text><text x="1110" y="882">(A_t matches R_t) and state validity</text><text x="1110" y="904">c_t^state (latent in reliable range)</text>
+<text x="1110" y="940" class="h">Trajectory reward</text>
+<text x="1110" y="968">r_ans (answer) + r_fmt (format)</text><text x="1110" y="990">+ step rewards − λ_c·T (penalty on</text><text x="1110" y="1012">world-model calls)</text>
+<text x="1110" y="1050">Latent validity: avg cosine similarity</text><text x="1110" y="1072">of H̃_t^w and ground-truth latent, in [0,1]</text>
+<path class="l" d="M1030,870L1090,870"/>
+<text x="30" y="1120" class="h">Legend</text>
+<rect x="30" y="1135" width="26" height="20" fill="#ffd6d6" stroke="#333"/><text x="66" y="1152">trainable</text>
+<rect x="30" y="1170" width="26" height="20" fill="#d8f0d8" stroke="#333"/><text x="66" y="1187">world model</text>
+<rect x="30" y="1205" width="26" height="20" fill="#ffe9c9" stroke="#333"/><text x="66" y="1222">VLM</text>
+</svg>

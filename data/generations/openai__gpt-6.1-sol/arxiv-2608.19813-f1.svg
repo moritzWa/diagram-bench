@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#344557" stroke-width="1.5"/></marker>
+<marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#ab6533" stroke-width="1.5"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203044;font-size:18px}
+.title{font-size:28px;font-weight:bold}
+.h{font-size:21px;font-weight:bold}
+.small{font-size:16px}
+.math{font-family:serif;font-size:21px}
+.line{fill:none;stroke:#344557;stroke-width:2;marker-end:url(#a)}
+.static{fill:none;stroke:#ab6533;stroke-width:2;marker-end:url(#b)}
+.box{fill:white;stroke:#8c9cac;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="889" fill="white"/>
+<text x="35" y="40" class="title">Energy-Mamba</text>
+<text x="35" y="69">Fixed local reference + evolving state → content-consistent representations</text>
+
+<rect x="30" y="88" width="1540" height="166" rx="12" fill="#f5f7fa" stroke="#d4dce5"/>
+<text x="50" y="115" class="h">Network</text>
+<rect x="55" y="158" width="100" height="48" rx="6" class="box"/>
+<text x="105" y="188" text-anchor="middle">Image</text>
+<path d="M155 182 H185" class="line"/>
+<rect x="185" y="151" width="150" height="62" rx="6" class="box"/>
+<text x="260" y="177" text-anchor="middle">Patch embedding</text>
+<text x="260" y="200" text-anchor="middle" class="small">28 × 28</text>
+<path d="M335 182 H420" class="line"/>
+<text x="355" y="208" class="small">Z₀ = Φ</text>
+<rect x="420" y="156" width="165" height="52" rx="6" fill="#e9f2fa" stroke="#5482a4"/>
+<text x="502" y="178" text-anchor="middle">Energy-Mamba</text><text x="502" y="199" text-anchor="middle" class="small">block 1</text>
+<path d="M585 182 H655" class="line"/>
+<text x="612" y="173">…</text>
+<rect x="655" y="156" width="165" height="52" rx="6" fill="#e9f2fa" stroke="#5482a4"/>
+<text x="737" y="178" text-anchor="middle">Energy-Mamba</text><text x="737" y="199" text-anchor="middle" class="small">block L</text>
+<path d="M820 182 H860" class="line"/>
+<rect x="860" y="158" width="140" height="48" rx="6" class="box"/><text x="930" y="188" text-anchor="middle">Layer norm</text>
+<path d="M1000 182 H1035" class="line"/>
+<rect x="1035" y="158" width="150" height="48" rx="6" class="box"/><text x="1110" y="188" text-anchor="middle">Average pooling</text>
+<path d="M1185 182 H1220" class="line"/>
+<rect x="1220" y="158" width="180" height="48" rx="6" class="box"/><text x="1310" y="188" text-anchor="middle">Classification head</text>
+<path d="M1400 182 H1445" class="line"/><text x="1455" y="188">Logits</text>
+<path d="M355 182 V132 H737 V156" class="static"/>
+<path d="M502 132 V156" class="static"/>
+<text x="790" y="137" class="small" fill="#ab6533">Φ: same static features supplied unchanged to every block</text>
+<text x="420" y="237" class="small">Dynamic state passes block to block; spatial resolution and channel dimension remain constant.</text>
+
+<rect x="30" y="275" width="1540" height="580" rx="12" fill="#fcfdfe" stroke="#c4cfda" stroke-width="1.5"/>
+<text x="50" y="307" class="h">Inside one Energy-Mamba block</text>
+<text x="60" y="474" class="math">Z</text>
+<path d="M84 465 H145" class="line"/>
+<rect x="145" y="435" width="140" height="60" rx="7" class="box"/>
+<text x="215" y="460" text-anchor="middle">Layer norm</text>
+<text x="215" y="483" text-anchor="middle" class="math">H<tspan dy="5" font-size="14">norm</tspan></text>
+<path d="M100 465 V338 H1055 V445" class="line"/>
+<text x="565" y="331" class="small">Input residual</text>
+<path d="M285 465 H320 V422 H365" class="line"/>
+<rect x="350" y="365" width="490" height="112" rx="9" fill="#eaf3fa" stroke="#82a8c4"/>
+<text x="370" y="392" class="h">Kinetic branch · T</text>
+<rect x="385" y="406" width="155" height="48" rx="6" fill="white" stroke="#5482a4"/>
+<text x="462" y="436" text-anchor="middle">SS2D</text>
+<path d="M320 422 H385" class="line"/>
+<text x="560" y="427" class="math">K = SS2D(H<tspan dy="5" font-size="14">norm</tspan><tspan dy="-5">)</tspan></text>
+<text x="560" y="454" class="small">Long-range spatial dependencies</text>
+<path d="M840 430 H880 V445" class="line"/>
+
+<rect x="350" y="515" width="490" height="258" rx="9" fill="#fff4e9" stroke="#cc9e74"/>
+<text x="370" y="543" class="h">Potential energy branch · V</text>
+<path d="M320 465 V588 H375" class="line"/>
+<rect x="375" y="562" width="440" height="74" rx="6" fill="white" stroke="#cc9e74"/>
+<text x="595" y="588" text-anchor="middle" class="math">Eᵢⱼ = ℰ(hᵢⱼ, φᵢⱼ) = MLP([hᵢⱼ ; φᵢⱼ])</text>
+<text x="595" y="616" text-anchor="middle" class="small">Linear → GeLU → Linear → GeLU → Linear → scalar</text>
+<text x="60" y="610" class="math">Static Φ</text>
+<text x="60" y="635" class="small">Initial patch features</text>
+<path d="M233 605 H280 V620 H375" class="static"/>
+<path d="M595 636 V658" class="line"/>
+<rect x="375" y="658" width="440" height="92" rx="6" fill="white" stroke="#cc9e74"/>
+<text x="595" y="684" text-anchor="middle">Automatic differentiation w.r.t. h</text>
+<text x="595" y="713" text-anchor="middle" class="math">Fᵢⱼ = −η ∇<tspan dy="5" font-size="14">h</tspan><tspan dy="-5">ℰ(hᵢⱼ, φᵢⱼ)</tspan></text>
+<text x="595" y="738" text-anchor="middle" class="small">η &gt; 0 learnable · force toward lower energy</text>
+<path d="M815 704 H880 V485" class="line"/>
+<circle cx="880" cy="465" r="20" fill="white" stroke="#344557" stroke-width="2"/><text x="880" y="472" text-anchor="middle" font-size="25">+</text>
+<path d="M900 465 H920" class="line"/>
+<rect x="920" y="435" width="95" height="60" rx="6" class="box"/>
+<text x="967" y="459" text-anchor="middle" class="small">Stochastic</text><text x="967" y="481" text-anchor="middle" class="small">depth</text>
+<path d="M1015 465 H1035" class="line"/>
+<circle cx="1055" cy="465" r="20" fill="white" stroke="#344557" stroke-width="2"/><text x="1055" y="472" text-anchor="middle" font-size="25">+</text>
+<path d="M1075 465 H1115" class="line"/>
+<text x="1083" y="491" class="math">Z′</text>
+<path d="M1095 465 V365 H1515 V445" class="line"/>
+<text x="1250" y="354" class="small">Intermediate-state residual</text>
+<rect x="1115" y="435" width="110" height="60" rx="6" class="box"/>
+<text x="1170" y="459" text-anchor="middle" class="small">Layer</text><text x="1170" y="481" text-anchor="middle" class="small">norm</text>
+<path d="M1225 465 H1245" class="line"/>
+<rect x="1245" y="435" width="110" height="60" rx="6" fill="#eef5ed" stroke="#82a078"/>
+<text x="1300" y="459" text-anchor="middle" class="small">Channel-wise</text><text x="1300" y="481" text-anchor="middle">MLP</text>
+<path d="M1355 465 H1375" class="line"/>
+<rect x="1375" y="435" width="100" height="60" rx="6" class="box"/>
+<text x="1425" y="459" text-anchor="middle" class="small">Stochastic</text><text x="1425" y="481" text-anchor="middle" class="small">depth</text>
+<path d="M1475 465 H1495" class="line"/>
+<circle cx="1515" cy="465" r="20" fill="white" stroke="#344557" stroke-width="2"/><text x="1515" y="472" text-anchor="middle" font-size="25">+</text>
+<path d="M1515 485 V565 H1460" class="line"/>
+<text x="1445" y="571" text-anchor="end" class="math">Z<tspan dy="5" font-size="14">out</tspan></text>
+<text x="1115" y="531" class="small">Channel MLP: Linear → GeLU → Linear</text>
+<text x="950" y="646" class="math">Z′ = Z + StochDepth(K + F)</text>
+<text x="950" y="685" class="math">Z<tspan dy="5" font-size="14">out</tspan><tspan dy="-5"> = Z′ + StochDepth(MLP(LayerNorm(Z′)))</tspan></text>
+<text x="950" y="740" class="small">Hamiltonian interpretation: ℋ = T + V</text>
+<text x="950" y="765" class="small">SSM propagation + learned local-content constraint</text>
+<text x="55" y="821" class="small">Z, Φ ∈ ℝ<tspan dy="-6" font-size="11">B × H′ × W′ × C</tspan><tspan dy="6">   ·   hᵢⱼ = H</tspan><tspan dy="4" font-size="11">norm, i,j</tspan><tspan dy="-4">   ·   ℰ: ℝ</tspan><tspan dy="-6" font-size="11">C</tspan><tspan dy="6"> × ℝ</tspan><tspan dy="-6" font-size="11">C</tspan><tspan dy="6"> → ℝ   ·   ∇</tspan><tspan dy="4" font-size="11">h</tspan><tspan dy="-4">ℰ selects the first C components of the concatenated-input gradient.</tspan></text>
+</svg>

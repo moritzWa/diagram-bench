@@ -1,0 +1,57 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In this paper, we unravel the effect of different decoder architectures on the interpretability of the latent space of the Physically Recurrent Neural Network. Particular emphasis is given to a new weight normalization constraint, which acts as a regularization technique and enables robust training in the low-data regime. A brief visual exploration illustrates how these changes impact the latent space and how the fictitious stress can align with the true state of the RVE without explicit training. Reaping the benefits of a meaningful latent space, a case study illustrates how information from the microscopic level can be retrieved and incorporated into a multi-task approach that does not require extra parameters or larger training sets. Another key contribution shows that a specific architectural choice can naturally lead to a thermodynamically consistent formulation. By enforcing an adjoint encoder–decoder structure with positive scalar contributions, this modification ensures energy consistency across scales and non-negative dissipation, leading to even lower training requirements. This alternative completes the study on interpretability, inductive bias, and thermodynamic consistency, and demonstrates that data efficiency can be improved with careful architectural choices rooted in the underlying physics.
+
+## Caption of the target figure
+
+Figure 2: Classical PRNN architecture with dense connections and elastoplastic models embedded in the material layer.
+
+## S5: 2.3 Replacing the micromodel with an approximate model
+
+We now substitute the original microscopic BVP model of Section 2.1 with a Physically Recurrent Neural Network (PRNN). In this section, we briefly discuss the main elements of PRNNs and highlight the features explored in this work. For details on implementation and training aspects, we refer to [ 16 ] . The fundamental difference between this hybrid network and traditional data-driven NNs and/or other highly-tailored architectures that ensure, e.g. , thermodynamic consistency by construction, is the use of intact constitutive models instead of regular activation functions and memory mechanisms, such as gates in RNNs and self-attention in transformers. With this, the complex time- and path-dependent constitutive behaviors are preserved and reproduced automatically, leaving the remaining parts of the network the task to best combine their response.
+
+In the PRNN, the constitutive models are embedded in what we call a material layer , which stands between an encoder and a decoder , as illustrated in Fig. 2 . First, the values obtained by the encoder are grouped in sets of the same size as the macroscopic strains, referred as fictitious material points , and interpreted as local strains, giving rise to the first link with Fig. 1 . In this design, each fictitious material point is assigned to one of the constitutive models adopted in the full-order solution. This way, the constitutive model directly computes the stress and the internal variables (if any), removing from the data-driven parts of the network the responsibility to learn complex time and path-dependent constitutive laws. For illustration purposes, we show a network with the same two models as in Fig. 1 . In an analogy with the homogenization procedure, the encoder corresponds to the solution of the RVE boundary value problem formulated in terms of the macroscopic strain \boldsymbol{\varepsilon}^{\Omega} [ 6 ] , while the evaluations at the material layer correspond to the recovery of the full-field of stresses.
+
+The final ingredient of PRNNs is the decoder . This component is responsible for transforming the set of local stresses obtained from the fictitious material points into the homogenized stress \boldsymbol{\sigma}^{\Omega} . Drawing inspiration from the numerical integration procedure in Eq. 2 , we establish the second link with Fig. 1 , in which we impose a constraint on the positivity of the weights of the decoder by taking the absolute value of the unconstrained weights during the optimization and evaluation. For training the network, the Mean Squared Error (MSE) loss function is adopted:
+
+where N is the number of snapshots.
+
+It is worth mentioning that both the encoder and decoder can take the form of an arbitrary multilayer perceptron, as shown in [ 16 ] . Here we narrow the architecture of these two components to a simple linear relation and focus on model variations tailored for low-data situations that can lead to better interpretability and/or guaranteed thermodynamic consistency. Details on these architecture variations are discussed in the following.
+
+## S6: 3 Architectural choices for interpretability and thermodynamical consistency
+
+This section explores different variations of the decoder architecture, starting from the baseline dense design in Fig. 2 . The proposed changes are motivated in terms of interpretability, flexibility and thermodynamic consistency. Throughout this work, we further discuss how these architectural choices affect the learned latent space and the resulting homogenized response.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each fictitious material point has its own 3x3 weight matrix from macroscopic to local strains, and its own 3x3 matrix from local to homogenized stresses.
+- Each material point carries its own history variables from the previous time step, which its constitutive model updates while it computes local stress from local strain.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1070" viewBox="0 0 1600 1070">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1070 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

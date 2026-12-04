@@ -1,0 +1,96 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Handwritten Text Recognition (HTR) is computationally imbalanced in two ways: most image pixels are background, and many width-axis sequence positions are blank-dominated. This creates a mismatch for Spiking Neural Networks (SNNs): handwriting is observed as a static image, whereas spiking computation unfolds over timesteps. We propose Spike-HTR, a hybrid spiking recognizer that controls both the number of spiking steps and the number of width positions processed by the deep sequence mixer. To make a static image suitable for short-horizon spiking inference, InkCoder converts it into a coarse-to-fine input stream, where early steps cover broad stroke regions and later steps emphasize sharper stroke details. To reduce sequence computation, a CTC-guided length reducer keeps likely character or uncertain positions and compresses long blank-dominated stretches before deep mixing. With T{=}2 , Spike-HTR trains only on target data, decodes without language models or lexicons, and reaches validation/test CERs of 3.5/5.4, 2.3/2.5, and 4.2/3.9 on IAM, LAM, and READ2016. Codes are available at https://github.com/QomolangmaH/SpikeHTR.
+
+## Caption of the target figure
+
+Figure 1 : Overview of Spike-HTR architecture. A lightweight stem first extracts a shared feature map from the input line image. InkCoder derives a short sequence of spatial gates from the static image: early steps preserve broad stroke regions, and later steps emphasize sharper stroke details. A spiking 2D encoder extracts features and pools them over height to form a 1D sequence along the image width. Before the deep 1D mixer, a lightweight predictor keeps likely character or uncertain positions and compresses long blank regions. The shortened sequence is then mixed, fused across timesteps, and decoded with a CTC classifier.
+
+## S3: 3 Method
+
+Spike-HTR is a spiking Transformer for offline handwritten text recognition with two explicit budgets: the spiking horizon T and the post-reduction token length \ell_{b} (the number of CTC frames kept along the width axis). Increasing T admits evidence through additional coarse-to-fine refinement steps and affects spike activity, whereas \ell_{b} directly controls the sequence length seen by the deep 1D mixer. InkCoder injects a shared static stem feature into the spiking backbone via scheduled spatial gates, and a stop-gradient blank-posterior preview (reusing the shared CTC head, stabilized by cross-depth alignment) filters blank-dominated positions to set \ell_{b} per sample. We study the temporal budget via controlled T -sweeps, the token budget via reduction ablations and the measured reduction ratio, and the activity budget via firing statistics (Section 4 and Appendix). Figure 1 summarizes the full computation graph. Figure 2 expands the InkCoder block and shows how a static text-line image is converted into timestep-indexed spatial gates. Token-length reduction is defined in Section 3.4 and is applied before the deepest 1D stack.
+
+## S4: 3.1 Preliminaries
+
+Let \mathbf{X}\in[0,1]^{B\times C\times H\times W} denote a normalized text-line image batch and let Y^{(b)}=(y^{(b)}_{1},\dots,y^{(b)}_{U_{b}}) be the transcription for sample b over a vocabulary \mathcal{V} augmented with the CTC blank symbol \phi (id 0 ). After sequence modeling and temporal fusion, the model produces width-axis framewise logits \mathbf{O}^{(b)}\in\mathbb{R}^{\ell_{b}\times|\mathcal{V}|} and probabilities \mathbf{P}^{(b)}=\mathrm{Softmax}(\mathbf{O}^{(b)}) . For batched computation, variable lengths are padded to L=\max_{b}\ell_{b} and stored as \mathbf{O}\in\mathbb{R}^{B\times L\times|\mathcal{V}|} together with valid lengths \{\ell_{b}\} .
+
+We use multi-step leaky integrate-and-fire (LIF) units with surrogate gradients. For neuron i at step t\in\{1,\dots,T\} , membrane dynamics follow
+
+where \tau is the decay factor, x_{t,i} is the synaptic input current, and \Theta(\cdot) is the Heaviside step function. Multi-step blocks maintain recurrent membrane states over timesteps for each layer, and states are reset between samples in implementation. We index both spiking steps and InkCoder gates by t=1,\dots,T , and gate g_{t} modulates the injected drive at step t .
+
+We optimize Spike-HTR with the Connectionist Temporal Classification loss, which marginalizes over monotonic alignments \pi\in(\mathcal{V}\cup\{\phi\})^{\ell_{b}} :
+
+where \mathcal{B} collapses repeats and removes blanks. In Spike-HTR, the nominal pre-reduction length is L_{0}\approx W/4 due to two strided downsamplings, and the effective length \ell_{b}\leq L_{0} is determined dynamically per sample by sparsity control.
+
+## S6: 3.3 Spiking Encoder
+
+As summarized in Figure 1 , the encoder factorizes static spatial extraction from time-stepped spiking processing. Given \mathbf{X} , a lightweight non-spiking stem produces a shared spatial representation
+
+Temporal variation is introduced solely via InkCoder gates.
+
+At each spiking step t\in\{1,\dots,T\} , we inject \mathbf{S} via a gated drive with a non-zero baseline:
+
+where \beta\in(0,1) prevents a fully silent drive under aggressive gating. For a stable sparsity trade-off, we parameterize \beta as a learnable stage-wise scalar constrained to (0,1) . While the underlying convolutions remain dense on standard accelerators, suppressing the injected drive reduces downstream spiking activity, which is the relevant budget on event-driven substrates and is quantified by firing and sparsity profiling.
+
+Figure 3 shows the resulting time-indexed drives \mathbf{X}_{t} after applying the gates from Figure 2 . Repeat injection keeps \mathbf{X}_{t} constant, so multi-step spiking mainly integrates redundant evidence. Poisson/rate coding introduces sampling noise that appears as speckle and frame-to-frame jitter in low-ink regions. Latency coding assigns evidence to discrete firing times and can make temporal allocation sensitive to scanned backgrounds and low-SNR strokes. In contrast, InkCoder deterministically gates the shared stem and yields a stable coarse-to-fine stream. Additional proxy and gate diagnostics are provided in Section A.2 .
+
+The 2D spiking backbone follows a three-stage hierarchy with two stride-2 transition blocks, producing feature maps F^{(2)}_{t} and F^{(3)}_{t} at 1/2 and 1/4 resolution. To counteract low-pass spiking integration and preserve fine stroke topology, each spiking convolution uses a membrane shortcut:
+
+where \alpha is learnable and initialized near 0 . We optionally regularize \alpha to remain small, keeping the pathway close to spike-native while retaining analog pre-activations only when beneficial.
+
+To retain higher-resolution morphology, Stage-2 details are injected into Stage-3 via dual-resolution fusion:
+
+where \mathrm{Proj} is a 1\times 1 projection and the content-conditioned gate modulates how much higher-resolution detail is injected into Stage-3. The downsampling operator is a learnable mixture of average- and max-pooling: \mathrm{DownMix}(z)=\mathrm{Avg}(z)+\rho(\mathrm{Max}(z)-\mathrm{Avg}(z)) with \rho\in(0,1) , biasing the transition toward edge-preserving downsampling when needed.
+
+We collapse the final 2D map into a 1D token sequence by pooling over height. Let H^{\prime}=H/4 and \mathbf{f}_{t,w}\in\mathbb{R}^{d\times H^{\prime}} be the feature slice at width index w . We compute a learnable attention vector \bm{\omega}_{t,w}=\mathrm{Softmax}(\mathrm{Score}(\mathbf{f}_{t,w})) and a channel-wise gate \mathbf{r}_{t,w} :
+
+After pooling, the nominal token length is L_{0}\approx W/4 due to the two strided transitions.
+
+## S8: Position-aware preview.
+
+We apply the same positional encoding used by the mixer:
+
+## S13: 3.5 1D sequence mixer and temporal fusion
+
+After reduction, we apply a stack of N_{\mathrm{mix}} hybrid 1D mixer blocks to each timestep stream Z^{\prime}_{t}\in\mathbb{R}^{B\times d\times\ell_{b}} (padded to L for batching). Each block composes three complementary token-mixing operators (details and ablations in Appendix C ): (i) linear attention for stable global aggregation, (ii) a lightweight QK-style mixing for content gating, and (iii) large-kernel convolutional token mixing (Spiking LKBlock) for midrange continuity, followed by a spiking MLP. All operators use pre-norm and residual connections.
+
+To produce CTC frame logits, we fuse the T spiking steps into a single frame sequence with a learned convex temporal fusion:
+
+where Z^{\mathrm{deep}}_{t} denotes the post-mixer stream at step t . We then apply LayerNorm and a linear classifier to obtain logits \mathbf{O}^{(b)}\in\mathbb{R}^{\ell_{b}\times|\mathcal{V}|} for CTC. For T{=}1 , the fusion reduces to identity.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The CTC-guided length reducer that the text places before the deep mixer is not part of the pipeline: height pooling and positional encoding feed the 1D mixer directly.
+- The 1D mixer is a fixed sequence of four stages: linear-attention stage, QK-attention with channel gating (repeated twice), spiking large-kernel stage (repeated twice), then another linear-attention stage.
+- Each 2D encoder stage repeats a spiking convolution block (depthwise conv, then two pointwise convs, each with group norm and spiking neurons) several times, and channels double with each downsampling.
+- In QK attention, spiking queries and keys are multiplied elementwise, summed, scaled and softmaxed over width to weight the values, which collapse to one vector before projection.
+- The large-kernel block gates a convolution branch with a sigmoid of its input, around a depthwise convolution with SiLU, before a final convolution and spiking neuron.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 921 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

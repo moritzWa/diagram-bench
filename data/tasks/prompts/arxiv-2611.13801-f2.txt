@@ -1,0 +1,84 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Motivation: Gene regulatory networks (GRNs) capture the underlying interactions through which transcription factors (TFs) regulate genes. Based on gene expression data, existing GRN inference approaches generally fall into two categories: graph-based methods, which model the GRN as a whole graph, and pairwise-based methods, which decompose the GRN into individual TF–target gene pairs for modeling. However, each approach exhibits limitations that are precisely the strengths of its counterpart. Graph-based methods tend to overfit due to their reliance on a single training graph, whereas pairwise-based methods benefit from abundant TF–target training pairs. In contrast, pairwise-based methods overlook the global topological structure, which is essential for comprehensively capturing regulatory mechanisms. Results: To address these limitations, we propose scGPL , an end-to-end unified framework that jointly models global regulatory topology and local interactions. scGPL extracts macro-level features from the global regulatory graph and introduces a dynamic, importance-guided subgraph sampling mechanism to capture fine-grained local dependencies. By fusing global representations with subgraph-enhanced local features, our framework bridges the gap between the two paradigms, incorporating essential whole-graph topological dependencies while retaining the data abundance advantage of pairwise methods. Extensive experiments on seven benchmark datasets demonstrate that scGPL consistently achieves state-of-the-art performance, with up to 13.7% improvement over the strongest baseline, validating the effectiveness of our integrative design. Availability and implementation: The source code is maintained on GitHub ( https://github.com/talent-hang/scGPL ), and the datasets and versioned releases are archived at https://doi.org/10.5281/zenodo.21608485 for reproducibility.
+
+## Caption of the target figure
+
+Figure 2: The overall framework of scGPL. (a) The model architecture. scGPL employs a dual-stream learning framework comprising a Pairwise Branch and a Global Branch for multi-view feature extraction. The Pairwise Branch integrates two parallel components: the Transformer Module (top), capturing co-expression dependencies from pairwise expression profiles, and the Subgraph Module (middle), extracting local topological features from dynamically sampled subgraphs. The Global Branch (bottom) uses a Global GNN to capture macro-level network structure context. Embeddings from both branches are hierarchically aggregated in the Multi-Scale Fusion Layer and processed by an MLP-based prediction head to infer gene regulatory links. (b) The Dynamic Subgraph Extraction module. This module constructs informative local subgraphs via a priority-based iterative expansion strategy. Starting from the initial gene pair, the module iteratively expands the subgraph by selecting top- k k neighbors based on a hybrid importance score, providing inputs to the Subgraph Module.
+
+## S5: 2.2.1 Overview
+
+To overcome the limitations of graph-based and pairwise-based methods, we propose scGPL , an end-to-end unified framework that seamlessly blends global regulatory topology with fine‑grained local interactions. As illustrated in Figure 2 , scGPL consists of three integrated components: (1) Global Branch, which extracts multi-scale topological embeddings from the entire regulatory graph to capture broad regulatory pathways; (2) Pairwise Branch, which serves as the core of our localized modeling and comprises two sub-modules: a Transformer Module for capturing non-linear co-expression dependencies, and a dynamic Subgraph Module for encoding local regulatory contexts; (3) Multi-scale Fusion Module, which hierarchically integrates these global and local biological perspectives to yield comprehensive and robust link predictions.
+
+## S6: 2.2.2 Global Branch
+
+Given the training gene regulatory graph (G,E_{tr}) with |G|\!=\!n , the corresponding adjacency matrix A_{tr}\!\in\!\{0,1\}^{n\times n} , and the expression matrix X\!\in\!\mathbb{R}^{c\times n} , we employ a multi-layer GNN to extract hierarchical graph embeddings. The message-passing process at the l -th layer ( l\geq 1 ) is formulated as:
+
+where H^{(0)} represents the initial node features derived from the expression matrix X , and H^{(l)}\!\in\!\mathbb{R}^{n\times d} denotes the node embedding matrix at the l -th layer. Specifically, d is the hidden dimension, and we use h_{i}^{(l)}\!\in\!\mathbb{R}^{d} (i.e., the i -th row of H^{(l)} ) to denote the hidden feature vector for the i -th gene. In practice, m_{g}^{(l)} can be implemented using standard message-passing architectures, such as GCN [ 15 ] , GraphSAGE [ 8 ] , or GAT [ 31 ] . With increasing layer depth, the representations H^{(l)} progressively aggregate broader neighborhood information, thereby capturing higher-order global regulatory interactions.
+
+## S7: 2.2.3 Pairwise Branch
+
+To capture the highly specific, localized regulatory mechanisms governing individual TF–target pairs (g_{i},g_{j}) , we design a dual-pathway branch consisting of an expression-based Transformer module and a structure-aware Subgraph module.
+
+Transformer Module. Building upon the pairwise learning paradigm, we first extract the cell-wise expression profiles for the candidate pair, denoted as e_{i}\!=\!X_{:,i} and e_{j}\!=\!X_{:,j} . To capture complex, non-linear co-expression patterns across the cell population, these raw features are projected via an MLP. They are then summed with learnable binary positional embeddings to explicitly distinguish their regulatory roles (i.e., TF versus target gene) and processed by a Transformer encoder:
+
+where m_{tr} denotes the Transformer-based encoding model, and z_{tr} represents the fine-grained co-expression features.
+
+Subgraph Module. Gene regulation is rarely an isolated pairwise event; it frequently relies on the structural context provided by intermediate regulators or co-factors. We explicitly model these local micro-environments through a dynamic subgraph learning mechanism. Rather than relying on standard k -hop expansion, which often introduces noisy or irrelevant nodes, we adopt a priority-based subgraph expansion strategy to construct a local subgraph centered on the target pair (g_{i},g_{j}) . This design is motivated by the biological observation that regulatory interactions are often mediated by a subset of genes that are both topologically influential and functionally correlated.
+
+At each expansion step, for every candidate neighbor v , we compute a hybrid importance score S(v) :
+
+where d(v) is the node degree (reflecting its potential as a regulatory hub), d_{max} is the maximum degree in the global graph, and \rho(\cdot,\cdot) denotes the cosine similarity between gene expression profiles. The two terms jointly capture topological importance and functional co-expression relevance, with their trade-off controlled by hyperparameters w_{d} and w_{e} .
+
+Guided by this scoring mechanism, we select the top- k neighbors to construct a compact yet informative subgraph, represented by its adjacency matrix A_{sub} and node feature matrix X_{sub} . A lightweight GNN, denoted as m_{s} , is then applied to encode this local graph, and the embeddings of the central pair are extracted to form the structural context vector:
+
+where \parallel denotes the concatenation operation, and m_{s}(\cdot)_{i} denotes extracting the vector of gene g_{i} from the GNN output.
+
+Finally, we integrate the expression features and the structural context via a linear projection to obtain the pairwise representation for the downstream fusion stage:
+
+where W_{p} and b_{p} are learnable projection parameters.
+
+## S8: 2.2.4 Multi-Scale Fusion
+
+To fully exploit both expression-level dynamics and the global topological context, we design a hierarchical fusion module that injectsthe global embeddings h_{i}^{(l)} and h_{j}^{(l)} into the local pairwise representation. Unlike static, single-step feature concatenation, this formulation enables the iterative refinement of pairwise representations conditioned on increasingly higher-order structural contexts. Starting from the initial pairwise representation, we perform the following fusion recursively:
+
+where m_{f}^{(l)} denotes the layer-specific fusion model, implemented as an identity mapping for direct concatenation at l=1 , and as a learnable gated mechanism for adaptive integration at l>1 . This design reflects the hierarchical nature of gene regulation, with local interactions modulated by broader network context.
+
+The final fused representation z_{ij}^{(L)} is fed into a prediction head composed of MLP layers with residual connections and layer normalization for stable optimization. In this work, we instantiate the general objective \mathcal{L}_{\mathrm{GRN}} as a binary cross-entropy loss over all candidate pairs in the training set:
+
+where y_{ij}\in\{0,1\} denotes the binary ground-truth label, and \hat{y}_{ij}=\sigma(\small{\text{MLP}}({z}_{ij}^{(L)})) represents the predicted probability for the regulatory interaction (g_{i},g_{j}) generated by the prediction head.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The local subgraphs come from priority-based extraction run on the same regulatory graph and expression matrix, and each candidate's score combines degree (structure) with cosine similarity of expression.
+- Expression features and local topology features merge first into one pairwise feature; global context joins only afterward, in the multi-scale fusion.
+- In the prediction head, the average-pooled fused feature bypasses the two MLP blocks and is added to their output before the final scoring layer.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="645" viewBox="0 0 1600 645">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 645 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

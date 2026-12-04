@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.t{font-size:20px;font-weight:bold}
+.h{font-size:17px;font-weight:bold;fill:#333}
+.b{font-weight:bold;font-size:17px}
+.ar{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}
+.ln{stroke:#333;stroke-width:2;fill:none}
+</style>
+</defs>
+<rect width="1600" height="658" fill="#fff"/>
+<text x="800" y="30" text-anchor="middle" class="t">Matched training intervention and frozen evaluation</text>
+
+<text x="150" y="68" text-anchor="middle" class="h">Training domains and supervision</text>
+<text x="445" y="68" text-anchor="middle" class="h">Shared initialization</text>
+<text x="825" y="68" text-anchor="middle" class="h">Three paired training trajectories (per seed s)</text>
+<text x="1130" y="68" text-anchor="middle" class="h">Frozen endpoints</text>
+<text x="1415" y="68" text-anchor="middle" class="h">Identical frozen readouts</text>
+
+<!-- domains -->
+<g>
+<rect x="20" y="80" width="260" height="125" rx="8" fill="#e8f0fb" stroke="#3b6fb5" stroke-width="2"/>
+<text x="150" y="108" text-anchor="middle" class="b">Speech</text>
+<text x="150" y="138" text-anchor="middle">transcripts → CTC</text>
+<text x="150" y="162" text-anchor="middle">no descriptions</text>
+<text x="150" y="186" text-anchor="middle">(tests transfer)</text>
+
+<rect x="20" y="225" width="260" height="125" rx="8" fill="#f3e9f9" stroke="#8546a8" stroke-width="2"/>
+<text x="150" y="253" text-anchor="middle" class="b">Music</text>
+<text x="150" y="285" text-anchor="middle">lyrics → CTC</text>
+<text x="150" y="311" text-anchor="middle">descriptions → alignment</text>
+
+<rect x="20" y="370" width="260" height="125" rx="8" fill="#e6f5f3" stroke="#2a8a7c" stroke-width="2"/>
+<text x="150" y="398" text-anchor="middle" class="b">Sound</text>
+<text x="150" y="430" text-anchor="middle">descriptions → alignment</text>
+<text x="150" y="456" text-anchor="middle">no CTC</text>
+</g>
+<path class="ar" d="M280,142 H320"/>
+<path class="ar" d="M280,287 H320"/>
+<path class="ar" d="M280,432 H320"/>
+
+<!-- init -->
+<rect x="320" y="80" width="250" height="415" rx="8" fill="#f6f6f6" stroke="#555" stroke-width="2"/>
+<text x="445" y="106" text-anchor="middle" class="b">BEST-RQ–Conformer</text>
+<text x="445" y="130" text-anchor="middle">12-block slice of pretrained</text>
+<text x="445" y="152" text-anchor="middle">24-block encoder</text>
+<rect x="340" y="170" width="210" height="44" rx="6" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="445" y="198" text-anchor="middle">24-kHz audio</text>
+<path class="ar" d="M445,214 V248"/>
+<rect x="340" y="250" width="210" height="44" rx="6" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="445" y="278" text-anchor="middle">128-bin mel features</text>
+<path class="ar" d="M445,294 V328"/>
+<rect x="340" y="330" width="210" height="60" rx="6" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="445" y="355" text-anchor="middle">2 ConvNeXt blocks</text>
+<text x="445" y="378" text-anchor="middle">frame rate → 25 Hz</text>
+<path class="ar" d="M445,390 V424"/>
+<rect x="340" y="426" width="210" height="50" rx="6" fill="#fff" stroke="#777" stroke-width="1.5"/>
+<text x="445" y="457" text-anchor="middle">1024-d Conformer</text>
+
+<path class="ar" d="M570,142 H620"/>
+<path class="ar" d="M570,287 H620"/>
+<path class="ar" d="M570,432 H620"/>
+
+<!-- trajectories -->
+<rect x="620" y="80" width="410" height="125" rx="8" fill="#eeeeee" stroke="#555" stroke-width="2"/>
+<text x="825" y="103" text-anchor="middle" class="b">Control (acoustic + CTC)</text>
+<text x="825" y="127" text-anchor="middle">continued BEST-RQ masked prediction</text>
+<text x="825" y="149" text-anchor="middle">+ mel / chroma reconstruction</text>
+<text x="825" y="171" text-anchor="middle">+ CTC-based ASR (transcripts or lyrics)</text>
+<text x="825" y="193" text-anchor="middle">no description loss</text>
+
+<rect x="620" y="225" width="410" height="125" rx="8" fill="#fdeedd" stroke="#c9741a" stroke-width="2"/>
+<text x="825" y="248" text-anchor="middle" class="b">Shuffled description</text>
+<text x="825" y="272" text-anchor="middle">control objectives + clip contrastive loss</text>
+<text x="825" y="294" text-anchor="middle">caption bundles permuted within domain</text>
+<text x="825" y="316" text-anchor="middle">and length strata; self-assignment forbidden</text>
+<text x="825" y="338" text-anchor="middle">same text init, caption counts, loss weight</text>
+
+<rect x="620" y="370" width="410" height="125" rx="8" fill="#e3f4e3" stroke="#2e8b3a" stroke-width="2"/>
+<text x="825" y="393" text-anchor="middle" class="b">Correctly paired alignment</text>
+<text x="825" y="417" text-anchor="middle">control objectives + clip audio–description</text>
+<text x="825" y="439" text-anchor="middle">symmetric multi-positive InfoNCE</text>
+<text x="825" y="461" text-anchor="middle">audio: masked temporal mean → proj. → norm.</text>
+<text x="825" y="483" text-anchor="middle">text: 2-layer Transformer on frozen mBERT emb.</text>
+
+<path class="ar" d="M1030,142 H1070"/>
+<path class="ar" d="M1030,287 H1070"/>
+<path class="ar" d="M1030,432 H1070"/>
+
+<!-- endpoints -->
+<rect x="1070" y="102" width="120" height="80" rx="8" fill="#eeeeee" stroke="#555" stroke-width="2"/>
+<text x="1130" y="138" text-anchor="middle" class="b">E<tspan dy="-8" font-size="12">0</tspan><tspan dy="13" font-size="12">s</tspan></text>
+<text x="1130" y="166" text-anchor="middle">control</text>
+<rect x="1070" y="247" width="120" height="80" rx="8" fill="#fdeedd" stroke="#c9741a" stroke-width="2"/>
+<text x="1130" y="283" text-anchor="middle" class="b">E<tspan dy="-8" font-size="12">shuf</tspan><tspan dy="13" font-size="12">s</tspan></text>
+<text x="1130" y="311" text-anchor="middle">shuffled</text>
+<rect x="1070" y="392" width="120" height="80" rx="8" fill="#e3f4e3" stroke="#2e8b3a" stroke-width="2"/>
+<text x="1130" y="428" text-anchor="middle" class="b">E<tspan dy="-8" font-size="12">clip</tspan><tspan dy="13" font-size="12">s</tspan></text>
+<text x="1130" y="456" text-anchor="middle">correct</text>
+
+<path class="ln" d="M1190,142 H1220 M1190,287 H1220 M1190,432 H1220 M1220,142 V432"/>
+<path class="ar" d="M1220,175 H1250"/>
+<path class="ar" d="M1220,392 H1250"/>
+
+<!-- readouts -->
+<rect x="1250" y="80" width="330" height="190" rx="8" fill="#fff8dc" stroke="#a88a12" stroke-width="2"/>
+<text x="1415" y="106" text-anchor="middle" class="b">Temporal-mean linear probe</text>
+<text x="1415" y="134" text-anchor="middle">mean-pool valid states →</text>
+<text x="1415" y="158" text-anchor="middle">one linear classifier per dataset</text>
+<text x="1415" y="182" text-anchor="middle">6250 training steps</text>
+<text x="1415" y="218" text-anchor="middle">Task 1: classification, 14 datasets</text>
+<text x="1415" y="244" text-anchor="middle">(Speech 7 · Music 3 · Sound 4)</text>
+
+<rect x="1250" y="290" width="330" height="205" rx="8" fill="#fbe9ec" stroke="#b03a50" stroke-width="2"/>
+<text x="1415" y="316" text-anchor="middle" class="b">Sequence-aware LLM readout</text>
+<text x="1415" y="344" text-anchor="middle">frozen sequence → learned projector →</text>
+<text x="1415" y="368" text-anchor="middle">rank-8 LoRA-adapted Qwen3-0.6B</text>
+<text x="1415" y="392" text-anchor="middle">400k downstream examples</text>
+<text x="1415" y="428" text-anchor="middle">Task 1: classification, 14 datasets</text>
+<text x="1415" y="454" text-anchor="middle">Task 2: ASR and captioning</text>
+<text x="1415" y="478" text-anchor="middle">(X-ARES-style tasks)</text>
+
+<!-- bottom -->
+<rect x="20" y="525" width="550" height="115" rx="8" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="295" y="551" text-anchor="middle" class="b">Matched within each seed (3 paired seeds)</text>
+<text x="295" y="579" text-anchor="middle">encoder initialization · accepted audio and order</text>
+<text x="295" y="603" text-anchor="middle">control objectives · optimizer schedule</text>
+<text x="295" y="627" text-anchor="middle">→ trajectories differ only in the description objective</text>
+
+<rect x="620" y="525" width="570" height="115" rx="8" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="905" y="551" text-anchor="middle" class="b">Comparisons of frozen endpoints (per readout)</text>
+<text x="905" y="583" text-anchor="middle">correct − control: complete alignment component</text>
+<text x="905" y="611" text-anchor="middle">correct − shuffled: contribution of correct correspondence</text>
+
+<rect x="1250" y="525" width="330" height="115" rx="8" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1415" y="551" text-anchor="middle" class="b">Same protocol for every endpoint</text>
+<text x="1415" y="579" text-anchor="middle">shared splits, labels, exposure</text>
+<text x="1415" y="603" text-anchor="middle">sequences, representation seeds;</text>
+<text x="1415" y="627" text-anchor="middle">fixed readout init and data order</text>
+</svg>

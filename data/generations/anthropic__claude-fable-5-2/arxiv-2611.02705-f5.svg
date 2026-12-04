@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1416" viewBox="0 0 1600 1416">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#1f2937"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.h{font-weight:bold;font-size:18px}
+.b{font-weight:bold}
+.m{text-anchor:middle}
+.e{text-anchor:end}
+.n{fill:#ffffff;font-weight:bold;text-anchor:middle}
+.a{stroke:#1f2937;stroke-width:2;fill:none;marker-end:url(#ar)}
+.p{stroke:#475569;stroke-width:2}
+.x{fill:#ffffff;stroke:#475569;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="1416" fill="#ffffff"/>
+<text x="800" y="42" class="m" style="font-size:22px;font-weight:bold">Overview of Rose: runtime execution graphs, two-stage optimization, final plan</text>
+
+<!-- Panel A -->
+<rect x="30" y="70" width="500" height="410" rx="8" fill="#eef4fb" class="p"/>
+<circle cx="56" cy="98" r="13" fill="#1f2937"/><text x="56" y="104" class="n">1</text>
+<text x="76" y="104" class="h">Code wrapping exposes hierarchy</text>
+<text x="50" y="138">Original three-stage sequence</text>
+<rect x="50" y="148" width="130" height="40" rx="4" class="x"/><text x="115" y="174" class="m">Stage 1</text>
+<rect x="205" y="148" width="130" height="40" rx="4" class="x"/><text x="270" y="174" class="m">Stage 2</text>
+<rect x="360" y="148" width="130" height="40" rx="4" class="x"/><text x="425" y="174" class="m">Stage 3</text>
+<path d="M180,168 L205,168" class="a"/><path d="M335,168 L360,168" class="a"/>
+<path d="M270,188 L270,252" class="a"/>
+<text x="282" y="226">wrap with ExecutionNode</text>
+<rect x="42" y="252" width="480" height="194" rx="6" fill="#dbe8f7" stroke="#475569" stroke-width="1.5"/>
+<text x="54" y="274" class="b">Top-level graph (nested hierarchy of graphs)</text>
+<g>
+<rect x="56" y="286" width="132" height="150" rx="4" fill="#f5f9fe" stroke="#475569" stroke-width="1.5"/>
+<text x="122" y="308" class="m">Stage 1 graph</text>
+<rect x="67" y="320" width="110" height="32" rx="4" class="x"/><text x="122" y="342" class="m">step 1.1</text>
+<rect x="67" y="384" width="110" height="32" rx="4" class="x"/><text x="122" y="406" class="m">step 1.2</text>
+<path d="M122,352 L122,384" class="a"/>
+<rect x="218" y="286" width="132" height="150" rx="4" fill="#f5f9fe" stroke="#475569" stroke-width="1.5"/>
+<text x="284" y="308" class="m">Stage 2 graph</text>
+<rect x="229" y="320" width="110" height="32" rx="4" class="x"/><text x="284" y="342" class="m">step 2.1</text>
+<rect x="229" y="384" width="110" height="32" rx="4" class="x"/><text x="284" y="406" class="m">step 2.2</text>
+<path d="M284,352 L284,384" class="a"/>
+<rect x="380" y="286" width="132" height="150" rx="4" fill="#f5f9fe" stroke="#475569" stroke-width="1.5"/>
+<text x="446" y="308" class="m">Stage 3 graph</text>
+<rect x="391" y="320" width="110" height="32" rx="4" class="x"/><text x="446" y="342" class="m">step 3.1</text>
+<rect x="391" y="384" width="110" height="32" rx="4" class="x"/><text x="446" y="406" class="m">step 3.2</text>
+<path d="M446,352 L446,384" class="a"/>
+<path d="M188,368 L218,368" class="a"/><path d="M350,368 L380,368" class="a"/>
+</g>
+<text x="50" y="468">State-access annotations: read · update · refresh</text>
+
+<!-- arrow 2 -->
+<path d="M530,180 L656,180" class="a"/>
+<circle cx="585" cy="156" r="13" fill="#1f2937"/><text x="585" y="162" class="n">2</text>
+<text x="585" y="206" class="m">register</text>
+<text x="585" y="226" class="m">original graph</text>
+
+<!-- Runtime -->
+<rect x="640" y="70" width="930" height="410" rx="8" fill="#f3f1fa" class="p"/>
+<text x="900" y="100" class="h">Runtime</text>
+<rect x="656" y="116" width="224" height="274" rx="6" fill="#e2dcf3" stroke="#475569" stroke-width="1.5"/>
+<text x="768" y="142" class="m b">Graph table</text>
+<rect x="668" y="156" width="200" height="40" rx="4" class="x"/><text x="768" y="181" class="m">G0 · original graph</text>
+<rect x="668" y="204" width="200" height="40" rx="4" class="x"/><text x="768" y="229" class="m">G1 · transformed graph</text>
+<rect x="668" y="252" width="200" height="40" rx="4" class="x"/><text x="768" y="277" class="m">G2 · transformed graph</text>
+<text x="768" y="314" class="m b">. . .</text>
+<text x="768" y="350" class="m">one version runs per</text>
+<text x="768" y="372" class="m">invocation, never both</text>
+
+<path d="M880,180 L990,180" class="a"/>
+<circle cx="905" cy="156" r="13" fill="#1f2937"/><text x="905" y="162" class="n">3</text>
+<text x="922" y="162">dispatch</text>
+
+<rect x="990" y="120" width="210" height="120" rx="6" class="x"/>
+<text x="1095" y="146" class="m b">Invocation hook</text>
+<text x="1095" y="172" class="m">picks the registered</text>
+<text x="1095" y="194" class="m">alternative callable,</text>
+<text x="1095" y="216" class="m">else the native graph</text>
+<path d="M1200,180 L1270,180" class="a"/>
+<rect x="1270" y="120" width="280" height="120" rx="6" class="x"/>
+<text x="1410" y="146" class="m b">Graph execution on workers</text>
+<text x="1410" y="172" class="m">dependency-driven: invocations</text>
+<text x="1410" y="194" class="m">run when input, state and</text>
+<text x="1410" y="216" class="m">scheduling requirements are met</text>
+<path d="M1410,240 L1410,290" class="a"/>
+<circle cx="1436" cy="264" r="13" fill="#1f2937"/><text x="1436" y="270" class="n">3</text>
+<text x="1454" y="270">measure</text>
+<rect x="990" y="290" width="560" height="176" rx="6" class="x"/>
+<text x="1010" y="316" class="b">Data plane (measurement)</text>
+<text x="1010" y="342">ExecutionTrace records: node, parent, iteration</text>
+<text x="1010" y="366">Host-call duration and device time per invocation</text>
+<text x="1010" y="390">Device-wide SM activity trace over the iteration</text>
+<text x="1010" y="414">Dependencies: data, state, loop independence</text>
+<text x="1010" y="438">(free loop / dependent loop)</text>
+
+<!-- arrow 4 -->
+<path d="M1365,466 L1365,590" class="a"/>
+<path d="M1365,530 L850,530 L850,625 L810,625" class="a"/>
+<circle cx="1365" cy="530" r="4" fill="#1f2937"/>
+<circle cx="1092" cy="508" r="13" fill="#1f2937"/><text x="1092" y="514" class="n">4</text>
+<text x="1110" y="514">dependencies + execution metrics</text>
+
+<!-- arrows 5 -->
+<path d="M690,390 L690,590" class="a"/>
+<path d="M725,590 L725,390" class="a"/>
+<circle cx="553" cy="540" r="13" fill="#1f2937"/><text x="553" y="546" class="n">5</text>
+<text x="682" y="546" class="e">retrieve graphs</text>
+<text x="735" y="562">register back</text>
+
+<!-- Panel C optimizer -->
+<rect x="30" y="590" width="780" height="410" rx="8" fill="#eef8ee" class="p"/>
+<circle cx="56" cy="618" r="13" fill="#1f2937"/><text x="56" y="624" class="n">5</text>
+<text x="76" y="624" class="h">Graph optimizer — window-guided overlap (stage 1)</text>
+<rect x="50" y="650" width="170" height="80" rx="6" class="x"/>
+<text x="135" y="684" class="m">Identify</text><text x="135" y="706" class="m">low-activity nodes</text>
+<rect x="240" y="650" width="170" height="80" rx="6" class="x"/>
+<text x="325" y="684" class="m">Search for</text><text x="325" y="706" class="m">complementary work</text>
+<rect x="430" y="650" width="170" height="80" rx="6" class="x"/>
+<text x="515" y="684" class="m">Transform graph</text><text x="515" y="706" class="m">to enable overlap</text>
+<rect x="620" y="650" width="170" height="80" rx="6" class="x"/>
+<text x="705" y="684" class="m">Validate: local +</text><text x="705" y="706" class="m">end-to-end iteration</text>
+<path d="M220,690 L240,690" class="a"/><path d="M410,690 L430,690" class="a"/><path d="M600,690 L620,690" class="a"/>
+<path d="M705,730 L705,770 L135,770 L135,730" class="a"/>
+<text x="420" y="762" class="m">validated graphs are retained; may run for multiple rounds</text>
+
+<text x="60" y="826" class="b">Reference graph</text>
+<rect x="60" y="850" width="160" height="40" rx="4" fill="#fff4d6" stroke="#475569" stroke-width="1.5"/><text x="140" y="875" class="m">low-activity node</text>
+<rect x="250" y="850" width="160" height="40" rx="4" class="x"/><text x="330" y="875" class="m">complementary work</text>
+<path d="M220,870 L250,870" class="a"/>
+<path d="M425,870 L550,870" class="a"/>
+<text x="487" y="860" class="m">transform</text>
+<text x="560" y="816" class="b">Transformed graph: overlapped</text>
+<circle cx="562" cy="870" r="5" fill="#1f2937"/>
+<path d="M562,870 L590,850" class="a"/><path d="M562,870 L590,900" class="a"/>
+<rect x="590" y="832" width="190" height="36" rx="4" fill="#fff4d6" stroke="#475569" stroke-width="1.5"/><text x="685" y="856" class="m">low-activity node</text>
+<rect x="590" y="882" width="190" height="36" rx="4" class="x"/><text x="685" y="906" class="m">complementary work</text>
+<text x="60" y="966">Overlap complementary work across components and loop levels</text>
+
+<!-- Panel D resource manager -->
+<rect x="890" y="590" width="680" height="410" rx="8" fill="#fdf1e7" class="p"/>
+<circle cx="916" cy="618" r="13" fill="#1f2937"/><text x="916" y="624" class="n">6</text>
+<text x="936" y="624" class="h">Resource manager — slack-aware (stage 2)</text>
+<text x="910" y="656">Graph fixed to the best graph; tune the SM quota of one selected process</text>
+<rect x="910" y="672" width="640" height="208" rx="6" class="x"/>
+<text x="926" y="698" class="b">GPU streaming multiprocessors (SMs) shared by processes via MPS</text>
+<text x="926" y="742">Process on critical path</text>
+<rect x="1130" y="720" width="300" height="32" fill="#e8873a" stroke="#475569" stroke-width="1.5"/>
+<text x="1442" y="742" class="b">100% quota</text>
+<text x="926" y="802">Selected process (slack)</text>
+<rect x="1130" y="780" width="300" height="32" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<rect x="1130" y="780" width="150" height="32" fill="#3b82c4" stroke="#475569" stroke-width="1.5"/>
+<text x="1442" y="802" class="b">50% quota</text>
+<text x="926" y="854">SM quota of the selected process reduced: 50% against 100%</text>
+<text x="910" y="914">Branch synchronization slack lets the selected process use fewer SMs,</text>
+<text x="910" y="938">mitigating interference on the critical path.</text>
+<text x="910" y="974">Validate: local profiling + end-to-end iteration; best quota is stored</text>
+
+<!-- arrows to/from buffer -->
+<path d="M400,1000 L400,1120" class="a"/>
+<text x="410" y="1060">validated graphs retained</text>
+<path d="M640,1120 L640,1050 L920,1050 L920,1000" class="a"/>
+<circle cx="668" cy="1028" r="13" fill="#1f2937"/><text x="668" y="1034" class="n">6</text>
+<text x="686" y="1034">retrieve best graph</text>
+<path d="M1000,1000 L1000,1120" class="a"/>
+<circle cx="1026" cy="1066" r="13" fill="#1f2937"/><text x="1026" y="1072" class="n">6</text>
+<text x="1044" y="1072">store best quota</text>
+
+<!-- Buffer -->
+<rect x="300" y="1100" width="800" height="280" rx="8" fill="#f4f4f5" class="p"/>
+<rect x="330" y="1120" width="350" height="210" rx="6" fill="#eef8ee" stroke="#475569" stroke-width="1.5"/>
+<text x="505" y="1146" class="m b">Validated graphs</text>
+<rect x="350" y="1160" width="310" height="40" rx="4" class="x"/><text x="505" y="1185" class="m">validated graph</text>
+<rect x="350" y="1210" width="310" height="40" rx="4" class="x"/><text x="505" y="1235" class="m">validated graph</text>
+<rect x="350" y="1266" width="310" height="46" rx="4" fill="#bfe3bf" stroke="#1f2937" stroke-width="2.5"/><text x="505" y="1295" class="m b">best graph</text>
+<rect x="720" y="1120" width="350" height="210" rx="6" fill="#fdf1e7" stroke="#475569" stroke-width="1.5"/>
+<text x="895" y="1146" class="m b">Validated SM quotas</text>
+<rect x="740" y="1160" width="310" height="40" rx="4" class="x"/><text x="895" y="1185" class="m">validated quota</text>
+<rect x="740" y="1210" width="310" height="40" rx="4" class="x"/><text x="895" y="1235" class="m">validated quota</text>
+<rect x="740" y="1266" width="310" height="46" rx="4" fill="#f8cfa8" stroke="#1f2937" stroke-width="2.5"/><text x="895" y="1295" class="m b">best SM quota</text>
+<text x="700" y="1362" class="m h">Buffer: validated graphs and validated quotas kept together</text>
+
+<!-- arrow 7 -->
+<path d="M1100,1240 L1190,1240" class="a"/>
+<circle cx="1145" cy="1216" r="13" fill="#1f2937"/><text x="1145" y="1222" class="n">7</text>
+
+<!-- Final plan -->
+<rect x="1190" y="1100" width="380" height="280" rx="8" fill="#fffbe6" class="p"/>
+<circle cx="1216" cy="1128" r="13" fill="#1f2937"/><text x="1216" y="1134" class="n">7</text>
+<text x="1236" y="1134" class="h">Final plan (buffer output)</text>
+<rect x="1210" y="1156" width="160" height="50" rx="4" fill="#bfe3bf" stroke="#1f2937" stroke-width="2"/><text x="1290" y="1187" class="m b">Best graph</text>
+<rect x="1390" y="1156" width="160" height="50" rx="4" fill="#f8cfa8" stroke="#1f2937" stroke-width="2"/><text x="1470" y="1187" class="m b">Best SM quota</text>
+<path d="M1290,1206 L1290,1290" class="a"/><path d="M1470,1206 L1470,1290" class="a"/>
+<rect x="1210" y="1290" width="340" height="60" rx="6" class="x"/>
+<text x="1380" y="1326" class="m b">Subsequent RL training</text>
+</svg>

@@ -1,0 +1,60 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Vision Transformers (ViTs) have demonstrated remarkable performance, yet their computational and memory demands pose significant challenges for deployment on mobile devices. Data-free quantization (DFQ) enables the compression of ViTs without access to their original training data. Existing DFQ methods often synthesize calibration samples by maximizing the entropy of patch similarity. However, similarity entropy describes the dispersion of similarity values without ensuring that the generated samples cover diverse feature directions, potentially limiting their effectiveness for quantization calibration. To address this limitation, we propose RankQ-ViT, a rank-guided DFQ framework for ViTs. We first observe that patch similarity matrices derived from Gaussian noise tend to have lower ranks than those derived from real images. Motivated by this observation, we introduce a block-aware self-contrastive objective that promotes feature diversity during synthetic data generation without explicitly computing matrix rank at each optimization step. We then select calibration samples based on their rank and semantic consistency and use them for block-wise reconstruction of the quantized model. Experiments on ImageNet, COCO, ModelNet40, and ShapeNet demonstrate the effectiveness of RankQ-ViT across multiple architectures and tasks, particularly under low-bit quantization. The code is available at https://github.com/Runqing-forMost/rankq-vit.git .
+
+## Caption of the target figure
+
+Fig. 3: Overview of RankQ-ViT. The workflow of RankQ-ViT involves two consecutive steps, namely block-aware rank promotion (the left panel) and block-wise training with sample selection (the right panel). First, the Gaussian noise images are encouraged to learn the high-rank similarity matrix by minimizing the ℒ r ​ p \mathcal{L}_{rp} . Then, generated samples with higher ranks (see Eq. 14 ) and minimal Jensen-Shannon Divergence (JSD) (see Eq. 15 ) are selected to form the training set 𝒟 \mathcal{D} . Finally, the quantized model is forced to mimic the outputs of its full-precision version, recovering the accuracy degradation of quantization.
+
+## S14: IV-A 1 Motivation
+
+In this paper, we uncover an intriguing phenomenon related to the ranks of the patch similarity matrix. As shown in Fig. 1 , it is evident that realistic images tend to produce patch similarity matrices with higher ranks compared to Gaussian noise images. In matrix theory, a higher-rank matrix is typically associated with a greater amount of information, while a lower-ranked matrix contains less information. In addition, we also observe that ranks significantly vary across network blocks, that is, ranks in the shallow blocks are generally higher than those of deeper ones. Therefore, according to the discussion above, the rank of the patch similarity matrix can be viewed as a metric to differentiate between the Gaussian noise images and realistic images, which can be further used to guide the sample generation, detailed in Fig. 3 . However, as indicated in Proposition 1 , the training objective in [ 16 ] cannot ensure high ranks during optimization, which motivates us to design new training paradigm to promote ranks effectively.
+
+## S16: IV-B Block-wise Training with Sample Selection
+
+Till now, we have obtained a handful of generated samples by optimizing random noise images according to Eq. 13 . However, as highlighted in previous studies [ 28 ] , the reliability of these generated samples can be compromised due to the inherent instability of the generation process. As a consequence, using all generated samples indiscriminately may adversely affect the learning of quantized models. To address this issue, we propose a sample selection strategy aimed to identify reliable samples, facilitating subsequent reconstruction procedures. Specifically, we first compute the averaged rank of the patch similarity matrix across blocks for each sample, defined as:
+
+where S_{l} is the patch similarity matrix of the l -th block. As mentioned previously, the rank serves as a measure of the fidelity of a generated sample, and the higher ranks generally imply better image fidelity. Furthermore, to incorporate semantic information, we propose to use the Jensen-Shannon divergence (JSD) [ 41 ] to evaluate the semantic consistency between the one-hot label \textbf{y}_{i} and the predicted probability distribution \textbf{p}_{i} . This is formulated as:
+
+where {\rm KL}(\cdot) denotes the KL-Divergence, and \pi is set to 0.5.
+
+Finally, we pick samples with smaller JSD and higher ranks for the following adopted fine-tuning process. In this stage, a block-wise reconstruction paradigm [ 20 , 34 ] is adopted:
+
+where |\mathcal{D}| denotes the size of \mathcal{D} , \mathcal{M}^{l}_{q}(\cdot) and \mathcal{M}^{l}_{\rm FP}(\cdot) represent the outputs of l -th quantized block and full-precision block, respectively. N_{sel} is the number of selected samples. Here, we omit the normalization procedure of d_{X_{i}} and r_{X_{i}} for simplicity. X^{l} denotes the input for the l -th block, and the ||\cdot||_{\rm F} represents the Frobenius norm.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Only the noise input is updated during sample generation: the frozen pretrained ViT passes the combined loss gradient back to the image.
+- The generation loss adds a label cross-entropy term to a rank-promotion term, and each block's rank-promotion loss is scaled by a block-dependent weight 1/w(l).
+- Rank promotion pairs each patch's feature with its own augmented version as the positive, contrasted against other patches' augmented features.
+- Selection keeps only generated samples that have both high rank and low JSD (high inverse JSD); the rest are dropped.
+- In reconstruction, the quantized block is trainable and the original block is frozen; both take the same input and an MSE between their outputs drives the quantized block's gradient.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="672" viewBox="0 0 1600 672">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 672 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

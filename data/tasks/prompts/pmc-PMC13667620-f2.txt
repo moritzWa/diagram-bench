@@ -1,0 +1,144 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Federated learning trains shared models without centralizing local data, but repeated model exchange can become a bottleneck in bandwidth-, energy-, and latency-constrained edge systems. This paper presents FEDCODE, a communication-aware federated learning simulation framework for reproducible evaluation of update representations and compression methods with explicit accounting of communication volume and runtime under controlled training configurations. Experiments on MNIST, CIFAR-10, and LEAF-based federated datasets show that update representation, quantization scale, and coder choice strongly affect payload size, while lightweight integer and entropy coding can substantially reduce communication. Comparisons under a matched protocol with established FL compression methods show favorable communication–quality trade-offs for the evaluated FEDCODE delta-coding configurations. Adaptive coder-parameter tuning provides automatic parameter selection but does not consistently outperform strong fixed configurations. We further propose Coder-Aware Adaptive Delta Scaling (CAADS), which combines update statistics, drift in update magnitude, and coder-specific code-length estimation to adapt the quantization scale during training. CAADS adjusts the communication–quality trade-off: conservative settings preserve model performance, whereas aggressive scaling further reduces payload at the cost of larger quality degradation. Additional experiments on edge devices show that end-to-end compression benefits depend on device capability and network bandwidth. Overall, effective federated learning compression requires joint consideration of payload, model quality, codec cost, and network conditions. Keywords: federated learning, communication efficiency, model-update compression, adaptive quantization, entropy coding, edge computing
+
+## Caption of the target figure
+
+Architecture and experimental workflow of the FEDCODE framework. The Experiment Manager manages execution through run configuration, logging, and checkpointing. The FL Training Simulation integrates the federated learning core with the Dataset–Model and Compression registries, supporting local training, compressed model exchange, and aggregation. Results and Analysis collect communication, runtime, and model-quality measurements for subsequent evaluation.
+
+## S7: 3. System Model and Problem Formulation
+
+This work considers a federated learning system based on the FedAvg method [ 1 ], composed of a central aggregation server and a set of edge clients. Each client owns a local dataset that remains local and is not transferred to the server. Collaborative learning is therefore achieved through repeated communication rounds in which selected clients train locally and exchange model information with the server.
+
+Let K = { 1 , … , K } denote the set of available clients. In communication round t , the server holds the current global model parameters w t . A subset of clients S t ⊆ K is selected to participate in the round. The server provides the current global model, or an encoded representation of it, to the selected clients. This communication direction is referred to as the downlink . Each selected client k ∈ S t initializes local training from w t and performs one or more local optimization steps on its private dataset D k . After local training, client k obtains the local model parameters w k t + 1 .
+
+The client sends this object back to the server through the uplink . The server decodes the received client payloads, reconstructs the transmitted objects, and aggregates them according to the FedAvg aggregation rule to obtain the next global model.
+
+This work studies compression as a transformation applied to the transmitted model object. Let C θ denote a compression method with configuration parameters θ , and let D θ denote the corresponding decompression method. For a client-side transmitted object u k t , which may represent either full model parameters or a delta update, the transmitted payload is
+
+where b k t is the byte stream transmitted over the communication channel. The server reconstructs the transmitted object as
+
+## S8: 4. FEDCODE Framework
+
+Building on the system model and evaluation objective defined in Section 3 , the extended FEDCODE framework is used to configure and execute FL simulations, construct full or delta model updates, apply static and adaptive compression to transmitted objects, and collect communication, runtime, and learning metrics under controlled experimental configurations. The extended FEDCODE implementation is written in Python using PyTorch [ 21 ] and is designed for communication-aware FL evaluation. For each experiment, the dataset, model architecture, client selection policy, aggregation rule, local training configuration, update representation, and compression method are specified explicitly. This allows raw transmission, quantization-only transmission, static integer and entropy coding, and adaptive compression methods to be evaluated under the same FL training configuration. The framework records byte-level mean per-client uplink and server-object downlink communication costs, encoding and decoding times, compression rates, model-performance metrics, run configurations, and round-level results. Deterministic client sampling supports repeated experiments with the same participating clients, while checkpointing allows longer simulation runs to be resumed from an intermediate state.
+
+As illustrated in Figure 2 , FEDCODE is structured around three main functional components: the Experiment Manager, the FL Training Simulation, and Results and Analysis management. The FL Training Simulationis further divided into the Federated Learning Simulation Core, the Dataset–Model Registry, and the Compression Registry.
+
+The Experiment Manager handles run configuration, logging, and checkpointing, and provides the configuration used to instantiate a simulation. Within the FL Training Simulation, the Dataset–Model Registry provides the dataset and model definitions associated with the experiment. The Federated Learning Simulation Core executes the communication rounds, including client selection and local training, compressed client–server model exchange, and server-side aggregation. The Compression Registry provides the compression methods applied to the model information exchanged during these rounds, including delta encoding, quantization, and integer or entropy coding with static or adaptive configurations. The resulting communication, runtime, and learning measurements are passed to Results and Analysis for evaluation.
+
+During FL simulation, the Federated Learning Simulation Core obtains the configured learning task from the Dataset–Model Registry and processes transmitted model objects using methods from the Compression Registry. Depending on the experiment configuration, the transmitted object may consist of full model parameters or a delta update. The corresponding compression pipeline can combine quantization, signed-to-unsigned mapping, integer or entropy coding, and adaptive parameter selection. The detailed compression pipeline and evaluated methods are described in Section 5 and Section 6 .
+
+In the evaluated pipelines, quantization maps floating-point values to integer symbols, while the subsequent payload coder losslessly encodes the resulting integer stream. For delta transmission, the quantization scale determines the mapping between the floating-point update and its integer representation. FEDCODE additionally implements CAADS, in which the quantization-induced zero fraction and root-mean-square update magnitude are combined to obtain an update-informed scale proposal, which is subsequently refined using coder-specific code-length estimates. For parameterized integer coders, coding parameters can likewise be selected from the current integer stream according to their code-length functions. These mechanisms allow evaluation of fixed configurations, coder-parameter-adaptive configurations, and the proposed scale-adaptive method within the same FL training procedure.
+
+The source code, experiment scripts, and run configurations used for the reported experiments are publicly available https://github.com/Guber/fed-code (accessed on 27 September 2026). The repository contains the resolved configurations for the reported experiments, including dataset–model selections, FL hyperparameters, compression settings, quantization parameters, random seeds, and analysis scripts.
+
+In this study, we utilize FEDCODE to isolate the impact of different transmitted update representations and compression techniques while maintaining a controlled federated learning (FL) configuration. We compare compression configurations based on communication, processing, and model-quality measurements, as outlined in Section 3 . The subsequent sections will detail the compression pipeline and the specific compression methods employed in these comparisons.
+
+## S12: 5.3. Signed-to-Unsigned Integer Mapping
+
+After quantization, the update stream contains signed integers. Since the evaluated integer coders operate on nonnegative symbols, FEDCODE applies a ZigZag signed-to-unsigned mapping before payload coding. ZigZag encoding is used, for example, by Protocol Buffers for signed integers before variable-length integer encoding, mapping small positive and negative values to small nonnegative integers [ 82 ].
+
+For a signed integer q , the mapping used in FEDCODE is
+
+The mapping interleaves nonnegative and negative values around zero:
+
+Accordingly, the signed quantized vector from the running example,
+
+is transformed into the unsigned symbol stream
+
+This representation is useful for the evaluated integer coders because small positive and negative quantized values remain close to zero after mapping, allowing magnitude-sensitive coding schemes to represent them efficiently.
+
+## S13: 5.4. Payload Encoding and Reconstruction
+
+The unsigned integer stream is passed to the selected payload coder, which produces the byte stream transmitted through the communication channel. Let z k t denote the unsigned symbol stream obtained after quantization and ZigZag mapping. For a payload coder E ϕ with coder configuration ϕ , the transmitted byte stream is
+
+At the receiver, the corresponding decoder reconstructs the unsigned symbol stream. The inverse ZigZag mapping then recovers the signed quantized values, which are dequantized to obtain a floating-point approximation of the transmitted model object.
+
+Ignoring clipping for notational simplicity, dequantization of an integer value q is given by
+
+The payload encoding and decoding operations are lossless with respect to the quantized integer stream. Consequently, any difference between the original floating-point update and its reconstructed value originates from the quantization stage rather than from the integer or entropy coder.
+
+For the running example, decoding recovers the unsigned stream:
+
+which is mapped back to the signed quantized stream
+
+Using s = 0.01 , dequantization yields
+
+For delta transmission, the reconstructed local model is therefore
+
+For the running example,
+
+Reconstruction is exact in this example because all delta values are representable at the selected quantization scale.
+
+In addition to the encoded payload, FEDCODE accounts for the metadata required for reconstruction, including tensor shapes, quantization parameters, coder parameters, and codebooks when applicable. For each communication round, the framework records mean per-client uplink and server-object downlink payload sizes, compression rates, and encoding and decoding times. These quantities are subsequently used as communication and processing metrics for comparing the evaluated compression methods. Together, these references distinguish the impact of serialization, numerical approximation, and payload coding. The coder families described next are implementations of the payload-coding stage used in this evaluation. Additional coders can be incorporated at the same stage without altering the surrounding federated learning (FL) training, transmission, reconstruction, or measurement processes.
+
+## S14: 6. Compression Methods
+
+This section outlines the compression methods evaluated in FEDCODE. All these methods utilize the common update-compression pipeline introduced in Section 5 . Each method takes a tensor-valued transmitted object, which can either be a full parameter state or a delta update. This object is then transformed into the format required by the chosen compression method before constructing the payload. For the integer-coding methods considered in this study, the transmitted values are quantized, mapped to an unsigned integer stream, and then encoded using the selected payload coder.
+
+The outlined methods represent a specific set of compression strategies used in this study rather than a fixed set of methods supported by FEDCODE. The framework separates update construction, numerical transformation, payload coding, decoding, and communication accounting, allowing alternative methods to be introduced at the corresponding stage of the pipeline while retaining the same FL execution and evaluation procedure. This design enables FEDCODE to function not only as an evaluation framework for the methods studied here but also as an experimental environment for developing and comparing new communication-reduction techniques.
+
+Let
+
+denote the unsigned integer stream that results from quantization and the conversion from signed to unsigned integers for the integer-coding methods. Payload coding is lossless with respect to its quantized input representation. Therefore, any approximation error occurs before payload coding, due to quantization and scale selection. This separation allows the experiments to distinguish between numerical approximation errors and lossless payload reduction.
+
+## S26: 7.3. Datasets and Models
+
+The study combines standard benchmark datasets with simulated client partitions and federated benchmarks with native user-level partitions. MNIST and CIFAR-10 provide controlled evaluation scenarios, while FEMNIST and Sent140 from LEAF introduce native client partitions and greater client heterogeneity [ 16 , 84 , 85 ].
+
+For MNIST and CIFAR-10, the training data are divided into seeded IID client partitions of approximately equal size. FEMNIST and Sent140 retain the native LEAF user-level partitioning. Each dataset is paired with a model from the FEDCODE model registry, which validates dataset–model combinations and records the selected model identifier in the resolved experiment configuration. The evaluated datasets, tasks, models, and partition types are summarized in Table 2 .
+
+## S31: 7.7.1. Transmitted Data Volume and Representation Statistics
+
+Communication efficiency is measured using the mean serialized uplink payload per participating client, the serialized server-side downlink object size, and their reductions relative to the corresponding raw representation. The compression rate is defined as
+
+where B compressed is the payload produced by the selected pipeline and B raw is the corresponding raw payload.
+
+For lossless coding, reduction relative to the quantization-only representation is also reported, separating coding savings from quantization effects. Payload sizes include reconstruction metadata such as tensor shapes, quantization and coder parameters, and Huffman codebooks. Competitive baselines also include sparse indices and densely communicated auxiliary tensors where applicable. In analytical lossless-suite runs, payload sizes are calculated rather than serialized.
+
+The reported values follow the communication model in Section 3 : uplink is reported as the mean payload per participating client, while the serialized server-side downlink object is counted once and may be multiplied by the number of selected clients when a unicast estimate is required.
+
+For communication–runtime operating-point comparisons, total bidirectional representation-level communication is computed as the sum of the mean per-client uplink payload and the corresponding server-object downlink payload. Total communication reduction is evaluated relative to the equivalent raw bidirectional representation.
+
+FEDCODE records symbol counts, zero fraction, and codeword-length statistics (mean, percentiles, maximum). These link update representation, quantization, and adaptive scale selection to coding efficiency and data volume.
+
+Representation-level entropy and fitted-distribution statistics are estimated from pooled collected deltas. In contrast, zero fractions reported for the delta-scale experiments are measured within individual runs and then summarized across seeds. The pooled and per-run zero-fraction estimates therefore need not coincide exactly.
+
+## S32: 7.7.2. Model Quality
+
+Model quality is evaluated using classification accuracy and loss to assess the effects of lossy compression, particularly quantization precision and delta-scale selection. Lossless coders reconstruct the quantized representation exactly and are therefore evaluated through payload size and computational overhead, whereas coder-aware scale selection can affect model quality by changing the quantized values.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The proposed coder-aware adaptive delta-scale selection acts on the quantization stage, while adaptive coder-parameter selection acts on the final integer or entropy coding stage.
+- Both directions are compressed: the server compresses the global model for clients, who decode it, and the server decodes client payloads before FedAvg aggregation; only the uplink pipeline is detailed.
+- Both registries (dataset-model and compression) are held by the experiment manager and used to configure the simulation, and the simulation feeds iterative measurements and logs to the analysis stage.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1106" viewBox="0 0 1600 1106">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1106 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

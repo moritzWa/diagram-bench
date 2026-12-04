@@ -1,0 +1,103 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Long-term personalized agents are increasingly expected to answer queries over user histories in which preferences, goals, and constraints evolve across interleaved conversations. Existing retrieval-based and structured-memory systems can surface relevant facts, but often return isolated memory units that do not explain which earlier preference was refined, contradicted, or superseded by later evidence. We introduce TransMem 1 1 1 Code is available at https://github.com/Aries-chen/TransMem . , a transition-aware memory retrieval framework that stores preference updates as explicit retrieval units alongside ordinary factual memories. During memory construction, TransMem routes user interaction history into topic-structured memory graphs, detects shift events, and grounds them as transition records. At inference time, TransMem first retrieves factual anchors and then adaptively expands over transition records, producing a compact context of factual anchors and accepted transition records. Experiments on PersonaMem and PersonaBench across two Qwen backbones show that TransMem outperforms representative retrieval-based and structured-memory baselines. Controlled analyses further show that transition records and adaptive expansion contribute beyond factual anchoring, chronological expansion, flat transition retrieval, and fixed-hop traversal. These results suggest that preference-update records are useful retrieval units for long-term personalization.
+
+## Caption of the target figure
+
+Figure 2: Overview of TransMem . Stage 1 (memory construction): ❶ organize messages into topic graphs via the Topic Resonance Router; ❷ compare candidate messages with historical facts to extract transition records; ❸ ground transition records into structured personal memory shown in the center. Stage 2 (inference): retrieve factual anchors and adaptively expand over transition records to assemble the final context.
+
+## S4: Overview.
+
+We propose TransMem , a two-stage framework for retrieving evidence from long-term personal memory under evolving user preferences. The construction stage organizes each user’s interaction history into topic-structured memory graphs and stores both ordinary factual memories and explicit preference-update records. The retrieval stage first selects query-relevant factual anchors and then adaptively expands over stored transition records when preference-update evidence is needed. Figure 2 illustrates the overall pipeline.
+
+## S7: Topic Resonance Router.
+
+Each incoming message m_{t} is routed through a two-stage decision over existing topic graphs. The first gate measures semantic alignment with each topic summary,
+
+where E(\cdot) is the text embedding operator. Let
+
+The second gate measures entity-level consistency with the candidate topic, namely how strongly the entities in m_{t} overlap with the entities already associated with T_{i^{*}} :
+
+where K(m_{t}) extracts entities from the message and K(T_{i}) denotes entities already associated with facts in topic graph T_{i} . The denominator is clipped by one so that messages without extracted entities do not produce undefined scores. We write \mu_{t}=S_{\mathrm{micro}}(m_{t},T_{i^{*}}) .
+
+The routing decision is
+
+A low macro score creates a new topic graph. A high macro score and high micro score indicate that the message continues an existing topic. A high macro score but low micro score means that the message is topically related but introduces different entities or constraints; TransMem therefore treats it as a candidate preference update rather than immediately committing it as a transition. Regardless of the routing outcome, each message is ingested into G_{u} so that the memory graph remains a complete record.
+
+## S8: Shift Detection.
+
+Messages routed as Evolve are accumulated in a candidate-update buffer \mathcal{B} . Detection is triggered only when the buffer reaches size \kappa , which reduces spurious updates caused by isolated or ambiguous messages. The router determines which messages become candidate updates, while the detector compares the resulting buffer against retrieved historical facts from the user memory graph:
+
+where \mathcal{F}_{u} denotes the normal facts stored in G_{u} , and s_{\mathrm{hist}} scores their relevance to the buffered candidate messages.
+
+An LLM-based shift detector then compares the buffered candidate messages with the retrieved historical facts and outputs structured shift events:
+
+We use shift event for the detector output and transition record for the stored retrieval unit derived from it. Each detected update is represented as
+
+where s^{-} is the old preference state, s^{+} is the new preference state, r is the event type, g is the update rationale explaining why the change occurred, and t_{\mathrm{valid}} records when the new state becomes valid.
+
+## S9: Transition Linking and Edge Construction.
+
+Let V_{u} be the set of entity nodes in G_{u} , where entities include concepts such as activities and interests. Each topic graph T_{i} is a subgraph of G_{u} . For each detected update z\in\mathcal{Z} , we ground its old and new states to existing nodes:
+
+Here, E(v) denotes the text embedding of the node’s entity or concept name. We retain the update only if both endpoint similarities are at least \tau_{g} . The existing nodes provide structural anchors, while the transition record preserves the complete states s^{-} and s^{+} . Each retained record is stored with a directed transition edge:
+
+where v^{-} and v^{+} are the grounded endpoints. The stored text follows the detector fields and is embedded as the retrieval representation of the transition record. The same shift detector is used for all transitions. After grounding s^{-} and s^{+} to graph nodes, we label the resulting transition according to endpoint assignment: it is an intra-topic transition edge if both endpoints belong to the same topic graph, and an inter-topic transition edge otherwise. Thus, the intra/inter distinction reflects where the old and new states are grounded, not a separate detector or supervision signal. The update rationale g and valid time t_{\mathrm{valid}} are retained as part of the transition record and may be verbalized in the final retrieved context.
+
+## S11: Initial Factual Anchor Retrieval.
+
+Given a query q , TransMem first retrieves query-relevant normal facts:
+
+where \mathcal{F}_{\mathrm{normal}} contains all normal factual memories and s(q,f) is the factual relevance score. The selected facts \mathcal{A}(q) are factual anchors : they are included directly in the final context and also provide entry points into the transition graph. Each normal fact is stored as an atomic fact edge in G_{u} with head and tail nodes; the endpoints of selected factual anchors provide the entry nodes for transition expansion.
+
+## S12: Adaptive Transition Expansion.
+
+Let p denote a partial transition path. For the empty path, candidate transition edges are adjacent to the endpoints of the factual anchors; after a transition is accepted, candidates are adjacent to the target endpoint of the current path. For retrieval scoring, each transition edge is represented by the text of its associated transition record. Let C_{p} be the trajectory state of path p , with C_{\emptyset}=E(q) . A candidate next transition e is scored by
+
+where E(e) embeds the text associated with transition edge e . A candidate is retained only if it remains coherent with the current trajectory:
+
+where \tau_{c} is the continuation threshold, \delta_{c} is the drop tolerance, and \sigma_{\mathrm{last}}(p) is the score of the most recently accepted transition in p . The first condition requires the next transition to remain relevant to the evolving trajectory. The second condition prevents abrupt coherence collapse within a single hop.
+
+When a transition edge e is accepted, its target endpoint determines the next structural neighborhood, while its associated transition record updates the trajectory state:
+
+where p\oplus e denotes the path obtained by appending e . This interpolation keeps the trajectory state anchored to the original query while allowing accepted transition records to steer later hops, preventing expansion from drifting to locally adjacent but semantically unrelated transitions. The final retrieved context consists of factual anchors and accepted transition records, allowing the QA model to resolve stale and current preferences without retrieving unrelated chronological neighbors.
+
+## S21: 3.5 Analysis of Retrieval Expansion Strategies
+
+Finally, we isolate the expansion mechanism using three controls from the same factual anchors. ChronoExpand tests whether ordinary temporal neighbors are sufficient by adding chronological normal-fact neighbors from the same topic timeline. FlatTrans tests whether transition records alone are sufficient by retrieving them as flat documents with query–transition similarity, without following graph endpoints. Fixed-hop variants test whether a manually chosen traversal depth can replace adaptive stopping. TransMem differs from all three by following graph-grounded transition endpoints while updating a trajectory state during expansion. These controls correspond to the main retrieval choices in Figure 2 : whether to use transition records, whether to follow grounded endpoints, and whether to stop adaptively. Further details are in Appendix C.3 .
+
+Figure 4 (right) compares these strategies for the Qwen3-8B backbone under both context regimes. ChronoExpand (53.47% / 46.51%) improves over the worst fixed depths but trails TransMem , showing that nearby chronological normal facts alone are not enough. FlatTrans (54.32% / 46.92%) improves further, confirming that transition records carry useful signal, but still falls short of TransMem (56.84% / 48.03%). This indicates that the gain comes not only from storing transition text, but also from using the memory graph to choose which transition records to consider next. Fixed-hop retrieval further shows that no single depth is uniformly appropriate: hop 2 is best in 32k while hop 3 is best in 128k, whereas adaptive expansion exceeds the best fixed alternative in both regimes (by 1.68 pp and 0.83 pp respectively). Together, these controls show that transition records are a useful retrieval unit, but their strongest effect comes from using them in an adaptive graph expansion rather than retrieving them as isolated text.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Personal memory is a set of separate topic subgraphs of entity nodes (for example fitness routine, volunteering challenges, weekend activities); transition edges run inside one topic or between topics.
+- Expansion grows several branches from the entry nodes at once. Each candidate transition is accepted, rejected or stopped, and a path continues only while the next hop stays coherent.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="791" viewBox="0 0 1600 791">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 791 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

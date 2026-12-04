@@ -1,0 +1,126 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Wireless channels are commonly treated as link-specific observations, although their multipath structure is governed by the surrounding radio-frequency (RF) environment. In this paper, we propose Channel2World, a wireless foundation model that learns a reusable environment-level representation from multiple-input multiple-output (MIMO) channel-position observations. The model aggregates channels collected within the same base-station-centered environment into a wireless world embedding using a Transformer-based encoder. The encoder is pretrained through context-query prediction, where context channels condition user equipment (UE) position and relative path-gain prediction for disjoint query channels. After pretraining, the encoder is frozen and used as a task-agnostic environment-conditioning module for downstream wireless models, enabling adaptation to unseen environments without site-specific fine-tuning. To learn an environment-level latent space that generalizes across deployments, we pretrain Channel2World using ray-tracing data from 26,000 environments, with approximately 5,000 channel measurements per environment. Evaluations on UE localization, beam-domain channel state information (CSI) reconstruction, and RF-observable geometry reconstruction show that the learned embeddings provide effective conditioning in unseen environments. For localization and CSI reconstruction tasks, embedding-based conditioning outperforms or remains competitive with site-specific fine-tuning, although fine-tuning requires task-specific labeled data and additional gradient-based adaptation. The embeddings also support the reconstruction of dominant reflector structures, indicating their utility as reusable environmental priors across tasks.
+
+## Caption of the target figure
+
+Fig. 2: Channel2World architecture. Path tokens from context channel-position pairs are aggregated through attention into wireless world embedding tokens, which condition query-side position and gain prediction heads.
+
+## S5: II-B Channel Decomposition and Parameter Estimation
+
+Before being processed by Channel2World , each uplink wideband MIMO channel tensor is converted into a finite set of multipath parameters. As described in ( 7 ), the noiseless channel tensor is represented as a sum of path-induced components with structured responses along the two spatial modes and the frequency mode. This low-rank multilinear structure supports 3D parameter estimation in the x_{e} - y_{e} -frequency domain, even in the presence of additive signal noise. Compared with 1D or 2D mixed-signal representations, the joint spatial-frequency observation provides additional separability across propagation paths, thereby significantly improving the identifiability of AoA, delay, and path-gain parameters. Existing tensor-based or subspace-based estimators can exploit this joint spatial-frequency structure to estimate these multipath parameters [ 31 , 32 ] .
+
+We denote the pilot-based estimate of the ground-truth channel tensor \bm{\mathcal{H}}_{e,i} by \widehat{\bm{\mathcal{H}}}_{e,i}\in\mathbb{C}^{N_{x,e}\times N_{y,e}\times N_{\mathrm{sc},e}} , which can be expressed as
+
+where \bm{\mathcal{W}}_{e,i} includes receiver noise and residual modeling errors. Using decomposition-based signal separation, the estimation of the multipath parameters is feasible from \widehat{\bm{\mathcal{H}}}_{e,i} , as follows:
+
+where \hat{L}_{e,i} is the number of estimated paths, \hat{\tau}_{e,i,\ell} is the estimated delay under the imperfect receiver timing reference, (\hat{\theta}_{e,i,\ell},\hat{\phi}_{e,i,\ell}) is the estimated AoA, and \hat{p}_{e,i,\ell} is the estimated dB-scale path gain.
+
+The raw estimates in ( 12 ) contain the channel-common timing bias b_{e,i}^{\tau} in ( 9 ) and the channel-common gain-scale factor \zeta_{e,i}^{\mathrm{g}} in ( 10 ), reflecting the practical channel assumptions. These channel-common quantities can be removed by normalizing the estimated delays and gains within each UE channel. For the delay feature, we use the shortest estimated delay as the timing reference,
+
+The relative delay is then defined as
+
+This normalization removes the channel-common timing bias, but also discards the absolute delay origin and preserves only the excess-delay information across paths. For the gain feature, we use the strongest estimated path as the gain reference,
+
+The relative path gain is then defined as
+
+This normalization removes the absolute gain scale and aligns the strongest path gain to 0 dB. After delay and gain normalization, the estimated multipath set is represented as
+
+In particular, the delay estimates are limited by the observation window and resolution imposed by OFDM frequency sampling. The subcarrier spacing \Delta f_{e} determines the unambiguous delay interval, and the occupied bandwidth B_{\mathrm{w},e} determines the delay resolution [ 31 , 32 ] . In the considered wideband setup with dense pilot allocation over the subcarrier domain, the unambiguous delay interval is much larger than the physical delay spread of the target environment. For example, \Delta f_{e}=15 kHz yields an unambiguous range of approximately {c_{0}}/\Delta{f_{e}}=20 km [ 33 ] . We therefore do not model integer delay ambiguity and assume that the largest multipath propagation distance is within the unambiguous range. The finite delay resolution and other imperfections in channel decomposition are captured by the parameter-error model described below.
+
+For each dominant path identified through multipath signal separation and associated with a ground-truth path component, the estimated parameters are modeled as
+
+The reference parameters in ( 18 ) are defined after removing the common delay bias and the absolute gain scale. Specifically, the ideal relative delay \bar{\tau}_{e,i,\ell} and relative dB-scale path gain \bar{g}_{e,i,\ell} of path \ell are given by
+
+Here, \ell_{e,i}^{\min} denotes the index of the earliest path, and \ell_{e,i}^{\max} denotes the index of the strongest path. The variables \varepsilon^{\tau}_{e,i,\ell} , \varepsilon^{\theta}_{e,i,\ell} , \varepsilon^{\phi}_{e,i,\ell} , and \varepsilon^{g}_{e,i,\ell} in ( 18 ) denote decomposition-equivalent estimation errors, which capture the aggregate effects of receiver noise, finite bandwidth, finite array aperture, and residual imperfections in multipath signal separation. Since channel decomposition is not the main focus of this paper, Channel2World is evaluated under controlled parameter-error levels using this decomposition-equivalent error model. Specifically, the error terms are modeled as independent zero-mean Gaussian random variables: \varepsilon^{\tau}_{e,i,\ell}\sim\mathcal{N}(0,\sigma_{\tau}^{2}) , \varepsilon^{\theta}_{e,i,\ell}\sim\mathcal{N}(0,\sigma_{\theta}^{2}) , \varepsilon^{\phi}_{e,i,\ell}\sim\mathcal{N}(0,\sigma_{\phi}^{2}) , and \varepsilon^{g}_{e,i,\ell}\sim\mathcal{N}(0,\sigma_{g}^{2}) , where \sigma_{\tau} , \sigma_{\theta} , \sigma_{\phi} , and \sigma_{g} denote the standard deviations of the relative-delay, zenith-angle, azimuth-angle, and relative-gain errors, respectively.
+
+## S6: III Channel2World
+
+This section presents Channel2World , a Transformer-based architecture that infers a wireless world embedding from channel observations collected in the same BS-centered environment. As shown in Fig. 2 , the model consists of two parts: an environment encoder and estimation heads. The environment encoder aggregates multiple channel-position observations into latent environment tokens, without depending on the number or ordering of channel samples and multipaths. The estimation heads use the inferred environment tokens to predict target variables from query tokens that are disjoint from the context tokens, thereby providing training signals to the environment encoder.
+
+## S7: III-A Environment-Level Data Organization and Token Construction
+
+Channel2World uses the multipath parameter-domain representation, obtained from the channel decomposition described in Section II . Each environment is represented by a set of channel-position pairs,
+
+where \hat{\mathbf{p}}_{e,i} is the observed BS-centered UE position and \widehat{\mathbb{P}}_{e,i} is the estimated multipath set in ( 17 ). Each pretraining instance is constructed within a single environment. Channel2World samples a context channel-index set \mathcal{C}_{e} and a query channel-index set \mathcal{Q}_{e} from \{1,\cdots,N_{e}\} such that \mathcal{C}_{e}\cap\mathcal{Q}_{e}=\emptyset . The context set provides the channel-position observations used to infer the wireless world embedding, whereas the query set provides disjoint channels for environment-conditioned prediction. For a channel with \hat{L}_{e,i} estimated paths, we define the path-index set as \mathcal{L}_{e,i}=\{1,\cdots,\hat{L}_{e,i}\} . For a context channel path \ell\in\mathcal{L}_{e,i} with i\in\mathcal{C}_{e} , the context token is defined as
+
+containing the relative delay, BS-centered AoA, relative path gain, and UE position corresponding to the estimated path.
+
+In particular, query channels are selected from LoS UE channels. Let \mathcal{I}_{e}^{\mathrm{LoS}}\subset\{1,\cdots,N_{e}\} denote the set of channel indices corresponding to UEs with an LoS path. Then, \mathcal{Q}_{e}\subseteq\mathcal{I}_{e}^{\mathrm{LoS}} . For these channels, the UE position provides a BS-to-UE range reference, which allows the channel timing reference to be calibrated using the LoS path. After this calibration, a propagation-delay estimate can be assigned to each path in the query channel, including non-line-of-sight (NLoS) paths. This restriction is not severe for pretraining because the query set is used only for supervision and is much smaller than the context set. For a query path \ell\in\mathcal{L}_{e,j} with j\in\mathcal{Q}_{e} , the query token is defined as
+
+where \hat{\tau}_{e,j,\ell}^{\mathrm{prop}} denotes the calibrated propagation-delay estimate of path \ell . The input query token does not explicitly include the observed UE position \hat{\mathbf{p}}_{e,j} or the relative path gains \{\hat{\bar{g}}_{e,j,\ell}\}_{\ell\in\mathcal{L}_{e,j}} , which are instead used as supervised targets.
+
+The resulting context token set and query token set are
+
+This context-query organization encourages the latent environment tokens to encode propagation information shared across channels in the same environment, allowing them to explain disjoint query channel observations that were not used to construct the embedding.
+
+## S8: III-B Environment Encoder for Wireless World Embedding
+
+The encoder maps the context token set into latent environment tokens. It follows the design of attention-based set encoders with latent tokens, where a variable-size input token set is summarized through a fixed number of trainable latent tokens using cross-attention and self-attention [ 34 , 35 ] . Each context token in \mathcal{X}_{e}^{\mathrm{ctx}} is first embedded into a D_{\mathrm{m}} -dimensional feature vector by a shared linear projection. Channel2World then applies self-attention within the path tokens of each context channel to encode intra-channel multipath structure before aggregating information across different channels. After channel-wise processing, the context path tokens from all channels in \mathcal{C}_{e} form a variable-size set. To map this set into a fixed-size environment representation, Channel2World uses K_{\mathrm{z}} trainable latent tokens as aggregation slots. The input latent-token matrix is defined as
+
+where \mathbf{z}_{k}^{(0)}\in\mathbb{R}^{D_{\mathrm{m}}} is the k -th trainable latent token and K_{\mathrm{z}} is the number of latent tokens. The same input latent-token initialization is shared across all environments and learned jointly with the other trainable model parameters.
+
+The global aggregation stage alternates between bidirectional cross-attention and self-attention blocks. In each cross-attention block, the latent tokens attend to the processed context path tokens to collect environment information, while the context path tokens attend back to the latent tokens to incorporate information from the current latent representation. Self-attention is then applied separately within the latent-token set and the context-token set, refining the information within each token set before the next cross-attention block. Through repeated updates, the latent tokens function as fixed-size aggregation slots that summarize the variable-size context observations into the environment representation. The environment encoder output is written as
+
+where \mathrm{Enc}_{\Theta}(\cdot) is the Channel2World encoder and \Theta denotes the trainable model parameters. The resulting \mathbf{Z}_{e} consists of the processed latent token representations and serves as the wireless world embedding of environment e .
+
+## S9: III-C Environment-Conditioned Estimation Heads
+
+The estimation module uses the wireless world embedding \mathbf{Z}_{e} to condition predictions for query channels that are disjoint from the context channels. It contains three prediction heads: per-path position estimation, relative path-gain estimation, and per-channel position estimation. Each input query token \mathbf{x}_{e,j,\ell}^{\mathrm{qry}} is first projected to dimension D_{\mathrm{m}} and then interacts with \mathbf{Z}_{e} through bidirectional cross-attention. This interaction allows each query path to retrieve environment information relevant to its calibrated propagation-delay estimate and AoA. The resulting environment-conditioned path token is written as
+
+where \mathrm{Dec}_{\Theta}^{\mathrm{path}}(\cdot) denotes the pathwise query-environment interaction module.
+
+## S10: III-C 1 Per-path position estimation
+
+A query path provides the BS-side ray direction through its AoA and range-related information through its propagation delay, but these quantities do not uniquely determine the UE position. The environment tokens provide the missing site-specific context by encoding reflector-related information inferred from the context channels. Channel2World uses a Gaussian mixture model (GMM) head to predict a conditional density over the BS-centered UE position, p_{\Theta}^{\mathrm{path}}(\mathbf{p}\,|\,\mathbf{r}_{e,j,\ell}^{\mathrm{path}}) , where \mathbf{p}\in\mathbb{R}^{3} denotes a UE position. The GMM components are predicted from the environment-conditioned path token \mathbf{r}_{e,j,\ell}^{\mathrm{path}} using a multi-layer perceptron (MLP) head with one hidden layer. During training, the predicted mixture density is evaluated at the observed query UE position \hat{\mathbf{p}}_{e,j} , which serves as the supervised target for each query path \ell\in\mathcal{L}_{e,j} .
+
+## S11: III-C 2 Relative path-gain estimation
+
+After environment-conditioned cross-attention, the path tokens are jointly refined within the query channel using intra-channel self-attention:
+
+where \mathrm{Ref}_{\Theta}(\cdot) denotes the intra-channel self-attention block, and \tilde{\mathbf{r}}_{e,j,\ell}^{\mathrm{path}}\in\mathbb{R}^{D_{\mathrm{m}}} denotes the refined path token. This step allows the prediction heads to use the relative relationships among paths observed in the same query channel. The refined path token is used to estimate the relative path gain, \hat{\bar{g}}_{e,j,\ell}^{\mathrm{pred}}=f_{\Theta}^{\mathrm{g}}(\tilde{\mathbf{r}}_{e,j,\ell}^{\mathrm{path}}) , where f_{\Theta}^{\mathrm{g}}:\mathbb{R}^{D_{\mathrm{m}}}\rightarrow\mathbb{R} is a shared gain head implemented by an MLP with one hidden layer. The supervised target for this head is the estimated relative dB-scale path gain \hat{\bar{g}}_{e,j,\ell} .
+
+## S12: III-C 3 Per-channel position estimation
+
+For the final channel-level position estimate, Channel2World aggregates the refined path representations by attention pooling. The pooling weight of path \ell in query channel j is
+
+where \mathbf{w}_{\mathrm{p}}\in\mathbb{R}^{D_{\mathrm{m}}} is a trainable pooling vector. The resulting channel token \mathbf{r}_{e,j}^{\mathrm{ch}}\in\mathbb{R}^{D_{\mathrm{m}}} is represented as
+
+The per-channel position head predicts a conditional density over the BS-centered UE position, p_{\Theta}^{\mathrm{ch}}(\mathbf{p}\,|\,\mathbf{r}_{e,j}^{\mathrm{ch}}) , where \mathbf{p}\in\mathbb{R}^{3} denotes a UE position. The density p_{\Theta}^{\mathrm{ch}}(\cdot) is also parameterized as a GMM, whose components are predicted from \mathbf{r}_{e,j}^{\mathrm{ch}} using an MLP head with one hidden layer. During training, the predicted mixture density is evaluated at the observed query UE position \hat{\mathbf{p}}_{e,j} . The per-path position head models the ambiguity of individual propagation paths, while the per-channel position head combines multiple environment-conditioned path representations to provide the final channel-level position distribution.
+
+## S18: V Simulation Results
+
+This section evaluates Channel2World using ray-tracing channel data generated from 26000 BS-centered factory environments. Table I summarizes the main dataset, model, and training parameters. The pretrained model uses K_{\mathrm{z}}=16 environment latent tokens with token dimension D_{\mathrm{m}}=128 . Each pretraining sample contains 128 context channels, jointly processed as input, and 32 query channels from the same BS-centered environment. The environment encoder uses four per-channel path self-attention layers, followed by six alternating bidirectional cross-attention and self-attention layers for environment-token aggregation. The estimation heads use eight bidirectional cross-attention layers and two post-processing path self-attention layers. All attention blocks follow a Transformer structure with residual connections, four attention heads, a feed-forward network (FFN) expansion ratio of 4, and no dropout [ 36 ] . With these settings, Channel2World contains approximately 9.2 million trainable parameters.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The per-path position head reads the query path tokens straight after cross-attention with the environment tokens; the path-gain head and per-channel pooling read tokens refined by self-attention.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="904" viewBox="0 0 1600 904">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 904 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

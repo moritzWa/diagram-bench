@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="899" viewBox="0 0 1600 899">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#222}.t{font-size:22px;font-weight:bold}.b{font-size:19px;font-weight:bold}</style>
+<rect width="1600" height="899" fill="#fff"/>
+<text x="800" y="34" text-anchor="middle" class="t">Duet: dual-sparse inference for one generation block</text>
+
+<rect x="20" y="55" width="1560" height="370" rx="10" fill="#f3f8ff" stroke="#4a78b8" stroke-width="2"/>
+<text x="35" y="85" class="b">(A) Block-level prefix selection (once per block, after first dense step s=0)</text>
+<rect x="40" y="110" width="260" height="90" fill="#dde8f7" stroke="#4a78b8"/>
+<text x="170" y="140" text-anchor="middle">Dense step s=0: block queries</text>
+<text x="170" y="168" text-anchor="middle">+ full historical KV (length P)</text>
+<rect x="40" y="250" width="260" height="130" fill="#fff" stroke="#4a78b8"/>
+<text x="170" y="278" text-anchor="middle">Score r<tspan dy="5" font-size="12">j</tspan><tspan dy="-5">= max over block queries</tspan></text>
+<text x="170" y="306" text-anchor="middle">and query heads of q·k</text>
+<text x="170" y="334" text-anchor="middle">top-B<tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> shared subset</tspan></text>
+<text x="170" y="362" text-anchor="middle">K<tspan dy="5" font-size="12">l</tspan><tspan dy="-5">=min(B</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5">,P)</tspan></text>
+<path d="M170 200V248" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="130" class="b">Full prefix KV (positions 1…P) per layer</text>
+<g stroke="#4a78b8" fill="#fff">
+<rect x="340" y="150" width="900" height="28"/><rect x="340" y="215" width="900" height="28"/><rect x="340" y="280" width="900" height="28"/>
+</g>
+<g fill="#e07b00">
+<rect x="380" y="150" width="20" height="28"/><rect x="520" y="150" width="20" height="28"/><rect x="800" y="150" width="20" height="28"/><rect x="1100" y="150" width="20" height="28"/>
+<rect x="450" y="215" width="20" height="28"/><rect x="610" y="215" width="20" height="28"/><rect x="900" y="215" width="20" height="28"/><rect x="1180" y="215" width="20" height="28"/>
+<rect x="360" y="280" width="20" height="28"/><rect x="700" y="280" width="20" height="28"/><rect x="990" y="280" width="20" height="28"/><rect x="1130" y="280" width="20" height="28"/></g>
+<text x="1255" y="170">Suffix layer l₁</text><text x="1255" y="235">Suffix layer l₂</text><text x="1255" y="300">Suffix layer l (l&gt;l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">)</tspan></text>
+<text x="340" y="345">Each sparse suffix layer selects its own subset 𝒮<tspan dy="-6" font-size="12">(l)</tspan><tspan dy="6" font-size="12">P</tspan> independently (orange).</text>
+<text x="340" y="375">Gathered K̃<tspan dy="5" font-size="12">P</tspan><tspan dy="-5">, Ṽ</tspan><tspan dy="5" font-size="12">P</tspan><tspan dy="-5"> are reused across all denoising steps in the block.</tspan></text>
+<text x="340" y="405">Layers 0…l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5"> keep the full prefix KV. Next block: re-select from full cache.</tspan></text>
+
+<rect x="20" y="445" width="1560" height="440" rx="10" fill="#fff8ee" stroke="#e07b00" stroke-width="2"/>
+<text x="35" y="475" class="b">(B) Step-wise query selection (each step s ≥ 1)</text>
+<rect x="40" y="520" width="200" height="110" fill="#eee" stroke="#555"/>
+<text x="140" y="550" text-anchor="middle">Block of B</text><text x="140" y="575" text-anchor="middle">positions</text><text x="140" y="600" text-anchor="middle">(resolved / masked)</text>
+<rect x="290" y="520" width="270" height="110" fill="#ffe3b8" stroke="#e07b00"/>
+<text x="425" y="548" text-anchor="middle">Dense layers 0…l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">,</tspan></text><text x="425" y="574" text-anchor="middle">full prefix KV →</text><text x="425" y="600" text-anchor="middle">H<tspan dy="-6" font-size="12">(l_Q,s)</tspan></text>
+<rect x="610" y="520" width="290" height="110" fill="#fff" stroke="#e07b00"/>
+<text x="755" y="545" text-anchor="middle">Selection layer l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">: apply decoding rule</tspan></text>
+<text x="755" y="572" text-anchor="middle">keep ⌈ρ<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">|𝒰|⌉ unresolved</text>
+<text x="755" y="599" text-anchor="middle">+ resolved → 𝒮<tspan dy="-6" font-size="12">(s)</tspan><tspan dy="6" font-size="12">Q</tspan><tspan dy="-6">(Q</tspan><tspan dy="6" font-size="12">s</tspan><tspan dy="-6"> rows)</tspan></text>
+<rect x="960" y="500" width="340" height="150" fill="#dff3df" stroke="#3a8a3a"/>
+<text x="1130" y="528" text-anchor="middle">Sparse suffix l<tspan dy="5" font-size="12">Q</tspan><tspan dy="-5">+1…L−1: only Q</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> active rows</tspan></text>
+<text x="1130" y="558" text-anchor="middle">attend to K<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> selected prefix KV</tspan></text>
+<text x="1130" y="586" text-anchor="middle">+ B current-block KV;</text>
+<text x="1130" y="614" text-anchor="middle">attention proj. and FFN/MoE</text>
+<text x="1130" y="640" text-anchor="middle">on Q<tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> rows only</tspan></text>
+<rect x="960" y="700" width="340" height="60" fill="#eee" stroke="#777" stroke-dasharray="6"/>
+<text x="1130" y="727" text-anchor="middle">Bypassed rows: skip suffix</text><text x="1130" y="750" text-anchor="middle">(unselected stay masked)</text>
+<rect x="1350" y="560" width="210" height="140" fill="#e6e0f5" stroke="#6a4fb0"/>
+<text x="1455" y="595" text-anchor="middle">Scatter back &amp;</text><text x="1455" y="620" text-anchor="middle">recombine active +</text><text x="1455" y="645" text-anchor="middle">bypassed states →</text><text x="1455" y="670" text-anchor="middle">next step</text>
+<g stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M240 575H288"/><path d="M560 575H608"/><path d="M900 560H958"/>
+<path d="M755 630V730H958"/><path d="M1300 590H1348"/><path d="M1300 730H1400V702"/>
+<path d="M1455 558V500Q1455 480 1000 480Q140 480 140 518"/></g>
+<text x="800" y="470" text-anchor="middle" font-size="16">repeat until block resolved, then append to prefix</text>
+<path d="M1000 330V470" stroke="#e07b00" stroke-width="2" stroke-dasharray="6" marker-end="url(#a)" transform="translate(0,0)"/>
+<text x="1010" y="800">Dashed orange arrow in A→B: reused compact prefix KV cache feeds the sparse suffix.</text>
+<path d="M1130 500V470" stroke="none"/>
+</svg>

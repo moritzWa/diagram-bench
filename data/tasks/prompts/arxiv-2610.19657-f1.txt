@@ -1,0 +1,94 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Process reward models (PRMs) provide fine-grained supervision for assessing intermediate steps in language-model outputs, but their application to biological protocols presents distinct challenges. Protocol validity depends on both the appropriateness of individual operations and their consistency with the experimental objective and surrounding procedure, while experimental outcomes are typically unavailable during verification. We introduce BioPRM, a contextual process reward model for identifying procedural inconsistencies in structured biological protocols. We construct a supervision corpus from SciRecipe and protocols collected from protocols.io and Bio-protocol using LLM-assisted construction and source-specific review by personnel with biological expertise, with labels for step correctness, protocol correctness, and conditional error types. Built on a protocol-adapted Llama-3.1-8B backbone, BioPRM combines step-specific representations with a full-protocol readout and uses two-stage training: multi-task supervised verification followed by continuation with matched-pair ranking. On a test set of 2,649 protocols and 11,701 steps, BioPRM achieves 84.17% step average precision and 76.92% step error F1, together with 93.51% protocol average precision and 84.12% protocol error F1. These results demonstrate the feasibility of adapting process-supervised verification to biological protocols, providing step-level error localization and diagnosis alongside protocol-level assessment.
+
+## Caption of the target figure
+
+Figure 1: Verifier architecture and two-stage training. Stage I trains the initial verifier; Stage II continues its weights with classification supervision and target-step ranking. The selected Stage-II checkpoint is the primary BioPRM model; Stage I is a separate comparator. Type supervision applies only to erroneous steps. The diagram’s logits ( z i , z i type , z o ) (z_{i},z_{i}^{\rm type},z_{o}) correspond to ( a i , t i , a o ) (a_{i},t_{i},a^{o}) in the text; p i E = p i p_{i}^{E}=p_{i} and p o E = p o p_{o}^{E}=p^{o} , with complementary correctness scores r = 1 − p E r=1-p^{E} . Diagram inputs A/B denote main records/pairs, respectively; the corresponding batch sets are ℬ / 𝒬 \mathcal{B}/\mathcal{Q} in Eq. 16 . The displayed pair loss is per pair; Eq. 15 averages it. Inference requires only the query and candidate protocol.
+
+## S7: 4 Method
+
+BioPRM combines a contextual encoder, three prediction heads, and two training stages (Figure 1 ). Stage I learns classification targets; Stage II continues the selected weights with matched-pair ranking while retaining classification supervision.
+
+## S8: 4.1 Contextual Protocol Encoding
+
+The backbone is initialized from G_{\rm base} , a Llama-3.1-8B-Instruct model previously adapted for structured protocol generation. Fresh verifier LoRA adapters, normalization layers, and prediction heads are trained for verification. This preceding generator adaptation is initialization history, separate from the two verifier phases.
+
+We serialize the query and ordered instructions as T(q,P) . Each step ends with the marker string <STEP_END> ; tokenizer offsets locate its final token b_{i} . It is not added as a single vocabulary token. From the final hidden states H=F_{\theta}(T(q,P)) , we extract
+
+The causal state h_{i} contains the prefix through i ; g has access to the completed protocol. Their processed features are
+
+The causal state supplies prefix information, while the shared readout exposes the completed protocol. For the final step, h_{n}=g , so the two concatenated components coincide. The representation combines prefix and completed-protocol information in a shared contextual feature space.
+
+## S9: 4.2 Multi-Granularity Verification
+
+Step and protocol heads each produce two logits, ordered as ERROR (index 0) and CORRECT (index 1). An auxiliary head predicts the K=4 diagnostic categories:
+
+The backbone hidden size is 4,096. Concatenation gives 8,192-dimensional Step and Type inputs; Overall receives a 4,096-dimensional input. With error logit differences
+
+predictions are
+
+Type supervision applies to annotated errors and supplies a primary diagnostic category. The directly supervised Overall head complements these localized predictions with a protocol-level judgment.
+
+## S10: 4.3 Stage I: Multi-Task Supervised Verification
+
+Here, \mathcal{B} denotes the active classification records in a device microbatch. Gradient accumulation and distributed training combine gradients across microbatches to obtain the effective batch size. Let m_{bi} be a valid step mask. We use error-positive targets y_{bi}=1-c_{bi} and average valid steps within each protocol before averaging protocols:
+
+Here \ell_{\rm BCE} is binary cross-entropy with logits. This reduction weights protocols independently of their step counts.
+
+Let E_{b} contain valid erroneous steps and \mathcal{B}_{E}=\{b\in\mathcal{B}:|E_{b}|>0\} . The diagnostic loss is
+
+where \kappa_{bi} is the diagnostic target and w^{t} its class weight. The loss is zero when \mathcal{B}_{E} is empty. Diagnostic losses are averaged over valid erroneous steps within each protocol and then over protocols containing such targets. The denominator counts valid error steps, rather than the sum of class weights.
+
+For main records with valid protocol targets, \mathcal{B}_{o} , the weighted-mean categorical loss uses stored correctness c_{b}^{o} :
+
+Stored correctness matches the stated logit ordering. Stage I minimizes
+
+LoRA parameters, normalization layers, and heads are updated while merged backbone weights remain frozen. Implementation settings are given in Section 5.2 .
+
+Main classification records are drawn using a bounded sampler with a target correct-protocol proportion of 0.45 and a target multi-error proportion of 0.05 among negative records. Sampling across error families uses a temperature of 0.5, and each record is drawn at most four times per base sampler epoch. Mechanism-adaptive sampling and curriculum learning are disabled.
+
+## S11: 4.4 Stage II: Matched-Pair Continuation
+
+Stage II starts from the selected Stage I verifier weights. TRAIN-only pairs (q,P^{+},P^{-},k) must share a query and step count. The reference is annotated correct at all steps, and the negative has exactly one error label at k . The protocols differ only at k and in exactly one structured field; the matching correct record must be unique. Target boundaries must be usable. Pair eligibility is determined by these structural constraints. Ineligible records, including multiple-error protocols, remain available for classification.
+
+For an eligible pair, the target error score is d_{k}(q,P)=a_{k,\mathrm{ERROR}}(q,P)-a_{k,\mathrm{CORRECT}}(q,P) , corresponding to the diagram’s logits z_{k} . Define
+
+The mean logistic ranking loss is
+
+with \tau=1 . It penalizes reversed or weakly separated targets. The second-stage objective is
+
+A microbatch combines the main record and two sampled pair endpoints in one batched forward pass. Classification losses apply only to the main record; equally weighted pair endpoints contribute ranking at the target. The objective does not impose invariance on unchanged steps or ranking on the Overall head. Algorithm 1 summarizes training.
+
+Each continuation segment loads saved verifier weights and initializes a new optimizer and learning-rate scheduler. Continuation checkpoints are selected by validation step average precision. The selected Stage II checkpoint is reported as the full two-stage BioPRM; the Stage I checkpoint is evaluated separately to measure the effect of continuation.
+
+## S37: B.3 Classification Loss and Sampling
+
+Protocol supervision uses weighted categorical cross-entropy with class weights [1.201106,0.856579] , ordered as ERROR and CORRECT. Under a weighted-mean reduction with one active main record per device microbatch, its class weight cancels and does not change that record’s gradient scale. The three classification-loss coefficients are all 1. No hierarchy-consistency loss, mechanism-adaptive sampling, or curriculum is enabled in these runs.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 614 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

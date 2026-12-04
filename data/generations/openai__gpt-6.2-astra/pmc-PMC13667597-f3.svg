@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="727" viewBox="0 0 1600 727">
+<title>LateAvg: fish iris annotatability assessment</title>
+<desc>The same selected fish image region supplies handcrafted and frozen MANIQA evidence to two independently trained classifiers. Their normalized posteriors are averaged to select an annotation action.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#435566"/></marker>
+<style>
+text{font-family:sans-serif;fill:#1c3243;font-size:18px}.title{font-size:34px;font-weight:bold}.stage{font-size:17px;font-weight:bold;letter-spacing:.6px}.head{font-size:22px;font-weight:bold}.small{font-size:16px}.math{font-family:serif;font-size:22px}.sub{font-size:14px}.teal{fill:#006e69}.blue{fill:#285c98}.purple{fill:#674b86}.wire{fill:none;stroke:#435566;stroke-width:2;marker-end:url(#arrow)}.rule{stroke:#bdcbd3;stroke-width:1}
+</style>
+</defs>
+<rect width="1600" height="727" fill="white"/>
+<text x="32" y="53" class="title">LateAvg <tspan fill="#72838e">/</tspan> Fish iris annotatability assessment</text>
+<text x="34" y="86">Pre-annotation screening based on the traceability of the inner and outer iris boundaries</text>
+<path d="M32 107H1568" class="rule"/>
+<g class="stage">
+<text x="32" y="146" class="stage">01   SELECT REGION</text>
+<text x="327" y="146" class="stage">02   EXTRACT QUALITY EVIDENCE</text>
+<text x="770" y="146" class="stage">03   CLASSIFY INDEPENDENTLY</text>
+<text x="1182" y="146" class="stage">04   AVERAGE DECISIONS</text>
+</g>
+<!-- Selected region -->
+<rect x="32" y="238" width="238" height="268" rx="12" fill="#f2f5f6" stroke="#adbdc5"/>
+<g transform="translate(60 267)">
+<path d="M25 31Q77 -18 139 32Q87 79 25 38L1 56V14Z" fill="#b9d4d8" stroke="#476d77" stroke-width="2"/>
+<circle cx="114" cy="29" r="10" fill="#f0dbc0" stroke="#476d77" stroke-width="2"/><circle cx="114" cy="29" r="5" fill="#273d49"/>
+<rect x="98" y="13" width="32" height="32" fill="none" stroke="#006e69" stroke-width="2" stroke-dasharray="5 3"/>
+</g>
+<text x="51" y="356" font-weight="bold">Underwater fish image</text>
+<path d="M51 373H251" class="rule"/>
+<text x="51" y="401">Use accepted eye ROI</text>
+<text x="51" y="429">if available; otherwise</text>
+<text x="51" y="457">retain the full image.</text>
+<path d="M270 369H297" stroke="#435566" stroke-width="2"/><circle cx="297" cy="369" r="4" fill="#435566"/>
+<path d="M297 369V265H325" class="wire"/><path d="M297 369V489H325" class="wire"/>
+<!-- Evidence -->
+<rect x="328" y="168" width="407" height="214" rx="12" fill="#edf8f5" stroke="#83b8ae"/>
+<text x="348" y="200" class="head teal">Handcrafted quality descriptors</text>
+<text x="348" y="232">Gray-level intensity · HSV illumination</text>
+<text x="348" y="258">Sharpness and edges · Noise statistics</text>
+<text x="348" y="284">GLCM texture · Gabor directional texture</text>
+<path d="M348 302H715" stroke="#a5ccc3"/>
+<text x="348" y="328" font-weight="bold">53-D HQD → standardized vector q̄<tspan dy="5" class="sub">i</tspan></text>
+<text x="348" y="355" class="small">Use training-split statistics within each fold.</text>
+<rect x="328" y="396" width="407" height="195" rx="12" fill="#eff5fc" stroke="#92afd2"/>
+<text x="348" y="429" class="head blue">Deep quality embeddings</text>
+<text x="348" y="459">Frozen MANIQA pretrained on KonIQ-10k</text>
+<text x="348" y="487">Retain tokens before quality-score heads.</text>
+<text x="348" y="514">Mean-pool 784 spatial tokens offline.</text>
+<path d="M348 532H715" stroke="#b3c8e0"/>
+<text x="348" y="562" font-weight="bold">384-D DQE → image-level vector d<tspan dy="5" class="sub">i</tspan></text>
+<path d="M736 265H767" class="wire"/><path d="M736 489H767" class="wire"/>
+<!-- Independent predictors -->
+<rect x="770" y="168" width="338" height="214" rx="12" fill="#fff" stroke="#83b8ae"/>
+<text x="790" y="201" class="head teal">HQD branch MLP</text>
+<text x="790" y="235">53 inputs → 128 hidden → 3 logits</text>
+<text x="790" y="271" class="math">z<tspan dy="5" class="sub">H</tspan><tspan dy="-5"> = f</tspan><tspan dy="5" class="sub">HQD</tspan><tspan dy="-5">(q̄</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">)</tspan></text>
+<path d="M790 290H1088" class="rule"/>
+<text x="790" y="322" class="math">p<tspan dy="5" class="sub">H</tspan><tspan dy="-5"> = softmax(z</tspan><tspan dy="5" class="sub">H</tspan><tspan dy="-5">)</tspan></text>
+<text x="790" y="355" class="small">Posterior over High, Medium, Low</text>
+<rect x="770" y="396" width="338" height="195" rx="12" fill="#fff" stroke="#92afd2"/>
+<text x="790" y="429" class="head blue">DQE branch MLP</text>
+<text x="790" y="459">384 inputs → 128 hidden → 3 logits</text>
+<text x="790" y="489" class="math">z<tspan dy="5" class="sub">D</tspan><tspan dy="-5"> = f</tspan><tspan dy="5" class="sub">DQE</tspan><tspan dy="-5">(d</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">)</tspan></text>
+<path d="M790 507H1088" class="rule"/>
+<text x="790" y="540" class="math">p<tspan dy="5" class="sub">D</tspan><tspan dy="-5"> = softmax(z</tspan><tspan dy="5" class="sub">D</tspan><tspan dy="-5">)</tspan></text>
+<text x="790" y="570" class="small">Posterior over High, Medium, Low</text>
+<!-- Both posteriors feed averaging, not the output class -->
+<path d="M1108 316H1180" class="wire"/>
+<path d="M1108 534H1145V349H1180" class="wire"/>
+<rect x="1183" y="226" width="385" height="149" rx="12" fill="#f5f0f9" stroke="#b29cc4"/>
+<text x="1204" y="259" class="head purple">Equal-weight posterior average</text>
+<text x="1204" y="300" class="math">p<tspan dy="5" class="sub">avg</tspan><tspan dy="-5"> = ½ (p</tspan><tspan dy="5" class="sub">H</tspan><tspan dy="-5"> + p</tspan><tspan dy="5" class="sub">D</tspan><tspan dy="-5">)</tspan></text>
+<text x="1204" y="334" class="small">Parameter-free, class by class.</text>
+<text x="1204" y="358" class="small">No further softmax normalization.</text>
+<path d="M1375 375V405" class="wire"/>
+<rect x="1183" y="408" width="385" height="183" rx="12" fill="#faf8fc" stroke="#b29cc4"/>
+<text x="1204" y="439" class="head purple">Annotatability prediction</text>
+<text x="1204" y="470" class="math">ŷ<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = arg max</tspan><tspan dy="5" class="sub">c ∈ {H, M, L}</tspan><tspan dy="-5"> p</tspan><tspan dy="5" class="sub">avg, c</tspan></text>
+<text x="1204" y="507"><tspan font-weight="bold">High</tspan> → Direct annotation</text>
+<text x="1204" y="536"><tspan font-weight="bold">Medium</tspan> → Further review</text>
+<text x="1204" y="565"><tspan font-weight="bold">Low</tspan> → Exclusion or reacquisition</text>
+<!-- Training-only context -->
+<rect x="32" y="618" width="1536" height="83" rx="10" fill="#f3f5f7"/>
+<text x="52" y="650" class="stage">TRAINING ONLY</text>
+<text x="223" y="650">Each MLP is trained in a separate run with reliability-weighted soft-label cross-entropy; no parameters or checkpoints are shared.</text>
+<text x="223" y="680" class="math">L<tspan dy="5" class="sub">b</tspan><tspan dy="-5"> = −(Σ</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> w</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> Σ</tspan><tspan dy="5" class="sub">c</tspan><tspan dy="-5"> ỹ</tspan><tspan dy="5" class="sub">i,c</tspan><tspan dy="-5"> log p</tspan><tspan dy="5" class="sub">b,i,c</tspan><tspan dy="-5">) / Σ</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> w</tspan><tspan dy="5" class="sub">i</tspan></text>
+<text x="582" y="680" class="small">b = HQD or DQE branch; sums over samples in the mini-batch and the three classes.</text>
+</svg>

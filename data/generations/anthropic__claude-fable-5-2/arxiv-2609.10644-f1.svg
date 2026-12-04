@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="485" viewBox="0 0 1600 485">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.s{fill:#e3eefb;stroke:#2c5f9e;stroke-width:1.5}
+.q{fill:#e4f4e4;stroke:#2f7d32;stroke-width:1.5}
+.r{fill:#fdeed9;stroke:#b86a00;stroke-width:1.5}
+.o{fill:#eee;stroke:#444;stroke-width:1.5}
+.l{stroke:#333;stroke-width:2;fill:none}
+</style>
+</defs>
+
+<text x="10" y="28" class="b" font-size="18">SIRGE: Sequence-Informed RNA Geometric Evaluator</text>
+
+<!-- sequence path -->
+<rect class="q" x="120" y="60" width="130" height="45" rx="6"/>
+<text class="c b" x="185" y="88">RNA sequence</text>
+<path class="l" d="M250,82 H278" marker-end="url(#a)"/>
+<rect class="q" x="280" y="45" width="220" height="75" rx="6"/>
+<text class="c b" x="390" y="67">RiNALMo (frozen)</text>
+<text class="c" x="390" y="89">pretrained RNA LM</text>
+<text class="c" x="390" y="111">final layer: 1280-d per nt</text>
+<path class="l" d="M500,82 H528" marker-end="url(#a)"/>
+<rect class="q" x="530" y="60" width="110" height="45" rx="6"/>
+<text class="c" x="585" y="88">LayerNorm</text>
+<path class="l" d="M640,82 H668" marker-end="url(#a)"/>
+<rect class="q" x="670" y="55" width="180" height="55" rx="6"/>
+<text class="c" x="760" y="78">Linear 1280 → 64</text>
+<text class="c" x="760" y="100">zero-initialised</text>
+<path class="l" d="M760,110 V227" marker-end="url(#a)"/>
+<text x="772" y="136">sequence embedding (64-d)</text>
+
+<!-- main row -->
+<rect class="o" x="10" y="150" width="190" height="190" rx="6"/>
+<text class="c b" x="105" y="176">Candidate structure</text>
+<text class="c" x="105" y="202">heavy-atom graph</text>
+<text class="c" x="105" y="224">nodes: C, N, O, P, S</text>
+<text class="c" x="105" y="246">edges: 32 nearest</text>
+<text class="c" x="105" y="268">neighbours</text>
+<text class="c" x="105" y="290">16 radial basis fns,</text>
+<text class="c" x="105" y="312">range 30 Å</text>
+<path class="l" d="M200,245 H223" marker-end="url(#a)"/>
+
+<rect class="s" x="225" y="150" width="230" height="190" rx="6"/>
+<text class="c b" x="340" y="176">Atomic encoder</text>
+<text class="c" x="340" y="202">SE(3)-equivariant atom</text>
+<text class="c" x="340" y="224">transformer (Equiformer)</text>
+<text class="c" x="340" y="246">3 blocks · 4 heads</text>
+<text class="c" x="340" y="268">ℓ<tspan dy="4" font-size="12">max</tspan><tspan dy="-4"> = 2</tspan></text>
+<text class="c" x="340" y="290">channels: 32 scalar,</text>
+<text class="c" x="340" y="312">8 vector, 4 second-order</text>
+<path class="l" d="M455,245 H478" marker-end="url(#a)"/>
+
+<rect class="s" x="480" y="150" width="240" height="190" rx="6"/>
+<text class="c b" x="600" y="176">Nucleotide-local frames</text>
+<text class="c" x="600" y="202">origin at C4′</text>
+<text class="c" x="600" y="224">axes from P, C4′ and</text>
+<text class="c" x="600" y="246">N9 (purine) / N1 (pyrim.)</text>
+<text class="c" x="600" y="268">scalars, rotated vectors,</text>
+<text class="c" x="600" y="290">local atom coordinates</text>
+<text class="c" x="600" y="312">4-head attn pool → 64-d</text>
+<path class="l" d="M720,245 H742" marker-end="url(#a)"/>
+
+<circle cx="760" cy="245" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+<path class="l" d="M750,245 H770 M760,235 V255"/>
+<text class="c" x="760" y="284">add</text>
+<path class="l" d="M776,245 H798" marker-end="url(#a)"/>
+
+<rect class="s" x="800" y="150" width="260" height="190" rx="6"/>
+<text class="c b" x="930" y="176">4 × dense IPA blocks</text>
+<text class="c" x="930" y="202">invariant point attention</text>
+<text class="c" x="930" y="224">all nucleotide pairs attend</text>
+<text class="c" x="930" y="246">4 heads · 16 scalar channels</text>
+<text class="c" x="930" y="268">4 learned points per head</text>
+<text class="c" x="930" y="290">T<tspan dy="4" font-size="12">m,i</tspan><tspan dy="-4">(z) = R</tspan><tspan dy="4" font-size="12">m,i</tspan><tspan dy="-4"> z + o</tspan><tspan dy="4" font-size="12">m,i</tspan></text>
+<text class="c" x="930" y="314">coords × 0.1 (Å → nm)</text>
+<path class="l" d="M1060,245 H1083" marker-end="url(#a)"/>
+
+<rect class="s" x="1085" y="150" width="170" height="190" rx="6"/>
+<text class="c b" x="1170" y="212">Attention pool</text>
+<text class="c" x="1170" y="238">learned query</text>
+<text class="c" x="1170" y="262">candidate repr.</text>
+<text class="c" x="1170" y="286">g<tspan dy="4" font-size="12">m</tspan><tspan dy="-4"> (64-d)</tspan></text>
+<path class="l" d="M1255,245 H1278" marker-end="url(#a)"/>
+
+<rect class="s" x="1280" y="150" width="160" height="190" rx="6"/>
+<text class="c b" x="1360" y="212">MLP φ<tspan dy="4" font-size="12">nt</tspan></text>
+<text class="c" x="1360" y="238">64 → 256 → 1</text>
+<text class="c" x="1360" y="262">ELU</text>
+<text class="c" x="1360" y="286">nucleotide score</text>
+<path class="l" d="M1440,245 H1457" marker-end="url(#a)"/>
+
+<circle cx="1475" cy="245" r="16" fill="#fff" stroke="#333" stroke-width="2"/>
+<path class="l" d="M1465,245 H1485 M1475,235 V255"/>
+<text class="c" x="1475" y="216">add</text>
+<path class="l" d="M1491,245 H1503" marker-end="url(#a)"/>
+<rect class="o" x="1505" y="205" width="88" height="80" rx="6"/>
+<text class="c b" x="1549" y="240">Candidate</text>
+<text class="c b" x="1549" y="262">score</text>
+
+<!-- residual path -->
+<text x="10" y="420" class="b" fill="#8a4f00">Atom residual path</text>
+<path class="l" d="M340,340 V415 H478" marker-end="url(#a)"/>
+<text x="352" y="405">scalar features</text>
+<rect class="r" x="480" y="385" width="240" height="60" rx="6"/>
+<text class="c" x="600" y="410">Learned projection η<tspan dy="4" font-size="12">0</tspan></text>
+<text class="c" x="600" y="432">of scalar atom features</text>
+<path class="l" d="M720,415 H788" marker-end="url(#a)"/>
+<rect class="r" x="790" y="385" width="130" height="60" rx="6"/>
+<text class="c" x="855" y="410">Mean pool</text>
+<text class="c" x="855" y="432">over atoms</text>
+<path class="l" d="M920,415 H978" marker-end="url(#a)"/>
+<rect class="r" x="980" y="385" width="320" height="60" rx="6"/>
+<text class="c" x="1140" y="410"><tspan class="b">MLP φ</tspan><tspan dy="4" font-size="12" class="b">atom</tspan><tspan dy="-4"> (same form as φ</tspan><tspan dy="4" font-size="12">nt</tspan><tspan dy="-4">)</tspan></text>
+<text class="c" x="1140" y="432">final layer zero-initialised</text>
+<path class="l" d="M1300,415 H1475 V263" marker-end="url(#a)"/>
+<text x="1312" y="405">atom residual</text>
+</svg>

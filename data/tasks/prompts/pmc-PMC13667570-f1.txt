@@ -1,0 +1,61 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Highlights What are the main findings? Off-the-shelf pretrained super-resolution models (ESRGAN, SwinIR) applied directly to Landsat-to-Sentinel-2 upscaling do not outperform bicubic interpolation on pixel-wise metrics, remaining statistically indistinguishable from it (Nemenyi post hoc), thereby revealing a domain adaptation gap. Domain-specific fine-tuning with only 3000 paired Landsat–Sentinel-2 patches completely reverses this degradation: ESRGAN (train 2) achieves the best performance across all five evaluation metrics simultaneously (MSE, PSNR, SSIM, LPIPS, DISTS), with a 48.7% MSE reduction and a 1.84 dB PSNR gain over the pretrained baseline. What are the implication of the main findings? Practitioners applying natural-image super-resolution models to satellite data without domain-specific fine-tuning risk systematically degrading radiometric fidelity, which is critical for applications such as spectral change detection, vegetation index computation, and radiometric calibration. A hybrid evaluation framework combining pixel-wise metrics (MSE, PSNR, SSIM) with perceptual metrics (LPIPS, DISTS) and non-parametric statistical validation (Friedman–Nemenyi) is necessary for reliable model comparison in satellite super-resolution, as these metric families can diverge and no single metric suffices to characterise reconstruction quality. Abstract Spatial downscaling of satellite imagery, the reconstruction of high-resolution outputs from coarser-resolution inputs, is a critical enabler of long-term land cover monitoring, yet the domain adaptation gap between natural-image super-resolution models and satellite sensor characteristics remains largely unaddressed. This study proposes a transfer learning framework for Landsat-to-Sentinel-2 spatial downscaling at a scale factor of ×3, systematically comparing shallow and deep fine-tuning strategies applied to two state-of-the-art architectures: SwinIR and ESRGAN. All models were trained and evaluated on a newly constructed dataset of 3500 paired patches assembled through an automated Google Earth Engine pipeline with rigorous cloud, water, and spectral variability filters spanning latitudes −30° to 30°. Performance is assessed using a hybrid evaluation framework combining pixel-wise metrics (MSE, PSNR, SSIM) with perceptual metrics (LPIPS, DISTS), and statistical significance is established through Friedman tests with Nemenyi post hoc analysis. Results demonstrate that off-the-shelf pretrained models fail to outperform bicubic interpolation on pixel-wise metrics, remaining statistically indistinguishable from it, thereby revealing a domain adaptation gap. Domain-specific fine-tuning completely reverses this degradation: ESRGAN with deep fine-tuning achieves the best performance across all five metrics simultaneously, reducing MSE by 48.7% and improving PSNR by 1.84 dB relative to the pretrained baseline, with all improvements statistically confirmed at p < 0.0001 . The findings establish that intermediate unfreezing of feature extraction blocks represents the optimal adaptation strategy, and that pixel-wise and perceptual metric families can diverge, making hybrid evaluation a methodological necessity rather than a redundancy.
+
+## Caption of the target figure
+
+Location of the modified layers in the SwinIR architecture, illustrating the Landsat low-resolution input and the Sentinel-2-like high-resolution output used in the satellite image downscaling task (Adapted from [ 16 ]).
+
+## S5: 2.3. Swin Transformer for Image Restoration (SwinIR)
+
+This model is selected due to its capability to capture long-range pixel dependencies and structural patterns without suffering from the heavy computational overhead typical of standard Vision Transformers (ViTs) [ 16 ]. By replacing global self-attention with a localized shifted window mechanism, SwinIR effectively handles high-resolution image patches while preserving fine-grained radiometry.
+
+The network processes a low-resolution input image I L R ∈ R H × W × C , where H and W denote the spatial height and width of the image, respectively, and C represents the number of spectral channels, through three main stages: Shallow Feature Extraction, Deep Feature Extraction, and High-Quality Image Reconstruction.
+
+## S8: 2.3.3. Image Reconstruction
+
+Finally, the deep features F D F and shallow features F 0 are aggregated to reconstruct the high-resolution output I H R via sub-pixel convolution upsampling (Equation ( 4 )): (4) I H R = H R E C ( F D F + F 0 )
+
+## S20: 3.1.1. Swin Transformer for Image Restoration
+
+For the training of the model based on the SwinIR architecture, the pretrained version for classic super-resolution with a × 3 scale factor was used. To analyze different levels of model adaptation, two training configurations were proposed. In the first configuration (Training 1), only the output convolution of the deep feature extraction module and the layers of the reconstruction module were trainable, while in the following configuration (Training 2), in addition to the layers specified in configuration 1, the last of the six blocks in the deep feature extraction module was also trainable.
+
+The location of the blocks mentioned in both configurations is shown in Figure 1 .
+
+The training was carried out using the KAIR repository developed by Kai Zhang [ 30 ]. It provides inference and training algorithms and allows uploading pretrained models, modifying hyperparameters, and selecting which layers of the architecture will be trainable. In this framework, the created Landsat–Sentinel dataset was assigned as the data source for supervised training. In general, the hyperparameters were kept at the default values of the pretrained model. Only the batch size was modified, from 32 to 8, in order to reduce computational requirements.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Shallow features bypass the deep feature stage and are added to the deep features just before reconstruction.
+- Deep feature extraction is a chain of six identical residual Swin transformer blocks followed by a convolution.
+- Each residual block holds six Swin transformer layers and a convolution, with a skip connection adding the block input to its output.
+- Each Swin transformer layer applies layer normalization then multi-head self-attention, and layer normalization then an MLP, each with its own residual addition.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 559 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

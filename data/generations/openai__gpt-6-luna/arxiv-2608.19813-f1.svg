@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#35465a"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#2674a8"/></marker>
+  <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#bd7618"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#243246}
+    .title{font-size:27px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .box{stroke-width:2}
+    .line{fill:none;stroke:#35465a;stroke-width:2.5;marker-end:url(#arrow)}
+    .blueLine{fill:none;stroke:#2674a8;stroke-width:2.5;marker-end:url(#arrowBlue)}
+    .amberLine{fill:none;stroke:#bd7618;stroke-width:2.5;marker-end:url(#arrowAmber)}
+  </style>
+</defs>
+<rect width="1600" height="889" fill="#ffffff"/>
+<text x="800" y="44" text-anchor="middle" class="title">Energy-Mamba: stacked blocks with static feature grounding</text>
+
+<!-- Static feature reference stream -->
+<rect x="54" y="93" width="285" height="93" rx="13" fill="#e8f2fb" stroke="#2674a8" class="box"/>
+<text x="196" y="125" text-anchor="middle" class="head">Static patch features</text>
+<text x="196" y="153" text-anchor="middle" class="label">Φ ∈ ℝᴮˣᴴ′ˣᵂ′ˣᶜ</text>
+<text x="196" y="176" text-anchor="middle" class="small">unchanged reference</text>
+
+<!-- Block containers -->
+<rect x="380" y="85" width="515" height="592" rx="18" fill="#fbfcfe" stroke="#8090a1" stroke-width="2"/>
+<text x="637" y="119" text-anchor="middle" class="head">Energy-Mamba block 1</text>
+<rect x="958" y="85" width="515" height="592" rx="18" fill="#fbfcfe" stroke="#8090a1" stroke-width="2"/>
+<text x="1215" y="119" text-anchor="middle" class="head">Energy-Mamba block N</text>
+
+<!-- Static fanout, routed behind blocks -->
+<path d="M339 140 H355 V731 H1440" fill="none" stroke="#2674a8" stroke-width="2.5"/>
+<path d="M470 731 V634" class="blueLine"/>
+<path d="M1048 731 V634" class="blueLine"/>
+<text x="625" y="758" text-anchor="middle" class="small" fill="#2674a8">same Φ supplied unchanged to every block</text>
+<path d="M155 186 V789 H1440" fill="none" stroke="#2674a8" stroke-width="2"/>
+<text x="780" y="817" text-anchor="middle" class="small" fill="#2674a8">static reference stream from initial patch embedding</text>
+
+<!-- dynamic input and inter-block -->
+<rect x="55" y="317" width="220" height="76" rx="12" fill="#eef3f8" stroke="#61758b" class="box"/>
+<text x="165" y="348" text-anchor="middle" class="head">Dynamic state Z</text>
+<text x="165" y="376" text-anchor="middle" class="small">from previous block</text>
+<path d="M275 355 H405" class="line"/>
+
+<!-- Block 1 content -->
+<rect x="405" y="149" width="205" height="54" rx="9" fill="#f1f3f6" stroke="#77899b" class="box"/>
+<text x="507" y="183" text-anchor="middle" class="label">LayerNorm(Z)</text>
+<path d="M507 203 V225" class="line"/>
+<path d="M507 225 H470 V250" class="blueLine"/>
+<path d="M507 225 H720 V250" class="amberLine"/>
+
+<rect x="405" y="250" width="130" height="67" rx="10" fill="#e5f1fa" stroke="#2674a8" class="box"/>
+<text x="470" y="278" text-anchor="middle" class="head">SS2D</text>
+<text x="470" y="301" text-anchor="middle" class="small">kinetic branch</text>
+<rect x="634" y="250" width="172" height="67" rx="10" fill="#fff1dc" stroke="#bd7618" class="box"/>
+<text x="720" y="278" text-anchor="middle" class="head">Energy MLP</text>
+<text x="720" y="301" text-anchor="middle" class="small">potential branch</text>
+<text x="720" y="337" text-anchor="middle" class="small">Eᵢⱼ = ℰ(H_norm, Φ)</text>
+<text x="720" y="358" text-anchor="middle" class="small">ℰ: ℝᶜ × ℝᶜ → ℝ</text>
+<text x="720" y="379" text-anchor="middle" class="small">learned scalar compatibility</text>
+
+<path d="M470 317 V402 H602" class="blueLine"/>
+<path d="M720 317 V402 H602" class="amberLine"/>
+<circle cx="602" cy="402" r="6" fill="#35465a"/>
+<path d="M608 402 H658" class="line"/>
+<rect x="658" y="374" width="188" height="57" rx="9" fill="#fff1dc" stroke="#bd7618" class="box"/>
+<text x="752" y="399" text-anchor="middle" class="label">Force map F</text>
+<text x="752" y="421" text-anchor="middle" class="small">F = −η ∇ₕℰ</text>
+<text x="615" y="450" text-anchor="middle" class="small">η &gt; 0; gradient w.r.t. dynamic state h</text>
+
+<!-- local merge force and SS2D -->
+<path d="M470 317 V482 H625" class="blueLine"/>
+<path d="M752 431 V482 H625" class="amberLine"/>
+<circle cx="625" cy="482" r="6" fill="#35465a"/>
+<text x="625" y="472" text-anchor="middle" class="small">sum</text>
+<path d="M631 482 H690" class="line"/>
+<rect x="690" y="456" width="145" height="53" rx="9" fill="#f4f0fa" stroke="#78649a" class="box"/>
+<text x="762" y="489" text-anchor="middle" class="label">Stochastic depth</text>
+<path d="M835 482 H862 V552 H820" class="line"/>
+<path d="M405 355 H392 V552 H425" fill="none" stroke="#35465a" stroke-width="2.5"/>
+<circle cx="425" cy="552" r="6" fill="#35465a"/>
+<text x="425" y="540" text-anchor="middle" class="small">residual add</text>
+<path d="M425 552 H450" class="line"/>
+<rect x="450" y="525" width="370" height="58" rx="10" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="635" y="550" text-anchor="middle" class="label">Intermediate state</text>
+<text x="635" y="573" text-anchor="middle" class="small">Z + stochastic-depth(SS2D + F)</text>
+
+<!-- second skip -->
+<path d="M635 583 V610 H505" fill="none" stroke="#35465a" stroke-width="2.2"/>
+<path d="M505 610 V625" class="line"/>
+<rect x="425" y="625" width="160" height="42" rx="8" fill="#f1f3f6" stroke="#77899b" class="box"/>
+<text x="505" y="653" text-anchor="middle" class="label">LayerNorm</text>
+<path d="M585 646 H610" class="line"/>
+<rect x="610" y="625" width="114" height="42" rx="8" fill="#edf1fa" stroke="#697fa5" class="box"/>
+<text x="667" y="653" text-anchor="middle" class="label">MLP</text>
+<path d="M724 646 H743" class="line"/>
+<rect x="743" y="625" width="128" height="42" rx="8" fill="#f4f0fa" stroke="#78649a" class="box"/>
+<text x="807" y="653" text-anchor="middle" class="small">Stoch. depth</text>
+<path d="M871 646 H884 V599 H850" fill="none" stroke="#35465a" stroke-width="2.3"/>
+<path d="M635 583 V599 H850" fill="none" stroke="#35465a" stroke-width="2.3"/>
+<circle cx="850" cy="599" r="6" fill="#35465a"/>
+<path d="M856 599 H878" class="line"/>
+<text x="770" y="617" text-anchor="middle" class="small">second residual add</text>
+<rect x="790" y="541" width="83" height="45" rx="8" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="831" y="570" text-anchor="middle" class="small">block out</text>
+
+<!-- block1 output to block N input -->
+<path d="M873 563 H925 V355 H981" class="line"/>
+<text x="925" y="337" text-anchor="middle" class="small">dynamic state</text>
+
+<!-- Block N representative same architecture -->
+<rect x="983" y="149" width="205" height="54" rx="9" fill="#f1f3f6" stroke="#77899b" class="box"/>
+<text x="1085" y="183" text-anchor="middle" class="label">LayerNorm(Z)</text>
+<path d="M1085 203 V225" class="line"/>
+<path d="M1085 225 H1048 V250" class="blueLine"/>
+<path d="M1085 225 H1298 V250" class="amberLine"/>
+<rect x="983" y="250" width="130" height="67" rx="10" fill="#e5f1fa" stroke="#2674a8" class="box"/>
+<text x="1048" y="278" text-anchor="middle" class="head">SS2D</text>
+<text x="1048" y="301" text-anchor="middle" class="small">kinetic branch</text>
+<rect x="1212" y="250" width="172" height="67" rx="10" fill="#fff1dc" stroke="#bd7618" class="box"/>
+<text x="1298" y="278" text-anchor="middle" class="head">Energy MLP</text>
+<text x="1298" y="301" text-anchor="middle" class="small">potential branch</text>
+<text x="1298" y="337" text-anchor="middle" class="small">Eᵢⱼ = ℰ(H_norm, Φ)</text>
+<text x="1298" y="358" text-anchor="middle" class="small">ℰ: ℝᶜ × ℝᶜ → ℝ</text>
+<text x="1298" y="379" text-anchor="middle" class="small">learned scalar compatibility</text>
+<path d="M1048 317 V402 H1180" class="blueLine"/>
+<path d="M1298 317 V402 H1180" class="amberLine"/>
+<circle cx="1180" cy="402" r="6" fill="#35465a"/>
+<path d="M1186 402 H1236" class="line"/>
+<rect x="1236" y="374" width="188" height="57" rx="9" fill="#fff1dc" stroke="#bd7618" class="box"/>
+<text x="1330" y="399" text-anchor="middle" class="label">Force map F</text>
+<text x="1330" y="421" text-anchor="middle" class="small">F = −η ∇ₕℰ</text>
+<text x="1193" y="450" text-anchor="middle" class="small">η &gt; 0; gradient w.r.t. dynamic state h</text>
+<path d="M1048 317 V482 H1180" class="blueLine"/>
+<path d="M1330 431 V482 H1180" class="amberLine"/>
+<circle cx="1180" cy="482" r="6" fill="#35465a"/>
+<text x="1180" y="472" text-anchor="middle" class="small">sum</text>
+<path d="M1186 482 H1240" class="line"/>
+<rect x="1240" y="456" width="145" height="53" rx="9" fill="#f4f0fa" stroke="#78649a" class="box"/>
+<text x="1312" y="489" text-anchor="middle" class="label">Stochastic depth</text>
+<path d="M1385 482 H1445 V552 H1395" class="line"/>
+<path d="M983 355 H970 V552 H1003" fill="none" stroke="#35465a" stroke-width="2.5"/>
+<circle cx="1003" cy="552" r="6" fill="#35465a"/>
+<text x="1003" y="540" text-anchor="middle" class="small">residual add</text>
+<path d="M1009 552 H1025" class="line"/>
+<rect x="1025" y="525" width="370" height="58" rx="10" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="1210" y="550" text-anchor="middle" class="label">Intermediate state</text>
+<text x="1210" y="573" text-anchor="middle" class="small">Z + stochastic-depth(SS2D + F)</text>
+<path d="M1210 583 V610 H1080" fill="none" stroke="#35465a" stroke-width="2.2"/>
+<path d="M1080 610 V625" class="line"/>
+<rect x="1000" y="625" width="160" height="42" rx="8" fill="#f1f3f6" stroke="#77899b" class="box"/>
+<text x="1080" y="653" text-anchor="middle" class="label">LayerNorm</text>
+<path d="M1160 646 H1184" class="line"/>
+<rect x="1184" y="625" width="114" height="42" rx="8" fill="#edf1fa" stroke="#697fa5" class="box"/>
+<text x="1241" y="653" text-anchor="middle" class="label">MLP</text>
+<path d="M1298 646 H1315" class="line"/>
+<rect x="1315" y="625" width="128" height="42" rx="8" fill="#f4f0fa" stroke="#78649a" class="box"/>
+<text x="1379" y="653" text-anchor="middle" class="small">Stoch. depth</text>
+<path d="M1443 646 H1450 V599 H1425" fill="none" stroke="#35465a" stroke-width="2.3"/>
+<path d="M1210 583 V599 H1425" fill="none" stroke="#35465a" stroke-width="2.3"/>
+<circle cx="1425" cy="599" r="6" fill="#35465a"/>
+<path d="M1431 599 H1453" class="line"/>
+<text x="1340" y="617" text-anchor="middle" class="small">second residual add</text>
+<rect x="1360" y="541" width="83" height="45" rx="8" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="1401" y="570" text-anchor="middle" class="small">block out</text>
+
+<!-- output head -->
+<path d="M1443 563 H1490 V234" fill="none" stroke="#35465a" stroke-width="2.5"/>
+<path d="M1490 234 H1510" class="line"/>
+<rect x="1500" y="190" width="92" height="62" rx="9" fill="#f1f3f6" stroke="#77899b" class="box"/>
+<text x="1546" y="216" text-anchor="middle" class="small">LayerNorm</text>
+<text x="1546" y="239" text-anchor="middle" class="small">pool + head</text>
+<path d="M1546 252 V280" class="line"/>
+<rect x="1498" y="280" width="96" height="56" rx="9" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="1546" y="314" text-anchor="middle" class="label">Logits</text>
+<text x="1546" y="367" text-anchor="middle" class="small">Average</text>
+<text x="1546" y="388" text-anchor="middle" class="small">pooling</text>
+<path d="M1546 336 V353" class="line"/>
+<path d="M1546 392 V412" class="line"/>
+<rect x="1494" y="412" width="104" height="54" rx="9" fill="#edf1fa" stroke="#697fa5" class="box"/>
+<text x="1546" y="445" text-anchor="middle" class="label">Classifier</text>
+<path d="M1546 466 V486" class="line"/>
+<rect x="1498" y="486" width="96" height="51" rx="9" fill="#eaf4ed" stroke="#4e8961" class="box"/>
+<text x="1546" y="518" text-anchor="middle" class="label">Logits</text>
+
+<!-- compact operation note -->
+<rect x="391" y="687" width="1050" height="37" rx="9" fill="#f7f8fa" stroke="#c1cbd4"/>
+<text x="916" y="712" text-anchor="middle" class="small">Each block: two parallel branches → sum → stochastic depth → residual add → LayerNorm–MLP–stochastic depth with second skip</text>
+</svg>

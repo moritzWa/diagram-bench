@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="697" viewBox="0 0 1600 697">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.s{font-size:12px}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="697" fill="#fff"/>
+<text x="20" y="30" font-size="22" font-weight="bold">TFINet architecture (U-Net, 2D CNN)</text>
+<rect x="20" y="70" width="130" height="60" fill="#eef" stroke="#336"/><text x="35" y="97">Input TFI<tspan class="s" dy="4">MLTS</tspan></text><text x="30" y="120" class="s">ℝ^(N×⌊N/c_f⌋)</text>
+<g fill="#dbeafe" stroke="#2563eb">
+<rect x="200" y="70" width="190" height="60"/><rect x="200" y="200" width="190" height="60"/><rect x="200" y="330" width="190" height="60"/><rect x="200" y="460" width="190" height="60"/></g>
+<g fill="#fde68a" stroke="#b45309"><rect x="460" y="70" width="110" height="60"/><rect x="460" y="200" width="110" height="60"/><rect x="460" y="330" width="110" height="60"/></g>
+<g fill="#dcfce7" stroke="#15803d"><rect x="640" y="70" width="210" height="60"/><rect x="640" y="200" width="210" height="60"/><rect x="640" y="330" width="210" height="60"/></g>
+<text x="210" y="95">Down l=1: Conv2D</text><text x="210" y="117" class="s">→BN→ReLU → FM_down^(1)</text>
+<text x="210" y="225">Down l=2: Conv2D</text><text x="210" y="247" class="s">→BN→ReLU → FM_down^(2)</text>
+<text x="210" y="355">Down l=3: Conv2D</text><text x="210" y="377" class="s">→BN→ReLU → FM_down^(3)</text>
+<text x="210" y="485">Down l=4: Conv2D</text><text x="210" y="507" class="s">→BN→ReLU; FM_down^(4)=FM_up^(4)</text>
+<text x="488" y="105">FSA</text><text x="488" y="235">FSA</text><text x="488" y="365">FSA</text>
+<text x="650" y="95">Up l=0: TConv2D</text><text x="650" y="117" class="s">[FM_up^(1); FM_FSA^(1)] → FM_up^(0)</text>
+<text x="650" y="225">Up l=1: TConv2D</text><text x="650" y="247" class="s">[FM_up^(2); FM_FSA^(2)] → FM_up^(1)</text>
+<text x="650" y="355">Up l=2: TConv2D</text><text x="650" y="377" class="s">[FM_up^(3); FM_FSA^(3)] → FM_up^(2)</text>
+<path class="l" d="M150,100H198"/><path class="l" d="M295,130V198"/><path class="l" d="M295,260V328"/><path class="l" d="M295,390V458"/>
+<path class="l" d="M390,100H458"/><path class="l" d="M390,230H458"/><path class="l" d="M390,360H458"/>
+<path class="l" d="M570,100H638"/><path class="l" d="M570,230H638"/><path class="l" d="M570,360H638"/>
+<path class="l" d="M390,490H745V392"/><path class="l" d="M745,330V262"/><path class="l" d="M745,200V132"/>
+<text x="560" y="482" class="s">FM_up^(4)</text>
+<rect x="640" y="560" width="210" height="70" fill="#fce7f3" stroke="#be185d"/><text x="650" y="585">FRH: Σ_n over time</text><text x="650" y="607" class="s">FR_proj → 1D CNN → Softmax</text><text x="650" y="624" class="s">FR_NET ∈ ℝ^(2×⌊N/c_f⌋)</text>
+<path class="l" d="M850,100H880V595H852"/><text x="884" y="350" class="s">FM_up^(0)</text>
+<rect x="20" y="560" width="130" height="60" fill="#eee" stroke="#555"/><text x="30" y="587">Time-axis</text><text x="30" y="607">projection</text>
+<path class="l" d="M60,130V558"/>
+<circle cx="440" cy="660" r="16" fill="#fff" stroke="#333" stroke-width="2"/><text x="433" y="666">×</text>
+<path class="l" d="M150,590H340V660H422"/><text x="160" y="582" class="s">FR_MLTS</text>
+<path class="l" d="M640,610H520V660H458"/><text x="525" y="602" class="s">FR_NET[0,:]</text>
+<path class="l" d="M440,644V545"/><text x="410" y="540">Output FR<tspan class="s" dy="4">MUL</tspan></text>
+<text x="20" y="680" class="s">Loss: class-balanced BCE vs FR_GT (1 = tone bin, 0 otherwise); FR_NET[0,m]+FR_NET[1,m]=1 (tone / noise)</text>
+<rect x="950" y="60" width="630" height="600" fill="#fffbeb" stroke="#b45309" stroke-dasharray="6,4"/>
+<text x="1140" y="88" font-weight="bold">Frequency Self-Attention (FSA)</text>
+<rect x="980" y="110" width="250" height="50" fill="#dbeafe" stroke="#2563eb"/><text x="990" y="140">FM_down^(l) ∈ ℝ^(C×H×W)</text>
+<rect x="980" y="200" width="250" height="60" fill="#fff" stroke="#555"/><text x="990" y="225">Reshape ℛ(·): X^(l)</text><text x="990" y="248" class="s">H=time, W=frequency; token = freq bin w</text>
+<rect x="980" y="300" width="250" height="60" fill="#fff" stroke="#555"/><text x="990" y="325">Tokens per channel c:</text><text x="990" y="348" class="s">e_w = time-axis vector; stack → T_c</text>
+<text x="1000" y="400">Q = K = V = T_c</text>
+<rect x="980" y="420" width="250" height="60" fill="#fff" stroke="#555"/><text x="990" y="445">Softmax(QKᵀ/√d)·V</text><text x="990" y="468" class="s">scaled dot-product, between freq bins</text>
+<rect x="980" y="520" width="250" height="50" fill="#fff" stroke="#555"/><text x="990" y="550">Concat over channels [· ; ·]</text>
+<path class="l" d="M1105,160V198"/><path class="l" d="M1105,260V298"/><path class="l" d="M1105,360V418"/><path class="l" d="M1105,480V518"/>
+<circle cx="1330" cy="545" r="16" fill="#fff" stroke="#333" stroke-width="2"/><text x="1323" y="551">×</text><text x="1310" y="515">γ^(l) (learnable)</text>
+<circle cx="1450" cy="545" r="16" fill="#fff" stroke="#333" stroke-width="2"/><text x="1443" y="551">+</text>
+<path class="l" d="M1230,545H1312"/><path class="l" d="M1346,545H1432"/>
+<path class="l" d="M1230,135H1450V527"/><text x="1300" y="128" class="s">skip connection</text>
+<path class="l" d="M1450,561V598"/><text x="1380" y="625">FM_FSA^(l) = FM_down^(l) + γ^(l)·Attn</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="955" viewBox="0 0 1600 955">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#365568"/></marker>
+<marker id="w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#965a22"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#183346}.title{font-size:30px;font-weight:bold}.section{font-size:21px;font-weight:bold}.h{font-size:19px;font-weight:bold}.math{font-family:serif;font-size:19px}.box{fill:white;stroke:#a4bac5;stroke-width:1.5}.flow,.weight{fill:none;stroke:#365568;stroke-width:2;marker-end:url(#a)}.weight{stroke:#965a22;stroke-dasharray:6 4;marker-end:url(#w)}.teal{fill:#126d70}.gold{fill:#855321}
+</style></defs>
+<rect width="1600" height="955" fill="white"/>
+<text x="29" y="42" class="title">Embedded multi-timescale cardiorespiratory monitoring</text>
+<rect x="24" y="64" width="1552" height="592" rx="15" fill="#f0f6f8" stroke="#a4bac5"/>
+<text x="44" y="97" class="section">01  /  Radar runtime</text><text x="265" y="97">77 GHz AWR1843 SoC   ·   One slow-time observation per frame at 20 Hz</text>
+<g class="box">
+<rect x="44" y="115" width="312" height="203" rx="8"/><rect x="378" y="115" width="361" height="203" rx="8"/><rect x="761" y="115" width="355" height="203" rx="8"/><rect x="1138" y="115" width="417" height="203" rx="8"/>
+</g>
+<g class="flow"><path d="M356 212h20"/><path d="M739 212h20"/><path d="M1116 212h20"/></g>
+<text x="59" y="145" class="h">Frame acquisition</text>
+<text x="59" y="174">48 chirps = 16 TDM MIMO cycles</text><text x="59" y="198">with 3 sequential transmitters.</text>
+<text x="59" y="231">Select one chirp per frame:</text><text x="59" y="255">fixed Tx and TDM position.</text>
+<text x="59" y="290">256 IF samples × 4 physical Rx</text>
+<text x="393" y="145" class="h">Range FFT  ·  hardware accelerator</text>
+<text x="393" y="175">For each physical Rx: subtract mean,</text><text x="393" y="199">apply Hann window w, then transform.</text>
+<text x="393" y="239" class="math">X<tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[k,m] = ∑ w[n] x</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[n,m] exp(−j2πkn/N</tspan><tspan dy="5" font-size="12">s</tspan><tspan dy="-5">)</tspan></text>
+<text x="393" y="275">Sum over n = 0, …, N<tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> − 1; N</tspan><tspan dy="4" font-size="11">s</tspan><tspan dy="-4"> = 256.</tspan></text>
+<text x="776" y="145" class="h">Track chest bin; fix Rx  ·  DSP</text>
+<text x="776" y="172" class="math">P[k,m] = ∑<tspan dy="5" font-size="12">q=1</tspan><tspan dy="-12" font-size="12">4</tspan><tspan dy="7"> |X</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">[k,m]|</tspan><tspan dy="-7" font-size="12">2</tspan></text>
+<text x="776" y="200">Within a manually set range interval,</text><text x="776" y="222">start at the bin of highest mean energy.</text><text x="776" y="244">Track energy, position and phase continuity.</text><text x="776" y="273">At the tracked bin k*, retain the Rx q*</text><text x="776" y="295">with highest initial mean SNR.</text>
+<text x="1153" y="145" class="h">Phase to chest displacement  ·  DSP</text>
+<text x="1153" y="174" class="math">φ̃[m] = atan2(Im X, Re X),   X = X<tspan dy="5" font-size="12">q*</tspan><tspan dy="-5">[k*,m]</tspan></text>
+<text x="1153" y="201" class="math">φ[m] = unwrap(φ̃[m])</text>
+<text x="1153" y="228" class="math">ΔR[m] = (λ/4π)(φ[m] − φ[m<tspan dy="4" font-size="12">0</tspan><tspan dy="-4">])</tspan></text>
+<text x="1153" y="255">Remove DC and slow drift.</text><text x="1153" y="280">SQI ∈ [0, 1]: phase-segment consistency</text><text x="1153" y="302">and range-bin stability; no rejection threshold.</text>
+<path d="M1200 318v23H58v183" fill="none" stroke="#365568" stroke-width="2"/>
+<rect x="427" y="329" width="511" height="24" fill="#f0f6f8"/><text x="440" y="347">Shared stabilized displacement  ·  buffers updated every frame</text>
+<g class="flow"><path d="M58 414h25"/><path d="M58 524h25"/><path d="M1420 318v90"/></g>
+<text x="1431" y="367" class="teal">SQI bypass</text>
+<g fill="#e1f2ef" stroke="#86bcb6"><rect x="85" y="369" width="598" height="93" rx="8"/><rect x="85" y="481" width="598" height="93" rx="8"/></g>
+<text x="101" y="395" class="h teal">HR  /  10 s cardiac window</text>
+<text x="101" y="422">0.7–3.5 Hz band-pass  →  200 samples at 20 Hz</text><text x="101" y="447">Normalize each window:  z = (s − μ)/(σ + ε)</text>
+<text x="101" y="507" class="h teal">RR  /  30 s respiratory window</text><text x="101" y="534">0.1–0.7 Hz band-pass  →  decimate by 4  →  150 samples at 5 Hz</text><text x="101" y="559">Normalize each window:  z = (s − μ)/(σ + ε)</text>
+<text x="87" y="600">Both filters: causal fourth-order Butterworth, second-order sections.</text>
+<g class="box"><rect x="720" y="369" width="374" height="93" rx="8"/><rect x="720" y="481" width="374" height="93" rx="8"/></g>
+<g class="flow"><path d="M683 414h35"/><path d="M683 524h35"/><path d="M1094 394h74v49h44"/><path d="M1094 503h118"/></g>
+<text x="735" y="395" class="h">Tiny 1D CNN  /  HR regression</text><text x="735" y="422">Normalized HR window + SQI</text><text x="735" y="447">Dequantize; invert target standardization.</text>
+<text x="735" y="507" class="h">Tiny 1D CNN  /  RR regression</text><text x="735" y="534">Normalized RR window + SQI</text><text x="735" y="559">Dequantize; invert target standardization.</text>
+<rect x="1215" y="410" width="340" height="149" rx="8" fill="#203f52"/>
+<g style="fill:white"><text x="1231" y="439" class="h" style="fill:white">Output packet  /  every 1 s</text><text x="1231" y="467" style="fill:white">HR (beats/min), RR (breaths/min)</text><text x="1231" y="493" style="fill:white">Corresponding SQIs, timestamp, status</text><text x="1231" y="526" style="fill:white">First HR after 10 s; first RR after 30 s.</text></g>
+<text x="44" y="636">C674x DSP: tracking, phase processing, filters, buffers and inference.</text><text x="721" y="636">Cortex-R4F: configuration, flow control, timing and communication.</text>
+<path class="flow" d="M1450 559v116"/>
+<rect x="1205" y="678" width="371" height="61" rx="8" class="box"/>
+<text x="1220" y="703" class="h">Host computer  /  receive only</text><text x="1220" y="726">Visualization and logging; no raw data stream.</text>
+<rect x="24" y="752" width="1552" height="183" rx="12" fill="#fbf6ee" stroke="#cfb99d"/>
+<text x="43" y="784" class="section gold">02  /  Offline model preparation</text>
+<text x="43" y="814" class="h">Synchronized training windows</text><text x="43" y="840">Radar + ECG R–R intervals (HR)</text><text x="43" y="863">and respiration-belt cycles (RR).</text><text x="43" y="886">Split by participant before windowing;</text><text x="43" y="909">standardize targets on training data only.</text>
+<path class="flow" d="M347 854h31"/>
+<text x="390" y="814" class="h">Train separate floating-point branches</text><text x="390" y="840">Dilated separable convolutions (1, 2, 4, 8),</text><text x="390" y="863">BN + ReLU; final global average pooling.</text><text x="390" y="886">Huber δ = 1; Adam 0.001; batch 64; 20 epochs.</text><text x="390" y="909">Keep checkpoint of lowest validation loss.</text>
+<path class="flow" d="M748 854h33"/>
+<text x="794" y="814" class="h">Quantization-aware fine-tuning</text><text x="794" y="840">INT8 weights per output channel;</text><text x="794" y="863">INT8 activations, INT32 accumulation.</text><text x="794" y="886">Fold batch normalization into convolutions;</text><text x="794" y="909">requantize accumulations to INT8.</text>
+<path class="weight" d="M1123 854h46"/>
+<rect x="1176" y="778" width="379" height="141" rx="8" fill="#fff" stroke="#b7956c"/>
+<text x="1190" y="806" class="h gold">Deploy  /  AWR1843 on-chip memory</text><text x="1190" y="833">Store trained INT8 weights for each branch</text><text x="1190" y="856">and working buffers on the radar.</text><text x="1190" y="883">Verify offline vs. embedded predictions</text><text x="1190" y="906">on identical saved input windows.</text>
+<path d="M1191 778v-30h-55V443" fill="none" stroke="#965a22" stroke-width="2" stroke-dasharray="6 4"/>
+<path class="weight" d="M1136 443h-40"/><path class="weight" d="M1136 550h-40"/>
+<!-- Local breaks distinguish deployment from runtime data flow. -->
+<rect x="1127" y="497" width="18" height="12" fill="#f0f6f8"/><path d="M1126 503h20" stroke="#365568" stroke-width="2"/>
+<rect x="1119" y="616" width="34" height="26" fill="#f0f6f8"/><text x="1119" y="636"> and</text>
+<text x="42" y="696" class="h">Deployment link</text><path class="weight" d="M45 718h56"/><text x="114" y="724">Branch-specific weights; same network structure, no weight sharing.</text>
+</svg>

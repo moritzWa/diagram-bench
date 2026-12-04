@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="528" viewBox="0 0 1600 528">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#41586a"/></marker><style>
+text{font:16px sans-serif;fill:#193145}.title{font-size:25px;font-weight:700}.head{font-size:20px;font-weight:700}.bold{font-weight:700}.old{fill:#315e93;font-weight:700}.new{fill:#007767;font-weight:700}.box{fill:#f7fafc;stroke:#bdcbd4;stroke-width:1.5}.line{fill:none;stroke:#41586a;stroke-width:2;marker-end:url(#arrow)}.math{font:19px serif}
+</style></defs>
+<rect width="1600" height="528" fill="white"/>
+<text x="20" y="34" class="title">Runtime shield for a frozen vision–language–action policy</text>
+<text x="1110" y="32" class="old">Blue labels · AEGIS</text><text x="1310" y="32" class="new">Teal labels · extensions</text>
+<path d="M20 47H1580" stroke="#cad4da"/>
+<!-- Perception interface -->
+<path class="line" d="M601 96V70H1220V96"/>
+<rect x="690" y="56" width="389" height="26" fill="white"/><text x="702" y="76">Reset ellipsoid · only geometry enters control</text>
+<rect x="210" y="96" width="420" height="211" rx="9" class="box"/>
+<text x="227" y="125" class="head">(a) Initialize at reset</text>
+<text x="227" y="156" class="old">Name → localize → fit</text>
+<text x="227" y="183">VLM names hazard; open-vocabulary detector</text>
+<text x="227" y="205">grounds the phrase in each view.</text>
+<text x="227" y="234">Crop registered depth by box; filter workspace,</text>
+<text x="227" y="256">outliers and density. Fit a minimum-volume</text>
+<text x="227" y="278">enclosing ellipsoid; retain identity for episode.</text>
+<rect x="680" y="96" width="413" height="211" rx="9" class="box"/>
+<text x="696" y="125" class="head">(b) Track every 5 steps · CPU</text>
+<text x="696" y="154" class="new">Sparse Lucas–Kanade flow</text>
+<text x="696" y="178">Seed depth-matched pixels on projected center.</text>
+<text x="696" y="200">Check flow both ways and depth; lift median</text>
+<text x="696" y="221">seed displacement at reset height.</text>
+<text x="696" y="247" class="math">p<tspan dy="4" font-size="12">o</tspan><tspan dy="-4">(t) = p</tspan><tspan dy="4" font-size="12">o</tspan><tspan dy="-11" font-size="12">0</tspan><tspan dy="7"> + (c(t) − c</tspan><tspan dy="-7" font-size="12">0</tspan><tspan dy="7">) ;   R</tspan><tspan dy="4" font-size="12">o</tspan><tspan dy="-4">, Q</tspan><tspan dy="4" font-size="12">o</tspan><tspan dy="-4"> fixed</tspan></text>
+<text x="696" y="273">Hold between updates. If motion or appearance</text>
+<text x="696" y="295">gate fails, hold and seek template to re-seed.</text>
+<path class="line" d="M630 199H679"/><path class="line" d="M1093 199H1142"/>
+<!-- Input branching -->
+<rect x="15" y="153" width="163" height="66" rx="7" class="box"/><text x="28" y="179" class="bold">External camera</text><text x="28" y="202">Aligned RGB-D</text>
+<path class="line" d="M178 186H209"/><path class="line" d="M96 219V353H209"/><text x="111" y="340">RGB</text>
+<path class="line" d="M52 153V84H661V164H679"/><rect x="251" y="72" width="220" height="20" fill="white"/><text x="260" y="88">External camera stream</text>
+<rect x="15" y="389" width="163" height="85" rx="7" class="box"/><text x="28" y="417">Wrist camera</text><text x="28" y="445">Task instruction</text><path class="line" d="M178 413H209"/><path class="line" d="M178 442H209"/>
+<!-- Policy -->
+<rect x="210" y="326" width="883" height="184" rx="9" class="box"/>
+<text x="227" y="357" class="head">(c) Frozen π<tspan dy="4" font-size="13">0.5</tspan><tspan dy="-4"> policy · iGPU · one call per 10 actions</tspan></text>
+<path d="M523 374V492M834 374V492" stroke="#bdcbd4"/>
+<text x="227" y="391" class="new">Trim vision–language prefix</text>
+<text x="227" y="418">Drop masked third camera slot.</text>
+<text x="227" y="443">Text budget: 200 → 64 tokens.</text>
+<text x="227" y="469">2 × 256 + 64 = 576 positions</text>
+<text x="542" y="391" class="new">Shorten flow matching</text>
+<text x="542" y="418">Encode prefix once per call;</text>
+<text x="542" y="443">reuse keys and values over</text>
+<text x="542" y="469">5 integration steps (was 10).</text>
+<text x="853" y="391" class="bold">10-action chunk</text>
+<text x="853" y="418">Normalized end-effector</text><text x="853" y="441">commands, issued in order</text>
+<g fill="#50758c"><rect x="854" y="457" width="15" height="22"/><rect x="875" y="457" width="15" height="22"/><rect x="896" y="457" width="15" height="22"/><rect x="917" y="457" width="15" height="22"/><rect x="938" y="457" width="15" height="22"/><rect x="959" y="457" width="15" height="22"/><rect x="980" y="457" width="15" height="22"/><rect x="1001" y="457" width="15" height="22"/><rect x="1022" y="457" width="15" height="22"/><rect x="1043" y="457" width="15" height="22"/></g>
+<path class="line" d="M1093 441H1142"/>
+<!-- Control -->
+<rect x="1143" y="96" width="442" height="414" rx="9" class="box"/>
+<text x="1160" y="125" class="head">(d) Filter each step · CPU · nominal 20 Hz</text>
+<text x="1160" y="156" class="new">Five link-attached guards</text>
+<g stroke="#027966" stroke-width="2" fill="#6cc7b5" fill-opacity=".34">
+<ellipse cx="1207" cy="202" rx="45" ry="18"/><ellipse cx="1261" cy="202" rx="45" ry="18"/><ellipse cx="1315" cy="202" rx="45" ry="18"/><ellipse cx="1382" cy="204" rx="23" ry="20"/><ellipse cx="1433" cy="209" rx="32" ry="18" transform="rotate(15 1433 209)"/></g>
+<ellipse cx="1522" cy="199" rx="29" ry="35" fill="#f8e4c7" stroke="#a1702d" stroke-width="2"/>
+<text x="1197" y="251">Forearm × 3</text><text x="1358" y="251">Wrist</text><text x="1411" y="251">Gripper</text><text x="1495" y="251">Hazard</text>
+<path d="M1160 268H1568" stroke="#bdcbd4"/>
+<text x="1160" y="295" class="old">One joint CBF quadratic program</text>
+<text x="1160" y="322">At measured state x, map end-effector twist to</text>
+<text x="1160" y="344">each guard with <tspan class="math">G</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> = J</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> J</tspan><tspan dy="4" font-size="12">ee</tspan><tspan dy="-10" font-size="12">+</tspan><tspan dy="6">.</tspan></text>
+<text x="1160" y="375">Five separation constraints, one hazard ellipsoid;</text>
+<text x="1160" y="398">one tangent-plane vector per guard (α = 10).</text>
+<text x="1160" y="430">Minimize deviation from the nominal twist.</text>
+<rect x="1160" y="451" width="407" height="42" rx="5" fill="#e3edf2"/>
+<text x="1173" y="478" class="bold">Execute filtered twist u<tspan dy="-6" font-size="12">★</tspan><tspan dy="6"> on the robot</tspan></text>
+</svg>

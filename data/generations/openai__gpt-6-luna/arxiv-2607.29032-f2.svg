@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="995" viewBox="0 0 1600 995">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#334155"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="orangeArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#d97706"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #172033; }
+      .panel { fill: #fbfcfe; stroke: #9aa8ba; stroke-width: 2; }
+      .box { fill: #fff; stroke: #526174; stroke-width: 1.7; }
+      .frozen { fill: #e8eef5; stroke: #526174; stroke-width: 1.7; }
+      .mem { fill: #e9f3ff; stroke: #3973b9; stroke-width: 1.8; }
+      .learn { fill: #fff3df; stroke: #c47a19; stroke-width: 1.8; }
+      .arrow { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrow); }
+      .blue { fill: none; stroke: #2563eb; stroke-width: 2.2; marker-end: url(#blueArrow); }
+      .orange { fill: none; stroke: #d97706; stroke-width: 2.2; marker-end: url(#orangeArrow); }
+      .dash { stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+  <rect width="1600" height="995" fill="#ffffff"/>
+
+  <text x="800" y="42" text-anchor="middle" font-size="28" font-weight="700">TransMem: inference and evidence-conditioned self-distillation</text>
+
+  <!-- Inference panel -->
+  <rect class="panel" x="35" y="65" width="1530" height="420" rx="16"/>
+  <text x="65" y="102" font-size="23" font-weight="700">(a) Inference with TransMem</text>
+  <text x="350" y="102" font-size="17" fill="#526174">Frozen backbone computes the context once; sparse historical states are reused during answer generation</text>
+
+  <text x="70" y="155" font-size="18" font-weight="600">Full context C</text>
+  <rect x="70" y="170" width="250" height="55" rx="8" class="box"/>
+  <text x="195" y="205" text-anchor="middle" font-size="18">x₁ … xₗ</text>
+  <path class="arrow" d="M320 198 H370"/>
+
+  <rect class="frozen" x="370" y="145" width="360" height="105" rx="12"/>
+  <text x="550" y="177" text-anchor="middle" font-size="18" font-weight="600">Frozen LLM backbone</text>
+  <text x="550" y="204" text-anchor="middle" font-size="17">standard forward pass over C</text>
+  <text x="550" y="231" text-anchor="middle" font-size="16">hidden states at layer K</text>
+
+  <path class="arrow" d="M730 197 H790"/>
+  <rect class="box" x="790" y="155" width="270" height="80" rx="10"/>
+  <text x="925" y="185" text-anchor="middle" font-size="17" font-weight="600">Layer-K states H<tspan baseline-shift="sub" font-size="12">C</tspan>, H<tspan baseline-shift="sub" font-size="12">A</tspan></text>
+  <text x="925" y="213" text-anchor="middle" font-size="16">context states already computed</text>
+
+  <rect class="mem" x="95" y="300" width="465" height="140" rx="12"/>
+  <text x="327" y="330" text-anchor="middle" font-size="19" font-weight="700">Sparse historical memory H<tspan baseline-shift="sub" font-size="13">M</tspan></text>
+  <text x="120" y="360" font-size="17">Divide H<tspan baseline-shift="sub" font-size="12">C</tspan> into segments of size n</text>
+  <text x="120" y="389" font-size="17">Select final state of each segment:</text>
+  <text x="327" y="420" text-anchor="middle" font-size="18">H<tspan baseline-shift="sub" font-size="12">M</tspan> = {h<tspan baseline-shift="super" font-size="12">K</tspan><tspan baseline-shift="sub" font-size="12">n</tspan>, h<tspan baseline-shift="super" font-size="12">K</tspan><tspan baseline-shift="sub" font-size="12">2n</tspan>, …, h<tspan baseline-shift="super" font-size="12">K</tspan><tspan baseline-shift="sub" font-size="12">L</tspan>}</text>
+
+  <path class="blue" d="M925 235 V274 H560 V345"/>
+  <text x="750" y="270" text-anchor="middle" font-size="16" fill="#2563eb">reuse selected states; no context recomputation</text>
+
+  <rect class="mem" x="625" y="300" width="320" height="140" rx="12"/>
+  <text x="785" y="329" text-anchor="middle" font-size="18" font-weight="700">TransMem at layer K</text>
+  <text x="785" y="357" text-anchor="middle" font-size="16">autoregressive attention</text>
+  <text x="785" y="382" text-anchor="middle" font-size="17">H<tspan baseline-shift="sub" font-size="12">M</tspan> + current answer states H<tspan baseline-shift="sub" font-size="12">A</tspan> → h<tspan baseline-shift="sub" font-size="12">m</tspan></text>
+  <text x="785" y="411" text-anchor="middle" font-size="16">W<tspan baseline-shift="sub" font-size="12">Δ</tspan><tspan baseline-shift="super" font-size="12">K</tspan> projects h<tspan baseline-shift="sub" font-size="12">m</tspan> → Δh<tspan baseline-shift="sub" font-size="12">m</tspan></text>
+
+  <path class="blue" d="M560 370 H625"/>
+  <rect class="learn" x="1000" y="300" width="265" height="140" rx="12"/>
+  <text x="1132" y="330" text-anchor="middle" font-size="18" font-weight="700">Learned gate f<tspan baseline-shift="sub" font-size="12">g</tspan><tspan baseline-shift="super" font-size="12">K</tspan></text>
+  <text x="1132" y="362" text-anchor="middle" font-size="17">g<tspan baseline-shift="sub" font-size="12">t</tspan> = 2σ(W<tspan baseline-shift="sub" font-size="12">g</tspan>h<tspan baseline-shift="sub" font-size="12">t</tspan> / τ)</text>
+  <text x="1132" y="391" text-anchor="middle" font-size="16">scales memory shift</text>
+  <text x="1132" y="418" text-anchor="middle" font-size="16">α = 2; τ = gate temperature</text>
+  <path class="orange" d="M945 370 H1000"/>
+
+  <rect class="box" x="1320" y="320" width="210" height="100" rx="12"/>
+  <text x="1425" y="351" text-anchor="middle" font-size="17" font-weight="600">Add at current</text>
+  <text x="1425" y="375" text-anchor="middle" font-size="17" font-weight="600">answer-token state</text>
+  <text x="1425" y="402" text-anchor="middle" font-size="18">h̃<tspan baseline-shift="sub" font-size="12">t</tspan><tspan baseline-shift="super" font-size="12">K</tspan> = h<tspan baseline-shift="sub" font-size="12">t</tspan><tspan baseline-shift="super" font-size="12">K</tspan> + g<tspan baseline-shift="sub" font-size="12">t</tspan>Δh<tspan baseline-shift="sub" font-size="12">m</tspan></text>
+  <path class="orange" d="M1265 370 H1320"/>
+  <path class="arrow" d="M1425 320 V250 H730"/>
+  <text x="1250" y="247" text-anchor="middle" font-size="16">corrected state continues through remaining frozen layers</text>
+  <rect class="frozen" x="370" y="445" width="360" height="28" rx="7"/>
+  <text x="550" y="465" text-anchor="middle" font-size="16">upper frozen layers → output</text>
+  <path class="arrow" d="M550 250 V445"/>
+  <text x="79" y="464" font-size="16" fill="#526174">Applied only during answer generation (t ≥ L + 1); sparse memory size can be as small as 5.</text>
+
+  <!-- Training panel -->
+  <rect class="panel" x="35" y="510" width="1530" height="445" rx="16"/>
+  <text x="65" y="549" font-size="23" font-weight="700">(b) Evidence-conditioned self-distillation</text>
+  <text x="65" y="580" font-size="17" fill="#526174">Shared frozen backbone parameters; student learns TransMem while teacher sees evidence without irrelevant context</text>
+
+  <text x="115" y="625" font-size="18" font-weight="600">Student input</text>
+  <rect class="box" x="75" y="640" width="310" height="70" rx="10"/>
+  <text x="230" y="670" text-anchor="middle" font-size="18">Full long context C</text>
+  <text x="230" y="696" text-anchor="middle" font-size="17">answer prefix A&lt;i</text>
+
+  <rect class="frozen" x="455" y="625" width="420" height="145" rx="12"/>
+  <text x="665" y="656" text-anchor="middle" font-size="19" font-weight="700">Student: frozen LLM + TransMem</text>
+  <text x="665" y="687" text-anchor="middle" font-size="17">full-context forward pass</text>
+  <text x="665" y="716" text-anchor="middle" font-size="17">memory correction at selected layers</text>
+  <text x="665" y="746" text-anchor="middle" font-size="17">frozen language-model head</text>
+  <path class="arrow" d="M385 675 H455"/>
+
+  <rect class="box" x="965" y="648" width="275" height="90" rx="10"/>
+  <text x="1102" y="681" text-anchor="middle" font-size="18" font-weight="600">Student distribution</text>
+  <text x="1102" y="712" text-anchor="middle" font-size="18">p<tspan baseline-shift="sub" font-size="12">S</tspan>(· | A&lt;i, C)</text>
+  <path class="arrow" d="M875 697 H965"/>
+
+  <text x="114" y="797" font-size="18" font-weight="600">Teacher input</text>
+  <rect class="box" x="75" y="812" width="310" height="80" rx="10"/>
+  <text x="230" y="843" text-anchor="middle" font-size="18">Evidence E + question Q</text>
+  <text x="230" y="873" text-anchor="middle" font-size="16">gold evidence only</text>
+
+  <rect class="frozen" x="455" y="800" width="420" height="120" rx="12"/>
+  <text x="665" y="831" text-anchor="middle" font-size="19" font-weight="700">Teacher: same frozen LLM</text>
+  <text x="665" y="862" text-anchor="middle" font-size="17">runs on (E, Q); no separate backbone</text>
+  <text x="665" y="892" text-anchor="middle" font-size="17">generates answer trajectory A</text>
+  <path class="arrow" d="M385 852 H455"/>
+
+  <rect class="box" x="965" y="812" width="275" height="80" rx="10"/>
+  <text x="1102" y="843" text-anchor="middle" font-size="18" font-weight="600">Teacher distribution</text>
+  <text x="1102" y="874" text-anchor="middle" font-size="18">p<tspan baseline-shift="sub" font-size="12">T</tspan>(· | A&lt;i, E, Q)</text>
+  <path class="arrow" d="M875 852 H965"/>
+
+  <path class="blue" d="M1240 852 H1280 V735 H1240"/>
+  <rect class="learn" x="1280" y="745" width="245" height="92" rx="12"/>
+  <text x="1402" y="779" text-anchor="middle" font-size="18" font-weight="700">Forward KL objective</text>
+  <text x="1402" y="811" text-anchor="middle" font-size="18">D<tspan baseline-shift="sub" font-size="12">KL</tspan>(p<tspan baseline-shift="sub" font-size="12">T</tspan> ∥ p<tspan baseline-shift="sub" font-size="12">S</tspan>)</text>
+  <path class="blue" d="M1240 693 H1260 V765 H1280"/>
+  <text x="1400" y="866" text-anchor="middle" font-size="16" fill="#526174">minimize over TransMem</text>
+
+  <path class="orange dash" d="M1402 837 V925 H665 V920"/>
+  <text x="1030" y="941" text-anchor="middle" font-size="16" fill="#a35d08">gradients through frozen layers optimize memory modules; backbone weights remain fixed</text>
+</svg>

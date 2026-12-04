@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:1.5}.l{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="614" fill="#fff"/>
+<text x="20" y="28" style="font-size:22px;font-weight:bold">BioPRM: verifier architecture and two-stage training</text>
+
+<rect class="b" x="20" y="50" width="190" height="90" rx="8"/>
+<text x="115" y="80" text-anchor="middle">Input</text>
+<text x="115" y="104" text-anchor="middle">query q, protocol P</text>
+<text x="115" y="126" text-anchor="middle">T(q,P), steps end <STEP_END></text>
+
+<rect class="b" x="250" y="50" width="230" height="90" rx="8"/>
+<text x="365" y="78" text-anchor="middle">Llama-3.1-8B backbone F</text>
+<text x="365" y="100" text-anchor="middle">fresh LoRA + norm layers</text>
+<text x="365" y="122" text-anchor="middle">H = F(T(q,P)), hidden 4,096</text>
+<path class="l" d="M210,95H248"/>
+
+<rect class="b" x="520" y="50" width="250" height="90" rx="8"/>
+<text x="645" y="78" text-anchor="middle">Features</text>
+<text x="645" y="100" text-anchor="middle">h_i: causal state at step end b_i</text>
+<text x="645" y="122" text-anchor="middle">g: full-protocol readout</text>
+<path class="l" d="M480,95H518"/>
+
+<rect class="b" x="820" y="40" width="270" height="70" rx="8"/>
+<text x="955" y="68" text-anchor="middle">Step head (8,192-d input)</text>
+<text x="955" y="92" text-anchor="middle">logit z<tspan dy="5" font-size="12">i</tspan></text>
+<rect class="b" x="820" y="125" width="270" height="70" rx="8"/>
+<text x="955" y="150" text-anchor="middle">Type head, K=4 (8,192-d input)</text>
+<text x="955" y="174" text-anchor="middle">logits z<tspan dy="-5" font-size="12">type</tspan><tspan dy="10" font-size="12">i</tspan></text>
+<rect class="b" x="820" y="210" width="270" height="70" rx="8"/>
+<text x="955" y="235" text-anchor="middle">Overall head (4,096-d input)</text>
+<text x="955" y="259" text-anchor="middle">logit z<tspan dy="5" font-size="12">o</tspan></text>
+<path class="l" d="M770,95L818,75"/><path class="l" d="M770,95L818,160"/><path class="l" d="M770,95L818,245"/>
+
+<rect class="b" x="1130" y="40" width="450" height="240" rx="8"/>
+<text x="1355" y="68" text-anchor="middle">Outputs</text>
+<text x="1150" y="100">p<tspan dy="-5" font-size="12">E</tspan><tspan dy="5" font-size="12">i</tspan> = p<tspan dy="5" font-size="12">i</tspan>: step error probability</text>
+<text x="1150" y="135">type supervision only on erroneous steps</text>
+<text x="1150" y="170">p<tspan dy="-5" font-size="12">E</tspan><tspan dy="5" font-size="12">o</tspan> = p<tspan dy="-5" font-size="12">o</tspan>: protocol error probability</text>
+<text x="1150" y="205">correctness score r = 1 − p<tspan dy="-5" font-size="12">E</tspan></text>
+<text x="1150" y="240">Inference: query and candidate protocol only</text>
+<path class="l" d="M1090,160H1128"/>
+
+<rect x="20" y="310" width="740" height="230" rx="8" fill="#f6fbf3" stroke="#363" stroke-width="1.5"/>
+<text x="390" y="338" text-anchor="middle" style="font-weight:bold">Stage I: multi-task supervised verification</text>
+<text x="40" y="368">Input A: main records (batch set ℬ)</text>
+<text x="40" y="396">Step loss: BCE, error-positive targets</text>
+<text x="40" y="424">Type loss: weighted CE, erroneous steps only</text>
+<text x="40" y="452">Overall loss: weighted categorical CE</text>
+<text x="40" y="480">Updates LoRA, norms, heads</text>
+<text x="40" y="508">Output: initial verifier (separate comparator)</text>
+
+<rect x="840" y="310" width="740" height="230" rx="8" fill="#fdf6ee" stroke="#963" stroke-width="1.5"/>
+<text x="1210" y="338" text-anchor="middle" style="font-weight:bold">Stage II: matched-pair continuation</text>
+<text x="860" y="368">Input A: main records; Input B: pairs (q,P⁺,P⁻,k) (sets ℬ / 𝒬)</text>
+<text x="860" y="396">Classification losses on main record only</text>
+<text x="860" y="424">Ranking at target step k: d<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">= z</tspan><tspan dy="5" font-size="12">k</tspan><tspan dy="-5">(error − correct), τ=1</tspan></text>
+<text x="860" y="452">Pair loss shown per pair; averaged over pairs</text>
+<text x="860" y="480">No ranking on Overall head</text>
+<text x="860" y="508">Output: selected checkpoint = primary BioPRM</text>
+<path class="l" d="M760,425H838"/>
+<text x="800" y="415" text-anchor="middle">weights</text>
+<path class="l" d="M955,280V300H390V308" style="stroke-dasharray:6 4"/>
+</svg>

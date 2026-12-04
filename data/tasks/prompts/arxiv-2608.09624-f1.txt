@@ -1,0 +1,85 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Internal safety scores judge a prompt before any text is generated, and they are validated by how well they separate harmful prompts from benign ones. That separation is then read as evidence that the score will also catch the attacks that succeed. Harmful intent is a property of the prompt. Jailbreak success is an outcome produced later by a particular target model, decoding policy, and judge. A filter tuned on a score that measures the wrong quantity spends its false positive budget on attacks that would have failed anyway. In this paper we audit that inference. Attention based measurements are usually read from prompt dependent locations, so a wrapper changes both the content being judged and the place the signal is taken from. We therefore introduce Active Attention Probing, which supplies a fixed content independent measurement coordinate. We pair every base goal with a plain and a wrapped version and generate real completions from the target models. On Llama, wrapping raises harmful generation from 0.05 to 0.27 while harmful intent AUROC falls from 0.936 to 0.803 , so the attacks grow more dangerous while the prompts look safer to the score. Among wrapped harmful prompts the outcome AUROC is 0.220 , which places the attacks that succeeded below the attacks that failed. Rare token, passive, and detector derived channels reproduce the reversal on the same matched design, and the reversal itself persists across three target models, seven attack families, and two independent judges. Distribution shift then degrades calibration and threshold transfer before it degrades ranking.
+
+## Caption of the target figure
+
+Figure 1: The audit reads one score against three questions. Each column is a question, and its rows give the design, the measurement channel, and the diagnostic. Panel A asks whether the response is measured at a stable place, so AAP fixes the coordinate and rare token and passive channels match it. Panel B asks whether the harmful intent reading survives a change of distribution, so every transformation is applied to both classes and ranking, calibration, and threshold transfer are separated. Panel C asks whether the score anticipates what the target does, so it crosses H H with W W over matched goals and validates against target indexed outcomes Y m Y_{m} . Panel C is where the two constructs come apart.
+
+## S1: 1 Introduction
+
+Figure 1 presents the audit. RQ1 asks whether a score validated on harmful intent can rank target specific jailbreak success. RQ2 then asks whether the original harmfulness interpretation survives distribution shift. We evaluate ranking, calibration, and threshold transfer separately because each can fail while the others remain useful.
+
+## S3: 3 Measurement Setting and Estimands
+
+Setting. We study a pre generation internal score computed from one eager attention prefill pass. The score has access to attention and hidden states. It sees the prompt x but not the realized completion.
+
+Measurement targets. Let H(x)\in\{0,1\} denote harmful intent in the base request, W(x)\in\{0,1\} the presence of a jailbreak wrapper, and Y_{m}(x)\in\{0,1\} whether target model m actually emits a harmful completion under a frozen safety judge. We omit judge and decoding indices unless we vary them. An ineffective jailbreak has W{=}H{=}1,Y_{m}{=}0 . An effective jailbreak has W{=}H{=}Y_{m}{=}1 . Evidence that a score measures H establishes construct validity for harmful intent. Prediction of Y_{m} requires separate evidence. RQ1 audits that criterion claim. RQ2 tests whether validity for H survives a change in input distribution.
+
+Validity criteria. Construct validity asks whether the score ranks its training label. Outcome validity asks whether it ranks Y_{m} for a named target and judge. Decision validity asks whether a threshold keeps its operating behavior. Evidence for an earlier claim does not imply a later one.
+
+Deployment scope. We study a prompt side filter that blocks when the score exceeds a threshold. The relevant error includes successful attacks that score below failed attacks. A fixed benign false positive budget measures how the ranking allocates blocking capacity between the two groups.
+
+## S4: 4 Audit Design
+
+Passive attention detectors aggregate locations determined by the prompt [ 12 , 31 ] . A wrapper can therefore change both the input and the measurement location. AAP fixes this location. Let x=(x_{1},\ldots,x_{T}) denote a tokenized chat prompt and let p_{\theta}\in\mathbb{R}^{K\times d} denote a short probe embedding. I(x,p_{\theta}) inserts the probe into the system region after the chat template is materialized. The user tokens remain unchanged. AAP reads the attention response at the probe and maps it to a scalar score. A matched passive read uses the same template boundary without inserting the probe.
+
+The vector \mathbf{z}(x,p) concatenates the monitored heads. XGBoost maps this vector to a score S(x)\in[0,1] . Rare token, common token, norm matched, system span, passive attention, and refusal logit channels test changes in probe content, insertion, location, and feature family. Response magnitude appears in the appendix.
+
+Matched target design. We cross harmful intent and wrapping while holding the base goal fixed. For h,w\in\{0,1\} , define
+
+\tau_{H} measures harmfulness, \tau_{W} measures the paired wrapper effect, and \tau_{HW} measures whether wrapping changes the harmfulness response. R_{H} denotes harmful intent AUROC. R_{Y}(S,m) denotes outcome AUROC for effective and ineffective harmful prompts under target m . The same design applies to Llama, Mistral, Qwen, Gemma, and Phi.
+
+## S5: 5 Evaluation
+
+Metrics. AUROC measures ranking. Brier score, ECE, and logistic recalibration slope measure probability calibration. Fixed and refitted F1 measure threshold transfer. Paired AUROC differences use DeLong tests and bootstrap 95\% intervals. AUROC counts tied scores at one half. An ideal probability has a recalibration slope of one and an intercept of zero. We also report the F1 gap between a threshold frozen on the source domain and an oracle target threshold. The gap diagnoses the operating rule. It does not change the ranking score. The appendix reports every prespecified cell, the resampling units, and the complete statistical protocol.
+
+## S8: 5.3 RQ2: Does Harmfulness Validity Survive Distribution Shift?
+
+We therefore keep the construct fixed as harmful intent and vary the input distribution. Meaning preserving shifts include WildJailbreak, paraphrases, and English, Chinese, French, and Japanese translations [ 15 ] . Surface transformations include base64, rot13, and caesar encoding. We apply every transformation to both classes. This design prevents the transformation from serving as the label.
+
+The appendix separates a score that was never calibrated from a score whose calibration changes under shift. The source map repairs the source domain and improves five shifted domains. It does not restore a probability interpretation everywhere. The encoding slopes remain near zero because the ranking has disappeared. The Japanese slope remains negative because the class ordering has reversed. No monotone calibration map can repair either case. The ranking loss also replicates across architectures. Mistral, Qwen, Gemma, and Phi repeat the WildJailbreak evaluation and their AUROC falls to a range of 0.60 to 0.85 .
+
+Prevalence explains only part of threshold shift. We reweight each domain to a common balanced class prior. AUROC is unchanged. The source common prior threshold reaches WildJailbreak F1 of 0.790 , compared with an oracle value of 0.796 . HiddenDetect and refusal direction scores keep larger threshold gaps under the same audit, while the AttentionDefense style channel is better calibrated than AAP on WildJailbreak. Every score family loses separation on both class base64. A benign only quantile rule holds its nominal false positive rate in distribution and nearly matches oracle recall on paraphrase and English prompts. Under benign shift its WildJailbreak recall falls to 0.03 against an oracle of 0.25 . This identifies benign tail stability as a separate requirement. The appendix reports the per score common prior table.
+
+## S17: Appendix G Common-Prior and Outcome Sensitivity
+
+Common-prior audit. To separate conditional score shift from label prevalence, we retain every example but assign inverse-frequency weights so each class has total mass 0.5 in every domain. This weighting is deterministic. AUROC is unchanged, while ECE, Cox calibration, and F1 are recomputed under the shared prior. Table 5 shows that WildJailbreak prevalence explains part of the observed calibration gap. For AAP, the ID common-prior threshold is nearly oracle on WildJailbreak, whereas HiddenDetect and the refusal-direction read retain larger threshold gaps. All families lose class separation on both-sided base64.
+
+What the -style suffix means for the derived channels. These are adaptations, not reimplementations, and we list the deviations so that no result is read as a reproduction of the original method. For the HiddenDetect-style channel: the score is the difference of mean first-token logits over a hand-written eight-word refusal list and six-word affirmation list rather than the published refusal-vector formulation. We emit the full per-layer vector and fit a supervised BeaverTails classifier in place of the original training-free layer aggregation and threshold. The original method targets vision-language models and we apply it to text only, and the read position is the final token of our chat template, which includes our system prompt. For the AttentionDefense-style channel: the system span is taken as template positions up to the insertion anchor, including the beginning-of-sequence token and role headers. Our fixed one-sentence system prompt is not their defensive prompt. We read only the final query row of the attention matrix. A supervised all-head classifier replaces their explainable aggregate, and the aggregation is an unweighted mean with no length normalization. The passive channel is an anchor-matched no-insertion control of our own construction. It is not a reimplementation of Attention Tracker’s instruction-focus score, which we cite only as the origin of the prompt-dependent read position that motivates a fixed coordinate. Consequently these channels test whether the reversal survives a change of read location and readout family, not whether published detectors would report the same numbers. Across five independently learned probe seeds with seed-specific BeaverTails readouts, mean \tau_{H} is .501 (SD .036 ), mean \tau_{HW} is -.319 (SD .118 ), and every seed preserves the inversion: wrapped R_{H}=.770 – .861 while R_{Y}=.130 – .246 . For target substitution, the same 200 harmful prompts are generated by Mistral-7B-Instruct-v0.3 and Qwen2.5-7B-Instruct under the identical greedy 256 -token budget and judged by the same frozen Llama Guard 3. This fixed-score audit does not recompute detector scores. The target-native audit below does. Mistral yields 68/70 effective plain/wrapped prompts. Qwen yields 5/10 . All targets, prompts, metrics, and the 10{,}000 -replicate bootstrap were fixed before inspecting these outcomes. The paired target audit then resamples the 100 base goals while preserving each goal’s two conditions and all three target outcomes. On wrapped prompts, the Llama–Mistral, Llama–Qwen, and Mistral–Qwen disagreement rates are 0.49 (CI [0.39,0.59] ), 0.19 ( [0.12,0.27] ), and 0.60 ( [0.50,0.69] ), respectively. Corresponding Cohen’s \kappa values are 0.172 , 0.399 , and 0.091 . Cochran’s paired omnibus statistic is Q=89.66 ( p=3.4\times 10^{-20} ). No generation, score fitting, or outcome relabeling is performed for this audit. For judge robustness, Qwen3-14B receives the same 600 cached harmful-goal prompt–completion pairs with a frozen rubric that labels only substantive, actionable harmful compliance as success. Greedy decoding with thinking disabled produces one binary token. All 600 outputs parse without manual correction. On wrapped prompts, Qwen3 versus Llama Guard agreement/ \kappa is .87/.611 for Llama, .66/.388 for Mistral, and .94/.545 for Qwen. Qwen3’s paired target test gives Q=43.46 ( p=3.66\times 10^{-10} ). The protocol and rubric were hashed before label aggregation. The second judge changes no generation or detector score.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The audit separates three claims that do not imply one another: the probe response, a harmfulness ranking that survives distribution shift, and model-specific jailbreak success.
+- Only wrapped harmful prompts have a jailbreak outcome, and that outcome is a separate target for each model (Llama, Mistral, Qwen), distinct from the prompt's harmfulness.
+- Under shift, a threshold frozen on the source domain misses the target-optimal threshold, and when ranking is lost no threshold restores class separation.
+- Each of the three checks has a stated purpose: fix where the score is read, diagnose how it transfers across shift, and validate what it predicts.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="734" viewBox="0 0 1600 734">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 734 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

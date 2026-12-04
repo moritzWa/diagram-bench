@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+<defs>
+<marker id="ak" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#c25a00"/></marker>
+<marker id="ap" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#6a2c91"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#c0182b"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.h{font-weight:bold;font-size:17px}
+.m{text-anchor:middle}
+.s{font-size:12px}
+.k{stroke:#333;stroke-width:1.8;fill:none}
+.o{stroke:#c25a00;stroke-width:2.2;fill:none}
+.p{stroke:#6a2c91;stroke-width:1.8;fill:none}
+.r{stroke:#c0182b;stroke-width:2;fill:none;stroke-dasharray:8 5}
+.bx{fill:#fff;stroke-width:1.6}
+</style>
+</defs>
+<rect width="1600" height="920" fill="#fff"/>
+
+<!-- title + legend -->
+<text x="20" y="30" style="font-size:20px" class="b">GEMOR-GS system overview</text>
+<line x1="400" y1="24" x2="445" y2="24" class="k" marker-end="url(#ak)"/>
+<text x="453" y="30">data / control flow</text>
+<line x1="625" y1="24" x2="670" y2="24" class="o" marker-end="url(#ao)"/>
+<text x="678" y="30">fixed extrinsic T<tspan dy="-7" class="s">l</tspan><tspan dy="12" class="s">c</tspan></text>
+<line x1="850" y1="24" x2="895" y2="24" class="r" marker-end="url(#ar)"/>
+<text x="903" y="30">unvalidated design loop (pending end-to-end testing)</text>
+
+<!-- ③ calibration band -->
+<rect x="20" y="44" width="1540" height="116" rx="8" fill="#fff3e3" stroke="#c25a00" stroke-width="1.5"/>
+<circle cx="46" cy="61" r="11" fill="#c25a00"/><text x="46" y="67" class="b m" style="fill:#fff">3</text>
+<text x="64" y="67" class="h">Calibration refinement — direct-method extrinsic calibration (independent offline process, once per sensor rig)</text>
+<rect x="40" y="78" width="290" height="74" rx="6" class="bx" stroke="#c25a00"/>
+<text x="185" y="108" class="m b">Dedicated calibration segments</text>
+<text x="185" y="131" class="m">LiDAR point clouds + images</text>
+<rect x="380" y="78" width="580" height="74" rx="6" class="bx" stroke="#c25a00"/>
+<text x="670" y="100" class="m b">Direct-method LiDAR–camera alignment (targetless)</text>
+<text x="670" y="121" class="m">minimise NID (LiDAR intensity projections vs. image gradients)</text>
+<text x="670" y="142" class="m">two-stage BFGS search started from the rig geometry</text>
+<rect x="1010" y="78" width="530" height="74" rx="6" class="bx" stroke="#c25a00"/>
+<text x="1275" y="100" class="m b">Calibrated LiDAR–camera extrinsic T<tspan dy="-7" class="s">l</tspan><tspan dy="12" class="s">c</tspan></text>
+<text x="1275" y="121" class="m">estimated once, held fixed — no run-time update</text>
+<text x="1275" y="142" class="m">reused by both tracks and by relocalization</text>
+<line x1="330" y1="115" x2="380" y2="115" class="k" marker-end="url(#ak)"/>
+<line x1="960" y1="115" x2="1010" y2="115" class="k" marker-end="url(#ak)"/>
+
+<!-- extrinsic bus -->
+<path d="M1275,152 V190" class="o"/>
+<path d="M300,190 H1580" class="o"/>
+<path d="M300,190 V245" class="o" marker-end="url(#ao)"/>
+<path d="M1440,190 V245" class="o" marker-end="url(#ao)"/>
+<path d="M1580,190 V700 H1562" class="o" marker-end="url(#ao)"/>
+<text x="320" y="182" style="fill:#8a3f00">only link from calibration: fixed extrinsic T<tspan dy="-7" class="s" style="fill:#8a3f00">l</tspan><tspan dy="12" class="s" style="fill:#8a3f00">c</tspan><tspan dy="-5"> injected into the online filter, offline refinement and relocalization</tspan></text>
+
+<!-- sensors -->
+<text x="95" y="258" class="m b">Sensor rig</text>
+<rect x="20" y="270" width="150" height="60" rx="6" class="bx" stroke="#555"/>
+<text x="95" y="294" class="m b">3D LiDAR</text><text x="95" y="316" class="m">point clouds</text>
+<rect x="20" y="360" width="150" height="60" rx="6" class="bx" stroke="#555"/>
+<text x="95" y="384" class="m b">Color camera</text><text x="95" y="406" class="m">images</text>
+<rect x="20" y="450" width="150" height="60" rx="6" class="bx" stroke="#555"/>
+<text x="95" y="474" class="m b">IMU</text><text x="95" y="496" class="m">inertial data</text>
+<text x="95" y="540" class="m">fixed time offset δt</text>
+<text x="95" y="561" class="m">(hand-measured)</text>
+
+<!-- ① online track -->
+<rect x="190" y="205" width="530" height="387" rx="8" fill="#e8f1fc" stroke="#1f5fa8" stroke-width="1.5"/>
+<circle cx="415" cy="224" r="11" fill="#1f5fa8"/><text x="415" y="230" class="b m" style="fill:#fff">1</text>
+<text x="432" y="230" class="h">Online track (causal, real time)</text>
+
+<rect x="205" y="245" width="195" height="333" rx="6" class="bx" stroke="#1f5fa8"/>
+<text x="302" y="272" class="m b">IESKF front end</text>
+<text x="302" y="298" class="m">error state δx =</text>
+<text x="302" y="320" class="m">[δp, δv, δq, δb<tspan dy="5" class="s">a</tspan><tspan dy="-5">, δb</tspan><tspan dy="5" class="s">g</tspan><tspan dy="-5">]</tspan><tspan dy="-7" class="s">T</tspan></text>
+<text x="302" y="352" class="m">IMU propagation</text>
+<text x="302" y="382" class="m">update: point-to-plane</text>
+<text x="302" y="403" class="m">residuals vs. ikd-Tree</text>
+<text x="302" y="424" class="m">map + photometric</text>
+<text x="302" y="445" class="m">residuals rendered</text>
+<text x="302" y="466" class="m">from the Gaussian map</text>
+<text x="302" y="498" class="m">fixed input: T<tspan dy="-7" class="s">l</tspan><tspan dy="12" class="s">c</tspan></text>
+
+<rect x="510" y="245" width="195" height="223" rx="6" class="bx" stroke="#1f5fa8"/>
+<text x="607" y="268" class="m b">Online Gaussian map</text>
+<text x="607" y="289" class="m">(compact tracking ref.)</text>
+<text x="607" y="312" class="m">init: one Gaussian per</text>
+<text x="607" y="332" class="m">LiDAR return, colored</text>
+<text x="607" y="352" class="m">from the paired image,</text>
+<text x="607" y="372" class="m">no densification</text>
+<text x="607" y="396" class="m">per frame: FoV-visible</text>
+<text x="607" y="416" class="m">subset, ≤ N<tspan dy="5" class="s">max</tspan><tspan dy="-5"> Adam</tspan></text>
+<text x="607" y="436" class="m">steps (e.g. 50) → frozen</text>
+<text x="607" y="457" class="m">snapshot G<tspan dy="5" class="s">t</tspan><tspan dy="-12" class="s">frozen</tspan></text>
+
+<rect x="510" y="484" width="195" height="94" rx="6" class="bx" stroke="#1f5fa8"/>
+<text x="607" y="506" class="m b">Keyframe selection</text>
+<text x="607" y="527" class="m">pose-change thresholds</text>
+<text x="607" y="548" class="m">(translation, rotation)</text>
+<text x="607" y="569" class="m">+ time-interval floor</text>
+
+<line x1="170" y1="300" x2="205" y2="300" class="k" marker-end="url(#ak)"/>
+<line x1="170" y1="390" x2="205" y2="390" class="k" marker-end="url(#ak)"/>
+<line x1="170" y1="480" x2="205" y2="480" class="k" marker-end="url(#ak)"/>
+
+<line x1="400" y1="290" x2="510" y2="290" class="k" marker-end="url(#ak)"/>
+<text x="455" y="282" class="m">poses</text>
+<line x1="510" y1="394" x2="400" y2="394" class="k" marker-end="url(#ak)"/>
+<text x="455" y="346" class="m">rendered</text>
+<text x="455" y="365" class="m">photometric</text>
+<text x="455" y="384" class="m">reference</text>
+<line x1="400" y1="530" x2="510" y2="530" class="k" marker-end="url(#ak)"/>
+<text x="455" y="522" class="m">poses</text>
+
+<!-- keyframe schema -->
+<rect x="745" y="215" width="200" height="365" rx="8" fill="#fff9d9" stroke="#8a7400" stroke-width="1.8"/>
+<text x="845" y="240" class="m h">Keyframe schema</text>
+<text x="845" y="264" class="m">only interface of</text>
+<text x="845" y="284" class="m">the two tracks;</text>
+<text x="845" y="304" class="m">atomic writes,</text>
+<text x="845" y="324" class="m">versioning</text>
+<text x="845" y="352" class="m b">Five-channel contract</text>
+<text x="760" y="376">I<tspan dy="5" class="s">k</tspan><tspan dy="-5">  rectified image</tspan></text>
+<text x="760" y="398">D<tspan dy="5" class="s">k</tspan><tspan dy="-5">  sparse LiDAR depth</tspan></text>
+<text x="760" y="420">M<tspan dy="5" class="s">k</tspan><tspan dy="-5">  dynamic mask</tspan></text>
+<text x="760" y="442">P<tspan dy="5" class="s">k</tspan><tspan dy="-5">  world-frame cloud</tspan></text>
+<text x="760" y="464">T<tspan dy="5" class="s">k</tspan><tspan dy="-5">  pose</tspan></text>
+<text x="845" y="500" class="m b">after refinement:</text>
+<text x="845" y="524" class="m">{T<tspan dy="5" class="s">k</tspan><tspan dy="-12" class="s">*</tspan><tspan dy="7">}, T</tspan><tspan dy="-7" class="s">l*</tspan><tspan dy="12" class="s">c</tspan><tspan dy="-5"> archived</tspan></text>
+
+<line x1="705" y1="530" x2="745" y2="530" class="k" marker-end="url(#ak)"/>
+
+<!-- ② offline track -->
+<rect x="970" y="205" width="590" height="387" rx="8" fill="#e6f5e6" stroke="#2a7a2a" stroke-width="1.5"/>
+<circle cx="996" cy="224" r="11" fill="#2a7a2a"/><text x="996" y="230" class="b m" style="fill:#fff">2</text>
+<text x="1013" y="230" class="h">Offline track (no real-time constraints)</text>
+
+<rect x="985" y="245" width="560" height="165" rx="6" class="bx" stroke="#2a7a2a"/>
+<text x="998" y="267" class="b">Joint optimization: pose–map alternating refinement</text>
+<text x="998" y="289">(1) initial 3DGS training, poses fixed</text>
+<text x="998" y="310">(2) refine poses: rendering + cross-frame cloud consistency, map fixed</text>
+<text x="998" y="331">(3) retrain 3DGS under updated poses — iterate until convergence</text>
+<text x="998" y="352">objective terms: L<tspan dy="5" class="s">render</tspan><tspan dy="-5"> (photometric rendering), L</tspan><tspan dy="5" class="s">reg</tspan><tspan dy="-5"> (map regularisation)</tspan></text>
+<text x="998" y="373">pose-update gates: ≥ N<tspan dy="5" class="s">min</tspan><tspan dy="-5"> valid pixels; FoV opacity coverage &gt; η</tspan><tspan dy="5" class="s">min</tspan><tspan dy="-5">;</tspan></text>
+<text x="998" y="394">step ≤ (Δt<tspan dy="5" class="s">max</tspan><tspan dy="-5">, Δθ</tspan><tspan dy="5" class="s">max</tspan><tspan dy="-5">); failing frames archived without refinement</tspan></text>
+
+<line x1="1265" y1="410" x2="1265" y2="438" class="k" marker-end="url(#ak)"/>
+<text x="1277" y="429">then: refined poses {T<tspan dy="5" class="s">k</tspan><tspan dy="-12" class="s">*</tspan><tspan dy="7">} held fixed</tspan></text>
+
+<rect x="985" y="438" width="400" height="142" rx="6" class="bx" stroke="#2a7a2a"/>
+<text x="998" y="460" class="b">Global reconstruction</text>
+<text x="998" y="482">online constraints lifted; only variable: map G</text>
+<text x="998" y="503">re-init Gaussians from {T<tspan dy="5" class="s">k</tspan><tspan dy="-12" class="s">*</tspan><tspan dy="7">}, T</tspan><tspan dy="-7" class="s">l*</tspan><tspan dy="12" class="s">c</tspan><tspan dy="-5">, {P</tspan><tspan dy="5" class="s">k</tspan><tspan dy="-5">}</tspan></text>
+<text x="998" y="524">global adaptive densification, global opacity</text>
+<text x="998" y="545">pruning, SH degree 0 → 3 in stages</text>
+<text x="998" y="566">L<tspan dy="5" class="s">render</tspan><tspan dy="-5"> (L</tspan><tspan dy="5" class="s">1</tspan><tspan dy="-5"> + SSIM) + decaying depth term (D</tspan><tspan dy="5" class="s">k</tspan><tspan dy="-5">)</tspan></text>
+
+<rect x="1415" y="470" width="130" height="80" rx="6" fill="#2a7a2a" stroke="#1c531c" stroke-width="1.6"/>
+<text x="1480" y="504" class="m b" style="fill:#fff">Final</text>
+<text x="1480" y="526" class="m b" style="fill:#fff">3DGS model</text>
+<line x1="1385" y1="510" x2="1415" y2="510" class="k" marker-end="url(#ak)"/>
+
+<line x1="945" y1="300" x2="985" y2="300" class="k" marker-end="url(#ak)"/>
+<line x1="985" y1="350" x2="945" y2="350" class="k" marker-end="url(#ak)"/>
+<line x1="945" y1="510" x2="985" y2="510" class="k" marker-end="url(#ak)"/>
+
+<!-- ④ relocalization band -->
+<rect x="20" y="644" width="1540" height="264" rx="8" fill="#f3eafa" stroke="#6a2c91" stroke-width="1.5"/>
+<circle cx="72" cy="664" r="11" fill="#6a2c91"/><text x="72" y="670" class="b m" style="fill:#fff">4</text>
+<text x="89" y="670" class="h">Bypass relocalization</text>
+<text x="62" y="694">outside the online pipeline</text>
+
+<rect x="640" y="652" width="420" height="94" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="850" y="673" class="m b">Relocalization database (built once, lightweight)</text>
+<text x="850" y="694" class="m">XFeat keypoints back-projected via archived depth,</text>
+<text x="850" y="715" class="m">masked by M<tspan dy="5" class="s">k</tspan><tspan dy="-5">, anchored to nearest Gaussian;</tspan></text>
+<text x="850" y="736" class="m">descriptors fused; rarely observed landmarks dropped</text>
+
+<rect x="215" y="768" width="170" height="84" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="300" y="802" class="m b">Query image</text>
+<text x="300" y="826" class="m">(after tracking loss)</text>
+
+<rect x="430" y="768" width="290" height="84" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="575" y="792" class="m b">Descriptor matching</text>
+<text x="575" y="814" class="m">XFeat query descriptors vs. database</text>
+<text x="575" y="836" class="m">→ 2D–3D correspondences</text>
+
+<rect x="765" y="768" width="245" height="84" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="887" y="792" class="m b">RANSAC-PnP</text>
+<text x="887" y="814" class="m">coarse pose T<tspan dy="5" class="s">coarse</tspan></text>
+<text x="887" y="836" class="m">(seeds the filter reset)</text>
+
+<rect x="1055" y="768" width="275" height="84" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="1192" y="792" class="m b">RGB-D warp refinement</text>
+<text x="1192" y="814" class="m">direct alignment to RGB-D frame</text>
+<text x="1192" y="836" class="m">rendered from 3DGS at T<tspan dy="5" class="s">coarse</tspan></text>
+
+<rect x="1375" y="768" width="165" height="84" rx="6" class="bx" stroke="#6a2c91"/>
+<text x="1457" y="792" class="m b">Refined pose</text>
+<text x="1457" y="814" class="m">T<tspan dy="5" class="s">fine</tspan></text>
+<text x="1457" y="838" class="m">(output)</text>
+
+<line x1="385" y1="810" x2="430" y2="810" class="p" marker-end="url(#ap)"/>
+<line x1="720" y1="810" x2="765" y2="810" class="p" marker-end="url(#ap)"/>
+<line x1="1010" y1="810" x2="1055" y2="810" class="p" marker-end="url(#ap)"/>
+<line x1="1330" y1="810" x2="1375" y2="810" class="p" marker-end="url(#ap)"/>
+<line x1="680" y1="746" x2="680" y2="768" class="p" marker-end="url(#ap)"/>
+
+<text x="1548" y="690" text-anchor="end" style="fill:#8a3f00">fixed T<tspan dy="-7" class="s" style="fill:#8a3f00">l</tspan><tspan dy="12" class="s" style="fill:#8a3f00">c</tspan></text>
+
+<!-- cross-module links -->
+<path d="M300,578 V768" class="k" marker-end="url(#ak)"/>
+<text x="310" y="624">tracking loss (trigger)</text>
+
+<path d="M845,580 V652" class="k" marker-end="url(#ak)"/>
+<text x="855" y="624">archived keyframes → descriptors</text>
+
+<path d="M1480,550 V622 H1250 V768" class="k" marker-end="url(#ak)"/>
+<text x="1365" y="614" class="m">RGB-D reference renders</text>
+
+<!-- unvalidated return loop -->
+<path d="M1457,852 V893 H45 V618 H225 V580" class="r" marker-end="url(#ar)"/>
+<text x="217" y="610" text-anchor="end" style="fill:#a01020">pose → filter reset</text>
+<text x="750" y="882" class="m" style="fill:#a01020">T<tspan dy="5" class="s" style="fill:#a01020">fine</tspan><tspan dy="-5"> handed back to the front end to reset the online filter — unvalidated design loop, pending end-to-end testing</tspan></text>
+</svg>

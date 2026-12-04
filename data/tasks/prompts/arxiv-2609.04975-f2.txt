@@ -1,0 +1,80 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Spatial audio editing modifies an existing soundfield according to a user’s instruction while preserving the rest of the scene. Unlike conventional audio editing, it must reason jointly about audio events, spatial information, dynamic changes, and environmental information in first-order Ambisonic (FOA) waveforms. Existing language-guided editors mainly target conventional audio or rely on sequential operations, and therefore do not directly support one-stage editing for complex 3D spatial instructions. We present SwanWeave , the first one-stage multi-task framework for instruction-guided 3D FOA spatial audio editing. We build paired FOA supervision from open-source speech and sound-effect corpora using controllable room simulation, covering more than ten single-operation and compound tasks across the four editing axes. To handle this heterogeneous edit space, SwanWeave uses Spatial Edit Mixture-of-Experts (SE-MoE) with dual-level routing, selecting task-aware expert combinations for compound instructions and frame-level routed/null experts for local edit decisions. We further introduce Spatial Preference Optimization (SPO), a Direct Preference Optimization (DPO)-based alignment objective with edit-specific negative targets, and adopt staged training to improve natural-language grounding. Experiments show that SwanWeave achieves better editing quality than existing general audio editors and spatial audio baselines across all tasks. Spatial audio editing demos can be found at swanaigc/swanweave/ , code can be found at: github.com/MM-Speech/SwanWeave .
+
+## Caption of the target figure
+
+Figure 2: Overview of SwanWeave . The left panel shows the overall training and inference pipeline, and the right panel shows the SE-MoE module with instruction-level task routing and token-level routed/null experts.
+
+## S8: 3.3 Model overview
+
+Editing FOA waveforms directly would require the model to synthesize long four-channel signals while preserving fine spatial cues. We instead edit in a compact latent space, where the generator can focus on the requested transformation rather than low-level waveform reconstruction. As shown in Figure 2 , SwanWeave contains an FOA encoder, an instruction encoder, and a flow-matching latent editor equipped with Spatial Edit Mixture-of-Experts (SE-MoE). We use a stereo FOA VAE evans2025stable to map spatial audio into a continuous latent space. The encoder maps source and target FOA waveforms into latent representations:
+
+where z_{\mathrm{src}},z_{\mathrm{tgt}}\in\mathbb{R}^{L\times d} , L is the latent length, and d=128 is the latent dimension. The instruction c is encoded by a pretrained language encoder and injected into the editor through cross-attention.
+
+We use a Diffusion Transformer backbone ( peebles2023scalable ) because spatial editing requires coordination across events, temporal regions, and FOA channels. Since z_{\mathrm{src}} and the noisy target latent have the same temporal length, we concatenate them along the feature dimension before the Transformer input projection. The self-attention layers can then learn frame-level correspondences between the source scene and the latent being generated, while cross-attention supplies the instruction condition. The editor is trained with conditional flow matching ( lipman2023flow ; guo2025techsinger ) , which matches the one-stage source-to-target supervision by learning a vector field from noise to the target edited latent. Let z_{1}=z_{\mathrm{tgt}} be the target latent and z_{0}\sim\mathcal{N}(0,I) be a Gaussian noise latent. For a sampled timestep t\sim\mathcal{U}(0,1) , we define
+
+We optimize the following flow-matching objective to regress the target velocity:
+
+The source latent gives the vector field an explicit preservation condition, while the instruction specifies the intended edit.
+
+## S9: 3.4 Spatial Edit MoE with dual-level routing
+
+A single shared feed-forward module must cover very different editing behaviors: inserting an event, relocating a source, changing a trajectory, or modifying room acoustics. This is especially brittle for compound instructions, where several edit types interact. We introduce Spatial Edit Mixture-of-Experts (SE-MoE), a MoE module ( shazeer2017outrageously ) in the flow-matching editor, to separate task-level routing from local edit routing. As illustrated in Figure 2 , SE-MoE replaces the feed-forward block in every Transformer layer.
+
+SE-MoE contains three types of experts. Task experts are selected from the instruction representation and remain fixed for all latent frames in the same sample, giving task-aware expert combinations for different edit families and compound instructions. Routed experts are selected independently for each latent token, allowing local adaptation to edited regions and sound events. Null experts return zero tensors, allowing unchanged regions to avoid unnecessary transformations.
+
+Given a latent hidden state x_{i} at frame token i , the frame-level router computes p_{i}=\mathrm{softmax}(W_{g}(x_{i}+W_{t}e_{t})) , where e_{t} is the flow-matching timestep embedding. Rather than using a fixed top- k gate, we use top- p routing and select the smallest expert set \mathcal{S}_{i} whose cumulative probability exceeds a threshold \rho . Simple or unchanged frames can therefore activate fewer experts, while complex edited regions can use more experts.
+
+For task-level routing, the instruction states are pooled with learned task queries to obtain instruction-conditioned expert probabilities q(c) . We apply the same top- p selection to obtain the task expert set \mathcal{T}(c) and normalize the selected probabilities as \beta_{e} . The final SE-MoE output combines frame-level routed experts and instruction-level task experts:
+
+where \mathcal{E}_{r} is the routed expert set, f^{r}_{e} and f^{t}_{e} denote routed and task experts, respectively, and \alpha_{i,e} is the normalized frame-level routing weight. Null experts may be selected by the frame-level router, but they contribute zero output and are omitted from the summation.
+
+We use a lightweight routing regularizer, denoted as \mathcal{L}_{\mathrm{moe}} , to prevent degenerate expert usage. Details are provided in the Appendix B.1 .
+
+## S12: 3.7 Inference strategy
+
+At inference time, the source audio and instruction need different guidance strengths. The source condition should preserve unrelated content and spatial context, while the instruction condition should enforce the requested change. A single CFG scale on the joint condition cannot control these two effects separately. We therefore use a staircase classifier-free guidance (CFG) strategy ( ho2022classifier ) . With condition dropout, each solver step can evaluate three velocity predictions:
+
+Here v_{\varnothing} is the unconditional prediction, v_{\mathrm{src}} uses only the input audio, and v_{\mathrm{all}} uses both the input audio and instruction. The guided velocity is
+
+where s_{\mathrm{src}} controls source preservation and s_{\mathrm{inst}} controls edit strength. The staircase path \varnothing\rightarrow z_{\mathrm{src}}\rightarrow(z_{\mathrm{src}},c) first anchors generation to the source scene and then applies the instruction as a residual edit. Compared with a flat two-scale CFG formulation used in multi-condition editing ( brooks2023instructpix2pix ) , this separation makes the guidance easier to tune and reduces conflicts between preservation and instruction following. After integrating the guided flow from t=0 to t=1 , the final edited FOA waveform is decoded as \hat{a}_{\mathrm{tgt}}=\mathcal{D}(\hat{z}_{\mathrm{tgt}}) .
+
+## S31: A.1 Detailed implementation of spatial audio
+
+We render FOA spatial audio using PyRoomAcoustics. For each event, we construct a shoebox room and synthesize a room impulse response from the source position to a microphone placed at the listener(the center of the room). The RIR captures the direct path, early reflections, and late reverberation determined by room geometry, wall absorption, and reflection order. We then encode the center RIR into first-order Ambisonics using analytic directional gains derived from the source-listener unit vector. The dry event signal is convolved with the resulting four-channel FOA RIR and mixed into the scene timeline. Unlike binaural rendering, which synthesizes separate left and right ear responses, our rendering produces an Ambisonic sound field in the W,Y,Z,X channel order, allowing the model to learn editable spatial cues in a FOA representation.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The audio encoder, audio decoder and instruction encoder keep frozen pretrained weights; only the diffusion transformer, including its expert module, is trained.
+- The training loss compares the transformer's output latent with the target latent, using the timestep, while the decoder turns the final output latent into target audio.
+- The instruction enters the transformer through cross-attention, and the expert module is the third sub-block of each repeated transformer layer, after self-attention and cross-attention.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="873" viewBox="0 0 1600 873">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 873 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

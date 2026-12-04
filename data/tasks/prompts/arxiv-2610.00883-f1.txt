@@ -1,0 +1,52 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Robust detection of AI-generated text under deployment conditions is challenging: distribution shifts across domains and generators, adversarial perturbations of the input surface, and the absence of target-domain labels for threshold calibration all degrade detectors that perform well in-domain. We present DeBERTa-ConPara , a deployment-oriented detector combining attack-aware Unicode preprocessing with a contextual transformer encoder trained over HC3 Plus, M4, MAGE and RAID. Our central finding is that preprocessing acts in opposite directions depending on where it is applied: normalising the training corpus deduplicates it, collapsing 35.4\,\% of RAID rows into copies of their clean siblings and deleting the adversarial supervision, whereas normalising at inference is an effective defence. A factorial varying the two placements independently identifies raw training with normalised inference as the best configuration, reaching 99.61 % AUROC , 99.01 % TPR@5 % FPR and 96.57 % TPR@1 % FPR on the official RAID hidden test, alongside 93.14 % average balanced accuracy across HC3 Plus and MAGE under a fixed threshold. The gain is confined to two of twelve attack classes: homoglyph and zero-width-space insertion rise from 11.05\,\% and 1.12\,\% to 96.98\,\% . The same signature reproduces in a zero-shot detector of different architecture, showing the effect belongs to the attacks rather than to our model. We additionally report two negative results: semantic-invariance augmentation through paraphrasing and supervised contrastive learning ( ConPara ) does not improve the best configuration, and the handcrafted feature-fusion branch is inert in distribution and harmful outside it.
+
+## Caption of the target figure
+
+Figure 1: DeBERTa-ConPara architecture. Solid components form the reported configuration: attack-aware preprocessing applied at inference only, a DeBERTa-v3-large encoder, and a two-layer head on the classification embedding. Dashed components are the linguistic feature branch and its gated fusion, one factor of the 2 × 2 × 2 2\times 2\times 2 ablation in Section 5 , which is negative in every condition and is not part of the reported model.
+
+## S9: 4.1 Overall Architecture
+
+Figure 1 presents an overview of DeBERTa-ConPara. The input text, normalised at inference by the pipeline of Section 4.2 , is encoded by a contextual transformer whose classification embedding feeds the head; the linguistic feature branch shown dashed is the ablated component described next.
+
+## S49: Feature Normalisation and Selection.
+
+Feature selection is performed exclusively on source-side training data to avoid target-domain leakage. All features are normalised using RobustScaler fitted on source training data only. The final subset ( k{=}30 ) maximises Mutual Information with the binary human/AI label on the full training mix.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Inference-time normalisation runs four steps in order: homoglyph and typographic mapping to ASCII, NFKD decomposition with mark stripping, invisible character removal, whitespace collapsing.
+- Training sees raw text; only inference applies the normalisation, which is deterministic and idempotent and targets homoglyph, zero-width, whitespace and synonym-swap adversarial inputs.
+- The encoder path is tokenization, DeBERTa-v3-large, then the 1024-dimensional classification embedding, feeding a head of linear 1024 to 512, GELU, dropout, linear 512 to 2.
+- The ablated branch computes 62 handcrafted features from normalised text, keeps the top 30 by mutual information, projects them to 1024 and gates them.
+- In the ablated variant, gated features are concatenated with the classification embedding into a 2048-dimensional vector for the head; the reported model bypasses this.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="855" viewBox="0 0 1600 855">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 855 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

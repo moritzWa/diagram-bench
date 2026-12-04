@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "White boxes identify datasets at the left of all three stages. In the phase-matching inset, the fluoro anchor and same-phase angio positive share a blue treatment, while the different-phase negative is pink.",
+      "gap": "Stage 3 uses one encoder box and one embedding CNN box. This does not distinguish two modality-specific computations that share weights from a single computation on already combined inputs.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Gray arrows show processing within rows, and a green arrow carries pretrained weights to the stage-2 encoder. The blue arrow leaving the pseudo-label box is explicitly labeled “pseudo tip targets.”",
+      "gap": "The green transfer line into stage 3 terminates at the embedding CNN rather than the pretrained encoder. The pseudo-tip target arrow terminates at joint embeddings, and the gray output branch makes the tip heatmap appear downstream of attention rather than of an encoder-fed decoder.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "The stage-2 tracker box names HiFT directly, and the stage-3 inset names the fluoro anchor, angio positive and different-phase negative beside their symbols.",
+      "gap": "The stage-1 encoder is identified generically rather than as FIMAE-SC. “MHA” in the joint embeddings box and “DRM” in the stage-3 heading are not expanded where used.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "partly",
+      "evidence": "The title and three numbered bands make the training order immediately apparent. In the right-hand output stack, the R-peak and tip outputs are explicitly marked auxiliary.",
+      "gap": "Within stage 3, the prominent single chain emphasizes joint embeddings but hides a central architectural distinction: tip detection branches from each encoder, while phase matching proceeds through frame embeddings and attention.",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "Each stage reads left to right, and the anchor, positive and negative examples are grouped together below the joint-training path.",
+      "gap": "Angio and fluoro are listed together in the lower-left dataset box without corresponding parallel paths. The layout therefore shows neither where the two streams remain separate nor how past fluoro frames relate to the current frame being matched.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "partly",
+      "evidence": "The pale stage backgrounds recede behind the processing boxes, and the triplet explanation is confined to one inset rather than repeated along the main path.",
+      "gap": "The lower row's simple outline is achieved partly by omitting the paired encoder and decoder branches. Meanwhile, the inset describes triplet supervision, the phase-match box repeats “triplet loss,” and the bottom caption repeats the label sources instead of clarifying the missing branch structure.",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "The middle-right box calls the generated targets “pseudo labels,” and the lower-left dataset box distinguishes them from ECG R-peak labels. No stage is marked as conjectural relative to another.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The numbered bands depict a computational training workflow. The tip heatmap at lower right is shown as a model output, not as a claim about physical catheter placement.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Does the green arrow into the stage-3 CNN mean that the embedding CNN itself receives the pretrained transformer weights?",
+    "Where do the ECG-labeled sequences enter the trained HiFT tracker for pseudo-label generation? Stage 2 shows the separate tip dataset as its only dataset input.",
+    "At what point are angio and fluoro features first combined, given that they pass through a single drawn encoder and CNN?",
+    "Does the joint sequence embedding produce the tip heatmap, or is there a separate tip decoder before attention?"
+  ]
+}

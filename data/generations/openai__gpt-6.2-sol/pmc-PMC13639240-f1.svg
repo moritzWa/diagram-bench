@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1633" viewBox="0 0 1600 1633">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#425a6e"/></marker>
+  <marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#744591"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172d40;font-size:19px}
+    .title{font-size:33px;font-weight:bold}.head{font-size:25px;font-weight:bold}.bold{font-weight:bold}.small{font-size:17px}.math{font-size:23px;font-weight:bold}
+    .panel{fill:#fff;stroke:#a7bac9;stroke-width:1.5}.node{fill:#f1f5f8;stroke:#8da5b8;stroke-width:1.5}.enc{fill:#e7f2fb;stroke:#6596bb;stroke-width:1.5}.dec{fill:#e2f3ef;stroke:#5e9c90;stroke-width:1.5}.loss{fill:#f7effb;stroke:#aa83be;stroke-width:1.5}
+    .line,.arrow,.skip,.grad{fill:none;stroke:#425a6e;stroke-width:2}.arrow,.skip{marker-end:url(#arrow)}.skip{stroke-dasharray:5 4}.grad{stroke:#744591;stroke-dasharray:6 4;marker-end:url(#purple)}
+    .muted{fill:#425a6e}.violet{fill:#653580}.center{text-anchor:middle}
+  </style>
+  <rect id="stage" width="90" height="44" rx="8"/>
+</defs>
+<rect width="1600" height="1633" fill="white"/>
+<text x="40" y="51" class="title">Deliverability-aware training for IMRT plan generation</text>
+
+<rect x="40" y="77" width="1520" height="556" rx="15" class="panel"/>
+<text x="63" y="114" class="head">(a) Training workflow</text>
+<text x="63" y="144" class="small muted">Pretrain the inverse and forward models on TPS field doses and fluence maps; freeze their weights during generator training.</text>
+
+<!-- Main signal path -->
+<g class="center">
+  <rect x="65" y="234" width="121" height="76" rx="9" class="node"/>
+  <text x="125" y="265" class="bold">CT + PTV</text><text x="125" y="289" class="small">Patient inputs</text>
+  <rect x="216" y="234" width="106" height="76" rx="9" class="enc"/>
+  <text x="269" y="265" class="math">G</text><text x="269" y="289" class="small">Generator</text>
+  <rect x="352" y="234" width="159" height="76" rx="9" class="enc"/>
+  <text x="431" y="262" class="bold">Predicted dose</text><text x="431" y="289" class="small">15 field doses</text>
+  <rect x="541" y="234" width="189" height="76" rx="9" class="node"/>
+  <text x="635" y="258" class="bold">Convert to BEV</text><text x="635" y="280" class="small">Cone-beam projection</text><text x="635" y="300" class="small">100 cm SAD</text>
+  <rect x="760" y="234" width="144" height="76" rx="9" class="enc"/>
+  <text x="832" y="262" class="bold">Predicted dose</text><text x="832" y="289" class="small">BEV · per beam</text>
+  <rect x="934" y="234" width="104" height="76" rx="9" class="node"/>
+  <text x="986" y="263" class="math">M<tspan dy="5" font-size="14">1</tspan></text><text x="986" y="290" class="small">Frozen</text>
+  <rect x="1068" y="234" width="123" height="76" rx="9" class="dec"/>
+  <text x="1129" y="262" class="bold">Predicted</text><text x="1129" y="289" class="small">2D FM</text>
+  <rect x="1221" y="234" width="104" height="76" rx="9" class="node"/>
+  <text x="1273" y="263" class="math">M<tspan dy="5" font-size="14">3</tspan></text><text x="1273" y="290" class="small">Frozen</text>
+  <rect x="1355" y="234" width="181" height="76" rx="9" class="enc"/>
+  <text x="1445" y="262" class="bold">Reconstructed</text><text x="1445" y="289" class="small">3D BEV field dose</text>
+</g>
+<path class="arrow" d="M186 272H216"/><path class="arrow" d="M322 272H352"/><path class="arrow" d="M511 272H541"/><path class="arrow" d="M730 272H760"/><path class="arrow" d="M904 272H934"/><path class="arrow" d="M1038 272H1068"/><path class="arrow" d="M1191 272H1221"/><path class="arrow" d="M1325 272H1355"/>
+<rect x="966" y="166" width="327" height="35" rx="8" class="node"/>
+<text x="1129" y="190" class="small center">Planning CT in BEV · per beam</text>
+<path class="arrow" d="M986 201V234"/><path class="arrow" d="M1273 201V234"/>
+<text x="1269" y="335" class="small center muted">FM repeated along beam depth at forward input</text>
+
+<!-- Loss comparisons -->
+<rect x="88" y="365" width="217" height="38" rx="8" class="node"/>
+<text x="196" y="390" class="small center">GT field doses (TPS)</text>
+<rect x="530" y="365" width="211" height="38" rx="8" class="node"/>
+<text x="635" y="390" class="small center">GT fluence map (TPS)</text>
+<path class="arrow" d="M196 403V465H284"/><path class="arrow" d="M431 310V432"/>
+<path class="arrow" d="M635 403V465H745"/>
+<path class="arrow" d="M1129 310V407H901V432"/>
+<path class="arrow" d="M832 310V349H1203V432"/>
+<path class="arrow" d="M1445 310V432"/>
+<rect x="284" y="432" width="303" height="86" rx="9" class="loss"/>
+<rect x="745" y="432" width="307" height="86" rx="9" class="loss"/>
+<rect x="1110" y="432" width="426" height="86" rx="9" class="loss"/>
+<g class="center">
+<text x="435" y="463" class="math violet">L<tspan dy="5" font-size="14">dose</tspan></text>
+<text x="435" y="496" class="small">Predicted dose vs. GT dose</text>
+<text x="898" y="463" class="math violet">L<tspan dy="5" font-size="14">FM</tspan></text>
+<text x="898" y="496" class="small">Predicted FM vs. GT FM</text>
+<text x="1323" y="463" class="math violet">L<tspan dy="5" font-size="14">cyc</tspan></text>
+<text x="1323" y="488" class="small">Predicted BEV dose vs. reconstructed BEV dose</text>
+<text x="1323" y="509" class="small">No ground truth</text>
+</g>
+<path d="M1323 518V556H108M898 518V556M435 518V556" class="line" style="stroke:#744591;stroke-dasharray:6 4"/>
+<path class="grad" d="M108 556H75V214H269V234"/>
+<text x="206" y="584" class="small violet">Gradients pass through the frozen models to update G only.</text>
+<text x="206" y="609" class="small muted">DL-MO uses all three losses; DL-DO uses only the dose loss.</text>
+
+<!-- Shared architecture -->
+<rect x="40" y="650" width="1520" height="416" rx="15" class="panel"/>
+<text x="63" y="687" class="head">(b) Shared 3D encoder–decoder: G and M<tspan dy="5" font-size="16">3</tspan></text>
+<text x="65" y="724" class="small muted">Five encoder stages</text>
+<text x="65" y="901" class="small muted">Five decoder stages</text>
+<text x="287" y="759" class="small muted">3D encoder</text><text x="287" y="894" class="small muted">3D decoder</text>
+<g class="enc">
+<use href="#stage" x="287" y="771"/><use href="#stage" x="469" y="771"/><use href="#stage" x="651" y="771"/><use href="#stage" x="833" y="771"/><use href="#stage" x="1015" y="771"/>
+</g>
+<g class="dec">
+<use href="#stage" x="287" y="905"/><use href="#stage" x="469" y="905"/><use href="#stage" x="651" y="905"/><use href="#stage" x="833" y="905"/><use href="#stage" x="1015" y="905"/>
+</g>
+<rect x="1180" y="831" width="327" height="59" rx="9" class="node"/>
+<g class="center bold">
+<text x="332" y="800">64</text><text x="514" y="800">128</text><text x="696" y="800">256</text><text x="878" y="800">512</text><text x="1060" y="800">1024</text>
+<text x="332" y="934">64</text><text x="514" y="934">128</text><text x="696" y="934">256</text><text x="878" y="934">512</text><text x="1060" y="934">1024</text>
+<text x="1343" y="867">2048 · 3D bottleneck</text>
+</g>
+<path class="arrow" d="M377 793H469"/><path class="arrow" d="M559 793H651"/><path class="arrow" d="M741 793H833"/><path class="arrow" d="M923 793H1015"/>
+<path class="arrow" d="M1105 793H1343V831"/><path class="arrow" d="M1343 890V927H1105"/>
+<path class="arrow" d="M1015 927H923"/><path class="arrow" d="M833 927H741"/><path class="arrow" d="M651 927H559"/><path class="arrow" d="M469 927H377"/>
+<path class="skip" d="M332 815V905"/><path class="skip" d="M514 815V905"/><path class="skip" d="M696 815V905"/><path class="skip" d="M878 815V905"/><path class="skip" d="M1060 815V905"/>
+<rect x="65" y="748" width="182" height="102" rx="8" class="node"/>
+<text x="77" y="774" class="small bold">Inputs</text>
+<text x="77" y="798" class="small">G: CT + PTV</text>
+<text x="77" y="821" class="small">M<tspan dy="4" font-size="12">3</tspan><tspan dy="-4">: BEV CT + FM</tspan></text>
+<text x="77" y="842" class="small">FM repeated in depth</text>
+<path class="arrow" d="M247 793H287"/>
+<rect x="65" y="910" width="182" height="99" rx="8" class="node"/>
+<text x="77" y="935" class="small bold">Outputs</text>
+<text x="77" y="958" class="small">G: 15 field doses</text>
+<text x="77" y="980" class="small">M<tspan dy="4" font-size="12">3</tspan><tspan dy="-4">: BEV field dose</tspan></text>
+<text x="77" y="1001" class="small">(one channel)</text>
+<path class="arrow" d="M287 927H247"/>
+<path class="skip" d="M287 1001H330"/>
+<text x="341" y="1007" class="small muted">Skip connections</text>
+<text x="1507" y="1007" text-anchor="end" class="small muted">M<tspan dy="4" font-size="12">3</tspan><tspan dy="-4">: ≈361.9 million parameters</tspan></text>
+
+<!-- Inverse architecture -->
+<rect x="40" y="1083" width="1520" height="469" rx="15" class="panel"/>
+<text x="63" y="1120" class="head">(c) 3D encoder–2D decoder: M<tspan dy="5" font-size="16">1</tspan></text>
+<text x="63" y="1151" class="small muted">Per beam: predict a 2D fluence map from the planning CT and field dose in BEV.</text>
+<text x="287" y="1191" class="small muted">3D encoder</text>
+<text x="287" y="1344" class="small muted">2D decoder</text>
+<g class="enc">
+<use href="#stage" x="287" y="1202"/><use href="#stage" x="469" y="1202"/><use href="#stage" x="651" y="1202"/><use href="#stage" x="833" y="1202"/><use href="#stage" x="1015" y="1202"/>
+</g>
+<g class="dec">
+<use href="#stage" x="287" y="1355"/><use href="#stage" x="469" y="1355"/><use href="#stage" x="651" y="1355"/><use href="#stage" x="833" y="1355"/><use href="#stage" x="1015" y="1355"/>
+</g>
+<g class="center bold">
+<text x="332" y="1231">64</text><text x="514" y="1231">128</text><text x="696" y="1231">256</text><text x="878" y="1231">512</text><text x="1060" y="1231">1024</text>
+<text x="332" y="1384">64</text><text x="514" y="1384">128</text><text x="696" y="1384">256</text><text x="878" y="1384">512</text><text x="1060" y="1384">1024</text>
+</g>
+<path class="arrow" d="M377 1224H469"/><path class="arrow" d="M559 1224H651"/><path class="arrow" d="M741 1224H833"/><path class="arrow" d="M923 1224H1015"/>
+<path class="arrow" d="M1015 1377H923"/><path class="arrow" d="M833 1377H741"/><path class="arrow" d="M651 1377H559"/><path class="arrow" d="M469 1377H377"/>
+<path class="arrow" d="M1105 1224H1343V1253"/><path class="arrow" d="M1343 1351V1377H1105"/>
+<rect x="1180" y="1253" width="327" height="98" rx="9" class="node"/>
+<g class="center">
+<text x="1343" y="1279" class="bold">2048 · bottleneck</text>
+<text x="1343" y="1305" class="small">Depth reduction: 1 × 1 × 8 conv</text>
+<text x="1343" y="1330" class="small">Stride 1 × 1 × 8</text>
+</g>
+<path class="skip" d="M332 1246V1355"/><path class="skip" d="M514 1246V1355"/><path class="skip" d="M696 1246V1355"/><path class="skip" d="M878 1246V1355"/><path class="skip" d="M1060 1246V1355"/>
+<g class="small center">
+<rect x="290" y="1279" width="84" height="29" rx="5" class="node"/><text x="332" y="1300">k = 256</text>
+<rect x="472" y="1279" width="84" height="29" rx="5" class="node"/><text x="514" y="1300">k = 128</text>
+<rect x="654" y="1279" width="84" height="29" rx="5" class="node"/><text x="696" y="1300">k = 64</text>
+<rect x="836" y="1279" width="84" height="29" rx="5" class="node"/><text x="878" y="1300">k = 32</text>
+<rect x="1018" y="1279" width="84" height="29" rx="5" class="node"/><text x="1060" y="1300">k = 16</text>
+</g>
+<rect x="65" y="1193" width="182" height="63" rx="8" class="node"/>
+<text x="156" y="1220" class="small center bold">BEV CT +</text><text x="156" y="1243" class="small center">BEV field dose</text>
+<path class="arrow" d="M247 1224H287"/>
+<rect x="65" y="1346" width="182" height="63" rx="8" class="node"/>
+<text x="156" y="1372" class="small center bold">2D fluence map</text><text x="156" y="1395" class="small center">Final 1 × 1 conv</text>
+<path class="arrow" d="M287 1377H247"/>
+<text x="65" y="1448" class="small"><tspan class="bold">Encoder:</tspan> two 3 × 3 × 3 convolutions + ReLU per block; 2 × 2 × 2 max pooling between stages.</text>
+<text x="65" y="1477" class="small"><tspan class="bold">Skips:</tspan> 1 × 1 × k convolutions reduce beam depth before concatenation.</text>
+<text x="65" y="1506" class="small"><tspan class="bold">Decoder:</tspan> 2 × 2 transposed convolutions (stride 2), skip concatenation, then two 3 × 3 convolutions per block.</text>
+<text x="1507" y="1506" text-anchor="end" class="small muted">≈341.3 million parameters</text>
+
+<text x="42" y="1585" class="small muted">Stage numbers indicate feature channels. CT, computed tomography; PTV, planning target volume; BEV, beam’s-eye view; FM, fluence map; GT, ground truth.</text>
+<text x="42" y="1610" class="small muted">IMRT, intensity-modulated radiotherapy; TPS, treatment planning system; SAD, source-to-axis distance.</text>
+</svg>

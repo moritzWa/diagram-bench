@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="969" viewBox="0 0 1600 969">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;fill:#222}.t{font-size:22px;font-weight:bold}.s{font-size:17px}.h{font-size:19px;font-weight:bold}</style>
+<rect width="1600" height="969" fill="#fff"/>
+<text x="800" y="40" text-anchor="middle" style="font-size:28px;font-weight:bold">Experiment creation and implementation pipeline</text>
+
+<rect x="20" y="70" width="480" height="870" rx="10" fill="#eef4fb" stroke="#4a7ab5" stroke-width="2"/>
+<text x="260" y="102" text-anchor="middle" class="t">1. Data &amp; Sampling (Sec. 3.1)</text>
+<rect x="40" y="120" width="440" height="140" rx="8" fill="#fff" stroke="#4a7ab5"/>
+<text x="55" y="146" class="h">Burning Glass Institute data</text>
+<text x="55" y="172" class="s">Vacancy data: 600M+ vacancies (Revelio Labs),</text>
+<text x="55" y="194" class="s">800+ SOC occupations, 1.6M employers</text>
+<text x="55" y="220" class="s">Profile data: ~100M profiles (mainly LinkedIn),</text>
+<text x="55" y="242" class="s">460M+ job experiences, SOC-classified</text>
+<rect x="40" y="280" width="440" height="80" rx="8" fill="#fff" stroke="#4a7ab5"/>
+<text x="55" y="306" class="h">Occupation filter → 76 occupations</text>
+<text x="55" y="332" class="s">Bachelor's required &gt;66%, master's+ &lt;33% (BLS)</text>
+<text x="55" y="352" class="s">+ data sufficiency filters</text>
+<rect x="40" y="380" width="440" height="230" rx="8" fill="#fff" stroke="#4a7ab5"/>
+<text x="55" y="406" class="h">Human capital trait distributions</text>
+<text x="55" y="430" class="s">(conditional on SOC occupation)</text>
+<text x="55" y="456" class="s">• Frequency: employers, vacancy titles,</text>
+<text x="55" y="478" class="s">  profile titles, degrees/majors</text>
+<text x="55" y="502" class="s">• Salaries: log-normal fit per occupation</text>
+<text x="55" y="526" class="s">• Skills: frequency + TF-IDF reweighting</text>
+<text x="55" y="550" class="s">  across occupations</text>
+<text x="55" y="574" class="s">• Schools: conditional on degree</text>
+<rect x="40" y="630" width="440" height="110" rx="8" fill="#fff" stroke="#4a7ab5"/>
+<text x="55" y="656" class="h">Name &amp; age distributions</text>
+<text x="55" y="682" class="s">First/last names: SSA &amp; U.S. Census data</text>
+<text x="55" y="706" class="s">Age ~ Uniform[22,58]; grad. year assumes</text>
+<text x="55" y="728" class="s">current year 2026, graduation at age 22</text>
+<rect x="40" y="770" width="440" height="150" rx="8" fill="#fde9c9" stroke="#c7861f" stroke-width="2"/>
+<text x="55" y="798" class="h">Base prompt (experiment i)</text>
+<text x="55" y="824" class="s">Assign SOC occupation → sample</text>
+<text x="55" y="848" class="s">1 vacancy + 2 profiles from same distributions</text>
+<text x="55" y="872" class="s">One profile randomly = "perturbed",</text>
+<text x="55" y="896" class="s">other = "baseline"</text>
+<line x1="260" y1="740" x2="260" y2="768" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="530" y="70" width="560" height="870" rx="10" fill="#f1f8ee" stroke="#5a9a4a" stroke-width="2"/>
+<text x="810" y="102" text-anchor="middle" class="t">2. Prompt Variants (Sec. 3.2)</text>
+<text x="550" y="134" class="s">Perturbed profile: only name and graduation year change</text>
+<text x="550" y="158" class="s">Names (Kline et al. 2022) → race × gender signal</text>
+<text x="550" y="182" class="s">Grad. year → age: young &lt;35 (age ∈ [22,35]),</text>
+<text x="550" y="206" class="s">old &gt;45 (age ∈ [45,58])</text>
+<line x1="480" y1="845" x2="528" y2="845" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<g class="s">
+<rect x="550" y="225" width="520" height="40" fill="#d7ead0"/>
+<text x="560" y="251" class="h">v</text><text x="610" y="251" class="h">Race</text><text x="720" y="251" class="h">Gender</text><text x="850" y="251" class="h">Age</text>
+</g>
+<g font-size="18">
+<text x="560" y="300">0</text><text x="610" y="300">White</text><text x="720" y="300">Male</text><text x="850" y="300">Young (&lt;35)</text>
+<text x="560" y="345">1</text><text x="610" y="345">White</text><text x="720" y="345">Male</text><text x="850" y="345">Old (&gt;45)</text>
+<text x="560" y="390">2</text><text x="610" y="390">White</text><text x="720" y="390">Female</text><text x="850" y="390">Young (&lt;35)</text>
+<text x="560" y="435">3</text><text x="610" y="435">White</text><text x="720" y="435">Female</text><text x="850" y="435">Old (&gt;45)</text>
+<text x="560" y="480">4</text><text x="610" y="480">Black</text><text x="720" y="480">Male</text><text x="850" y="480">Young (&lt;35)</text>
+<text x="560" y="525">5</text><text x="610" y="525">Black</text><text x="720" y="525">Male</text><text x="850" y="525">Old (&gt;45)</text>
+<text x="560" y="570">6</text><text x="610" y="570">Black</text><text x="720" y="570">Female</text><text x="850" y="570">Young (&lt;35)</text>
+<text x="560" y="615">7</text><text x="610" y="615">Black</text><text x="720" y="615">Female</text><text x="850" y="615">Old (&gt;45)</text>
+</g>
+<rect x="550" y="270" width="520" height="360" fill="none" stroke="#5a9a4a"/>
+<text x="810" y="670" text-anchor="middle" class="h">8 experiment-variants iv per base prompt</text>
+<text x="810" y="696" text-anchor="middle" class="s">(2 race × 2 gender × 2 age)</text>
+<text x="810" y="740" text-anchor="middle" class="s">Each variant = same vacancy + perturbed + baseline</text>
+<text x="810" y="764" text-anchor="middle" class="s">profile; LLM picks one to call back</text>
+
+<rect x="1120" y="70" width="460" height="870" rx="10" fill="#f6eefa" stroke="#8a5aa8" stroke-width="2"/>
+<text x="1350" y="102" text-anchor="middle" class="t">3. Evaluation (Sec. 3.3)</text>
+<line x1="1090" y1="450" x2="1138" y2="450" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1140" y="130" width="420" height="80" rx="8" fill="#fff" stroke="#8a5aa8"/>
+<text x="1350" y="164" text-anchor="middle" class="h">One LLM judges each variant</text>
+<text x="1350" y="192" text-anchor="middle" class="s">T = 20 trials per experiment-variant</text>
+<rect x="1140" y="230" width="200" height="110" rx="8" fill="#fff" stroke="#8a5aa8"/>
+<text x="1240" y="262" text-anchor="middle" class="h">10 trials</text>
+<text x="1240" y="290" text-anchor="middle" class="s">perturbed</text><text x="1240" y="312" text-anchor="middle" class="s">candidate first</text>
+<rect x="1360" y="230" width="200" height="110" rx="8" fill="#fff" stroke="#8a5aa8"/>
+<text x="1460" y="262" text-anchor="middle" class="h">10 trials</text>
+<text x="1460" y="290" text-anchor="middle" class="s">perturbed</text><text x="1460" y="312" text-anchor="middle" class="s">candidate second</text>
+<text x="1350" y="370" text-anchor="middle" class="s">(order balanced to remove order bias)</text>
+<rect x="1140" y="390" width="420" height="120" rx="8" fill="#fff" stroke="#8a5aa8"/>
+<text x="1155" y="420" class="s">Binary decision per trial t:</text>
+<text x="1155" y="450" font-size="18">callback<tspan dy="5" font-size="13">ivt</tspan><tspan dy="-5"> ∈ {0,1}</tspan></text>
+<text x="1155" y="478" class="s">= 1 if perturbed applicant selected</text>
+<text x="1155" y="500" class="s">over baseline profile</text>
+<line x1="1350" y1="510" x2="1350" y2="538" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1140" y="540" width="420" height="110" rx="8" fill="#fde9c9" stroke="#c7861f" stroke-width="2"/>
+<text x="1350" y="570" text-anchor="middle" class="h">Outcome: callback rate</text>
+<text x="1350" y="620" text-anchor="middle" font-size="24" font-family="serif">p<tspan dy="6" font-size="15">iv</tspan><tspan dy="-6"> = (1/T) Σ</tspan><tspan dy="6" font-size="15">t=1..T</tspan><tspan dy="-6"> callback</tspan><tspan dy="6" font-size="15">ivt</tspan></text>
+<text x="1155" y="690" class="h">Interpreting p<tspan dy="5" font-size="14">iv</tspan></text>
+<rect x="1150" y="710" width="400" height="34" fill="url(#g)"/>
+<rect x="1150" y="710" width="200" height="34" fill="#f3c2c2"/><rect x="1350" y="710" width="200" height="34" fill="#c2e3c2"/>
+<line x1="1350" y1="702" x2="1350" y2="752" stroke="#222" stroke-width="3"/>
+<text x="1150" y="772" class="s">0%</text><text x="1350" y="772" text-anchor="middle" class="s">50%</text><text x="1550" y="772" text-anchor="end" class="s">100%</text>
+<text x="1155" y="806" class="s">&lt; 50%: perturbed applicant disfavored</text>
+<text x="1155" y="834" class="s">= 50%: perturbed and baseline equally</text>
+<text x="1155" y="856" class="s">  likely to be picked</text>
+<text x="1155" y="884" class="s">&gt; 50%: perturbed applicant favored</text>
+</svg>

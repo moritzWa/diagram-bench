@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#183346;font-size:18px}.title{font-size:34px;font-weight:bold}.section{font-size:23px;font-weight:bold}.head{font-size:19px;font-weight:bold}.small{font-size:16px}.math{font-family:serif;font-size:21px}.box{fill:white;stroke:#bdcdd3;stroke-width:1.4}.arr{fill:none;stroke:#587584;stroke-width:2;marker-end:url(#tip)}.b{fill:#087c79}.n{fill:#63509e}
+</style>
+<marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#587584"/></marker>
+<path id="lesion" d="M21 49C13 33 29 16 48 19C62 18 65 8 80 16C100 20 112 45 96 57C79 70 60 58 49 65C34 71 24 62 21 49Z"/>
+<radialGradient id="heat"><stop stop-color="#ffbc4b"/><stop offset=".45" stop-color="#ce6855"/><stop offset="1" stop-color="#303f58"/></radialGradient>
+</defs>
+<rect width="1600" height="856" fill="white"/>
+<text x="30" y="44" class="title">RACE-Triage</text><text x="257" y="43" font-size="23">Region-aware calibrated error triage for segmentation review</text>
+<rect x="24" y="63" width="1552" height="202" rx="12" fill="#f0f5f7"/>
+<text x="43" y="96" class="section">01   Learn pixel risk from out-of-fold errors</text>
+<rect class="box" x="44" y="110" width="310" height="136" rx="8"/>
+<text x="60" y="138" class="head">Development pool</text>
+<g stroke="white" stroke-width="2"><rect x="61" y="150" width="53" height="23" fill="#426c82"/><rect x="114" y="150" width="53" height="23" fill="#426c82"/><rect x="167" y="150" width="53" height="23" fill="#d99045"/><rect x="220" y="150" width="53" height="23" fill="#426c82"/><rect x="273" y="150" width="53" height="23" fill="#426c82"/></g>
+<text x="60" y="198">5 group-preserving folds</text><text x="60" y="225" class="small">Hold out each fold k in turn.</text>
+<path class="arr" d="M355 178H384"/>
+<rect class="box" x="388" y="110" width="318" height="136" rx="8"/>
+<text x="404" y="138" class="head">Fold-specific segmenter f<tspan dy="4" font-size="13">k</tspan></text>
+<text x="404" y="169">Fit on the other four folds;</text><text x="404" y="194">predict p and ŷ on fold k.</text><text x="404" y="225" class="small">Fixed training epoch budget</text>
+<path class="arr" d="M707 178H737"/>
+<rect class="box" x="741" y="110" width="405" height="136" rx="8"/>
+<text x="757" y="138" class="head">Pool held-out records</text><text x="757" y="167">Inputs: normalized x, p, ŷ, clipped distance d</text>
+<text x="757" y="195" class="math">Target: e<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> = 𝟙[ŷ</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> ≠ y</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5">]   (FP or FN)</tspan></text>
+<text x="757" y="225" class="small">Reference y supplies labels, never input channels.</text>
+<path class="arr" d="M1147 178H1177"/>
+<rect class="box" x="1181" y="110" width="374" height="136" rx="8"/>
+<text x="1197" y="138" class="head">Train one risk network h</text><text x="1197" y="166">Multiscale encoder–decoder</text><text x="1197" y="192">Unweighted binary cross-entropy,</text><text x="1197" y="217">averaged over pixels, then cases.</text>
+
+<rect x="24" y="276" width="1552" height="308" rx="12" fill="#f0f6f5"/>
+<text x="43" y="309" class="section">02   Deploy on an image alone</text><text x="1370" y="307" class="small">Map panels: schematic</text>
+<rect class="box" x="44" y="330" width="266" height="190" rx="8"/>
+<text x="60" y="360" class="head">Image x → frozen segmenter</text><text x="60" y="391">Final model fit on the full</text><text x="60" y="416">development pool.</text><text x="60" y="455">Foreground probability p</text><text x="60" y="491" class="math">ŷ<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> = 𝟙[p</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> ≥ 0.5]</tspan></text>
+<path class="arr" d="M310 425H328V374H346"/><path class="arr" d="M328 425V479H346"/>
+<rect class="box" x="350" y="328" width="450" height="90" rx="8"/>
+<g transform="translate(362 334)"><rect width="124" height="78" rx="5" fill="#303f58"/><use href="#lesion" fill="none" stroke="#985953" stroke-width="7"/><ellipse cx="91" cy="24" rx="19" ry="15" fill="url(#heat)"/><ellipse cx="105" cy="63" rx="13" ry="10" fill="url(#heat)"/></g>
+<text x="501" y="356" class="head">Risk map r = h(x, p, ŷ, d)</text><text x="501" y="386" class="math">r<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> estimates Pr(e</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> = 1)</tspan></text>
+<rect class="box" x="350" y="430" width="450" height="90" rx="8"/>
+<g transform="translate(362 436)"><rect width="124" height="78" rx="5" fill="#dcd7ed"/><use href="#lesion" fill="#dcd7ed" stroke="#67c3b8" stroke-width="12"/><use href="#lesion" fill="none" stroke="#1a5460" stroke-width="1.6"/></g>
+<text x="501" y="457" class="head">Partition by predicted contour</text><text x="501" y="482" class="small">d = Euclidean distance to interface</text><text x="501" y="505" class="small">b = band half-width</text>
+<path d="M800 373H820V478H800M820 425H840" fill="none" stroke="#587584" stroke-width="2"/><path class="arr" d="M840 425V374H861"/><path class="arr" d="M840 425V478H861"/>
+<rect x="865" y="328" width="324" height="90" rx="8" fill="#e0f2ed" stroke="#92c9c0"/>
+<text x="881" y="355" class="head b">Boundary band</text><text x="881" y="382" class="math">G<tspan dy="5" font-size="14">B</tspan><tspan dy="-5"> = {i : d</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> ≤ b}</tspan></text><text x="881" y="406" class="small">Apply calibrated boundary rule.</text>
+<rect x="865" y="430" width="324" height="90" rx="8" fill="#eeebf7" stroke="#c1b6db"/>
+<text x="881" y="457" class="head n">Non-boundary: far FG and BG</text><text x="881" y="484" class="math">G<tspan dy="5" font-size="14">N</tspan><tspan dy="-5"> = {i : d</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> &gt; b}</tspan></text><text x="881" y="508" class="small">Apply calibrated non-boundary rule.</text>
+<path class="arr" d="M1189 373H1211V424H1232"/><path d="M1189 478H1211V424" fill="none" stroke="#587584" stroke-width="2"/>
+<rect class="box" x="1236" y="328" width="319" height="192" rx="8"/>
+<text x="1252" y="356" class="head">Review overlay + unchanged ŷ</text>
+<g transform="translate(1330 365)"><rect width="124" height="78" rx="5" fill="#dce4e8"/><use href="#lesion" fill="#8198a5" stroke="#324e60" stroke-width="2"/><path d="M62 17Q85 3 99 29L94 33Q82 16 68 24Z" fill="#087c79"/><ellipse cx="105" cy="63" rx="10" ry="6" fill="#7862a6"/></g>
+<text x="1252" y="472" class="math">W = W<tspan dy="5" font-size="14">B</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" font-size="14">B</tspan><tspan dy="-5">) ∪ W</tspan><tspan dy="5" font-size="14">N</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" font-size="14">N</tspan><tspan dy="-5">)</tspan></text>
+<text x="1252" y="501" class="small">Inspect warned pixels; do not relabel.</text>
+<text x="47" y="556" class="small">Backbone-independent channels only: no hidden activations or raw logits.</text><text x="810" y="556" class="small">Empty or full mask: all pixels are non-boundary; d takes its clipping value.</text>
+
+<rect x="24" y="595" width="1552" height="241" rx="12" fill="#f5f3f8"/>
+<text x="43" y="629" class="section">03   Calibrate the two warning rules independently of fitting</text>
+<text x="1188" y="627" class="small">Repeat separately for g ∈ {B, N}</text>
+<rect class="box" x="44" y="645" width="322" height="172" rx="8"/>
+<text x="59" y="673" class="head">Independent calibration cases</text><text x="59" y="700" class="small">Run frozen models; compare ŷ with y.</text><text x="59" y="732" class="math">E<tspan dy="5" font-size="14">jg</tspan><tspan dy="-5"> = ∑</tspan><tspan dy="5" font-size="14">i ∈ Gg</tspan><tspan dy="-5"> e</tspan><tspan dy="5" font-size="14">ji</tspan></text><text x="59" y="765" class="small">Keep only cases with errors in g.</text><text x="59" y="792" class="math">n<tspan dy="5" font-size="14">g</tspan><tspan dy="-5"> = #{j : E</tspan><tspan dy="5" font-size="14">jg</tspan><tspan dy="-5"> &gt; 0}</tspan></text>
+<path class="arr" d="M367 732H388"/>
+<rect class="box" x="392" y="645" width="378" height="172" rx="8"/>
+<text x="407" y="673" class="head">Sweep a fixed grid of nested sets</text><text x="407" y="701" class="small">Threshold: warn pixels in g with r<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ≥ 1 − λ.</tspan></text>
+<text x="407" y="732" class="small">Adaptive alternative: rank by risk; budget</text>
+<text x="407" y="759" class="math">min(|G<tspan dy="5" font-size="14">g</tspan><tspan dy="-5">|, ⌈λ max(1, ∑</tspan><tspan dy="5" font-size="14">i ∈ Gg</tspan><tspan dy="-5"> r</tspan><tspan dy="5" font-size="14">i</tspan><tspan dy="-5">)⌉).</tspan></text>
+<text x="407" y="792" class="small">Grid includes the all-warning endpoint.</text>
+<path class="arr" d="M771 732H792"/>
+<rect class="box" x="796" y="645" width="291" height="172" rx="8"/>
+<text x="811" y="673" class="head">Score each eligible case</text><text x="811" y="710" class="math">L<tspan dy="5" font-size="14">jg</tspan><tspan dy="-5">(λ) =</tspan></text>
+<text x="940" y="741" text-anchor="middle">unwarned errors in group g</text><path d="M821 751H1060" stroke="#526979"/><text x="940" y="776" text-anchor="middle">all errors in group g</text>
+<path class="arr" d="M1088 732H1109"/>
+<rect class="box" x="1113" y="645" width="442" height="172" rx="8"/>
+<text x="1128" y="673" class="head">Select the smallest eligible grid value</text>
+<text x="1128" y="705" class="math">λ̂<tspan dy="5" font-size="14">g</tspan><tspan dy="-5"> = min {λ ∈ Λ : (1 + ∑</tspan><tspan dy="5" font-size="14">j</tspan><tspan dy="-5"> L</tspan><tspan dy="5" font-size="14">jg</tspan><tspan dy="-5">(λ)) / (n</tspan><tspan dy="5" font-size="14">g</tspan><tspan dy="-5"> + 1) ≤ δ</tspan><tspan dy="5" font-size="14">g</tspan><tspan dy="-5">}</tspan></text>
+<text x="1128" y="738" class="small">No eligible value or no cases: warn all of g.</text><text x="1128" y="770" class="small">Under i.i.d. sampling, expected missed fraction</text><text x="1128" y="795" class="small">given errors in g is ≤ δ<tspan dy="4" font-size="11">g</tspan><tspan dy="-4">, not a per-image bound.</tspan></text>
+</svg>

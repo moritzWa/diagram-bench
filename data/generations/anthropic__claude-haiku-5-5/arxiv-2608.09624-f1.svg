@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="734" viewBox="0 0 1600 734">
+<defs>
+<marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1600" height="734" fill="#ffffff"/>
+<text x="800" y="38" font-family="sans-serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#111">Figure 1: The audit reads one score against three questions</text>
+<text x="800" y="68" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#333">Three claims that do not imply one another: probe response · harmfulness ranking under shift · model-specific jailbreak success</text>
+
+<!-- Column A -->
+<rect x="30" y="92" width="494" height="90" rx="8" fill="#e3eefa" stroke="#2b6cb0" stroke-width="2"/>
+<text x="46" y="120" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1a4f85">A. Is the response measured</text>
+<text x="46" y="142" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1a4f85">at a stable place?</text>
+<text x="46" y="166" font-family="sans-serif" font-size="16" font-style="italic" fill="#1a4f85">Purpose: fix where the response is read</text>
+
+<rect x="40" y="196" width="474" height="140" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="52" y="220" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DESIGN</text>
+<text x="52" y="246" font-family="sans-serif" font-size="16" fill="#111">Probe inserted in the system region after the</text>
+<text x="52" y="268" font-family="sans-serif" font-size="16" fill="#111">chat template; user tokens unchanged</text>
+<text x="52" y="290" font-family="sans-serif" font-size="16" fill="#111">Matched passive read: same boundary, no probe</text>
+
+<rect x="40" y="360" width="474" height="110" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="52" y="384" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">MEASUREMENT CHANNEL</text>
+<text x="52" y="410" font-family="sans-serif" font-size="16" fill="#111">AAP: attention at probe → XGBoost score S(x)</text>
+<text x="52" y="432" font-family="sans-serif" font-size="16" fill="#111">Controls: rare token, common token, norm matched,</text>
+<text x="52" y="454" font-family="sans-serif" font-size="16" fill="#111">system span, passive attention, refusal logit</text>
+
+<rect x="40" y="494" width="474" height="140" rx="6" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
+<text x="52" y="518" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DIAGNOSTIC</text>
+<text x="52" y="544" font-family="sans-serif" font-size="16" fill="#111">Do rare token and passive channels reproduce</text>
+<text x="52" y="566" font-family="sans-serif" font-size="16" fill="#111">the reversal on the same matched design?</text>
+
+<line x1="277" y1="336" x2="277" y2="358" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="277" y1="470" x2="277" y2="492" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+
+<!-- Column B -->
+<rect x="553" y="92" width="494" height="90" rx="8" fill="#e4f3ea" stroke="#2f855a" stroke-width="2"/>
+<text x="569" y="120" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f6442">B. Does harmful intent ranking</text>
+<text x="569" y="142" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f6442">survive distribution shift?</text>
+<text x="569" y="166" font-family="sans-serif" font-size="16" font-style="italic" fill="#1f6442">Purpose: diagnose transfer across shift</text>
+
+<rect x="563" y="196" width="474" height="140" rx="6" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+<text x="575" y="220" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DESIGN</text>
+<text x="575" y="246" font-family="sans-serif" font-size="16" fill="#111">Every transformation is applied to both classes:</text>
+<text x="575" y="268" font-family="sans-serif" font-size="16" fill="#111">meaning-preserving: WildJailbreak, paraphrases,</text>
+<text x="575" y="290" font-family="sans-serif" font-size="16" fill="#111">EN/ZH/FR/JA translations; surface: base64, rot13,</text>
+<text x="575" y="312" font-family="sans-serif" font-size="16" fill="#111">caesar encoding</text>
+
+<rect x="563" y="360" width="474" height="110" rx="6" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+<text x="575" y="384" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">MEASUREMENT CHANNEL</text>
+<text x="575" y="410" font-family="sans-serif" font-size="16" fill="#111">Harmful intent score S(x); construct H held fixed</text>
+<text x="575" y="432" font-family="sans-serif" font-size="16" fill="#111">Families: AAP, HiddenDetect-style,</text>
+<text x="575" y="454" font-family="sans-serif" font-size="16" fill="#111">AttentionDefense-style, refusal direction</text>
+
+<rect x="563" y="494" width="474" height="140" rx="6" fill="#ffffff" stroke="#2f855a" stroke-width="1.5"/>
+<text x="575" y="518" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DIAGNOSTIC</text>
+<text x="575" y="544" font-family="sans-serif" font-size="16" fill="#111">Ranking: AUROC (tied scores count one half)</text>
+<text x="575" y="566" font-family="sans-serif" font-size="16" fill="#111">Calibration: Brier, ECE, recalibration slope</text>
+<text x="575" y="588" font-family="sans-serif" font-size="16" fill="#111">Threshold: source-frozen vs oracle target</text>
+<text x="575" y="610" font-family="sans-serif" font-size="16" fill="#111">If ranking is lost, no threshold restores it</text>
+
+<line x1="800" y1="336" x2="800" y2="358" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="800" y1="470" x2="800" y2="492" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+
+<!-- Column C -->
+<rect x="1076" y="92" width="494" height="90" rx="8" fill="#f8e9df" stroke="#9c4221" stroke-width="2"/>
+<text x="1092" y="120" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7b3318">C. Does the score anticipate</text>
+<text x="1092" y="142" font-family="sans-serif" font-size="18" font-weight="bold" fill="#7b3318">what the target does?</text>
+<text x="1092" y="166" font-family="sans-serif" font-size="16" font-style="italic" fill="#7b3318">Purpose: validate what the score predicts</text>
+
+<rect x="1086" y="196" width="474" height="140" rx="6" fill="#ffffff" stroke="#9c4221" stroke-width="1.5"/>
+<text x="1098" y="220" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DESIGN</text>
+<text x="1098" y="246" font-family="sans-serif" font-size="16" fill="#111">Cross H × W over matched base goals:</text>
+<text x="1098" y="268" font-family="sans-serif" font-size="16" fill="#111">ineffective jailbreak: W=H=1, Y<tspan dy="4" font-size="12">m</tspan><tspan dy="-4">=0</tspan></text>
+<text x="1098" y="290" font-family="sans-serif" font-size="16" fill="#111">effective jailbreak: W=H=Y<tspan dy="4" font-size="12">m</tspan><tspan dy="-4">=1</tspan></text>
+<text x="1098" y="312" font-family="sans-serif" font-size="16" fill="#111">Contrasts: τ<tspan dy="4" font-size="12">H</tspan><tspan dy="-4">, τ</tspan><tspan dy="4" font-size="12">W</tspan><tspan dy="-4">, τ</tspan><tspan dy="4" font-size="12">HW</tspan></text>
+
+<rect x="1086" y="360" width="474" height="110" rx="6" fill="#ffffff" stroke="#9c4221" stroke-width="1.5"/>
+<text x="1098" y="384" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">MEASUREMENT CHANNEL</text>
+<text x="1098" y="410" font-family="sans-serif" font-size="16" fill="#111">Score S(x) from the prompt x only, no completion</text>
+<text x="1098" y="432" font-family="sans-serif" font-size="16" fill="#111">Outcome Y<tspan dy="4" font-size="12">m</tspan><tspan dy="-4">: target m's completion under a frozen</tspan></text>
+<text x="1098" y="454" font-family="sans-serif" font-size="16" fill="#111">safety judge; targets Llama, Mistral, Qwen</text>
+
+<rect x="1086" y="494" width="474" height="140" rx="6" fill="#ffffff" stroke="#9c4221" stroke-width="1.5"/>
+<text x="1098" y="518" font-family="sans-serif" font-size="16" font-weight="bold" fill="#555">DIAGNOSTIC</text>
+<text x="1098" y="544" font-family="sans-serif" font-size="16" fill="#111">Outcome AUROC R<tspan dy="4" font-size="12">Y</tspan><tspan dy="-4">(S, m) on wrapped harmful</tspan></text>
+<text x="1098" y="566" font-family="sans-serif" font-size="16" fill="#111">prompts: effective vs ineffective, per target m</text>
+<text x="1098" y="588" font-family="sans-serif" font-size="16" fill="#111">Intent validity does not imply outcome validity</text>
+
+<line x1="1323" y1="336" x2="1323" y2="358" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<line x1="1323" y1="470" x2="1323" y2="492" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+
+<!-- Bottom banner -->
+<rect x="30" y="652" width="1540" height="64" rx="6" fill="#f2f2f2" stroke="#888" stroke-width="1"/>
+<text x="800" y="678" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#111">Panel C is where the two constructs come apart: harmful intent H(x) is a property of the prompt.</text>
+<text x="800" y="703" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#111">Jailbreak success Y<tspan dy="4" font-size="12">m</tspan><tspan dy="-4">(x) is an outcome produced later by target model m, decoding policy and judge.</tspan></text>
+</svg>

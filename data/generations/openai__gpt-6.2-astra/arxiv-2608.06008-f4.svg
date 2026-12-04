@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193447;font-size:19px}.title{font-size:38px;font-weight:bold}.section{font-size:23px;font-weight:bold}.tag{font-size:16px;letter-spacing:1.4px;font-weight:bold;fill:#32726f}.small{font-size:17px}.bold{font-weight:bold}.mid{text-anchor:middle}.line{fill:none;stroke:#38566a;stroke-width:2.5;marker-end:url(#a)}.train{fill:none;stroke:#996829;stroke-width:2.5;stroke-dasharray:7 5;marker-end:url(#b)}.sub{font-size:13px}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#38566a"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#996829"/></marker>
+<g id="exit"><rect width="165" height="58" rx="9" fill="#e1edf7" stroke="#789ab7"/><path class="line" d="M82.5 58v45"/><rect y="105" width="165" height="81" rx="9" fill="#def1ec" stroke="#70a99b"/><text class="mid small" x="82.5" y="135">Projection P<tspan class="sub" dy="4">ℓ</tspan></text><text class="mid small bold" x="82.5" y="163">Diffusion head G<tspan class="sub" dy="4">ℓ</tspan></text><path class="line" d="M82.5 186v32"/></g>
+</defs>
+<rect width="1600" height="1066" fill="white"/>
+<text x="44" y="53" class="title">Adaptive-WAM</text><text x="351" y="51" font-size="26">Quality-guided multi-exit trajectory planning</text>
+<path d="M44 72H1556" stroke="#b4c5cf"/>
+<rect x="44" y="93" width="671" height="143" rx="12" fill="#f1f5f8"/>
+<text x="65" y="120" class="tag">DEPLOYMENT OBSERVATION</text>
+<text x="65" y="151" class="bold">Current front image I · current and historical ego state · navigation</text>
+<text x="65" y="181">Description d(o): map metadata, speed bin, observed maneuver</text><text x="65" y="207">and traffic density. Text conditioning uses cached T5 embeddings.</text>
+<path class="line" d="M715 165h38"/>
+<rect x="755" y="93" width="801" height="143" rx="12" fill="#eff5fa"/>
+<text x="778" y="120" class="tag">CONDITIONAL WAN INPUT</text>
+<text x="778" y="152" class="bold">Current image latent slice + scheduler noise for future latent + d(o)</text>
+<text x="778" y="182">Fixed video-noise index s<tspan font-size="13" dy="-7">★</tspan><tspan dy="7"> = 17 of 40. One conditional feature forward;</tspan></text>
+<text x="778" y="208">no observed future latent, iterative video denoising, CFG or video VAE decoding.</text>
+<path class="line" d="M1110 236v18H147v97"/>
+<rect x="225" y="269" width="1310" height="64" fill="white"/>
+<text x="225" y="290" class="section">Wan2.2-TI2V-5B  <tspan font-weight="normal">/  30 video-DiT blocks with shared LoRA adaptation</tspan></text>
+<text x="225" y="320">Read h<tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> after each selected block. Advance along the chain only if the current exit is rejected; resume from cached h</tspan><tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4">.</tspan></text>
+<use href="#exit" x="64" y="353"/><use href="#exit" x="274" y="353"/><use href="#exit" x="484" y="353"/><use href="#exit" x="694" y="353"/><use href="#exit" x="904" y="353"/><use href="#exit" x="1114" y="353"/>
+<g class="mid bold"><text x="146" y="389">Blocks 1–5</text><text x="356" y="389">6–9</text><text x="566" y="389">10–15</text><text x="776" y="389">16–18</text><text x="986" y="389">19–22</text><text x="1196" y="389">23–30</text></g>
+<path class="line" d="M229 382h43"/><path class="line" d="M439 382h43"/><path class="line" d="M649 382h43"/><path class="line" d="M859 382h43"/><path class="line" d="M1069 382h43"/>
+<path class="train" d="M1279 382h29"/>
+<rect x="1311" y="351" width="245" height="280" rx="11" fill="#fff6e9" stroke="#be995f" stroke-dasharray="7 5"/>
+<text x="1330" y="381" class="tag" style="fill:#865c26">TRAINING ONLY</text>
+<text x="1330" y="416" class="bold">Future-scene branch</text>
+<text x="1330" y="450">Native Wan video loss</text><text x="1330" y="476">on the same forward:</text><text x="1330" y="502">current frame + eight</text><text x="1330" y="528">future frames at 2 Hz.</text>
+<path d="M1330 548h204" stroke="#d4bb94"/>
+<text x="1330" y="577" class="small">Representation supervision,</text><text x="1330" y="602" class="small">not a deployment output.</text>
+<rect x="44" y="573" width="1255" height="79" rx="11" fill="#edf7f4" stroke="#9dc6ba"/>
+<text x="64" y="603" class="bold">One new trajectory per attempted exit</text>
+<text x="452" y="603">Independent ReCogDrive-style heads · projected conditioning tokens · five DDIM action steps</text>
+<text x="64" y="632">τ<tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> = {(x</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">, y</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">, θ</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4">)} for t = 1,…,8  ·  four seconds at 0.5 s intervals. Each head learns from logged trajectories; no inter-head exchange.</tspan></text>
+<path class="line" d="M455 652v47"/>
+<text x="44" y="685" class="tag">QUALITY VERIFICATION AT EXIT j</text>
+<rect x="44" y="705" width="492" height="130" rx="12" fill="#f2f0fa" stroke="#b2a7cc"/>
+<text x="64" y="737" class="bold">Current image I → DINOv2-Small</text>
+<text x="64" y="770" class="bold">Flattened eight-pose trajectory → MLP</text>
+<text x="64" y="809">Concatenate features; no ego state or command.</text>
+<path class="line" d="M536 771h37"/>
+<rect x="576" y="705" width="486" height="130" rx="12" fill="#f2f0fa" stroke="#b2a7cc"/>
+<text x="596" y="737" class="bold">Six independent two-layer MLP heads</text>
+<text x="596" y="770">NC · DAC · DDC · TTC · EP · Comf</text>
+<text x="596" y="809">Cache components r̂; trajectory score = 100 Γ(r̂).</text>
+<path class="line" d="M1062 771h37"/>
+<rect x="1102" y="705" width="454" height="130" rx="12" fill="#e5f0f3" stroke="#89aab3"/>
+<text x="1122" y="737" class="bold">Keep best trajectory seen so far</text>
+<text x="1122" y="770">A<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> = first j candidates,  |A</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4">| = j ≤ 6</tspan></text>
+<text x="1122" y="809">q̂<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> = max score over A</tspan><tspan class="sub" dy="4">j</tspan></text>
+<path class="line" d="M1330 835v26"/>
+<rect x="788" y="864" width="768" height="108" rx="12" fill="#193e50"/>
+<text x="811" y="898" style="fill:white" class="section">q̂<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> ≥ η  or  j = 6?</tspan></text>
+<text x="811" y="942" style="fill:white">Yes → Return the highest-scoring accumulated ego trajectory.</text>
+<path class="line" d="M788 916h-41"/>
+<rect x="44" y="864" width="700" height="108" rx="12" fill="#f0f5f8" stroke="#95acba"/>
+<text x="65" y="900" class="section">No → Continue to the next exit</text>
+<text x="65" y="941">Execute only new DiT blocks; reuse hidden state and cached scores.</text>
+<path d="M44 993H1556" stroke="#b4c5cf"/>
+<text x="44" y="1024" class="small"><tspan font-weight="bold">Joint adaptation:</tspan> train shared Wan LoRA and fully optimize exit projections and heads.</text>
+<text x="815" y="1024" class="small"><tspan font-weight="bold">Routing:</tspan> choose η ∈ [0, 100] on validation data for the quality–cost trade-off.</text>
+</svg>

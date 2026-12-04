@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="865" viewBox="0 0 1600 865">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{font-weight:bold}.bx{fill:#eef3fb;stroke:#3a5a9a;stroke-width:2}.g{fill:#fdf1dc;stroke:#c07a10;stroke-width:2}.p{fill:#e8f5e9;stroke:#2e7d32;stroke-width:2}.r{fill:#fde8e8;stroke:#b33;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-size:16px;fill:#444}</style>
+<text x="800" y="32" text-anchor="middle" class="b" style="font-size:24px">GLHF-Net: network details and tensor dimension evolution</text>
+
+<rect x="20" y="70" width="140" height="70" class="bx"/><text x="90" y="100" text-anchor="middle">Dermoscopic</text><text x="90" y="124" text-anchor="middle">image 224×224×3</text>
+<rect x="20" y="180" width="140" height="60" class="bx"/><text x="90" y="205" text-anchor="middle">ROI lesion mask</text><text x="90" y="228" text-anchor="middle">(Hadamard ⊙)</text>
+<rect x="200" y="70" width="150" height="70" class="bx"/><text x="275" y="100" text-anchor="middle">Patch</text><text x="275" y="124" text-anchor="middle">Embedding</text>
+<rect x="390" y="70" width="150" height="70" class="bx"/><text x="465" y="100" text-anchor="middle">Swin Block</text><text x="465" y="124" text-anchor="middle">(Swin-T)</text>
+<path class="l" d="M160 105H200"/><path class="l" d="M90 180V140"/><path class="l" d="M350 105H390"/>
+<text x="465" y="170" text-anchor="middle">F_img ∈ ℝ⁷⁶⁸</text>
+
+<rect x="20" y="420" width="140" height="70" class="bx"/><text x="90" y="448" text-anchor="middle">Clinical metadata</text><text x="90" y="472" text-anchor="middle">one-hot, normalize</text>
+<rect x="200" y="420" width="190" height="70" class="bx"/><text x="295" y="448" text-anchor="middle" class="b">Meta Encoder</text><text x="295" y="472" text-anchor="middle">x_meta (K) → 64</text>
+<path class="l" d="M160 455H200"/>
+<text x="295" y="520" text-anchor="middle">h = LayerNorm(GELU(W₁x_meta+b₁))</text>
+<text x="295" y="545" text-anchor="middle">h ∈ ℝ⁶⁴</text>
+
+<rect x="600" y="250" width="260" height="130" class="g"/><text x="730" y="278" text-anchor="middle" class="b">Meta-Gate (gating purification)</text>
+<text x="730" y="305" text-anchor="middle">α = σ(W₂h+b₂) ∈ (0,1)⁷⁶⁸</text>
+<text x="730" y="332" text-anchor="middle">F_gated = F_img ⊕ (F_img ⊙ α)</text><text x="730" y="358" text-anchor="middle">F_gated ∈ ℝ⁷⁶⁸</text>
+<path class="l" d="M465 140V315H600"/>
+<path class="l" d="M295 420V400H700V380" style="stroke-dasharray:0"/>
+<text x="480" y="392" class="t">h (gate 1)</text>
+
+<rect x="960" y="70" width="330" height="330" class="p"/><text x="1125" y="98" text-anchor="middle" class="b">LR-HDF (Hypernetwork Fusion)</text>
+<rect x="990" y="120" width="80" height="50" class="bx"/><text x="1030" y="152" text-anchor="middle">U gen.</text>
+<rect x="1090" y="120" width="80" height="50" class="bx"/><text x="1130" y="152" text-anchor="middle">V gen.</text>
+<rect x="1190" y="120" width="80" height="50" class="bx"/><text x="1230" y="152" text-anchor="middle">bias gen.</text>
+<path class="l" d="M1070 145H1090"/><path class="l" d="M1170 145H1190"/>
+<rect x="990" y="230" width="130" height="60" class="bx"/><text x="1055" y="256" text-anchor="middle">Static</text><text x="1055" y="278" text-anchor="middle">component</text>
+<rect x="1140" y="230" width="130" height="60" class="bx"/><text x="1205" y="256" text-anchor="middle">Dynamic</text><text x="1205" y="278" text-anchor="middle">component</text>
+<text x="1125" y="340" text-anchor="middle">Fusion → F_fused ∈ ℝ²⁵⁶</text>
+<path class="l" d="M1230 170V230"/><path class="l" d="M1230 170L1230 200L1205 200V230" style="display:none"/>
+<path class="l" d="M1030 170V200H1190V230" style="display:none"/>
+<path class="l" d="M860 300H920V145H990"/>
+<path class="l" d="M860 330H940V260H990" style="display:none"/>
+<path class="l" d="M920 300V260H990"/>
+<text x="880" y="290" class="t">F_gated</text>
+<path class="l" d="M295 570V620H940V190H1000" style="display:none"/>
+<path class="l" d="M295 560V640H975V170" />
+<text x="500" y="632" class="t">h (hypernetwork input)</text>
+
+<rect x="1330" y="250" width="250" height="150" class="r"/><text x="1455" y="278" text-anchor="middle" class="b">Classifier head</text>
+<text x="1455" y="306" text-anchor="middle">Linear → Dropout(p=0.6)</text><text x="1455" y="332" text-anchor="middle">→ Linear → Sigmoid</text><text x="1455" y="368" text-anchor="middle">P_malignant</text>
+<path class="l" d="M1290 330H1330"/>
+<rect x="1330" y="450" width="250" height="70" class="g"/><text x="1455" y="478" text-anchor="middle">Focal loss</text><text x="1455" y="502" text-anchor="middle">γ=2.0, α_t=0.25</text>
+<path class="l" d="M1455 400V450"/>
+<text x="800" y="780" text-anchor="middle" class="t">P_malignant = H_cls(F_LR-HDF(F_Gate(F_img, x_meta), x_meta))</text>
+</svg>

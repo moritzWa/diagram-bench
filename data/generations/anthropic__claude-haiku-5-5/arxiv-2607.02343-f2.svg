@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="881" viewBox="0 0 1600 881">
+<defs><marker id="ah" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#333"/></marker></defs>
+<rect width="1600" height="881" fill="#ffffff"/>
+<g font-family="sans-serif" font-size="16" fill="#111">
+<text x="30" y="42" font-size="26" font-weight="bold">SelectTSL: prompt-guided selective target sound localization</text>
+<text x="30" y="72">PGSA (prompt-guided selective attention) outputs target magnitude Â₁ and EIEs H<tspan font-size="13" dy="-7">(eie)</tspan></text>
+
+<!-- Prompt inputs -->
+<rect x="30" y="90" width="200" height="70" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="1.5"/>
+<text x="130" y="119" text-anchor="middle">Audio cue x<tspan font-size="13" dy="4">cue</tspan><tspan dy="-4">(t)</tspan></text>
+<text x="130" y="145" text-anchor="middle">first 1 s of a 6 s clip</text>
+<rect x="30" y="185" width="200" height="70" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="1.5"/>
+<text x="130" y="214" text-anchor="middle">Text x<tspan font-size="13" dy="4">text</tspan></text>
+<text x="130" y="240" text-anchor="middle">e.g. ‘Locate the cat’</text>
+
+<!-- CLAP -->
+<rect x="280" y="90" width="200" height="165" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="1.5" stroke-dasharray="7,4"/>
+<text x="380" y="165" text-anchor="middle">Frozen CLAP</text>
+<text x="380" y="189" text-anchor="middle">encoders</text>
+
+<!-- MLPs -->
+<rect x="530" y="90" width="210" height="60" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="1.5"/>
+<text x="635" y="117" text-anchor="middle">MLP<tspan font-size="13" dy="4">cue</tspan></text>
+<text x="635" y="139" text-anchor="middle">→ c<tspan font-size="13" dy="4">audio</tspan></text>
+<rect x="530" y="190" width="210" height="60" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="1.5"/>
+<text x="635" y="217" text-anchor="middle">MLP<tspan font-size="13" dy="4">text</tspan></text>
+<text x="635" y="239" text-anchor="middle">→ c<tspan font-size="13" dy="4">text</tspan></text>
+
+<!-- c_fused -->
+<rect x="790" y="110" width="250" height="120" rx="6" fill="#fdf1e0" stroke="#b07a2a" stroke-width="2"/>
+<text x="915" y="150" text-anchor="middle">c<tspan font-size="13" dy="4">fused</tspan><tspan dy="-4"> = [c</tspan><tspan font-size="13" dy="4">audio</tspan><tspan dy="-4">; c</tspan><tspan font-size="13" dy="4">text</tspan><tspan dy="-4">]</tspan></text>
+<text x="915" y="178" text-anchor="middle">∈ ℝ<tspan font-size="13" dy="-7">512</tspan></text>
+<text x="915" y="206" text-anchor="middle">unified guidance vector</text>
+
+<!-- Main row -->
+<rect x="30" y="290" width="200" height="100" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="130" y="325" text-anchor="middle">Dual-channel</text>
+<text x="130" y="349" text-anchor="middle">mixture</text>
+<text x="130" y="375" text-anchor="middle">x<tspan font-size="13" dy="4">m</tspan><tspan dy="-4">(t), m ∈ {1, 2}</tspan></text>
+
+<rect x="280" y="290" width="200" height="100" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="380" y="335" text-anchor="middle">STFT (Hann window)</text>
+<text x="380" y="362" text-anchor="middle">S<tspan font-size="13" dy="4">m</tspan><tspan dy="-4">(τ, ν)</tspan></text>
+
+<rect x="530" y="280" width="210" height="120" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="635" y="316" text-anchor="middle">Magnitude A<tspan font-size="13" dy="4">m</tspan><tspan dy="-4"> = |S</tspan><tspan font-size="13" dy="4">m</tspan><tspan dy="-4">|</tspan></text>
+<text x="635" y="346" text-anchor="middle">Conv1D + ReLU</text>
+<text x="635" y="376" text-anchor="middle">→ H<tspan font-size="13" dy="-7">(enc)</tspan><tspan font-size="13" dy="12">m</tspan></text>
+
+<rect x="790" y="280" width="250" height="120" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="915" y="316" text-anchor="middle">Two-stage FiLM fusion</text>
+<text x="915" y="346" text-anchor="middle">conditioned on c<tspan font-size="13" dy="4">fused</tspan></text>
+<text x="915" y="376" text-anchor="middle">→ H<tspan font-size="13" dy="4">m</tspan><tspan dy="-4">(fused)</tspan></text>
+
+<rect x="1070" y="260" width="230" height="140" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="1185" y="296" text-anchor="middle" font-weight="bold">Extraction Network</text>
+<text x="1185" y="322" text-anchor="middle">50% overlapping chunks</text>
+<text x="1185" y="348" text-anchor="middle">N<tspan font-size="13" dy="4">dprnn</tspan><tspan dy="-4"> dual-path blocks</tspan></text>
+<text x="1185" y="374" text-anchor="middle">cross-attention to c<tspan font-size="13" dy="4">fused</tspan></text>
+
+<rect x="1340" y="262" width="230" height="60" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="1455" y="289" text-anchor="middle">Soft mask M<tspan font-size="13" dy="4">m</tspan><tspan dy="-4"> → decoder</tspan></text>
+<text x="1455" y="311" text-anchor="middle">filters encoder features</text>
+
+<rect x="1340" y="352" width="230" height="50" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="1455" y="383" text-anchor="middle">Target magnitude Â<tspan font-size="13" dy="4">1</tspan></text>
+
+<!-- IPD enhancer group -->
+<rect x="280" y="440" width="1010" height="185" rx="8" fill="#f5f5f5" stroke="#777" stroke-width="1.5"/>
+<text x="292" y="462" font-weight="bold">IPD Enhancer</text>
+
+<rect x="30" y="480" width="200" height="80" rx="6" fill="#e6f0fb" stroke="#2b5c8a" stroke-width="1.5"/>
+<text x="130" y="513" text-anchor="middle">Spatial cues</text>
+<text x="130" y="539" text-anchor="middle">IPD, ILD</text>
+
+<rect x="300" y="480" width="200" height="120" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="400" y="508" text-anchor="middle" font-weight="bold">Acoustic input</text>
+<text x="400" y="532" text-anchor="middle">Â<tspan font-size="13" dy="4">1</tspan><tspan dy="-4">, cos(IPD),</tspan></text>
+<text x="400" y="556" text-anchor="middle">sin(IPD), ILD</text>
+<text x="400" y="580" text-anchor="middle">(4-channel input)</text>
+
+<rect x="530" y="480" width="200" height="120" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="630" y="515" text-anchor="middle" font-weight="bold">ac head</text>
+<text x="630" y="545" text-anchor="middle">DWS Conv2d</text>
+<text x="630" y="575" text-anchor="middle">(acoustic encoder)</text>
+
+<rect x="760" y="480" width="240" height="132" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="880" y="506" text-anchor="middle">FiLM fusion of A_ac, A_sem</text>
+<text x="880" y="530" text-anchor="middle">spatial gate g(·)</text>
+<text x="880" y="554" text-anchor="middle">fuse head: cos–sin</text>
+<text x="880" y="578" text-anchor="middle">residuals (IPD Δ)</text>
+<text x="880" y="602" text-anchor="middle">enhanced IPD = atan2(·,·)</text>
+
+<rect x="1060" y="480" width="210" height="132" rx="6" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="1165" y="506" text-anchor="middle" font-weight="bold">Semantic head</text>
+<text x="1165" y="530" text-anchor="middle">from H<tspan font-size="13" dy="-7">(eie)</tspan></text>
+<text x="1165" y="554" text-anchor="middle">global pooling →</text>
+<text x="1165" y="578" text-anchor="middle">FiLM scale &amp; shift</text>
+<text x="1165" y="602" text-anchor="middle">+ spatial gate</text>
+
+<text x="1196" y="462">H<tspan font-size="13" dy="-7">(eie)</tspan></text>
+
+<!-- PRTM -->
+<rect x="280" y="660" width="720" height="95" rx="8" fill="#eef7ee" stroke="#3c7a3c" stroke-width="1.5"/>
+<text x="292" y="681" font-weight="bold">PRTM module</text>
+<rect x="295" y="690" width="185" height="55" rx="5" fill="#ffffff" stroke="#3c7a3c" stroke-width="1.2"/>
+<text x="387" y="713" text-anchor="middle">Feature Refinement</text>
+<text x="387" y="737" text-anchor="middle">Blocks R(·)</text>
+<rect x="505" y="690" width="200" height="55" rx="5" fill="#ffffff" stroke="#3c7a3c" stroke-width="1.2"/>
+<text x="605" y="713" text-anchor="middle">Dilated TCN +</text>
+<text x="605" y="737" text-anchor="middle">BiGRU</text>
+<rect x="730" y="690" width="255" height="55" rx="5" fill="#ffffff" stroke="#3c7a3c" stroke-width="1.2"/>
+<text x="857" y="713" text-anchor="middle">Temporal alignment</text>
+<text x="857" y="737" text-anchor="middle">→ H<tspan font-size="13" dy="-7">(aligned)</tspan></text>
+
+<!-- Angle Refiner -->
+<rect x="270" y="778" width="740" height="98" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.5"/>
+<text x="282" y="799" font-weight="bold">Angle Refiner</text>
+<rect x="290" y="806" width="340" height="62" rx="5" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="460" y="830" text-anchor="middle">proj<tspan font-size="13" dy="4">card</tspan><tspan dy="-4"> (frame-wise)</tspan></text>
+<text x="460" y="856" text-anchor="middle">argmax → n̂<tspan font-size="13" dy="4">t</tspan></text>
+<rect x="650" y="806" width="350" height="62" rx="5" fill="#ffffff" stroke="#333" stroke-width="1.5"/>
+<text x="825" y="830" text-anchor="middle">proj<tspan font-size="13" dy="4">DoA</tspan><tspan dy="-4"> → peak picking</tspan></text>
+<text x="825" y="856" text-anchor="middle">top-n̂<tspan font-size="13" dy="4">t</tspan><tspan dy="-4"> peaks → DoA</tspan></text>
+
+<!-- Example -->
+<rect x="1040" y="778" width="530" height="98" rx="6" fill="#fffbe6" stroke="#999" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="1055" y="802">Example: audio cue of cat + text ‘Locate the cat’</text>
+<text x="1055" y="828">Mixture: cat, piano and dog sources.</text>
+<text x="1055" y="854">Output: only the cat’s DoA track; piano and dog rejected.</text>
+
+<!-- Arrows -->
+<g stroke="#333" stroke-width="1.6" fill="none">
+<line x1="230" y1="125" x2="280" y2="125" marker-end="url(#ah)"/>
+<line x1="230" y1="220" x2="280" y2="220" marker-end="url(#ah)"/>
+<line x1="480" y1="120" x2="530" y2="120" marker-end="url(#ah)"/>
+<line x1="480" y1="220" x2="530" y2="220" marker-end="url(#ah)"/>
+<line x1="740" y1="120" x2="790" y2="140" marker-end="url(#ah)"/>
+<line x1="740" y1="220" x2="790" y2="200" marker-end="url(#ah)"/>
+<line x1="915" y1="230" x2="915" y2="280" marker-end="url(#ah)"/>
+<line x1="230" y1="340" x2="280" y2="340" marker-end="url(#ah)"/>
+<line x1="480" y1="340" x2="530" y2="340" marker-end="url(#ah)"/>
+<line x1="740" y1="340" x2="790" y2="340" marker-end="url(#ah)"/>
+<line x1="1040" y1="340" x2="1070" y2="340" marker-end="url(#ah)"/>
+<path d="M1040,170 H1150 V260" marker-end="url(#ah)"/>
+<line x1="1300" y1="292" x2="1340" y2="292" marker-end="url(#ah)"/>
+<line x1="1455" y1="322" x2="1455" y2="352" marker-end="url(#ah)"/>
+<line x1="130" y1="390" x2="130" y2="480" marker-end="url(#ah)"/>
+<line x1="230" y1="520" x2="300" y2="520" marker-end="url(#ah)"/>
+<path d="M1360,402 V425 H1195 Q1185,405 1175,425 H440 V480" marker-end="url(#ah)"/>
+<line x1="1185" y1="400" x2="1185" y2="480" marker-end="url(#ah)"/>
+<line x1="500" y1="540" x2="530" y2="540" marker-end="url(#ah)"/>
+<line x1="730" y1="540" x2="760" y2="540" marker-end="url(#ah)"/>
+<line x1="1060" y1="540" x2="1000" y2="540" marker-end="url(#ah)"/>
+<path d="M1500,402 V705 H1000" marker-end="url(#ah)"/>
+<line x1="880" y1="612" x2="880" y2="660" marker-end="url(#ah)"/>
+<path d="M130,560 V725 H280" marker-end="url(#ah)"/>
+<line x1="480" y1="718" x2="505" y2="718" marker-end="url(#ah)"/>
+<line x1="705" y1="718" x2="730" y2="718" marker-end="url(#ah)"/>
+<line x1="500" y1="755" x2="500" y2="806" marker-end="url(#ah)"/>
+<line x1="830" y1="755" x2="830" y2="806" marker-end="url(#ah)"/>
+</g>
+<text x="890" y="646">enhanced IPD</text>
+<text x="140" y="650">ILD</text>
+<text x="1110" y="698">target magnitude</text>
+</g>
+</svg>

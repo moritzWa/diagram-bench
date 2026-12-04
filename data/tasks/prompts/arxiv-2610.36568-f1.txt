@@ -1,0 +1,63 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Real-world audio applications require precise, queryable representations grounded in physical time. Yet modern Large Audio-Language Models (LALMs) increasingly favor conversational generation, producing free-form descriptions that conflate acoustic perception with higher-level reasoning and lack precise temporal grounding. We introduce TAC2 , a foundation model that casts timestamped audio captioning as composable functions to construct granular, speaker-attributed acoustic timelines directly from in-the-wild audio. To avoid prohibitively expensive manual annotation, we programmatically fuse complementary predictions from specialized weak teachers through time-registered IoU matching. We model the resulting multi-granularity schema of timestamped events, speaker turns, and fine-grained speech attributes using an Instruction-Input-Output (IIO) completion format, in which each task is a function of the audio, an instruction, and an optional input. A single call decodes the full description autonomously, while composing calls lets earlier outputs or external priors, such as a reference transcript, condition later ones. We further extend TAC2 with expressive speech attributes to obtain TAC2-S , using parameter-efficient specialists to elicit latent paralinguistic capabilities from the pre-trained backbone and distill them into a unified model. We validate the resulting representation in two complementary settings. Paired with frozen text-only LLMs, it yields strong spoken audio understanding across diverse reasoning backends, demonstrating the utility of decoupling fine-grained acoustic perception from downstream reasoning. Used as paired supervision for text-to-audio generation, it supports semantically and temporally grounded reconstruction, together with explicit zero-shot control over event timing, speaker attributes, and word-level emphasis. Project page: https://swapb94.github.io/tac2-audio-describer/
+
+## Caption of the target figure
+
+Figure 1: Overview of the two-stage TAC2 / TAC2-S framework. (1) Perceptual Foundation ( TAC2 ): Predictions from weak teachers (SED, Diarization, Captioner) are merged via time-registered IoU matching to generate intermediate structured captions, which train a base adapter via the proposed Instruction-Input-Output (IIO) format. (2) Speech Elicitation ( TAC2-S ): Individual LoRA specialists (Stress, Emotion, Voice Profile, Acoustics) are trained on small gold corpora to elicit paralinguistic attributes from the pre-trained backbone. This cascade re-annotates the corpus, which is subsequently distilled into our unified student model, TAC2-S .
+
+## S8: Instruction Input Output completion format
+
+Decoding a nested, multi-granularity timeline in a single pass imposes an all-or-nothing inference paradigm. In practice, however, downstream users may already possess high-quality partial signals such as an expert human transcript or output from a specialized diarization system. A standard end-to-end captioner cannot naturally incorporate these external priors to condition its remaining predictions, limiting its use as a modular component in larger audio pipelines.
+
+We address this limitation with an Instruction-Input-Output (IIO) completion format, which fans out the target schema into completion tasks over the same audio (Figure 3 ). The INSTRUCTION specifies the task, the INPUT is either empty or contains teacher-forced context such as a transcript or speaker turns, and the OUTPUT is the remaining schema that we expect the model to generate. We train TAC2 as a LoRA adapter \Delta W_{\text{base}} on a frozen pre-trained backbone W_{0} , with adapted parameters \theta_{\text{base}}=W_{0}+\Delta W_{\text{base}} , by minimizing the completion loss over the fanned-out tasks:
+
+where Z_{a} is the audio, X_{\text{inst}} the instruction, X_{\text{input}} the optional teacher-forced context, and Y_{\text{base}} the target completion.
+
+Two properties make IIO central to our approach. Firstly, it is extensible : new attributes enter the schema as additional completion tasks without changing the training procedure. Stage 2 (Section 3.2 ) exploits this property by appending elicited speech attributes to the same task fan-out (Figure 3 , + TAC2-S rows). Second, each IIO task acts as a composable function f_{\tau}(Z_{a},X_{\text{input}}) , that is, the model prompted with the instruction of task \tau . With an empty INPUT , the comprehensive task generates the full acoustic timeline in a single call, f_{\text{comprehensive}}(Z_{a},\emptyset) . Alternatively, attribute-specific tasks take preceding predictions or externally supplied priors as INPUT , so calls compose into a multi-pass cascade, for example f_{\text{stress}}\big(Z_{a},f_{\text{caption}}(Z_{a},\emptyset)\big) . Likewise , injecting a high-quality transcript from an external ASR system allows subsequent attributes to be predicted while holding the transcript fixed. This same mechanism enables data bootstrapping as stronger external priors become available. We compare these inference modes in Section 4.1 and detail the per-task sampling mixture in Appendix D .
+
+## S21: Appendix B Implementation details
+
+TAC2 and the individual speech specialists are independently trained as rank-512, attention-only LoRA adapters over the same frozen Qwen3-Omni-30B captioner. At inference, the specialists can therefore be hot-loaded over this shared backbone to form the modular TAC2-E cascade. The unified TAC2-S is instead trained as an additional LoRA over the Stage 1 TAC2 weights.
+
+Stage 2. We train each speech specialist on fewer than 10,000 labeled examples, using task-specific teacher-forced context so that the adapter predicts only its designated paralinguistic attribute. For word stress and intonation, we use the multilingual A560E dataset ( Wei et al., 2026 ) , spanning 10 languages, and are conditioned on the transcript, incorporating per-word relative pitch extracted via torchcrepe ( Morrison, 2023 ) . For emotion, we use IEMOCAP ( Busso et al., 2008 ) , RAVDESS ( Livingstone and Russo, 2018 ) , and MELD ( Poria et al., 2019 ) , predicting utterance-level emotion directly from the audio. For voice profile (gender, age, and accent), we use silver labels obtained from a per-speaker Qwen3-Omni probe over the licensed corpus, supplemented with a balanced Common Voice ( Ardila et al., 2020 ) accent shard to mitigate the US-accent skew of the silver labels, conditioned on the caption. Finally, relative pitch and loudness are derived from DSP measurements (CREPE F0 and RMS energy) ranked within each clip and conditioned on the temporal event list.
+
+Once trained, these specialists are concurrently hot-loaded alongside TAC2 over the shared frozen backbone to form TAC2-E , which is subsequently used to re-annotate the complete Stage 1 corpus. A two-pass LLM rewriting step, using Qwen3-Next-80B, then rectifies the overview with the per-event descriptors from the hot-loaded specialists, for example to keep speaker count, gender, and accent consistent.
+
+We initialize TAC2-S from the Stage 1 TAC2 weights and train an additional rank-512, attention-only LoRA on the enriched corpus. The elicited speech attributes are introduced as additional IIO tasks and mixed with the original Stage 1 objectives, preserving the same IIO fan-out used by TAC2 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The four speech specialists are trained independently of one another, each from the same small gold speech corpus, and each starts from the original Qwen3-Omni backbone rather than from TAC2.
+- Each specialist labels a different attribute set: stress and intonation markers; one emotion tag; voice profile (age, accent, gender); and pitch and loudness levels.
+- TAC2 plus the specialists produce the re-annotated corpus, which is the training data for the unified model; the unified model starts from TAC2, not from Qwen3-Omni.
+- The three teachers' outputs are fused into one intermediate structured caption set, and only that fused set, not the teachers' raw outputs, trains the student.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="746" viewBox="0 0 1600 746">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 746 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

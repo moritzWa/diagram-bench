@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1561" viewBox="0 0 1600 1561">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c62828"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#222}.t{font-size:26px;font-weight:bold}.s{font-size:16px}.b{font-weight:bold}</style>
+<rect width="1600" height="1561" fill="#fff"/>
+<text x="30" y="45" class="t">(a) FrOGS model architecture</text>
+<circle cx="1180" cy="38" r="9" fill="#e53935"/><text x="1196" y="44" class="s">= neural-network-parametrized part</text>
+<!-- condition -->
+<rect x="40" y="80" width="260" height="70" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="170" y="110" text-anchor="middle" class="b">Condition c = (Δμ, T)</text>
+<text x="170" y="136" text-anchor="middle" class="s">enters all networks via FiLM</text>
+<!-- AR prior -->
+<rect x="40" y="190" width="360" height="200" rx="10" fill="#ede1f5" stroke="#7b3fa0" stroke-width="2"/>
+<circle cx="392" cy="198" r="9" fill="#e53935"/>
+<text x="220" y="222" text-anchor="middle" class="b">Autoregressive prior (ψ)</text>
+<text x="220" y="250" text-anchor="middle" class="s">PixelCNN-style causal-masked 3D conv,</text>
+<text x="220" y="272" text-anchor="middle" class="s">re-indexed onto FCC lattice, width 64</text>
+<text x="220" y="305" text-anchor="middle">ρ<tspan dy="5" font-size="12">0</tspan><tspan dy="-5">(σ|c) = ∏</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> p(σ</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> | σ</tspan><tspan dy="5" font-size="12">&lt;i</tspan><tspan dy="-5">, c)</tspan></text>
+<text x="220" y="337" text-anchor="middle" class="b">Z<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> = 1 (exactly normalized)</tspan></text>
+<text x="220" y="365" text-anchor="middle" class="s">places mass in the target basin</text>
+<line x1="170" y1="150" x2="170" y2="188" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<!-- arrow to CTMC -->
+<line x1="400" y1="290" x2="478" y2="290" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="440" y="275" text-anchor="middle" class="s">X<tspan dy="4" font-size="11">0</tspan><tspan dy="-4">∼ρ</tspan><tspan dy="4" font-size="11">0</tspan></text>
+<!-- CTMC -->
+<rect x="480" y="190" width="640" height="200" rx="10" fill="#e1ecf8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="800" y="222" text-anchor="middle" class="b">CTMC transport (LEAPS-based), t ∈ [0,1], k = 125 steps</text>
+<rect x="500" y="240" width="290" height="135" rx="8" fill="#fff" stroke="#1f5fa8"/>
+<circle cx="782" cy="248" r="9" fill="#e53935"/>
+<text x="645" y="265" text-anchor="middle" class="b">Rate network Q<tspan dy="-7" font-size="12">θ</tspan><tspan dy="12" font-size="12">t</tspan></text>
+<text x="645" y="292" text-anchor="middle" class="s">single-site moves σ→Swap(σ,i,τ)</text>
+<text x="645" y="316" text-anchor="middle" class="s">locally equivariant U-net, see (b)</text>
+<text x="645" y="340" text-anchor="middle" class="s">rates rescaled by Metropolis M<tspan dy="4" font-size="11">t</tspan></text>
+<text x="645" y="362" text-anchor="middle" class="s">X<tspan dy="4" font-size="11">0</tspan><tspan dy="-4"> → X</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> → X</tspan><tspan dy="4" font-size="11">1</tspan></text>
+<rect x="810" y="240" width="290" height="135" rx="8" fill="#fff" stroke="#1f5fa8"/>
+<text x="955" y="265" text-anchor="middle" class="b">Importance weights</text>
+<text x="955" y="292" text-anchor="middle" class="s">log-weight A<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> accumulated from</tspan></text>
+<text x="955" y="314" text-anchor="middle" class="s">KFE residual 𝒦<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">ρ</tspan><tspan dy="4" font-size="11">t</tspan></text>
+<text x="955" y="340" text-anchor="middle" class="s">along annealing path</text>
+<text x="955" y="362" text-anchor="middle" class="s">ρ<tspan dy="4" font-size="11">t</tspan><tspan dy="-4">=e</tspan><tspan dy="-6" font-size="11">−U_t</tspan><tspan dy="6">/Z</tspan><tspan dy="4" font-size="11">t</tspan></text>
+<line x1="1120" y1="290" x2="1178" y2="290" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<!-- outputs -->
+<rect x="1180" y="190" width="390" height="200" rx="10" fill="#f6f6f6" stroke="#555"/>
+<text x="1375" y="222" text-anchor="middle" class="b">Output (target ρ<tspan dy="5" font-size="12">1</tspan><tspan dy="-5"> = p</tspan><tspan dy="5" font-size="12">c</tspan><tspan dy="-5">)</tspan></text>
+<text x="1375" y="255" text-anchor="middle" class="s">i.i.d. weighted samples X<tspan dy="4" font-size="11">1</tspan><tspan dy="-4">, A</tspan><tspan dy="4" font-size="11">1</tspan></text>
+<text x="1375" y="288" text-anchor="middle" class="s">unbiased Z<tspan dy="4" font-size="11">1</tspan><tspan dy="-4"> = Z</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4"> 𝔼[e</tspan><tspan dy="-6" font-size="11">A₁</tspan><tspan dy="6">] (Z</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">=1)</tspan></text>
+<text x="1375" y="318" text-anchor="middle" class="s">observables: 𝔼[e<tspan dy="-6" font-size="11">A</tspan><tspan dy="6">O(X)] / 𝔼[e</tspan><tspan dy="-6" font-size="11">A</tspan><tspan dy="6">]</tspan></text>
+<text x="1375" y="348" text-anchor="middle" class="s">absolute free energy −log Z<tspan dy="4" font-size="11">SG</tspan><tspan dy="-4">(c)</tspan></text>
+<text x="1375" y="375" text-anchor="middle" class="s">ESS from log-weights</text>
+<!-- F net & loss -->
+<rect x="480" y="450" width="300" height="100" rx="10" fill="#fff4e0" stroke="#c07a00" stroke-width="2"/>
+<circle cx="772" cy="458" r="9" fill="#e53935"/>
+<text x="630" y="482" text-anchor="middle" class="b">Free-energy net F<tspan dy="-7" font-size="12">φ</tspan><tspan dy="12" font-size="12">t</tspan></text>
+<text x="630" y="510" text-anchor="middle" class="s">inputs (t, Δμ, T) → scalar</text>
+<text x="630" y="533" text-anchor="middle" class="s">training-time only</text>
+<rect x="840" y="440" width="560" height="120" rx="10" fill="#fdecea" stroke="#c62828" stroke-width="2"/>
+<text x="1120" y="470" text-anchor="middle" class="b">Single shared loss (PINN residual)</text>
+<text x="1120" y="500" text-anchor="middle" class="s">ℒ = 𝔼‖𝒦<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">ρ</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> + ∂</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4">F</tspan><tspan dy="-6" font-size="11">φ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">‖² + λ ℒ</tspan><tspan dy="4" font-size="11">sym</tspan><tspan dy="-4">, λ = 0.1</tspan></text>
+<text x="1120" y="526" text-anchor="middle" class="s">ℒ<tspan dy="4" font-size="11">sym</tspan><tspan dy="-4">: penalizes prior dropping degenerate modes (symmetry group 𝒮)</tspan></text>
+<text x="1120" y="549" text-anchor="middle" class="s">prior term = generalized VarGrad (not mode-seeking)</text>
+<line x1="960" y1="390" x2="960" y2="438" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="780" y1="500" x2="838" y2="500" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<!-- gradients -->
+<path d="M1000,560 L1000,600 L220,600 L220,392" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="8,5" marker-end="url(#r)"/>
+<path d="M1000,600 L1000,600" stroke="#c62828"/>
+<path d="M680,600 L680,392" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="8,5" marker-end="url(#r)"/>
+<path d="M630,600 L630,552" fill="none" stroke="#c62828" stroke-width="2.5" stroke-dasharray="8,5" marker-end="url(#r)"/>
+<text x="1020" y="625" class="s" fill="#c62828">one backward pass → gradients for ψ, θ, φ jointly</text>
+<text x="40" y="625" class="s" fill="#c62828">Adam lr: 1×10⁻⁴ prior; 3×10⁻⁴ transport, F</text>
+<!-- (b) -->
+<text x="30" y="700" class="t">(b) Rate matrix network (locally equivariant U-net for H<tspan dy="-9" font-size="16">θ</tspan><tspan dy="16" font-size="16">t</tspan><tspan dy="-7">)</tspan></text>
+<rect x="40" y="730" width="230" height="80" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="155" y="762" text-anchor="middle" class="b">Lattice σ (level 0)</text>
+<text x="155" y="788" text-anchor="middle" class="s">e.g. 4×4×8 CuAu</text>
+<!-- levels -->
+<g>
+<rect x="330" y="730" width="250" height="80" rx="8" fill="#d6e6f7" stroke="#1f5fa8" stroke-width="2"/><text x="455" y="764" text-anchor="middle" class="b">Encoder ℓ=0</text><text x="455" y="790" text-anchor="middle" class="s">center-masked conv</text>
+<rect x="330" y="900" width="250" height="80" rx="8" fill="#d6e6f7" stroke="#1f5fa8" stroke-width="2"/><text x="455" y="934" text-anchor="middle" class="b">Encoder ℓ=1</text><text x="455" y="960" text-anchor="middle" class="s">center-masked conv</text>
+<rect x="330" y="1070" width="250" height="80" rx="8" fill="#d6e6f7" stroke="#1f5fa8" stroke-width="2"/><text x="455" y="1104" text-anchor="middle" class="b">Encoder ℓ=2 (coarsest)</text><text x="455" y="1130" text-anchor="middle" class="s">center-masked conv</text>
+<line x1="270" y1="770" x2="328" y2="770" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M200,810 L200,940 L328,940" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M200,940 L200,1110 L328,1110" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="60" y="880" class="s">avg-pool</text><text x="60" y="900" class="s">(stride 1 or 2)</text>
+<text x="60" y="1050" class="s">avg-pool</text><text x="60" y="1070" class="s">(stride 1 or 2)</text>
+<rect x="840" y="900" width="250" height="80" rx="8" fill="#c5dcf2" stroke="#1f5fa8" stroke-width="2"/><text x="965" y="934" text-anchor="middle" class="b">Decoder ℓ=1</text><text x="965" y="960" text-anchor="middle" class="s">concat → 1×1×1 conv →16 ch</text>
+<rect x="840" y="730" width="250" height="80" rx="8" fill="#c5dcf2" stroke="#1f5fa8" stroke-width="2"/><text x="965" y="764" text-anchor="middle" class="b">Decoder ℓ=0 (finest)</text><text x="965" y="790" text-anchor="middle" class="s">concat → 1×1×1 conv →16 ch</text>
+<line x1="580" y1="940" x2="838" y2="940" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<line x1="580" y1="770" x2="838" y2="770" stroke="#1f5fa8" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a)"/>
+<text x="710" y="760" text-anchor="middle" class="s">skip</text><text x="710" y="930" text-anchor="middle" class="s">skip</text>
+<path d="M580,1110 L965,1110 L965,982" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="780" y="1100" text-anchor="middle" class="s">upsample (nearest)</text>
+<line x1="965" y1="900" x2="965" y2="812" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="975" y="862" class="s">upsample</text>
+</g>
+<rect x="1160" y="730" width="410" height="110" rx="8" fill="#ede1f5" stroke="#7b3fa0" stroke-width="2"/>
+<circle cx="1562" cy="738" r="9" fill="#e53935"/>
+<text x="1365" y="760" text-anchor="middle" class="b">Output head → per-site flux</text>
+<text x="1365" y="790" text-anchor="middle" class="s">G<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">(τ,i|σ) = (w</tspan><tspan dy="4" font-size="11">τ</tspan><tspan dy="-4"> − w</tspan><tspan dy="4" font-size="11">σᵢ</tspan><tspan dy="-4">)ᵀ f</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-10" font-size="11">(0)</tspan></text>
+<text x="1365" y="818" text-anchor="middle" class="s">projector P<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4"> × invariant head H</tspan><tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan></text>
+<line x1="1090" y1="770" x2="1158" y2="770" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1100" y="755" class="s">f⁽⁰⁾</text>
+<!-- block detail -->
+<rect x="1160" y="880" width="410" height="270" rx="8" fill="#f7fbff" stroke="#1f5fa8"/>
+<text x="1365" y="910" text-anchor="middle" class="b">Inside every block</text>
+<text x="1180" y="942" class="s">• conv layers (n_enc = 1), FiLM after each:</text>
+<text x="1200" y="966" class="s">γ(c) ⊙ h + β(c)  ← condition c</text>
+<text x="1180" y="996" class="s">• state-dependent convs ← anneal time t</text>
+<text x="1180" y="1026" class="s">• features are cell-blind: site i never</text>
+<text x="1200" y="1050" class="s">sees its own σᵢ (local equivariance)</text>
+<text x="1180" y="1080" class="s">• width 16 channels; 3 encoders,</text>
+<text x="1200" y="1104" class="s">2 decoders (n_ℓ = 2)</text>
+<text x="1180" y="1134" class="s">• decoders: upsampled coarse ⊕ skip</text>
+<!-- c and t inputs -->
+<rect x="330" y="1210" width="760" height="70" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="710" y="1240" text-anchor="middle" class="b">c = (Δμ, T) → FiLM in every block;  t → state-dependent conv in every block</text>
+<text x="710" y="1266" text-anchor="middle" class="s">(applied to all encoders and decoders above)</text>
+<line x1="455" y1="1208" x2="455" y2="1152" stroke="#777" stroke-width="2" marker-end="url(#a)"/>
+<line x1="965" y1="1208" x2="965" y2="1152" stroke="#777" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="1330" width="1530" height="190" rx="10" fill="#fafafa" stroke="#999"/>
+<text x="60" y="1365" class="b">Metropolis reparametrization of rates</text>
+<text x="60" y="1397" class="s">Q<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">(τ,i|σ) = M</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4">·[G</tspan><tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">]₊ with equilibrium Metropolis acceptance M</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> &gt; 0 (θ-independent) — removes divergent ratio e</tspan><tspan dy="-6" font-size="11">−Δ U</tspan><tspan dy="6"> from the loss</tspan></text>
+<text x="60" y="1430" class="s">Local equivariance: G<tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">(τ,i|σ) = −G</tspan><tspan dy="-6" font-size="11">θ</tspan><tspan dy="10" font-size="11">t</tspan><tspan dy="-4">(σᵢ,i|Swap(σ,i,τ)) — whole neighbor sum in one forward pass</tspan></text>
+<text x="60" y="1463" class="s">Annealing path: U<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> linear interpolation between −log ρ</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4"><tspan font-size="11">ψ</tspan></tspan><tspan dy="-4" font-size="1"> </tspan><tspan dy="4"> (prior) and βℋ</tspan><tspan dy="4" font-size="11">c</tspan><tspan dy="-4"> (target), so loss depends on ψ</tspan></text>
+<text x="60" y="1496" class="s">Pooling: anisotropic strides allowed, e.g. (1,1,2) for 4×4×8; every coarsest axis length ≥ 2</text>
+</svg>

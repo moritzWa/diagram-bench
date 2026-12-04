@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{text-anchor:middle}
+.lbl{text-anchor:start;fill:#333}
+.title{font-size:26px;font-weight:bold;text-anchor:middle}
+.tensor{fill:#dbeafe;stroke:#1e3a8a;stroke-width:1.5}
+.op{fill:#ffffff;stroke:#333;stroke-width:1.5}
+.res{fill:#fef3c7;stroke:#92400e;stroke-width:1.5}
+.grp{fill:none;stroke:#777;stroke-width:1.2;stroke-dasharray:6 4}
+.ln{stroke:#222;stroke-width:1.8;fill:none;marker-end:url(#ar)}
+.dot{fill:#222}
+</style>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+<path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+</marker>
+</defs>
+
+<text x="800" y="48" class="title">V-Simba architecture</text>
+
+<!-- Row 1: input and image preprocessing -->
+<rect x="40" y="100" width="190" height="80" rx="6" class="tensor"/>
+<text x="135" y="127" class="t">Input o</text>
+<text x="135" y="149" class="t">84×84×9</text>
+<text x="135" y="171" class="t">last 3 RGB frames</text>
+
+<rect x="265" y="75" width="555" height="110" rx="4" class="grp"/>
+<text x="277" y="96" class="lbl">Image preprocessing</text>
+<rect x="285" y="110" width="96" height="60" rx="4" class="op"/>
+<text x="333" y="146" class="t">LayerNorm</text>
+<rect x="405" y="110" width="130" height="60" rx="4" class="op"/>
+<text x="470" y="135" class="t">3×3 conv</text>
+<text x="470" y="158" class="t">stride 2</text>
+<rect x="559" y="110" width="96" height="60" rx="4" class="op"/>
+<text x="607" y="146" class="t">LayerNorm</text>
+<rect x="679" y="110" width="130" height="60" rx="4" class="op"/>
+<text x="744" y="135" class="t">MaxPool</text>
+<text x="744" y="158" class="t">2×2, stride 2</text>
+<rect x="860" y="115" width="210" height="50" rx="6" class="tensor"/>
+<text x="965" y="146" class="t">f₀ ∈ ℝ<tspan dy="-7" font-size="12">21×21×32</tspan></text>
+
+<path class="ln" d="M230 140 H283"/>
+<path class="ln" d="M381 140 H403"/>
+<path class="ln" d="M535 140 H557"/>
+<path class="ln" d="M655 140 H677"/>
+<path class="ln" d="M809 140 H858"/>
+
+<!-- f0 to Encoder block 1 -->
+<path class="ln" d="M965 165 V195 H40 V315 H68"/>
+
+<!-- Encoder block 1 -->
+<rect x="24" y="205" width="1108" height="150" rx="4" class="grp"/>
+<text x="1116" y="226" text-anchor="end" style="fill:#333">Encoder block 1</text>
+<rect x="70" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="120" y="321" class="t">3×3 conv</text>
+<rect x="192" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="242" y="321" class="t">LayerNorm</text>
+<rect x="314" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="364" y="321" class="t">1×1 conv</text>
+<rect x="436" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="486" y="310" class="t">Non-</text>
+<text x="486" y="332" class="t">linearity</text>
+<rect x="558" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="608" y="321" class="t">1×1 conv</text>
+<circle cx="690" cy="315" r="14" class="op"/>
+<text x="690" y="322" class="t" style="font-size:20px">+</text>
+<rect x="722" y="285" width="120" height="60" rx="4" class="op"/>
+<text x="782" y="310" class="t">MaxPool 2×2</text>
+<text x="782" y="332" class="t">stride 2</text>
+<rect x="864" y="285" width="100" height="60" rx="4" class="op"/>
+<text x="914" y="321" class="t">LayerNorm</text>
+<rect x="986" y="285" width="130" height="60" rx="6" class="tensor"/>
+<text x="1051" y="310" class="t">f₁ ∈</text>
+<text x="1051" y="332" class="t">ℝ<tspan dy="-6" font-size="12">10×10×32</tspan></text>
+
+<path class="ln" d="M170 315 H190"/>
+<path class="ln" d="M292 315 H312"/>
+<path class="ln" d="M414 315 H434"/>
+<path class="ln" d="M536 315 H556"/>
+<path class="ln" d="M658 315 H675"/>
+<path class="ln" d="M704 315 H720"/>
+<path class="ln" d="M842 315 H862"/>
+<path class="ln" d="M964 315 H984"/>
+<path class="ln" d="M56 315 V262 H690 V300"/>
+<circle cx="56" cy="315" r="4" class="dot"/>
+
+<!-- f1 to Encoder block 2 -->
+<path class="ln" d="M1051 345 V372 H40 V500 H68"/>
+
+<!-- Encoder block 2 -->
+<rect x="24" y="390" width="1108" height="150" rx="4" class="grp"/>
+<text x="1116" y="411" text-anchor="end" style="fill:#333">Encoder block 2</text>
+<rect x="70" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="120" y="506" class="t">3×3 conv</text>
+<rect x="192" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="242" y="506" class="t">LayerNorm</text>
+<rect x="314" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="364" y="506" class="t">1×1 conv</text>
+<rect x="436" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="486" y="495" class="t">Non-</text>
+<text x="486" y="517" class="t">linearity</text>
+<rect x="558" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="608" y="506" class="t">1×1 conv</text>
+<circle cx="690" cy="500" r="14" class="op"/>
+<text x="690" y="507" class="t" style="font-size:20px">+</text>
+<rect x="722" y="470" width="120" height="60" rx="4" class="op"/>
+<text x="782" y="495" class="t">MaxPool 2×2</text>
+<text x="782" y="517" class="t">stride 2</text>
+<rect x="864" y="470" width="100" height="60" rx="4" class="op"/>
+<text x="914" y="506" class="t">LayerNorm</text>
+<rect x="986" y="470" width="130" height="60" rx="6" class="tensor"/>
+<text x="1051" y="495" class="t">f₂ ∈</text>
+<text x="1051" y="517" class="t">ℝ<tspan dy="-6" font-size="12">5×5×32</tspan></text>
+
+<path class="ln" d="M170 500 H190"/>
+<path class="ln" d="M292 500 H312"/>
+<path class="ln" d="M414 500 H434"/>
+<path class="ln" d="M536 500 H556"/>
+<path class="ln" d="M658 500 H675"/>
+<path class="ln" d="M704 500 H720"/>
+<path class="ln" d="M842 500 H862"/>
+<path class="ln" d="M964 500 H984"/>
+<path class="ln" d="M56 500 V447 H690 V486"/>
+<circle cx="56" cy="500" r="4" class="dot"/>
+
+<!-- Flatten f2 to z -->
+<path class="ln" d="M1051 530 V556 H170 V688"/>
+<text x="560" y="574" class="t">flatten</text>
+
+<rect x="40" y="690" width="160" height="60" rx="6" class="tensor"/>
+<text x="120" y="726" class="t">z ∈ ℝ<tspan dy="-6" font-size="12">800</tspan></text>
+
+<!-- Actor head -->
+<text x="260" y="584" class="lbl" style="font-weight:bold">Actor head</text>
+<rect x="260" y="615" width="100" height="60" rx="4" class="op"/>
+<text x="310" y="651" class="t">Linear</text>
+<rect x="384" y="615" width="100" height="60" rx="4" class="op"/>
+<text x="434" y="651" class="t">LayerNorm</text>
+<text x="384" y="702" class="lbl">z<tspan dy="4" font-size="12">π</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">128</tspan></text>
+<rect x="524" y="600" width="216" height="90" rx="4" class="res"/>
+<text x="632" y="624" class="t" style="font-weight:bold">Residual block</text>
+<text x="632" y="650" class="t">LayerNorm → Linear</text>
+<text x="632" y="676" class="t">ReLU → Linear</text>
+<circle cx="776" cy="645" r="14" class="op"/>
+<text x="776" y="652" class="t" style="font-size:20px">+</text>
+<rect x="812" y="615" width="100" height="60" rx="4" class="op"/>
+<text x="862" y="651" class="t">LayerNorm</text>
+<rect x="936" y="615" width="100" height="60" rx="4" class="op"/>
+<text x="986" y="651" class="t">Linear</text>
+<rect x="1060" y="615" width="100" height="60" rx="4" class="op"/>
+<text x="1110" y="651" class="t">tanh</text>
+<rect x="1184" y="615" width="130" height="60" rx="6" class="tensor"/>
+<text x="1249" y="651" class="t">Action a</text>
+
+<path class="ln" d="M360 645 H382"/>
+<path class="ln" d="M484 645 H522"/>
+<circle cx="490" cy="645" r="4" class="dot"/>
+<path class="ln" d="M490 645 V580 H776 V631"/>
+<path class="ln" d="M740 645 H762"/>
+<path class="ln" d="M790 645 H810"/>
+<path class="ln" d="M912 645 H934"/>
+<path class="ln" d="M1036 645 H1058"/>
+<path class="ln" d="M1160 645 H1182"/>
+
+<!-- Critic head -->
+<path class="ln" d="M200 730 H258"/>
+<rect x="260" y="700" width="100" height="60" rx="4" class="op"/>
+<text x="310" y="736" class="t">Linear</text>
+<rect x="384" y="700" width="100" height="60" rx="4" class="op"/>
+<text x="434" y="736" class="t">LayerNorm</text>
+<text x="384" y="790" class="lbl">z<tspan dy="4" font-size="12">Q</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">512</tspan></text>
+<path class="ln" d="M360 730 H382"/>
+<path class="ln" d="M484 730 H538"/>
+<rect x="540" y="700" width="100" height="60" rx="4" class="op"/>
+<text x="590" y="736" class="t">Concat</text>
+<path class="ln" d="M640 730 H678"/>
+<circle cx="662" cy="730" r="4" class="dot"/>
+<rect x="680" y="690" width="240" height="80" rx="4" class="res"/>
+<text x="800" y="714" class="t" style="font-weight:bold">Residual block ×2</text>
+<text x="800" y="738" class="t">LayerNorm → Linear</text>
+<text x="800" y="762" class="t">ReLU → Linear</text>
+<path class="ln" d="M662 730 V800 H954 V744"/>
+<path class="ln" d="M920 730 H938"/>
+<circle cx="954" cy="730" r="14" class="op"/>
+<text x="954" y="737" class="t" style="font-size:20px">+</text>
+<path class="ln" d="M968 730 H990"/>
+<rect x="992" y="700" width="100" height="60" rx="4" class="op"/>
+<text x="1042" y="736" class="t">LayerNorm</text>
+<path class="ln" d="M1092 730 H1114"/>
+<rect x="1116" y="700" width="100" height="60" rx="4" class="op"/>
+<text x="1166" y="736" class="t">Linear</text>
+<path class="ln" d="M1216 730 H1238"/>
+<rect x="1240" y="700" width="220" height="60" rx="6" class="tensor"/>
+<text x="1350" y="722" class="t">Q-value</text>
+<text x="1350" y="746" class="t">distribution</text>
+
+<!-- Action input to critic -->
+<rect x="260" y="820" width="96" height="60" rx="6" class="tensor"/>
+<text x="308" y="856" class="t">Action a</text>
+<rect x="376" y="820" width="84" height="60" rx="4" class="op"/>
+<text x="418" y="856" class="t">L2-norm</text>
+<rect x="480" y="820" width="84" height="60" rx="4" class="op"/>
+<text x="522" y="856" class="t">Linear</text>
+<rect x="584" y="820" width="96" height="60" rx="4" class="op"/>
+<text x="632" y="856" class="t">LayerNorm</text>
+<path class="ln" d="M356 850 H374"/>
+<path class="ln" d="M460 850 H478"/>
+<path class="ln" d="M564 850 H582"/>
+<path class="ln" d="M632 820 V762"/>
+
+<!-- Legend -->
+<rect x="1240" y="800" width="44" height="24" rx="4" class="tensor"/>
+<text x="1296" y="818" class="lbl">tensor</text>
+<rect x="1240" y="838" width="44" height="24" rx="4" class="op"/>
+<text x="1296" y="856" class="lbl">operation</text>
+<circle cx="1262" cy="884" r="10" class="op"/>
+<text x="1262" y="890" class="t" style="font-size:16px">+</text>
+<text x="1284" y="890" class="lbl">residual addition</text>
+</svg>

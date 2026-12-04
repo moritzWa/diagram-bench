@@ -1,0 +1,72 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Accurate prediction of protein-ligand binding affinity remains a central challenge in computational drug discovery due to the complex interplay among molecular geometry, physicochemical interactions, and atom-specific charge information. In this work, we introduce a Persistent Sheaf Laplacian learning (PSLL) framework for protein-ligand binding affinity prediction. The proposed approach constructs multiscale topological representations from three-dimensional protein-ligand complexes by incorporating atomic partial charges into sheaf restriction maps over Vietoris-Rips and alpha complex filtrations. To capture chemically diverse protein-ligand interactions, we introduce element-specific and category-specific atom-pair representations within the PSLL framework. Harmonic and non-harmonic spectra extracted from the resulting persistent sheaf Laplacians are used as molecular descriptors. To complement the PSLL-derived molecular representation, we incorporate transformer-based protein embeddings and SMILES-derived ligand descriptors for binding affinity prediction. The scoring power of the proposed multiscale PSLL model is validated against existing state-of-the-art methods on three widely used PDBbind benchmark datasets, including PDBbind-v2007, PDBbind-v2013, and PDBbind-v2016. The computational results indicate that the proposed PSLL model achieves strong predictive performance across benchmark datasets, highlighting its potential as an interpretable and mathematically grounded framework with promising generalizability for molecular machine learning and drug discovery.
+
+## Caption of the target figure
+
+Figure 1 : Illustration of the proposed protein-ligand binding affinity prediction workflow. The framework predicts protein-ligand binding affinity by integrating multiscale spectral representations derived from atomic partial charges and three-dimensional atomic coordinates of the protein-ligand complex. (A) A protein-ligand complex serves as the input structure, providing atomic coordinates and partial atomic charges for feature construction. (B) Atom-pair interactions are extracted at two levels: element-specific interactions based on selected protein and ligand atom types, and category-specific interactions based on negatively charged, positively charged, polar, and hydrophobic atom groups. (C) Vietoris-Rips (VR) and alpha complex filtrations are built on point clouds using the filtration radius. (D-E) Atomic partial charges and pairwise distances are used to define sheaf restriction maps over the molecular simplicial complex. The resulting eigenvalue spectra are then computed, where harmonic spectra encode the Laplacian nullity and non-harmonic spectra capture the minimum non-zero eigenvalues across the filtration. (F-G) Protein sequence embeddings are extracted from a pretrained ESM-2 model, capturing both residue-level and global sequence information, while ligand SMILES strings derived from the two-dimensional molecular structure are tokenized and encoded into fixed-length feature vectors. (H) Concatenated PSLL-derived topological, protein sequence, and ligand SMILES-based features are used in a gradient boosting regression model for binding affinity prediction, and model performance is evaluated against experimentally determined binding affinities.
+
+## S3: 2.1 Overview
+
+A schematic overview of the proposed persistent sheaf Laplacian learning (PSLL) framework for protein-ligand binding affinity prediction is illustrated in Fig. 1 . The framework represents each protein-ligand complex as a labeled molecular point cloud, where vertices correspond to atoms and vertex labels encode atomic partial charges. A cellular sheaf is then defined over the simplicial complexes generated from the point cloud, allowing the model to incorporate both geometric information from atomic coordinates and non-geometric information from atomic properties.
+
+## S15: 3.2 Datasets
+
+We evaluated the proposed persistent sheaf Laplacian learning (PSLL) model on three standard protein-ligand binding affinity benchmarks from the PDBbind database: PDBbind-v2007, PDBbind-v2013, and PDBbind-v2016. For each benchmark, protein-ligand complexes were processed using the corresponding structural files, binding affinity labels, and predefined training and testing partitions. The final feature matrices contained 1300 complexes for PDBbind-v2007, 2959 complexes for PDBbind-v2013, and 4057 complexes for PDBbind-v2016. These datasets provide progressively larger benchmarks for assessing the predictive performance and generalizability of the proposed PSLL-based molecular representation.
+
+## S18: Element-specific PSLL representation.
+
+Element-specific (ES) modeling was used to characterize atom-level protein-ligand interactions. Since molecular recognition is governed by different physicochemical interactions, including electrostatic interactions, hydrogen bonding, van der Waals interactions, and hydrophobic effects, separating atoms by element type provides a chemically meaningful description of the binding interface. For the protein component, four commonly occurring heavy atom types were considered: carbon (C), nitrogen (N), oxygen (O), and sulfur (S). For the ligand component, nine atom types were considered: carbon (C), nitrogen (N), oxygen (O), fluorine (F), phosphorus (P), sulfur (S), chlorine (Cl), bromine (Br), and iodine (I). Pairing the four protein atom types with the nine ligand atom types generated 36 element-specific protein-ligand interaction groups. A separate PSLL feature block was computed for each ES interaction group. For ES feature construction, protein atoms located within 12 Å of ligand atoms were used to define each element-specific interaction point cloud.
+
+## S21: Transformer-based protein and ligand descriptors.
+
+In addition to PSLL-derived structural features, we incorporated transformer-based descriptors to encode sequence-level and ligand-string information. Recent advances in natural language processing have enabled transformer architectures to learn contextual representations directly from biological sequences and molecular strings. For the protein component, we used the ESM2-t33 model [ 17 ] , which generates contextual protein sequence embeddings from amino acid sequences. The ESM2-t33 representation contributed 1280 features for each protein. For the ligand component, SMILES-based molecular descriptors were used to encode ligand chemical information in a sequence-like format. These ligand SMILES representations contributed 512 features for each complex. The protein sequence and ligand SMILES descriptors were concatenated to form a combined t33+SMILES feature block of 1792 features.
+
+## S22: 3.4 Machine Learning Modeling
+
+Deep learning approaches typically have advantages for large datasets but may not be the best choice for relatively small datasets. Therefore, gradient boosting decision tree regression models were used to predict protein-ligand binding affinities from the extracted molecular descriptors. In this study, separate models were trained for the element-specific PSLL features, charge-specific PSLL features, and transformer-based t33+SMILES descriptors. Several combinations of gradient boosting hyperparameters were tested, including different numbers of estimators, learning rates, and subsampling ratios. The final hyperparameter settings were selected based on the best predictive performance and stability across repeated runs.
+
+For all models, the maximum tree depth was fixed at 7, the minimum number of samples required to split an internal node was set to 5, the squared-error loss function was used, and the maximum number of features considered at each split was set to the square root of the total number of features. The same 20 random seeds were used to ensure reproducibility. The model-specific hyperparameters are listed in Table 4 .
+
+## S23: 3.5 Evaluation Metrics
+
+The predictive performance of the proposed model is evaluated using the Pearson correlation coefficient R and the root mean squared error (RMSE). Let y_{m}^{e} and y_{m}^{p} denote the experimental and predicted binding affinity values for the m -th protein-ligand complex, respectively. The Pearson correlation coefficient is defined by
+
+where \bar{y}^{e} and \bar{y}^{p} are the mean experimental and predicted binding affinity values, respectively. The RMSE is defined as
+
+A higher value of R indicates stronger agreement between experimental and predicted binding affinities, while a lower RMSE indicates smaller prediction error. The Pearson correlation coefficient measures the linear agreement between experimental and predicted values, while RMSE quantifies the average prediction error. The original binding affinity labels are provided as pK_{d} values and are converted to binding free energies in kcal/mol by multiplying by the factor 1.3633. Accordingly, the reported RMSE values are expressed in kcal/mol. Since Pearson correlation is invariant under positive scalar multiplication, this conversion does not affect the value of R .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Vietoris-Rips filtration supplies the 0-dimensional topological features and alpha complex filtration supplies the 1-dimensional features, both built on the same interaction-specific point clouds.
+- One complex feeds two parallel routes: a 3D structure and charge route to spectral features, and a sequence route (protein sequence, ligand 2D structure as SMILES) to embeddings.
+- Spectral, protein-embedding and ligand-embedding vectors are concatenated into one feature vector for a single boosted-tree model, whose predictions are compared with experimental affinities.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="938" viewBox="0 0 1600 938">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 938 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

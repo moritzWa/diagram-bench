@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="848" viewBox="0 0 1600 848">
+<defs>
+ <marker id="black" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#26313b"/></marker>
+ <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#226ac0"/></marker>
+ <marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#238457"/></marker>
+ <marker id="orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#cc741b"/></marker>
+ <style>
+ text{font-family:sans-serif;fill:#202b35;font-size:17px}
+ .title{font-size:25px;font-weight:700}
+ .head{font-size:19px;font-weight:700}
+ .small{font-size:16px}
+ .math{font-family:serif;font-size:20px}
+ .panel{fill:#f7f9fb;stroke:#bdc8d2;stroke-width:1.4}
+ .box{fill:white;stroke:#aab9c7;stroke-width:1.3}
+ .flow{fill:none;stroke:#26313b;stroke-width:2;marker-end:url(#black)}
+ .blue{fill:none;stroke:#226ac0;stroke-width:2.5;marker-end:url(#blue)}
+ .green{fill:none;stroke:#238457;stroke-width:2.5;marker-end:url(#green)}
+ .orange{fill:none;stroke:#cc741b;stroke-width:2.5;marker-end:url(#orange)}
+ </style>
+</defs>
+<rect width="1600" height="848" fill="white"/>
+<text x="30" y="36" class="title">Contact-reliability-aware neural residual Kalman filtering</text>
+<g transform="translate(32 62)">
+ <path d="M0 0H34" class="flow"/><text x="44" y="6" class="small">Main information flow</text>
+ <path d="M260 0H294" class="blue"/><text x="304" y="6" class="small">Dynamic residual</text>
+ <path d="M485 0H519" class="green"/><text x="529" y="6" class="small">Observation residual</text>
+ <path d="M750 0H784" class="orange"/><text x="794" y="6" class="small">Contact-reliability-driven covariance regulation</text>
+</g>
+
+<!-- sequence construction -->
+<rect x="25" y="97" width="345" height="279" rx="10" class="panel"/>
+<text x="43" y="125" class="head">1  Proprioceptive sequence</text>
+<text x="43" y="153">IMU: specific force a<tspan dy="4" font-size="12">m,t</tspan><tspan dy="-4">, angular rate ω</tspan><tspan dy="4" font-size="12">m,t</tspan></text>
+<text x="43" y="182">Encoders: joint positions q<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, velocities q̇</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="43" y="211">Motion command: u<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">cmd</tspan></text>
+<text x="43" y="240">Nominal gait phases: ϕ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = [ϕ</tspan><tspan dy="4" font-size="12">L,t</tspan><tspan dy="-4">, ϕ</tspan><tspan dy="4" font-size="12">R,t</tspan><tspan dy="-4">]ᵀ</tspan></text>
+<rect x="43" y="259" width="309" height="98" rx="5" class="box"/>
+<text x="57" y="285">Stack T samples → normalize</text>
+<text x="57" y="313" class="math">O<tspan dy="4" font-size="13">t−T+1:t</tspan><tspan dy="-4"> = [o</tspan><tspan dy="4" font-size="13">t−T+1</tspan><tspan dy="-4">, …, o</tspan><tspan dy="4" font-size="13">t</tspan><tspan dy="-4">]ᵀ</tspan></text>
+<text x="57" y="340" class="small">Feature dimension d<tspan dy="4" font-size="11">o</tspan><tspan dy="-4"> = 2n</tspan><tspan dy="4" font-size="11">j</tspan><tspan dy="-4"> + 11</tspan></text>
+
+<!-- temporal estimator -->
+<rect x="400" y="97" width="592" height="279" rx="10" class="panel"/>
+<text x="418" y="125" class="head">2  Multi-task temporal estimator f<tspan dy="4" font-size="13">θ</tspan></text>
+<rect x="418" y="143" width="292" height="77" rx="5" class="box"/>
+<text x="431" y="167">Temporal FFT: magnitude M<tspan dy="4" font-size="12">t</tspan></text>
+<text x="431" y="192">and phase ψ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">; concatenate</tspan></text>
+<text x="431" y="213" class="small">[Ō, M<tspan dy="4" font-size="11">t</tspan><tspan dy="-4">, ψ</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-4">] ∈ ℝ</tspan><tspan dy="-6" font-size="11">T × 3dₒ</tspan></text>
+<rect x="418" y="235" width="292" height="70" rx="5" class="box"/>
+<text x="431" y="259">Embedding + positional encoding</text>
+<text x="431" y="285">Stacked Transformer encoders</text>
+<text x="418" y="337" class="small">Self-attention · feed-forward · residual</text>
+<text x="418" y="358" class="small">connections · layer normalization</text>
+<path d="M370 308H385V182H418" class="flow"/>
+<path d="M563 220V235" class="flow"/>
+<path d="M710 269H732" class="flow"/>
+<rect x="733" y="235" width="103" height="70" rx="5" class="box"/>
+<text x="784" y="262" text-anchor="middle">Temporal</text>
+<text x="784" y="287" text-anchor="middle">mean pool</text>
+<path d="M836 270H847V177H858" class="flow"/>
+<path d="M847 270H858" class="flow"/>
+<path d="M847 270V344H858" class="flow"/>
+<rect x="858" y="149" width="116" height="55" rx="5" class="box"/>
+<text x="869" y="171" class="small">Contact MLP</text>
+<text x="869" y="195" class="math">z<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">c</tspan><tspan dy="6"> ∈ ℝ⁸</tspan></text>
+<rect x="858" y="242" width="116" height="55" rx="5" fill="#f0f6ff" stroke="#226ac0"/>
+<text x="869" y="264" class="small">Dynamic MLP</text>
+<text x="869" y="288" class="math">r<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">dyn</tspan><tspan dy="6"> ∈ ℝ³</tspan></text>
+<rect x="858" y="316" width="116" height="51" rx="5" fill="#eff9f3" stroke="#238457"/>
+<text x="869" y="337" class="small">Obs. MLP</text>
+<text x="869" y="360" class="math">r<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">obs</tspan><tspan dy="6"> ∈ ℝ¹⁴</tspan></text>
+
+<!-- reliability -->
+<rect x="1025" y="97" width="550" height="279" rx="10" fill="#fff8ee" stroke="#d6ae79"/>
+<text x="1043" y="125" class="head">Gait-phase-constrained contact reliability</text>
+<path d="M974 177H1043" class="flow"/>
+<text x="1053" y="159">Per foot: phase correction, swing ratio,</text>
+<text x="1053" y="184">touchdown / liftoff transition widths</text>
+<text x="1053" y="212">Nominal ϕ<tspan dy="4" font-size="12">i,t</tspan><tspan dy="-4"> + contact latent z</tspan><tspan dy="4" font-size="12">i,t</tspan><tspan dy="-10" font-size="12">c</tspan><tspan dy="6"> → corrected phase</tspan></text>
+<text x="1053" y="241" class="math">c<tspan dy="4" font-size="12">i,t</tspan><tspan dy="-4"> = s</tspan><tspan dy="4" font-size="12">i,t</tspan><tspan dy="-10" font-size="12">u</tspan><tspan dy="6"> s</tspan><tspan dy="4" font-size="12">i,t</tspan><tspan dy="-10" font-size="12">d</tspan><tspan dy="6"> → clip to [c</tspan><tspan dy="4" font-size="12">min</tspan><tspan dy="-4">, c</tspan><tspan dy="4" font-size="12">max</tspan><tspan dy="-4">]</tspan></text>
+<text x="1053" y="269">Smooth transitions · high in stance · low in swing</text>
+<text x="1053" y="295" class="small">Constraint reliability, not physical-contact probability</text>
+<text x="1053" y="324" class="math">c<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = [c</tspan><tspan dy="4" font-size="12">L,t</tspan><tspan dy="-4">, c</tspan><tspan dy="4" font-size="12">R,t</tspan><tspan dy="-4">]ᵀ</tspan></text>
+<text x="1053" y="352">Regulate foot process Q and measurement R</text>
+<path d="M198 376V393H1558V218H1537" class="flow"/>
+<text x="1120" y="412" class="small">Nominal gait phase bypass</text>
+
+<!-- lower filter -->
+<rect x="400" y="444" width="1175" height="352" rx="10" class="panel"/>
+<text x="418" y="473" class="head">3  Contact-reliability-aware neural residual Kalman filter</text>
+
+<!-- preprocessing -->
+<rect x="25" y="444" width="345" height="352" rx="10" class="panel"/>
+<text x="43" y="473" class="head">Physics-based preprocessing</text>
+<text x="43" y="508">IMU-based attitude R<tspan dy="4" font-size="12">B,t</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="43" y="539" class="math">a<tspan dy="4" font-size="12">b</tspan><tspan dy="-10" font-size="12">W</tspan><tspan dy="6"> = R</tspan><tspan dy="4" font-size="12">B</tspan><tspan dy="-10" font-size="12">W</tspan><tspan dy="6"> a</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-10" font-size="12">B</tspan><tspan dy="6"> + g</tspan><tspan dy="-6" font-size="12">W</tspan></text>
+<text x="43" y="578">Foot kinematics from q, q̇, ω:</text>
+<text x="43" y="608" class="math">p<tspan dy="4" font-size="12">i</tspan><tspan dy="-10" font-size="12">B</tspan><tspan dy="6"> = FK</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">(q),  v</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-10" font-size="12">B</tspan><tspan dy="6"> = J</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">(q)q̇</tspan></text>
+<text x="43" y="644">Contact-aided pseudo-measurements y<tspan dy="4" font-size="12">t</tspan></text>
+<text x="43" y="675">• Relative foot positions (6)</text>
+<text x="43" y="703">• Stationary-contact velocities (6)</text>
+<text x="43" y="731">• Local ground heights (2)</text>
+<text x="43" y="767" class="small">Linear model: x<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> = Ax</tspan><tspan dy="4" font-size="11">t−1</tspan><tspan dy="-4"> + Ba + w; y = Cx + ν</tspan></text>
+<path d="M43 376V429H43V444" class="flow"/>
+<path d="M370 535H418" class="flow"/>
+
+<!-- prediction -->
+<rect x="418" y="494" width="466" height="270" rx="6" class="box"/>
+<text x="435" y="521" class="head">Prediction</text>
+<text x="435" y="554" class="math">x̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−,0</tspan><tspan dy="6"> = A x̂</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-10" font-size="12">+</tspan><tspan dy="6"> + B a</tspan><tspan dy="4" font-size="12">b,t−1</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="435" y="590" class="math" fill="#226ac0">x̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6"> = x̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−,0</tspan><tspan dy="6"> + S</tspan><tspan dy="4" font-size="12">x</tspan><tspan dy="-4"> r</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">dyn</tspan></text>
+<text x="435" y="619" class="small">S<tspan dy="4" font-size="11">x</tspan><tspan dy="-4"> embeds the residual in base velocity only</tspan></text>
+<text x="435" y="653" class="math">P<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6"> = AP</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-10" font-size="12">+</tspan><tspan dy="6">Aᵀ + Q</tspan><tspan dy="4" font-size="12">t−1</tspan><tspan dy="-4"> + Q</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">res</tspan></text>
+<text x="435" y="689" class="math">Q<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">res</tspan><tspan dy="6"> = κ</tspan><tspan dy="4" font-size="12">res</tspan><tspan dy="-4"> diag[(S</tspan><tspan dy="4" font-size="12">x</tspan><tspan dy="-4">r</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">dyn</tspan><tspan dy="6">) ∘²]</tspan></text>
+<text x="435" y="722" class="small">Foot process blocks:</text>
+<text x="435" y="748" class="math">Q<tspan dy="4" font-size="12">i,t−1</tspan><tspan dy="-10" font-size="12">f</tspan><tspan dy="6"> = [1 + (T</tspan><tspan dy="4" font-size="12">R</tspan><tspan dy="-4"> − 1)(1 − c</tspan><tspan dy="4" font-size="12">i,t−1</tspan><tspan dy="-4">)] Q</tspan><tspan dy="4" font-size="12">i,0</tspan><tspan dy="-10" font-size="12">f</tspan></text>
+
+<!-- update -->
+<rect x="925" y="494" width="437" height="270" rx="6" class="box"/>
+<text x="943" y="521" class="head">Measurement update</text>
+<text x="943" y="554" class="math">R<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = R</tspan><tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> + (I − Γ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)(T</tspan><tspan dy="4" font-size="12">R</tspan><tspan dy="-4"> − 1)R</tspan><tspan dy="4" font-size="12">0</tspan></text>
+<text x="943" y="581" class="small">Γ<tspan dy="4" font-size="11">t</tspan><tspan dy="-4">: reliability repeated over each foot’s blocks</tspan></text>
+<text x="943" y="616" class="math">m<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = y</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> − Cx̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6"> − r</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">obs</tspan></text>
+<text x="943" y="651" class="math">K<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = P</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6">Cᵀ(CP</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6">Cᵀ + R</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)⁻¹</tspan></text>
+<text x="943" y="687" class="math">x̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">+</tspan><tspan dy="6"> = x̂</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-10" font-size="12">−</tspan><tspan dy="6"> + K</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">m</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<text x="943" y="721" class="small">Posterior covariance P<tspan dy="4" font-size="11">t</tspan><tspan dy="-10" font-size="11">+</tspan><tspan dy="6">: Joseph form</tspan></text>
+<text x="943" y="747" class="small">No extra observation-residual covariance</text>
+<path d="M884 637H925" class="flow"/>
+<path d="M370 675H387V780H909V610H925" class="flow"/>
+
+<!-- dedicated learned paths -->
+<path d="M916 297V405H650V494" class="blue"/>
+<text x="663" y="430" class="small" style="fill:#226ac0">Base-velocity correction</text>
+<path d="M974 343H1007V428H1154V494" class="green"/>
+<path d="M1450 376V428H1314V494" class="orange"/>
+<text x="1350" y="453" class="small" style="fill:#aa5d10">c<tspan dy="4" font-size="11">t</tspan><tspan dy="-4"> → R</tspan><tspan dy="4" font-size="11">t</tspan></text>
+<path d="M1575 345H1588V827H855V764" class="orange"/>
+<text x="1125" y="820" class="small" style="fill:#aa5d10">One-step delay: c<tspan dy="4" font-size="11">t−1</tspan><tspan dy="-4"> → Q</tspan><tspan dy="4" font-size="11">t−1</tspan></text>
+
+<!-- output -->
+<path d="M1362 637H1390" class="flow"/>
+<rect x="1390" y="522" width="168" height="232" rx="6" fill="#edf3f8" stroke="#9eafbd"/>
+<text x="1404" y="549" class="head">World-frame</text>
+<text x="1404" y="575" class="head">estimates</text>
+<text x="1404" y="610">Base position p̂<tspan dy="4" font-size="12">b</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="1404" y="644">Base velocity v̂<tspan dy="4" font-size="12">b</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="1404" y="678">Left foot p̂<tspan dy="4" font-size="12">L</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="1404" y="712">Right foot p̂<tspan dy="4" font-size="12">R</tspan><tspan dy="-10" font-size="12">W</tspan></text>
+<text x="1404" y="740" class="small">Auxiliary state: b̂<tspan dy="4" font-size="11">a</tspan></text>
+<path d="M1200 764V784H650V764" class="flow"/>
+<text x="446" y="818" class="small">Recursion: posterior (x̂<tspan dy="4" font-size="11">t</tspan><tspan dy="-10" font-size="11">+</tspan><tspan dy="6">, P</tspan><tspan dy="4" font-size="11">t</tspan><tspan dy="-10" font-size="11">+</tspan><tspan dy="6">) → next prediction</tspan></text>
+</svg>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="898" viewBox="0 0 1600 898">
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#31516a"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#183044}
+    .title{font-size:29px;font-weight:bold}
+    .head{font-size:20px;font-weight:bold}
+    .label{font-size:17px;font-weight:bold}
+    .small{font-size:16px}
+    .sub{font-size:12px}
+    .stage{fill:#f7fafc;stroke:#c3d1db;stroke-width:1.5}
+    .box{fill:white;stroke:#9fb4c3;stroke-width:1.4}
+    .s{fill:#e7f4ff;stroke:#71a4c6;stroke-width:1.4}
+    .i{fill:#e8f6ef;stroke:#79aa94;stroke-width:1.4}
+    .p{fill:#f0edff;stroke:#a99bd2;stroke-width:1.4}
+    .w{fill:#fff5e6;stroke:#c8a36e;stroke-width:1.4}
+    .arrow{fill:none;stroke:#31516a;stroke-width:1.7;marker-end:url(#a)}
+    .wire{fill:none;stroke:#31516a;stroke-width:1.7}
+    .dash{stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="898" fill="white"/>
+<text x="28" y="39" class="title">SI-TokCom for cooperative UAV sensing and communication</text>
+
+<rect x="24" y="58" width="1552" height="270" rx="14" class="stage"/>
+<text x="42" y="88" class="head">1  Offline codebook pretraining</text>
+<rect x="42" y="109" width="316" height="151" rx="9" class="box"/>
+<text x="56" y="134" class="label">Expert dataset 𝒟<tspan class="sub" dy="5">E</tspan></text>
+<text x="56" y="160">Paired centralized and local policy</text>
+<text x="56" y="182">evaluations at the same states</text>
+<text x="56" y="207">Half of rollouts follow each policy</text>
+<text x="56" y="235">Semantic targets and expert actions</text>
+
+<rect x="389" y="109" width="655" height="59" rx="8" class="s"/>
+<rect x="389" y="190" width="655" height="59" rx="8" class="i"/>
+<path d="M358 181H373V138H389M373 181V219H389" class="arrow"/>
+<text x="403" y="133" class="label">State (S)</text>
+<text x="403" y="214" class="label">Intent (I)</text>
+<text x="501" y="144">S encoder</text>
+<text x="501" y="225">I encoder</text>
+<path d="M587 138H621M587 219H621M824 138H860M824 219H860" class="arrow"/>
+<text x="631" y="133">S codebook + VQ</text>
+<text x="631" y="153">nearest codeword ID</text>
+<text x="631" y="214">I codebook + VQ</text>
+<text x="631" y="234">nearest codeword ID</text>
+<text x="872" y="133">S decoder</text>
+<text x="872" y="153">decoded state</text>
+<text x="872" y="214">I decoder</text>
+<text x="872" y="234">decoded intent</text>
+<text x="601" y="129" class="small">z</text>
+<text x="601" y="210" class="small">z</text>
+
+<rect x="1078" y="101" width="477" height="158" rx="9" class="box"/>
+<path d="M1044 138H1078M1044 219H1078" class="arrow"/>
+<text x="1094" y="126" class="label">Joint pretraining losses</text>
+<text x="1094" y="150">Semantic reconstruction against expert targets</text>
+<text x="1094" y="172">Action consistency: decoded S + I → predictor</text>
+<text x="1094" y="193">→ expert action (classification and regression)</text>
+<text x="1094" y="215">VQ loss with commitment coefficient β<tspan class="sub" dy="5">g</tspan></text>
+<text x="1094" y="240">Codeword usage regularization toward uniform</text>
+
+<text x="43" y="288">For each type and slot, VQ selects the nearest codeword:</text>
+<text x="43" y="311">m = arg min<tspan class="sub" dy="5">j</tspan><tspan dy="-5"> ‖z − e</tspan><tspan class="sub" dy="5">g,j</tspan><tspan dy="-5">‖², z̄ = e</tspan><tspan class="sub" dy="5">g,m</tspan><tspan dy="-5">, χ̂ = 𝒟</tspan><tspan class="sub" dy="5">g</tspan><tspan dy="-5">(m)</tspan></text>
+<rect x="601" y="269" width="443" height="44" rx="8" class="box"/>
+<text x="617" y="296" class="label">Freeze both semantic stacks after pretraining</text>
+<path d="M820 249V269" class="arrow"/>
+<text x="1065" y="284">Weight action, VQ and usage losses by</text>
+<text x="1065" y="307">λ<tspan class="sub" dy="5">act</tspan><tspan dy="-5">, λ</tspan><tspan class="sub" dy="5">VQ</tspan><tspan dy="-5"> and λ</tspan><tspan class="sub" dy="5">use</tspan><tspan dy="-5">, respectively</tspan></text>
+
+<rect x="24" y="347" width="1552" height="534" rx="14" class="stage"/>
+<text x="42" y="377" class="head">2  Online joint optimization</text>
+<text x="1034" y="377">Objective: minimize total propulsion energy subject to rate constraints</text>
+<rect x="40" y="390" width="1520" height="263" rx="10" fill="#edf5fa" stroke="#b9ccd9"/>
+<text x="54" y="415" class="label">Execution · at each slot t</text>
+
+<rect x="55" y="434" width="251" height="122" rx="8" class="box"/>
+<text x="67" y="457" class="label">Local observation o<tspan class="sub" dy="5">k</tspan><tspan dy="-5">[t]</tspan></text>
+<text x="67" y="481">Position, velocity, energy</text>
+<text x="67" y="503">Previous association, BW, power</text>
+<text x="67" y="525">Relative CU positions and</text>
+<text x="67" y="545">estimated relative ST positions</text>
+
+<rect x="331" y="434" width="170" height="90" rx="8" class="p"/>
+<text x="343" y="458" class="label">Token actor</text>
+<text x="343" y="481">Select and compose</text>
+<text x="343" y="502">S / I token slots</text>
+<path d="M306 477H331" class="arrow"/>
+
+<rect x="532" y="434" width="193" height="90" rx="8" class="box"/>
+<text x="544" y="458" class="label">Peer UAV exchange</text>
+<text x="544" y="481">Send / receive S and I</text>
+<text x="544" y="502">token indices only</text>
+<path d="M501 477H532" class="arrow"/>
+
+<rect x="755" y="434" width="241" height="90" rx="8" class="box"/>
+<text x="768" y="458" class="label">Frozen S / I lookup + decode</text>
+<text x="768" y="482">Aggregate decoded peer IDs</text>
+<text x="768" y="504">into semantic vector c<tspan class="sub" dy="5">k</tspan><tspan dy="-5">[t]</tspan></text>
+<path d="M725 477H755" class="arrow"/>
+<path d="M821 313V434" class="arrow dash"/>
+<text x="834" y="416">Reuse codebooks and decoders unchanged</text>
+
+<rect x="1025" y="434" width="238" height="122" rx="8" class="p"/>
+<text x="1038" y="457" class="label">Physical actor · fixed W</text>
+<text x="1038" y="482">Input: õ<tspan class="sub" dy="5">k</tspan><tspan dy="-5">[t] = [o</tspan><tspan class="sub" dy="5">k</tspan><tspan dy="-5">[t], c</tspan><tspan class="sub" dy="5">k</tspan><tspan dy="-5">[t]]</tspan></text>
+<text x="1038" y="507">V velocity · A association</text>
+<text x="1038" y="532">B bandwidth · P link power</text>
+<path d="M996 477H1025M306 539H1025" class="arrow"/>
+
+<rect x="1310" y="434" width="234" height="122" rx="8" class="w"/>
+<text x="1323" y="458" class="label">Beamforming update</text>
+<text x="1323" y="482">Fix V, A, B, P</text>
+<text x="1323" y="506">Optimize W via FP and</text>
+<text x="1323" y="530">KKT closed-form updates</text>
+<path d="M1263 477H1310M1310 521H1263" class="arrow"/>
+<text x="1278" y="513">W</text>
+
+<rect x="55" y="575" width="941" height="62" rx="8" class="box"/>
+<text x="68" y="599" class="label">ISAC environment → next local observations and surrogate rewards</text>
+<text x="68" y="623">Flight energy + rate shortfall and physical-constraint penalties; local contribution term for credit assignment</text>
+<path d="M166 575V556" class="arrow"/>
+<path d="M1144 556V567H1009V594H996M1426 556V567H1144" class="arrow"/>
+
+<rect x="1025" y="584" width="519" height="53" rx="8" class="box"/>
+<text x="1039" y="607" class="label">Rollout buffer</text>
+<text x="1039" y="627">Store executed actions and rewards</text>
+<path d="M996 618H1025M1440 567V584" class="arrow"/>
+
+<rect x="40" y="669" width="1520" height="196" rx="10" fill="#f4f1fc" stroke="#c7bbdf"/>
+<text x="54" y="696" class="label">Policy training · centralized critic used only during training</text>
+<path d="M1404 637V709" class="arrow"/>
+<text x="1416" y="689">Read rollouts</text>
+
+<rect x="55" y="710" width="313" height="112" rx="8" class="box"/>
+<text x="68" y="734" class="label">Centralized critic</text>
+<text x="68" y="757">Global state s<tspan class="sub" dy="5">t</tspan><tspan dy="-5"> → per-UAV value</tspan></text>
+<text x="68" y="780">Fit rollout return targets</text>
+<text x="68" y="803">GAE yields advantage Â<tspan class="sub" dy="5">k</tspan></text>
+
+<rect x="396" y="710" width="511" height="112" rx="8" class="box"/>
+<text x="409" y="734" class="label">Counterfactual token credit</text>
+<text x="409" y="757">Δ = team mean reward (all IDs) − reward (one ID masked)</text>
+<text x="409" y="780">Keep state and other IDs fixed; recompute actions and W</text>
+<text x="409" y="803">Token advantage = Â<tspan class="sub" dy="5">k</tspan><tspan dy="-5"> + λ</tspan><tspan class="sub" dy="5">CF</tspan><tspan dy="-5"> Δ</tspan></text>
+<path d="M368 797H396" class="arrow"/>
+
+<rect x="936" y="710" width="608" height="112" rx="8" class="p"/>
+<text x="949" y="734" class="label">Update token actor, physical actor and critic from rollouts</text>
+<text x="949" y="757">Token actor: per-slot clipped PPO with entropy regularization</text>
+<text x="949" y="780">PPO ratio: current / rollout probability of selected ID</text>
+<text x="949" y="803">Physical actor: standard clipped MAPPO</text>
+<path d="M907 797H936" class="arrow"/>
+<path d="M1220 822V841H30V564H417V524M1157 564H417M1157 564V556" class="arrow"/>
+<rect x="474" y="829" width="696" height="26" rx="5" fill="#f4f1fc"/>
+<text x="487" y="848">Next iteration: updated actors execute; updated critic evaluates training rollouts</text>
+<path d="M206 841V822" class="arrow"/>
+</svg>

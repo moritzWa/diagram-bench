@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="634" viewBox="0 0 1600 634">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.h{font-weight:bold;font-size:17px}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.bx{fill:#fff;stroke-width:1.3}
+.pl{stroke-width:1.5}
+.ar{stroke:#333;stroke-width:2.5;marker-end:url(#ah)}
+.as{stroke:#333;stroke-width:1.8;marker-end:url(#ah)}
+</style>
+</defs>
+<text x="800" y="24" class="c b" style="font-size:18px">Data Processing and Analysis Pipeline for PPD Risk Screening</text>
+
+<!-- panels -->
+<rect x="5" y="38" width="185" height="588" rx="8" fill="#eeeeee" stroke="#777"/>
+<rect x="202" y="38" width="265" height="588" rx="8" fill="#e3eefb" stroke="#2f6db5"/>
+<rect x="479" y="38" width="300" height="588" rx="8" fill="#e4f4e6" stroke="#2e8540"/>
+<rect x="791" y="38" width="250" height="588" rx="8" fill="#fdf1dc" stroke="#b9770e"/>
+<rect x="1053" y="38" width="275" height="588" rx="8" fill="#f1e8f8" stroke="#7a3fa0"/>
+<rect x="1340" y="38" width="255" height="588" rx="8" fill="#fbe6e6" stroke="#b03a3a"/>
+
+<text x="97" y="62" class="h c">Input data</text>
+<text x="334" y="62" class="h c">A  Data Preprocessing</text>
+<text x="629" y="62" class="h c">B  Feature Extraction</text>
+<text x="916" y="62" class="h c">C  Feature Selection</text>
+<text x="1190" y="62" class="h c">D  Classification</text>
+<text x="1467" y="62" class="h c">E  Targeted Analyses</text>
+
+<!-- inter-panel arrows -->
+<line x1="186" y1="330" x2="201" y2="330" class="ar"/>
+<line x1="463" y1="330" x2="478" y2="330" class="ar"/>
+<line x1="775" y1="330" x2="790" y2="330" class="ar"/>
+<line x1="1037" y1="330" x2="1052" y2="330" class="ar"/>
+<line x1="1324" y1="330" x2="1339" y2="330" class="ar"/>
+
+<!-- Input -->
+<g stroke="#777">
+<rect class="bx" x="13" y="74" width="169" height="110" rx="5"/>
+<rect class="bx" x="13" y="196" width="169" height="70" rx="5"/>
+<rect class="bx" x="13" y="278" width="169" height="50" rx="5"/>
+<rect class="bx" x="13" y="340" width="169" height="70" rx="5"/>
+</g>
+<text x="21" y="95" class="b">PMS streams</text>
+<text x="21" y="115">(smartphone)</text>
+<text x="21" y="135">GPS, activity,</text>
+<text x="21" y="155">pedometer,</text>
+<text x="21" y="175">phone usage</text>
+<text x="21" y="217" class="b">Daily EMA</text>
+<text x="21" y="237">self-report:</text>
+<text x="21" y="257">sleep, emotion</text>
+<text x="21" y="299" class="b">Social-Demographic</text>
+<text x="21" y="319">baseline survey</text>
+<text x="21" y="361" class="b">Weekly EPDS</text>
+<text x="21" y="381">score → label</text>
+<text x="21" y="401">(used in C, D)</text>
+
+<!-- A -->
+<g stroke="#2f6db5">
+<rect class="bx" x="210" y="74" width="249" height="110" rx="5"/>
+<rect class="bx" x="210" y="196" width="249" height="130" rx="5"/>
+<rect class="bx" x="210" y="338" width="249" height="170" rx="5"/>
+<rect class="pl" x="230" y="522" width="209" height="28" rx="14" fill="#cfe1f7"/>
+</g>
+<line x1="334" y1="184" x2="334" y2="195" class="as"/>
+<line x1="334" y1="326" x2="334" y2="337" class="as"/>
+<line x1="334" y1="508" x2="334" y2="521" class="as"/>
+<text x="218" y="95" class="b">1. Stream denoising</text>
+<text x="218" y="115">(GPS, activity, pedometer)</text>
+<text x="218" y="135">• accuracy-based GPS filter</text>
+<text x="218" y="155">• time-limited linear</text>
+<text x="218" y="175">   interpolation of short gaps</text>
+<text x="218" y="217" class="b">2. Filtering &amp; imputation</text>
+<text x="218" y="237">• drop feature if missing rate</text>
+<text x="218" y="257">   &gt; 0.3 global or</text>
+<text x="218" y="277">   &gt; 0.5 per-user</text>
+<text x="218" y="297">• impute: user median,</text>
+<text x="218" y="317">   then global median</text>
+<text x="218" y="359" class="b">3. Segmentation</text>
+<text x="218" y="379">Temporal: 4 × 6-h (JST)</text>
+<text x="218" y="399">   Late Night 00:00–06:00</text>
+<text x="218" y="419">   Morning 06:00–12:00</text>
+<text x="218" y="439">   Afternoon 12:00–18:00</text>
+<text x="218" y="459">   Evening 18:00–24:00</text>
+<text x="218" y="479">Day type: Workday / Off-day</text>
+<text x="218" y="499">   (holiday-aware)</text>
+<text x="334" y="541" class="c">Preprocessed streams</text>
+
+<!-- B -->
+<g stroke="#2e8540">
+<rect class="bx" x="487" y="74" width="284" height="110" rx="5"/>
+<rect class="bx" x="487" y="188" width="284" height="70" rx="5"/>
+<rect class="bx" x="487" y="262" width="284" height="50" rx="5"/>
+<rect class="bx" x="487" y="316" width="284" height="90" rx="5" fill="#f4fbf5"/>
+<rect class="bx" x="487" y="410" width="284" height="70" rx="5" fill="#f4fbf5"/>
+<rect class="bx" x="487" y="484" width="284" height="50" rx="5" fill="#f4fbf5"/>
+<rect class="bx" x="487" y="538" width="284" height="50" rx="5" fill="#f4fbf5"/>
+<rect class="pl" x="519" y="593" width="220" height="27" rx="13" fill="#c9e9cd"/>
+</g>
+<text x="495" y="95" class="b">PMS-derived domains</text>
+<text x="495" y="115">Mobility ↔ withdrawal</text>
+<text x="495" y="135">Phone Usage ↔ fatigue</text>
+<text x="495" y="155">Physical Activity ↔</text>
+<text x="495" y="175">   psychomotor retardation</text>
+<text x="495" y="209" class="b">EMA self-report domains</text>
+<text x="495" y="229">Sleep: nocturnal awakenings</text>
+<text x="495" y="249">Emotion: momentary valence</text>
+<text x="495" y="283" class="b">Social-Demographic domain</text>
+<text x="495" y="303">age, employment, income</text>
+<text x="495" y="337" class="b">Mobility: DBSCAN clustering</text>
+<text x="495" y="357">home = top Late-Night cluster</text>
+<text x="495" y="377">Life Space Breadth, Exploration</text>
+<text x="495" y="397">Rate, Location Distance</text>
+<text x="495" y="431" class="b">Physical Activity: intensity</text>
+<text x="495" y="451">Active Movement (fused score)</text>
+<text x="495" y="471">Automotive Ratio</text>
+<text x="495" y="505" class="b">Cross-domain rhythm</text>
+<text x="495" y="525">IS, IV, M10, L5 (hourly series)</text>
+<text x="495" y="559" class="b">Contextual aggregation (all)</text>
+<text x="495" y="579">over time window × day type</text>
+<text x="629" y="612" class="c">364 candidate features</text>
+
+<!-- C -->
+<g stroke="#b9770e">
+<rect class="pl" x="821" y="74" width="190" height="28" rx="14" fill="#f8dcae"/>
+<rect class="bx" x="799" y="112" width="234" height="50" rx="5"/>
+<rect class="bx" x="799" y="172" width="234" height="50" rx="5"/>
+<rect class="pl" x="821" y="232" width="190" height="28" rx="14" fill="#f8dcae"/>
+<rect class="bx" x="799" y="270" width="234" height="90" rx="5"/>
+<rect class="bx" x="799" y="370" width="234" height="50" rx="5"/>
+<rect class="bx" x="799" y="430" width="234" height="50" rx="5"/>
+<rect class="pl" x="816" y="490" width="200" height="28" rx="14" fill="#f8dcae"/>
+</g>
+<line x1="916" y1="102" x2="916" y2="111" class="as"/>
+<line x1="916" y1="162" x2="916" y2="171" class="as"/>
+<line x1="916" y1="222" x2="916" y2="231" class="as"/>
+<line x1="916" y1="260" x2="916" y2="269" class="as"/>
+<line x1="916" y1="360" x2="916" y2="369" class="as"/>
+<line x1="916" y1="420" x2="916" y2="429" class="as"/>
+<line x1="916" y1="480" x2="916" y2="489" class="as"/>
+<text x="916" y="93" class="c b">364 candidates</text>
+<text x="916" y="133" class="c">Global z-score</text>
+<text x="916" y="153" class="c">standardization</text>
+<text x="916" y="193" class="c">Low-variance removal +</text>
+<text x="916" y="213" class="c">LassoCV regularization</text>
+<text x="916" y="251" class="c b">104 candidates</text>
+<text x="916" y="291" class="c b">Collinearity filter</text>
+<text x="916" y="311" class="c">Pearson r threshold +</text>
+<text x="916" y="331" class="c">univariate LMM p-value</text>
+<text x="916" y="351" class="c">(keep smaller p of a pair)</text>
+<text x="916" y="391" class="c">Benjamini–Hochberg</text>
+<text x="916" y="411" class="c">FDR correction</text>
+<text x="916" y="451" class="c">FDR significance +</text>
+<text x="916" y="471" class="c">domain prior knowledge</text>
+<text x="916" y="509" class="c b">17 selected features</text>
+<text x="916" y="546" class="c">re-selected per source</text>
+<text x="916" y="566" class="c">combination; applied once</text>
+<text x="916" y="586" class="c">on full cohort, before CV</text>
+
+<!-- D -->
+<g stroke="#7a3fa0">
+<rect class="bx" x="1061" y="74" width="259" height="90" rx="5"/>
+<rect class="bx" x="1061" y="178" width="259" height="70" rx="5"/>
+<rect class="bx" x="1061" y="262" width="259" height="170" rx="5"/>
+<rect class="bx" x="1061" y="446" width="259" height="70" rx="5"/>
+<rect class="pl" x="1071" y="530" width="239" height="28" rx="14" fill="#e0cdf0"/>
+</g>
+<line x1="1190" y1="164" x2="1190" y2="177" class="as"/>
+<line x1="1190" y1="248" x2="1190" y2="261" class="as"/>
+<line x1="1190" y1="432" x2="1190" y2="445" class="as"/>
+<line x1="1190" y1="516" x2="1190" y2="529" class="as"/>
+<text x="1069" y="95" class="b">Binary task on weekly EPDS</text>
+<text x="1069" y="115" style="font-family:serif;font-size:18px"><tspan font-style="italic">y</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> = </tspan><tspan font-weight="bold">I</tspan>[<tspan font-style="italic">s</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> ≥ 9]</tspan><tspan style="font-family:sans-serif;font-size:16px">  (primary label)</tspan></text>
+<text x="1069" y="135"><tspan style="font-family:serif;font-size:18px;font-style:italic">s</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> = weekly EPDS total</tspan></text>
+<text x="1069" y="155">sensitivity analysis: ≥ 13</text>
+<text x="1069" y="199" class="b">Models</text>
+<text x="1069" y="219">XGBoost · Random Forest ·</text>
+<text x="1069" y="239">SVM · Logistic Regression</text>
+<text x="1069" y="283" class="b">L5PO cross-validation</text>
+<text x="1069" y="303">Leave-Five-Participants-Out;</text>
+<text x="1069" y="323">participant = grouping unit</text>
+<text x="1069" y="343">Fitted in each training fold:</text>
+<text x="1069" y="363">   imputation, standardization,</text>
+<text x="1069" y="383">   class reweighting,</text>
+<text x="1069" y="403">   hyperparameter selection</text>
+<text x="1069" y="423">→ applied to held-out</text>
+<text x="1069" y="467" class="b">Evaluation metrics</text>
+<text x="1069" y="487">Primary: AUC, Sensitivity</text>
+<text x="1069" y="507">Supplementary: Specificity, F1</text>
+<text x="1190" y="549" class="c">Screening performance</text>
+
+<!-- E -->
+<g stroke="#b03a3a">
+<rect class="bx" x="1348" y="74" width="239" height="190" rx="5"/>
+<rect class="bx" x="1348" y="272" width="239" height="230" rx="5"/>
+<rect class="pl" x="1358" y="514" width="219" height="28" rx="14" fill="#f5c9c9"/>
+</g>
+<line x1="1467" y1="502" x2="1467" y2="513" class="as"/>
+<text x="1356" y="95" class="b">RQ1 · Source contribution</text>
+<text x="1356" y="115">re-train top estimator on</text>
+<text x="1356" y="135">sources PMS / EMA /</text>
+<text x="1356" y="155">Social-Demographic:</text>
+<text x="1356" y="175">• 1 full-set baseline</text>
+<text x="1356" y="195">• 3 leave-one-source-out</text>
+<text x="1356" y="215">• 3 single-source</text>
+<text x="1356" y="235">same L5PO protocol;</text>
+<text x="1356" y="255">ΔAUC, ΔSensitivity vs. full</text>
+<text x="1356" y="293" class="b">RQ2 · Biomarker synthesis</text>
+<text x="1356" y="313">Univariate LMM association</text>
+<text x="1356" y="333">Multi-model importance:</text>
+<text x="1356" y="353">• XGBoost: mean |SHAP|</text>
+<text x="1356" y="373">• SVM, LR: AUC-loss</text>
+<text x="1356" y="393">   permutation importance</text>
+<text x="1356" y="413">• average ordinal rank</text>
+<text x="1356" y="433">Both lines concur →</text>
+<text x="1356" y="453">candidate biomarker</text>
+<text x="1356" y="473">+ maternal context</text>
+<text x="1356" y="493">   interactions</text>
+<text x="1467" y="533" class="c">Reliable digital biomarkers</text>
+</svg>

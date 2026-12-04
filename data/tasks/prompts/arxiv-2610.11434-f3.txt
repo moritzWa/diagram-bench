@@ -1,0 +1,107 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract The emerging low-altitude economy demands unmanned aerial vehicle (UAV)-enabled integrated sensing and communication (ISAC) for reliable connectivity and environmental awareness. In particular, embodied UAV agents offer a promising means of supporting autonomous operations through a closed loop linking perception, decision-making, and physical actions. However, each UAV has access only to local observations, and effective cooperation requires exchanging local states and intentions. Directly sharing such information can incur substantial signaling overhead and hinder timely coordination in dynamic environments. To deal with this problem, this paper investigates a cooperative ISAC network of embodied UAV agents and formulates a joint token communications (TokCom) and physical control problem to minimize total propulsion energy subject to communication and sensing rate requirements. Then, we propose a state–intent TokCom (SI-TokCom) framework driven by multi-agent embodied policy learning. Specifically, separate pretrained codebooks enable compact exchanges of local states and intentions, while UAV agents jointly learn to select and compose tokens and determine physical actions based on local observations and received tokens. Simulation results show that SI-TokCom achieves 98.9% and 99.1% of the centralized baseline’s communication and sensing rates, respectively. Compared with the local baseline, it improves the corresponding rates by 5.0% and 43.6%, respectively, with essentially unchanged propulsion energy. These results highlight the potential of TokCom for communication-efficient cooperation among embodied UAV agents in ISAC systems.
+
+## Caption of the target figure
+
+Fig. 3: Overview of the proposed framework with offline codebook pretraining and online joint optimization.
+
+## S11: II-D Problem Formulation
+
+The total propulsion energy consumed by all UAVs over the considered time horizon is therefore given by E^{\rm fly}=\sum_{t=1}^{N_{T}}\sum_{k=1}^{K}E_{k}^{\rm fly}[t] . We jointly optimize the UAV velocities \mathbf{V}=\{\mathbf{v}_{k}[t]\} , UAV–CU associations \mathbf{A}=\{\alpha_{k,i}[t]\} , bandwidth allocation \mathbf{B}=\{b_{k,i}[t]\} , link power allocation \mathbf{P}=\{p_{k,i}[t]\} , and transmit beamforming matrices \mathbf{W}=\{\mathbf{W}_{k,i}[t]\} . Let \mathbf{M}\triangleq\{m_{k,g,l}[t]\mid k\in\mathcal{K},g\in\mathcal{G},l=1,\ldots,L_{g}\} denote the collection of token indices selected by all UAVs, and let \mathcal{E}\triangleq\{\mathcal{E}_{g}\}_{g\in\mathcal{G}} denote the collection of codebooks. The energy-minimization problem is formulated as
+
+## S14: III-A 1 State Space
+
+At time slot t , the state of UAV k can be expressed as \widetilde{\mathbf{o}}_{k}[t]=\left[\mathbf{o}_{k}[t],\mathbf{c}_{k}[t]\right] , where \mathbf{c}_{k}[t] is the aggregated semantic representation constructed from the received token messages, given by
+
+where \mathcal{D}_{\mathrm{S}}(\cdot) and \mathcal{D}_{\mathrm{I}}(\cdot) denote the frozen semantic decoders. Moreover, \mathbf{o}_{k}[t] can be expressed as
+
+where \mathbf{o}_{k}^{\rm self}[t]=[\mathbf{q}_{k}[t],\mathbf{v}_{k}[t],E_{k}^{\rm r}[t],\bm{\alpha}_{k}[t-1],\mathbf{b}_{k}[t-1],\allowbreak\mathbf{p}_{k}[t-1]] . Here, E_{k}^{\rm r}[t] denotes the remaining onboard energy of UAV k , \bm{\alpha}_{k}[t-1]\triangleq\left[\alpha_{k,i}[t-1]\right]_{i\in\mathcal{C}} , \mathbf{b}_{k}[t-1]\triangleq\left[b_{k,i}[t-1]\right]_{i\in\mathcal{C}} , and \mathbf{p}_{k}[t-1]\triangleq\left[p_{k,i}[t-1]\right]_{i\in\mathcal{C}} . Moreover, \mathbf{o}_{k,i}^{c}[t]=\mathbf{p}_{i}^{c}-\mathbf{q}_{k}[t] and \mathbf{o}_{k,j}^{s}[t]=\mathbf{p}_{j}^{s}-\mathbf{q}_{k}[t] characterize the relative positions of CU i and ST j , respectively, where \hat{\mathbf{p}}_{j}^{s}[t] denotes the estimated position of ST j .
+
+## S16: III-A 3 Surrogate Reward
+
+For policy learning, we adopt a penalty-relaxed surrogate of \mathcal{P}_{1} that penalizes communication and sensing rate shortfalls to encourage constraint satisfaction. The surrogate reward of UAV k is defined as
+
+where E^{\rm fly}[t]\triangleq\sum_{\ell=1}^{K}E_{\ell}^{\rm fly}[t] . The penalty term \mathcal{P}_{k}[t] is given by \mathcal{P}_{k}[t]=\frac{w_{\rm c}^{\rm P}}{N_{c}}\sum_{i=1}^{N_{c}}\left[1-\frac{R_{i}^{c}[t]}{R_{\min,i}^{c}}\right]^{+}+w_{\rm s}^{\rm P}\left[1-\frac{R^{s}[t]}{R_{\min}^{s}}\right]^{+}+\mathcal{P}_{k}^{\rm phy}[t] , where \mathcal{P}_{k}^{\rm phy}[t] penalizes the mobility, safety-distance, bandwidth, power, and energy constraint violations associated with UAV k . The term c_{k}[t] measures its local communication and sensing contributions, flight energy, and service load. The local term improves credit assignment without changing the average team reward.
+
+Building on the above Dec-POMDP formulation, the proposed SI-TokCom framework comprises the following two stages, as shown in Fig. 3 :
+
+Offline codebook pretraining: The S-Token and I-Token codebooks, together with their semantic encoders and decoders, are pretrained using an expert dataset and frozen to preserve consistent semantic mappings.
+
+Online joint optimization: To avoid directly learning complex-valued beamforming matrices, \mathcal{P}_{1} is decomposed into two variable blocks. For fixed \mathbf{W} , the token-interactive policies optimize token selection and determine the physical actions \mathbf{V} , \mathbf{A} , \mathbf{B} , and \mathbf{P} . With these physical actions fixed, \mathbf{W} is optimized via FP and KKT-based closed-form updates. The updated \mathbf{W} is then fed back to the policy learning block for the next iteration.
+
+## S17: III-B Offline S-Token and I-Token Codebook Pretraining
+
+As illustrated in Fig. 3 , the S-Token and I-Token codebooks are pretrained using the expert dataset \mathcal{D}_{\rm E} . The dataset contains paired samples obtained by evaluating pretrained centralized and local policies from the same environment states. Half of the rollout episodes follow the centralized policy, and the other half follow the local policy.
+
+For each token type g\in\mathcal{G} , the encoder produces a continuous representation \mathbf{z}_{k,g,l}[t] . VQ maps this representation to its nearest codeword, whose index is given by
+
+The quantized representation is \overline{\mathbf{z}}_{k,g,l}[t]=\mathbf{e}_{g,m_{k,g,l}[t]} . The VQ loss is defined as
+
+where \beta_{g} is the commitment coefficient.
+
+Let \widehat{\bm{\chi}}_{k,g}[t]=\mathcal{D}_{g}(\mathbf{m}_{k,g}[t]) denote the decoded semantic representation and \bm{\chi}_{k,g}[t] denote the corresponding task-relevant target obtained from \mathcal{D}_{\rm E} . The semantic reconstruction loss is given by
+
+To preserve decision-relevant information, an auxiliary predictor \mathcal{H}_{\psi} with parameters \psi reconstructs the expert action from the decoded state and intent semantics. The action-consistency loss is defined as
+
+where \mathbf{a}_{k}^{\star}[t] denotes the expert physical action provided in \mathcal{D}_{\rm E} , and \ell_{\rm act}(\cdot) combines classification and regression losses for discrete and continuous control decisions, respectively.
+
+To prevent codebook collapse, the codeword-usage distribution is regularized as
+
+where \overline{\mathbf{p}}_{g} is the empirical codeword-usage distribution and \mathbf{u}_{g} is the corresponding uniform distribution. The overall offline training loss is
+
+where \lambda_{\rm act} , \lambda_{\rm VQ} , and \lambda_{\rm use} are weighting coefficients. This joint training encourages task-relevant semantics to emerge in the codebooks. After pretraining, the codebooks and semantic decoders are frozen to preserve the token-index-to-semantics mapping during online policy optimization.
+
+## S20: III-C 2 Token Selection and Policy Optimization
+
+The token-selection policy is optimized using proximal policy optimization (PPO). For the l th token slot of type g , the token-policy probability ratio is defined as
+
+where \theta_{k,g} denotes the current token-policy parameters of UAV k for type g , and \theta_{k,g,\rm old} denotes the parameters used to collect the rollout data.
+
+To assign credit to individual tokens, we augment the estimated UAV advantage with a counterfactual reward difference:
+
+where \widehat{A}_{k}[t] is the estimated advantage of UAV k , \overline{r}[t]\triangleq K^{-1}\sum_{\ell=1}^{K}r_{\ell}[t] is the average team reward, and \lambda_{\rm CF} weights the counterfactual contribution. The reward \overline{r}^{(-k,g,l)}[t] is evaluated by masking the selected token in the received messages, keeping the environment state and all other tokens unchanged, and recomputing the downstream physical actions and beamforming.
+
+The token-selection policy is trained by minimizing the per-slot clipped surrogate loss
+
+where \bm{\theta} collects the token-policy parameters \{\theta_{k,g}\}_{k\in\mathcal{K},g\in\mathcal{G}} and the physical-policy parameters, \mathbb{E}_{t} denotes averaging over rollout samples, \epsilon is the clipping parameter, \mathcal{H}_{\rm tok} is the token-policy entropy, and \lambda_{\rm H} is its regularization coefficient. The physical policy is trained by minimizing the standard clipped MAPPO loss [ 44 ] .
+
+The centralized critic V_{\bm{\phi},k}(s_{t}) , parameterized by \bm{\phi} , estimates the expected discounted return of UAV k from the global state s_{t}\in\mathcal{X} . It is trained by minimizing
+
+where \widehat{V}_{k}[t] denotes the return target computed from the rollout data. The centralized critic is used only during training. The advantage estimates and return targets are computed using generalized advantage estimation (GAE). The overall online training procedure is summarized in Algorithm 2 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Only token indices travel between UAVs: each sends its state and intent token IDs, and decodes peers' IDs into a semantic vector.
+- The offline stage trains separate state and intent encoders, codebooks and decoders from expert data; the codebooks and decoders are then frozen and reused unchanged in online execution.
+- Online execution stores executed actions and rewards in a rollout buffer; training reads this buffer to update the token actor, physical actor and critic, which return to online execution.
+- In training, token credit comes from comparing team reward with all tokens against reward with one token masked, and is added to the critic's advantage.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="898" viewBox="0 0 1600 898">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 898 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

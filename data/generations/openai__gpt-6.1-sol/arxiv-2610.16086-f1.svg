@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1048" viewBox="0 0 1600 1048">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9" fill="none" stroke="#42566b" stroke-width="1.5"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203348;font-size:18px}
+.heading{font-size:24px;font-weight:700}
+.sub{font-size:19px;font-weight:700}
+.small{font-size:16px}
+.math{font-family:serif;font-size:21px}
+.box{fill:#f3f7fb;stroke:#aabac9;stroke-width:1.5}
+.arrow{fill:none;stroke:#42566b;stroke-width:2;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="1048" fill="white"/>
+<text x="40" y="38" class="heading">Temporal network data and causal estimation framework</text>
+
+<rect x="30" y="58" width="1540" height="317" rx="12" fill="#fafbfd" stroke="#cbd5df"/>
+<text x="50" y="88" class="heading">(a) Two time scales on a fixed network</text>
+<!-- network -->
+<g stroke="#aabac9" stroke-width="2">
+<path d="M124 184L73 143 M124 184L190 146 M124 184L190 231 M124 184L71 232"/>
+</g>
+<g fill="#dcebe8" stroke="#488a80" stroke-width="2">
+<circle cx="73" cy="143" r="15"/><circle cx="190" cy="146" r="15"/><circle cx="190" cy="231" r="15"/><circle cx="71" cy="232" r="15"/>
+</g>
+<circle cx="124" cy="184" r="22" fill="#326b9d"/>
+<text x="121" y="190" fill="white" style="fill:white">i</text>
+<text x="49" y="277" class="small">First-order neighbors N¹(i)</text>
+<text x="49" y="302" class="small">Network and baseline fixed</text>
+<text x="49" y="328" class="math">D<tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5">: mapped neighbor treatments</tspan></text>
+<text x="49" y="352" class="small">e.g., proportion of treated neighbors</text>
+<!-- timeline -->
+<text x="405" y="125" class="small">Decision times: update own treatment X and spillover exposure D</text>
+<g stroke="#d6dee6" stroke-dasharray="5 5">
+<path d="M650 139V326 M960 139V326 M1250 139V326 M1500 139V326"/>
+</g>
+<text x="365" y="178" class="sub">Own treatment X</text>
+<text x="365" y="226" class="sub">Spillover D</text>
+<path d="M650 183H960V158H1250V183H1500" fill="none" stroke="#326b9d" stroke-width="4"/>
+<path d="M650 236H960V213H1250V224H1500" fill="none" stroke="#368b7c" stroke-width="4"/>
+<g fill="#326b9d"><circle cx="650" cy="183" r="5"/><circle cx="960" cy="158" r="5"/><circle cx="1250" cy="183" r="5"/></g>
+<g fill="#368b7c"><circle cx="650" cy="236" r="5"/><circle cx="960" cy="213" r="5"/><circle cx="1250" cy="224" r="5"/></g>
+<text x="755" y="260" class="small">Held fixed between decisions</text>
+<path d="M590 290H1520" class="arrow"/>
+<g stroke="#728396">
+<path d="M600 285V295 M650 282V298 M700 285V295 M750 285V295 M800 285V295 M850 285V295 M900 285V295 M960 282V298 M1010 285V295 M1060 285V295 M1110 285V295 M1160 285V295 M1210 285V295 M1250 282V298 M1300 285V295 M1350 285V295 M1400 285V295 M1450 285V295 M1500 282V298"/>
+</g>
+<text x="365" y="295" class="sub">Process time t</text>
+<text x="591" y="320">0</text><text x="637" y="320">τ₁</text><text x="946" y="320">τ₂</text><text x="1230" y="320">τₗ</text><text x="1433" y="320">τₗ₊₁ = T</text>
+<text x="505" y="352" class="small">Covariates V, outcomes Y, and neighborhood information Vˢ, Yˢ evolve at each process time.</text>
+
+<rect x="30" y="392" width="1540" height="626" rx="12" fill="white" stroke="#cbd5df"/>
+<text x="50" y="425" class="heading">(b) Encode pre-decision histories → estimate assignment scores → estimate causal effects</text>
+<!-- encoder row -->
+<rect x="50" y="450" width="460" height="177" rx="9" class="box"/>
+<text x="68" y="478" class="sub">Process-time inputs: focal unit + neighbors</text>
+<text x="68" y="507" class="math">O<tspan dy="5" font-size="13">i,t</tspan><tspan dy="-5"> = (V</tspan><tspan dy="5" font-size="13">i,t−1</tspan><tspan dy="-5">, Y</tspan><tspan dy="5" font-size="13">i,t−1</tspan><tspan dy="-5">, X</tspan><tspan dy="5" font-size="13">i,τℓ</tspan><tspan dy="-5">, D</tspan><tspan dy="5" font-size="13">i,τℓ</tspan><tspan dy="-5">)</tspan></text>
+<text x="68" y="535" class="small">For t = τℓ + 1, …, τℓ₊₁; carry X and D forward</text>
+<text x="68" y="562" class="small">Baseline: Oᵢ,₁ = (Vᵢ,₀, Yᵢ,₀, 0, 0)</text>
+<text x="68" y="590" class="small">Histories include prior X, D and evolving V, Y, Vˢ, Yˢ</text>
+<text x="68" y="614" class="small">Only information available before each decision</text>
+
+<path d="M510 536H550" class="arrow"/>
+<rect x="550" y="469" width="275" height="140" rx="9" fill="#edf5f2" stroke="#80aaa2"/>
+<text x="569" y="498" class="sub">GraphSAGE-mean</text>
+<text x="569" y="527">Learned own + neighbor</text>
+<text x="569" y="552">mean aggregation; ReLU</text>
+<text x="569" y="584" class="math">Fixed-dimensional I<tspan dy="5" font-size="13">i,t</tspan></text>
+<path d="M825 536H872" class="arrow"/>
+<rect x="872" y="469" width="333" height="140" rx="9" fill="#eef2fa" stroke="#90a7c7"/>
+<text x="890" y="498" class="sub">Shared LSTM</text>
+<text x="890" y="528" class="math">(h<tspan dy="5" font-size="13">i,t</tspan><tspan dy="-5">, c</tspan><tspan dy="5" font-size="13">i,t</tspan><tspan dy="-5">) = LSTM</tspan><tspan dy="5" font-size="13">θ</tspan></text>
+<text x="908" y="553" class="math">(I<tspan dy="5" font-size="13">i,t</tspan><tspan dy="-5">, h</tspan><tspan dy="5" font-size="13">i,t−1</tspan><tspan dy="-5">, c</tspan><tspan dy="5" font-size="13">i,t−1</tspan><tspan dy="-5">)</tspan></text>
+<text x="890" y="585" class="small">(hᵢ,₀, cᵢ,₀) = (0, 0); shared across units</text>
+<path d="M1205 536H1245" class="arrow"/>
+<rect x="1245" y="469" width="300" height="140" rx="9" class="box"/>
+<text x="1263" y="498" class="sub">Pre-decision states</text>
+<text x="1263" y="529">Focal unit: (hᵢ,τₘ, cᵢ,τₘ)</text>
+<text x="1263" y="558">Neighbors: (hⱼ,τₘ, cⱼ,τₘ)</text>
+<text x="1263" y="586" class="small">j ∈ N¹(i)</text>
+
+<!-- second row -->
+<path d="M1395 609V650H193V685" class="arrow"/>
+<text x="520" y="643" class="small">At every decision time τₘ: fuse focal-unit and neighborhood encoded states</text>
+<rect x="65" y="685" width="260" height="130" rx="9" fill="#edf5f2" stroke="#80aaa2"/>
+<text x="85" y="716" class="sub">State fusion g<tspan dy="5" font-size="13">Z</tspan></text>
+<text x="85" y="750">One representation Zᵢ,ₘ</text>
+<text x="85" y="780" class="small">Used by both assignment models</text>
+<path d="M325 750H355V709H395 M355 750V804H395" class="arrow"/>
+<rect x="395" y="677" width="380" height="68" rx="8" class="box"/>
+<text x="412" y="702" class="sub">Own-treatment model</text>
+<text x="412" y="730" class="math">p(X<tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5"> | Z</tspan><tspan dy="5" font-size="13">i,m</tspan><tspan dy="-5">)</tspan></text>
+<rect x="395" y="768" width="380" height="75" rx="8" class="box"/>
+<text x="412" y="794" class="sub">Spillover-exposure model</text>
+<text x="412" y="823" class="math">f(D<tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5"> | X</tspan><tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5">, Z</tspan><tspan dy="5" font-size="13">i,m</tspan><tspan dy="-5">)</tspan></text>
+<path d="M680 745V768" class="arrow"/>
+<path d="M775 710H809V752H850 M775 806H809V757" class="arrow"/>
+<rect x="850" y="685" width="670" height="139" rx="9" fill="#eef2fa" stroke="#90a7c7"/>
+<text x="870" y="715" class="sub">Joint propensity score at decision m</text>
+<text x="870" y="751" class="math">π<tspan dy="5" font-size="13">i,m</tspan><tspan dy="-5"> = p(X</tspan><tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5"> | Z</tspan><tspan dy="5" font-size="13">i,m</tspan><tspan dy="-5">) × f(D</tspan><tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5"> | X</tspan><tspan dy="5" font-size="13">i,τₘ</tspan><tspan dy="-5">, Z</tspan><tspan dy="5" font-size="13">i,m</tspan><tspan dy="-5">)</tspan></text>
+<text x="870" y="793">Collect scores from all decision times: m = 1, …, L</text>
+<!-- estimator -->
+<path d="M1185 824V880H852V913" class="arrow"/>
+<rect x="65" y="918" width="260" height="65" rx="8" class="box"/>
+<text x="85" y="958" class="sub">Observed outcomes Y</text>
+<path d="M325 950H500" class="arrow"/>
+<rect x="500" y="913" width="560" height="78" rx="9" fill="#f8f2e8" stroke="#c5a875"/>
+<text x="520" y="943" class="sub">Self-normalized kernel IPW estimator</text>
+<text x="520" y="972" class="small">Continuous spillover exposure; treatment and exposure paths</text>
+<path d="M1060 950H1120" class="arrow"/>
+<rect x="1120" y="903" width="400" height="96" rx="9" fill="#edf5f2" stroke="#80aaa2"/>
+<text x="1140" y="932" class="sub">Unit-level causal effects</text>
+<text x="1140" y="958">Direct (DE) • Spillover (SE)</text>
+<text x="1140" y="984">Total (TE)</text>
+</svg>

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="899" viewBox="0 0 1600 899">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#465972"/></marker>
+  <marker id="cacheArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6952a3"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#17273d;font-size:16px}
+    .title{font-size:34px;font-weight:700}
+    .subtitle{font-size:18px;fill:#465972}
+    .heading{font-size:23px;font-weight:700}
+    .strong{font-weight:700}
+    .center{text-anchor:middle}
+    .muted{fill:#465972}
+    .purple{fill:#503982}
+    .teal{fill:#115e57}
+    .sub,.sup{font-size:12px}
+    .panel{fill:#f7f9fc;stroke:#d5deeb;stroke-width:1.5}
+    .box{fill:white;stroke:#a6b6c9;stroke-width:1.4}
+    .kv{fill:#f1ebfb;stroke:#ab98cf;stroke-width:1.4}
+    .active{fill:#e6f5f0;stroke:#73ab9d;stroke-width:1.4}
+    .edge{fill:none;stroke:#465972;stroke-width:1.8;marker-end:url(#arrow)}
+    .transfer{fill:none;stroke:#6952a3;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#cacheArrow)}
+  </style>
+</defs>
+<rect width="1600" height="899" fill="white"/>
+<text class="title" x="32" y="48">Duet: dual-sparse inference within a generation block</text>
+<text class="subtitle" x="34" y="78">Select historical KV entries once per block; select active query rows anew at each later denoising step.</text>
+
+<rect class="panel" x="30" y="103" width="630" height="698" rx="16"/>
+<rect class="panel" x="685" y="103" width="885" height="698" rx="16"/>
+<text class="heading" x="52" y="138">A  ·  Block-level prefix selection</text>
+<text class="heading" x="708" y="138">B  ·  Step-wise query selection</text>
+
+<!-- A: initial dense pass and independent per-layer selectors -->
+<rect class="box" x="54" y="156" width="582" height="71" rx="9"/>
+<text class="strong" x="71" y="181">First denoising step · s = 0 · all layers run densely</text>
+<text x="71" y="207">All B block rows attend to P historical and B current-block positions.</text>
+
+<path class="edge" d="M345 227V252"/>
+<rect class="box" x="54" y="252" width="582" height="90" rx="9"/>
+<text class="strong" x="71" y="276">Capture states from this pass; no extra model forward</text>
+<text x="71" y="301">For each suffix layer, capture all block queries and full historical KVs.</text>
+<text x="71" y="325">Initialize the current-block KV cache at all B positions.</text>
+
+<path class="edge" d="M345 342V363"/>
+<rect class="kv" x="54" y="363" width="582" height="205" rx="9"/>
+<text class="strong purple" x="71" y="388">Run the selector independently at each suffix layer ℓ &gt; ℓ<tspan class="sub" dy="4">Q</tspan></text>
+<text x="71" y="414">Score each historical key j by its dot product with query row (h, i):</text>
+<text x="72" y="440">a<tspan class="sub" dy="4">h,i,j</tspan><tspan dy="-4"> = q</tspan><tspan class="sup" dy="-7">(ℓ,0)</tspan><tspan class="sub" dx="-23" dy="12">h,i</tspan><tspan dy="-5"> · k</tspan><tspan class="sup" dy="-7">(ℓ)</tspan><tspan class="sub" dx="-12" dy="12">g(h),j</tspan><tspan dx="3" dy="-5">, with KV head g(h) paired to query head h</tspan></text>
+<text x="71" y="471">Merge the top m = max(1, ⌈B<tspan class="sub" dy="4">P</tspan><tspan dy="-4">/(BH</tspan><tspan class="sub" dy="4">q</tspan><tspan dy="-4">)⌉) positions from each row.</tspan></text>
+<text x="71" y="500">Trim candidates or fill from remaining positions by</text>
+<text x="71" y="527">r<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> = max over (h, i) of a</tspan><tspan class="sub" dy="4">h,i,j</tspan><tspan dy="-4"> to reach K</tspan><tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> = min(B</tspan><tspan class="sub" dy="4">P</tspan><tspan dy="-4">, P).</tspan></text>
+<text class="muted" x="71" y="551">One subset per layer, shared across all block rows and heads.</text>
+
+<path class="edge" d="M345 568V588"/>
+<rect class="kv" x="54" y="588" width="582" height="150" rx="9"/>
+<text class="strong purple" x="71" y="613">Gather keys and values at each layer’s own selected indices</text>
+<text x="71" y="640">Layer ℓ<tspan class="sub" dy="4">Q</tspan><tspan dy="-4"> + 1</tspan></text>
+<text x="71" y="683">Layer L − 1</text>
+<text class="muted" x="164" y="665">⋮</text>
+<g fill="#fff" stroke="#a6b6c9">
+<path d="M190 624h22v20h-22z M217 624h22v20h-22z M244 624h22v20h-22z M271 624h22v20h-22z M298 624h22v20h-22z M325 624h22v20h-22z M352 624h22v20h-22z M379 624h22v20h-22z"/>
+<path d="M190 667h22v20h-22z M217 667h22v20h-22z M244 667h22v20h-22z M271 667h22v20h-22z M298 667h22v20h-22z M325 667h22v20h-22z M352 667h22v20h-22z M379 667h22v20h-22z"/>
+</g>
+<path fill="#795db4" d="M217 624h22v20h-22z M271 624h22v20h-22z M379 624h22v20h-22z M190 667h22v20h-22z M298 667h22v20h-22z M352 667h22v20h-22z"/>
+<path class="edge" d="M416 634H453 M416 677H453"/>
+<g fill="#795db4">
+<rect x="467" y="624" width="22" height="20" rx="2"/><rect x="494" y="624" width="22" height="20" rx="2"/><rect x="521" y="624" width="22" height="20" rx="2"/>
+<rect x="467" y="667" width="22" height="20" rx="2"/><rect x="494" y="667" width="22" height="20" rx="2"/><rect x="521" y="667" width="22" height="20" rx="2"/>
+</g>
+<text class="purple" x="71" y="720">Compact KV caches stay fixed within this generation block.</text>
+<text class="muted" x="54" y="772">Keep full historical KVs for shallow layers and next-block selection.</text>
+
+<!-- B: main denoising loop -->
+<rect class="box" x="710" y="156" width="520" height="57" rx="9"/>
+<text class="strong" x="728" y="181">Full current block · B positions · step s ≥ 1</text>
+<text class="muted" x="728" y="202">Start from the block produced by the preceding step.</text>
+<path class="edge" d="M970 213V232"/>
+<rect class="box" x="710" y="232" width="520" height="68" rx="9"/>
+<text class="strong" x="728" y="259">Dense shallow layers 0,…,ℓ<tspan class="sub" dy="4">Q</tspan></text>
+<text x="728" y="283">All B rows attend to the full prefix and current block.</text>
+<path class="edge" d="M970 300V319"/>
+<rect class="active" x="710" y="319" width="520" height="142" rx="9"/>
+<text class="strong teal" x="728" y="344">Select active query rows at layer ℓ<tspan class="sub" dy="4">Q</tspan></text>
+<text x="728" y="372">Apply the model’s decoding rule to shallow states H<tspan class="sup" dy="-7">(ℓQ,s)</tspan><tspan dy="7">.</tspan></text>
+<text x="728" y="398">Target ⌈ρ<tspan class="sub" dy="4">Q</tspan><tspan dy="-4"> |𝒰</tspan><tspan class="sup" dy="-7">(s)</tspan><tspan dy="7">|⌉ unresolved rows; retain every resolved row.</tspan></text>
+<text x="728" y="424">Confidence for LLaDA; block order for sequential SDAR.</text>
+<text x="728" y="449">Active set 𝒮<tspan class="sub" dy="4">Q</tspan><tspan class="sup" dy="-11">(s)</tspan><tspan dy="7"> ⊆ {1,…,B} contains Q</tspan><tspan class="sub" dy="4">s</tspan><tspan dy="-4"> rows.</tspan></text>
+
+<path class="edge" d="M970 461V489"/>
+<rect class="active" x="710" y="489" width="520" height="142" rx="9"/>
+<text class="strong teal" x="728" y="514">Sparse suffix · layers ℓ<tspan class="sub" dy="4">Q</tspan><tspan dy="-4"> + 1,…,L − 1</tspan></text>
+<text x="728" y="539">Only Q<tspan class="sub" dy="4">s</tspan><tspan dy="-4"> rows run attention projections and FFN/MoE.</tspan></text>
+<text x="728" y="564">Each active query attends to K<tspan class="sub" dy="4">ℓ</tspan><tspan dy="-4"> + B KVs (not P + B).</tspan></text>
+<text x="728" y="589">Use that layer’s compact prefix cache and all B block KVs.</text>
+<text x="728" y="614">Refresh active block KV entries; reuse inactive entries.</text>
+
+<path class="transfer" d="M636 658H672V583H710"/>
+<path class="edge" d="M1230 390H1378V475"/>
+<rect class="box" x="1250" y="475" width="256" height="112" rx="9"/>
+<text class="center strong" x="1378" y="501">Bypass suffix</text>
+<text class="center" x="1378" y="527">Inactive unresolved rows</text>
+<text class="center" x="1378" y="551">stay masked and are</text>
+<text class="center" x="1378" y="574">reconsidered next step.</text>
+
+<path class="edge" d="M970 631V654"/>
+<path class="edge" d="M1378 587V654"/>
+<rect class="box" x="710" y="654" width="796" height="92" rx="9"/>
+<text class="strong" x="728" y="679">Scatter active outputs back to their original positions and recombine</text>
+<text x="728" y="705">Apply the original decoding rule only to active unresolved positions (𝒮<tspan class="sub" dy="4">Q</tspan><tspan class="sup" dy="-11">(s)</tspan><tspan dy="7"> ∩ 𝒰</tspan><tspan class="sup" dy="-7">(s)</tspan><tspan dy="7">).</tspan></text>
+<text x="728" y="730">Updated active, bypassed masked, and previously resolved rows form the full block.</text>
+
+<path class="edge" d="M1506 704H1544V184H1230"/>
+<text class="muted" x="1528" y="467" text-anchor="middle" transform="rotate(-90 1528 467)">Unresolved positions remain · repeat at s + 1</text>
+<path class="edge" d="M1108 746V808"/>
+<text class="muted" x="1123" y="776">All positions resolved</text>
+
+<rect class="box" x="330" y="808" width="934" height="59" rx="10"/>
+<text class="center strong" x="797" y="833">Append the resolved block to the historical prefix</text>
+<text class="center" x="797" y="855">Start the next block with a dense step and select again from the full, updated historical KV cache.</text>
+<path class="edge" d="M330 838H18V191H54"/>
+</svg>

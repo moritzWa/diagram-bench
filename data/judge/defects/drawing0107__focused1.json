@@ -1,0 +1,690 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "Structure of OrderFusion+",
+        "bbox": [
+          12,
+          18,
+          170,
+          40
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "(c) Calendar features",
+        "bbox": [
+          19,
+          72,
+          126,
+          94
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "X_i^c ∈ ℝ^{F_c} : ψ(q_i,96), ψ(d_i,7), ψ(m_i,12), holiday indicator h_i\nq: quarter-hour {0,…,95}\nd: day of week {0,…,6}\nm: month of year {0,…,11}\nψ(x,r) = [sin(2πx/r), cos(2πx/r)]",
+        "bbox": [
+          19,
+          99,
+          157,
+          269
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "Dense F_dense → ℝ^H",
+        "bbox": [
+          249,
+          100,
+          336,
+          131
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "calendar embedding (dimension H)",
+        "bbox": [
+          374,
+          88,
+          532,
+          111
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "(a) Buy-side orderbook input",
+        "bbox": [
+          19,
+          305,
+          166,
+          328
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "X_i^(buy) ∈ ℝ^{T×P×Fₒ}\nT: historical timesteps\nP: target + neighboring products\nFₒ: price, traded volume, time position, product position",
+        "bbox": [
+          19,
+          335,
+          164,
+          477
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "(b) Sell-side orderbook input",
+        "bbox": [
+          19,
+          543,
+          165,
+          566
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "X_i^(sell) ∈ ℝ^{T×P×Fₒ}\nT: historical timesteps\nP: target + neighboring products\nFₒ: price, traded volume, time position, product position",
+        "bbox": [
+          19,
+          572,
+          164,
+          714
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "(d) Buy–Sell Fusion Layer",
+        "bbox": [
+          226,
+          181,
+          358,
+          204
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "Side s gives query Q; opposite side gives key K, value V\nCross-attention: softmax(Q Kᵀ / √d) V, d: head dimension\nMasked K,V: score −∞ before softmax; masked query outputs set to zero",
+        "bbox": [
+          226,
+          213,
+          480,
+          325
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "1×1 Conv2D",
+        "bbox": [
+          241,
+          378,
+          298,
+          399
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "F_conv → ℝ^{T×P×H}",
+        "bbox": [
+          235,
+          405,
+          304,
+          434
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "1×1 Conv2D",
+        "bbox": [
+          241,
+          616,
+          298,
+          638
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "F_conv → ℝ^{T×P×H}",
+        "bbox": [
+          235,
+          644,
+          304,
+          673
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Q",
+        "bbox": [
+          340,
+          358,
+          348,
+          378
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "Q",
+        "bbox": [
+          340,
+          670,
+          348,
+          691
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "K,V",
+        "bbox": [
+          353,
+          512,
+          371,
+          534
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "Cross-attention",
+        "bbox": [
+          397,
+          349,
+          472,
+          369
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "query: buy\nkey, value: sell\nmask M_i^(buy)",
+        "bbox": [
+          402,
+          378,
+          468,
+          459
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "Cross-attention",
+        "bbox": [
+          397,
+          588,
+          472,
+          609
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "query: sell\nkey, value: buy\nmask M_i^(sell)",
+        "bbox": [
+          401,
+          616,
+          469,
+          698
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "Pass 1: M = B, missing-value mask (1 = observed)\nPass 2: B with sampled D; weights shared",
+        "bbox": [
+          226,
+          714,
+          451,
+          761
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "(f) Aggregation Layer",
+        "bbox": [
+          536,
+          181,
+          645,
+          204
+        ]
+      },
+      {
+        "id": "L25",
+        "text": "over valid timestep–product positions; discarded positions do not contribute and do not alter the scale",
+        "bbox": [
+          536,
+          213,
+          704,
+          294
+        ]
+      },
+      {
+        "id": "L26",
+        "text": "Mask-normalized average (buy)",
+        "bbox": [
+          554,
+          365,
+          633,
+          415
+        ]
+      },
+      {
+        "id": "L27",
+        "text": "Σ M·A / max(1, Σ M)",
+        "bbox": [
+          548,
+          421,
+          639,
+          444
+        ]
+      },
+      {
+        "id": "L28",
+        "text": "Mask-normalized average (sell)",
+        "bbox": [
+          554,
+          605,
+          633,
+          655
+        ]
+      },
+      {
+        "id": "L29",
+        "text": "Σ M·A / max(1, Σ M)",
+        "bbox": [
+          548,
+          660,
+          639,
+          684
+        ]
+      },
+      {
+        "id": "L30",
+        "text": "Concatenate",
+        "bbox": [
+          675,
+          473,
+          736,
+          494
+        ]
+      },
+      {
+        "id": "L31",
+        "text": "buy, sell, calendar → Z_i",
+        "bbox": [
+          685,
+          501,
+          727,
+          582
+        ]
+      },
+      {
+        "id": "L32",
+        "text": "max(1, ·) prevents division by zero\nA: cross-attention output",
+        "bbox": [
+          536,
+          709,
+          690,
+          757
+        ]
+      },
+      {
+        "id": "L33",
+        "text": "(g) Head: probabilistic buy–sell price trajectory forecasts",
+        "bbox": [
+          776,
+          181,
+          936,
+          232
+        ]
+      },
+      {
+        "id": "L34",
+        "text": "Input: Z_i from pass 2; two dense layers",
+        "bbox": [
+          776,
+          245,
+          949,
+          270
+        ]
+      },
+      {
+        "id": "L35",
+        "text": "Dense F_dense (buy) → Ŷ_i^(buy) ∈ ℝ^{L×Q}",
+        "bbox": [
+          849,
+          343,
+          934,
+          407
+        ]
+      },
+      {
+        "id": "L36",
+        "text": "L: forecasting length\nQ: number of quantiles\nquantiles {0.1, 0.5, 0.9}",
+        "bbox": [
+          799,
+          478,
+          903,
+          565
+        ]
+      },
+      {
+        "id": "L37",
+        "text": "Dense F_dense (sell) → Ŷ_i^(sell) ∈ ℝ^{L×Q}",
+        "bbox": [
+          849,
+          637,
+          935,
+          701
+        ]
+      },
+      {
+        "id": "L38",
+        "text": "(e) Dynamic Mask Sampling Layer",
+        "bbox": [
+          19,
+          821,
+          193,
+          846
+        ]
+      },
+      {
+        "id": "L39",
+        "text": "Mask bank {D₁,…,D_K}, K = |W|·|N|, D_k ∈ {0,1}^{T×P}\nW = {15, 30, 60, 120, 180} min historical windows\nN = {0, 1, 2, 4, 8, 12} neighboring products",
+        "bbox": [
+          19,
+          848,
+          240,
+          932
+        ]
+      },
+      {
+        "id": "L40",
+        "text": "Example masks (rows: timesteps, latest on top; columns: products, target first; dark = 1) →",
+        "bbox": [
+          19,
+          936,
+          231,
+          985
+        ]
+      },
+      {
+        "id": "L41",
+        "text": "15 min, 0 neighbors",
+        "bbox": [
+          271,
+          921,
+          325,
+          970
+        ]
+      },
+      {
+        "id": "L42",
+        "text": "180 min, 1 neighbor",
+        "bbox": [
+          352,
+          921,
+          402,
+          970
+        ]
+      },
+      {
+        "id": "L43",
+        "text": "Z_i (pass 1)",
+        "bbox": [
+          666,
+          775,
+          715,
+          801
+        ]
+      },
+      {
+        "id": "L44",
+        "text": "Side-specific dense layers → π_i^(buy), π_i^(sell)",
+        "bbox": [
+          655,
+          881,
+          726,
+          967
+        ]
+      },
+      {
+        "id": "L45",
+        "text": "Training: sample D_i^(s) ~ π_i^(s)\nPrediction: highest-probability candidate of the mask bank",
+        "bbox": [
+          459,
+          877,
+          592,
+          962
+        ]
+      },
+      {
+        "id": "L46",
+        "text": "sampled D_i^(buy), D_i^(sell) → pass 2",
+        "bbox": [
+          326,
+          772,
+          469,
+          802
+        ]
+      },
+      {
+        "id": "L47",
+        "text": "Computation sequence",
+        "bbox": [
+          776,
+          821,
+          888,
+          846
+        ]
+      },
+      {
+        "id": "L48",
+        "text": "(a)(b)(c) embed → (d) fuse → (f) aggregate → (e) sample masks → (d) recompute → (f) aggregate → (g) forecast",
+        "bbox": [
+          776,
+          852,
+          969,
+          932
+        ]
+      },
+      {
+        "id": "L49",
+        "text": "blue: buy · red: sell · green: calendar",
+        "bbox": [
+          776,
+          957,
+          945,
+          983
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "L2",
+        "target": "L4",
+        "bbox": [
+          199,
+          104,
+          227,
+          126
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "L4",
+        "target": "L24 group, top boundary",
+        "bbox": [
+          357,
+          113,
+          723,
+          167
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "L6",
+        "target": "L12",
+        "bbox": [
+          199,
+          391,
+          227,
+          414
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "L8",
+        "target": "L14",
+        "bbox": [
+          199,
+          631,
+          227,
+          653
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "L12",
+        "target": "L19",
+        "bbox": [
+          312,
+          372,
+          376,
+          395
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "L14",
+        "target": "L21",
+        "bbox": [
+          312,
+          650,
+          376,
+          673
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "L12",
+        "target": "L21",
+        "bbox": [
+          312,
+          427,
+          376,
+          616
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "L14",
+        "target": "L19",
+        "bbox": [
+          312,
+          428,
+          376,
+          617
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "L19",
+        "target": "L26",
+        "bbox": [
+          493,
+          391,
+          537,
+          414
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "L21",
+        "target": "L28",
+        "bbox": [
+          493,
+          631,
+          537,
+          653
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "L26",
+        "target": "L30",
+        "bbox": [
+          649,
+          401,
+          694,
+          462
+        ]
+      },
+      {
+        "id": "C12",
+        "source": "L28",
+        "target": "L30",
+        "bbox": [
+          649,
+          586,
+          694,
+          644
+        ]
+      },
+      {
+        "id": "C13",
+        "source": "L30",
+        "target": "L35",
+        "bbox": [
+          742,
+          360,
+          804,
+          526
+        ]
+      },
+      {
+        "id": "C14",
+        "source": "L30",
+        "target": "L37",
+        "bbox": [
+          742,
+          522,
+          804,
+          676
+        ]
+      },
+      {
+        "id": "C15",
+        "source": "L30",
+        "target": "L38 group, top boundary",
+        "bbox": [
+          718,
+          587,
+          720,
+          810
+        ]
+      },
+      {
+        "id": "C16",
+        "source": "L44",
+        "target": "L45",
+        "bbox": [
+          611,
+          912,
+          638,
+          935
+        ]
+      },
+      {
+        "id": "C17",
+        "source": "L45",
+        "target": "L10 group, bottom boundary",
+        "bbox": [
+          469,
+          759,
+          481,
+          870
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": false,
+  "inventory_note": "C2 and C15 terminate at group borders without visible heads; no finer target is assumed. The visible arrowheads, including the upward return into (d), are solid triangular wedges, not open chevrons.",
+  "defects": [],
+  "open_head_audit": [],
+  "clarity_observations": []
+}

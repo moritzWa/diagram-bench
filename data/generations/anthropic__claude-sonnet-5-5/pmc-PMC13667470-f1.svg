@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:22px;font-weight:bold}.b{font-weight:bold}.s{font-size:16px}</style>
+<rect width="1600" height="728" fill="#fff"/>
+<text x="20" y="32" class="t">OpsSatNet: sensor-aware attention network</text>
+
+<rect x="15" y="60" width="270" height="60" rx="14" fill="#eef" stroke="#336"/>
+<text x="150" y="86" text-anchor="middle" class="b">Input adaptation</text>
+<text x="150" y="108" text-anchor="middle" class="s">stage 1</text>
+<rect x="295" y="60" width="760" height="60" rx="14" fill="#efe" stroke="#363"/>
+<text x="675" y="86" text-anchor="middle" class="b">Sensor-aware temporal feature extraction</text>
+<text x="675" y="108" text-anchor="middle" class="s">stage 2</text>
+<rect x="1065" y="60" width="520" height="60" rx="14" fill="#fee" stroke="#633"/>
+<text x="1325" y="86" text-anchor="middle" class="b">Attention-based anomaly classification</text>
+<text x="1325" y="108" text-anchor="middle" class="s">stage 3</text>
+
+<rect x="15" y="250" width="130" height="90" rx="8" fill="#fff" stroke="#333"/>
+<text x="80" y="278" text-anchor="middle" class="b">Telemetry</text>
+<text x="80" y="300" text-anchor="middle" class="s">segment S</text>
+<text x="80" y="322" text-anchor="middle" class="s">length n varies</text>
+<rect x="165" y="250" width="120" height="90" rx="8" fill="#dde" stroke="#336"/>
+<text x="225" y="272" text-anchor="middle" class="b">Resample</text>
+<text x="225" y="293" text-anchor="middle" class="s">linear interp.</text>
+<text x="225" y="314" text-anchor="middle" class="s">to T = 256</text>
+<text x="225" y="334" text-anchor="middle" class="s">+ standardize</text>
+<path d="M145 295H165" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<g stroke="#333" stroke-width="2" fill="#cfc">
+<rect x="320" y="240" width="140" height="110" rx="8"/><rect x="480" y="240" width="140" height="110" rx="8"/><rect x="640" y="240" width="140" height="110" rx="8"/><rect x="800" y="240" width="140" height="110" rx="8"/></g>
+<g text-anchor="middle">
+<text x="390" y="268" class="b">Block 1</text><text x="390" y="292" class="s">dilation 1</text><text x="390" y="314" class="s">16 ch</text>
+<text x="550" y="268" class="b">Block 2</text><text x="550" y="292" class="s">dilation 2</text><text x="550" y="314" class="s">32 ch</text>
+<text x="710" y="268" class="b">Block 3</text><text x="710" y="292" class="s">dilation 4</text><text x="710" y="314" class="s">64 ch</text>
+<text x="870" y="268" class="b">Block 4</text><text x="870" y="292" class="s">dilation 8</text><text x="870" y="314" class="s">128 ch</text></g>
+<g text-anchor="middle" class="s"><text x="390" y="338">conv k=7, BN, FiLM,</text></g>
+<path d="M285 295H320M460 295H480M620 295H640M780 295H800" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="630" y="384" text-anchor="middle" class="s">Dilated residual blocks (D = 4, base): receptive field up to 181 positions; 1×1 shortcut</text>
+
+<rect x="320" y="500" width="620" height="70" rx="8" fill="#ffd" stroke="#660"/>
+<text x="630" y="528" text-anchor="middle" class="b">Sensor type g(c) ∈ {0,1}: magnetometer / photodiode (metadata)</text>
+<text x="630" y="554" text-anchor="middle" class="s">per-block embedding E<tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">: (γ</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">, β</tspan><tspan dy="5" font-size="12">ℓ</tspan><tspan dy="-5">); FiLM = (1+γ)⊙h′ + β</tspan></text>
+<path d="M390 500V352M550 500V352M710 500V352M870 500V352" stroke="#960" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="400" y="440" class="s" fill="#960">FiLM conditions each block</text>
+<text x="400" y="462" class="s">(shared signal path)</text>
+
+<rect x="1010" y="240" width="200" height="110" rx="8" fill="#fed" stroke="#a60"/>
+<text x="1110" y="268" text-anchor="middle" class="b">Attention pooling</text>
+<text x="1110" y="292" text-anchor="middle" class="s">e<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = w</tspan><tspan dy="-6" font-size="12">⊤</tspan><tspan dy="6">tanh(Wh</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">)</tspan></text>
+<text x="1110" y="314" text-anchor="middle" class="s">α = softmax(e)</text>
+<text x="1110" y="336" text-anchor="middle" class="s">z = Σ α<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">h</tspan><tspan dy="4" font-size="12">t</tspan></text>
+<path d="M940 295H1010" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="975" y="282" text-anchor="middle" class="s">H</text>
+
+<rect x="1260" y="240" width="140" height="110" rx="8" fill="#fdd" stroke="#933"/>
+<text x="1330" y="288" text-anchor="middle" class="b">MLP</text>
+<text x="1330" y="312" text-anchor="middle" class="s">2 layers, dropout</text>
+<path d="M1210 295H1260" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1235" y="282" text-anchor="middle" class="s">z</text>
+<rect x="1440" y="250" width="145" height="90" rx="8" fill="#fff" stroke="#333"/>
+<text x="1512" y="278" text-anchor="middle" class="b">Anomaly score</text>
+<text x="1512" y="304" text-anchor="middle" class="s">p̂ = σ(logit)</text>
+<text x="1512" y="326" text-anchor="middle" class="s">∈ [0, 1]</text>
+<path d="M1400 295H1440" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="1010" y="500" width="575" height="130" rx="8" fill="#fff" stroke="#a60" stroke-dasharray="6 4"/>
+<text x="1297" y="528" text-anchor="middle" class="b">Second output: temporal weights α</text>
+<text x="1297" y="552" text-anchor="middle" class="s">temporal weight profile over t = 1…T,</text>
+<text x="1297" y="574" text-anchor="middle" class="s">same forward pass; can be examined across segments</text>
+<polyline points="1100,614 1160,612 1210,590 1250,612 1330,610 1380,596 1430,612 1500,614" fill="none" stroke="#a60" stroke-width="3"/>
+<path d="M1110 352V500" stroke="#a60" stroke-width="2" marker-end="url(#a)"/>
+<text x="20" y="690" class="s">Sensor type enters as metadata only; no channel identifier enters the model.</text>
+</svg>

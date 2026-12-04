@@ -1,0 +1,116 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Hybrid quantum reinforcement learning has been explored for robotic decision-making, but evaluations often emphasize task success, return, or convergence, leaving unresolved whether quantum circuit outputs influence constrained actions and remain traceable through robot execution. We present Qubit-to-Motion , an evidence-centered framework for support-constrained sequencing and simulated robotic placement. Four Pauli- Z readouts provide the sole learned input to the actor and critic, while a support mask enforces admissible object selection. Each decision is recorded and linked via step indices and SHA-256 fingerprints to a sealed route, deterministic Cartesian and inverse-kinematics waypoints, prescribed joint motion, and MuJoCo contact replay. A frozen checkpoint is evaluated across five deterministic 30-object scene variants. All 150 placements satisfy support, containment, and settling criteria. A fixed-state zero-readout intervention changes 90.0\pm 0.0\% of decisions, demonstrating dependence on the joint circuit representation. Mean macro travel is 34.537\pm 0.206 m, inference requires 8.60\pm 1.27 ms per route, and replay achieves 8.764\pm 0.220~\mu m mean final position error with 0.356 mm maximum interpenetration. These results establish reproducible decision-to-contact traceability. The implementation is available at the anonymous repository .
+
+## Caption of the target figure
+
+Fig. 1: Decision-to-contact traceability in Qubit-to-Motion . Fixed-state substitutions probe the support-masked action at the original logged state. The validated route is then sealed, and common planning-step and object identifiers connect the action to waypoint generation, prescribed motion, free-body settling, and the resulting execution records.
+
+## S1: I Introduction
+
+Successful robotic execution can conceal how learned computation shapes the decisions that produce it. In support-constrained packing, each object selection is made from a state-dependent admissible set and then propagated through route construction, robot motion, and contact execution. Two questions therefore remain: which learned representation influenced the selected action , and can that action be identified unambiguously throughout the downstream execution record ? Existing robotic packing methods primarily evaluate geometric feasibility, stability, sequence quality, or task completion [ 1 , 2 , 3 , 8 , 9 ] , while hybrid quantum reinforcement-learning (QRL) studies commonly report return, success, or runtime [ 4 , 5 , 6 , 7 ] . These metrics are necessary, but they do not isolate decision-level dependence or establish continuity from learned representation to action and physical outcome.
+
+Hybrid QRL makes the first question nontrivial because a classical encoder, a variational quantum circuit (VQC), a classical actor, and an invalid-action mask jointly determine the choice. The mask may force an action or alter the competition among actor logits [ 22 ] ; aggregate success therefore cannot show whether the circuit-derived readout affected a particular decision. A valid diagnostic must hold the logged observation, admissible set, actor, and tie-breaking rule fixed while changing only the readout vector. This tests readout sensitivity, not quantum advantage. The second question arises when the selected object is serialized into a route, expanded into waypoints, converted through inverse kinematics (IK) into joint motion, released into contact simulation, and recorded in logs, states, and visualizations. Persistent identifiers, route sealing, manifest references, and file-specific digests are needed to prevent this decision-to-contact link from being lost [ 25 , 26 , 32 ] .
+
+We address these coupled problems in the deliberately bounded setting of support-constrained sequencing for prescribed placements. Each object has a fixed source pose, target pose and yaw, dimensions, grasp offset, and set of support predecessors; the learned policy chooses only which currently admissible object to place next. We present Qubit-to-Motion , in which a trainable classical encoder drives a simulated two-layer, four-qubit VQC, and the four Pauli- Z expectation values are the only features received by the actor and critic. A support mask enforces precedence, and behavior cloning followed by proximal policy optimization trains the policy [ 11 ] . Fixed-state readout substitutions probe each logged action without changing the observation, mask, actor, or deterministic tie-breaking rule. After route validation and sealing, shared planning-step and object identifiers carry the action through seven-key waypoint generation, IK, prescribed Panda motion, MuJoCo free-body settling, placement records, saved states, and renderings [ 10 ] . Figure 1 summarizes the workflow.
+
+The contributions of this work are threefold:
+
+Fixed-state diagnosis of a support-masked hybrid policy. We intervene at the four-readout actor interface while preserving the original observation, mask, actor parameters, and tie-breaking rule. We quantify masked action changes and L_{1} probability shifts for all decisions and for states with multiple admissible actions.
+
+Decision-to-contact action provenance. A decision ledger, route validation and sealing, persistent step and object identifiers, manifest references, and file-specific SHA-256 checks link policy inference to route entries, waypoints, placements, state histories, and visualizations, with forward and reverse trace queries.
+
+End-to-end evaluation under controlled simulation. For one checkpoint and five geometry-perturbed 30-object variants with a fixed support topology, we evaluate support validity, readout sensitivity, macro-travel, IK residuals, contact outcomes, and record continuity across 150 decisions, 1,050 waypoints, and 150 placements.
+
+The remainder of this paper is organized as follows. Section II reviews hybrid quantum policies, decision diagnostics and provenance, and packing sequence selection. Section III presents the support-constrained MDP, actor–critic, training procedure, interventions, provenance records, motion pipeline, and computational analysis. Section IV describes the scenes, baselines, simulation setup, and aggregation protocol. Section V reports the sequencing, intervention, kinematic, contact, and continuity results. Section VI presents trace queries and staged reproduction, and Section VII concludes the paper.
+
+## S7: III-A Finite-Horizon MDP and Support Constraints
+
+We represent a fixed scene by \Xi and its support relations by the directed acyclic graph G=(\mathcal{V},\mathcal{E}) , where \mathcal{V}=\{0,\ldots,N-1\} and N=30 . Before decision k , the committed prefix is P_{k}=(a_{0},\ldots,a_{k-1}) and its selected-object set is C_{k} . Our state is s_{k}=(P_{k},C_{k},\Xi) . With \operatorname{pred}(i)=\{j:(j,i)\in\mathcal{E}\} , we define
+
+We terminate after all N objects have been selected. The prefix length supplies the decision index, giving the finite-horizon MDP \mathcal{M}_{\Xi}=(\mathcal{S},\mathcal{V},T,r,\gamma,N) with the state-dependent admissible sets in ( 1 ).
+
+We measure order-level geometry using the source center \mathbf{s}_{i} and target center \mathbf{x}_{i} of object i . Let \mathbf{c}_{0} be the home tool position and \mathbf{c}_{k}=\mathbf{x}_{a_{k-1}} for k>0 . Our incremental macro-travel cost and complete-route surrogate are
+
+Every complete route includes the same source-to-target distance sum, \sum_{i\in\mathcal{V}}\|\mathbf{s}_{i}-\mathbf{x}_{i}\|_{2} . Consequently, route-to-route differences in J arise from the transitions from the preceding target, or the initial home position, to the next source. We use J to compare object orders; the seven-key motion template in Section III-F specifies the executed trajectory.
+
+Our shaped reward, with distances expressed in metres, is
+
+where a_{k}^{\mathrm{g}} is the support-admissible action minimizing d_{k}(i) . We train for discounted return, whose value satisfies
+
+The per-step constant and terminal bonus contribute the same discounted amount to every complete valid route. Travel cost and greedy-action agreement determine the route-dependent training signal. Our reported J is an undiscounted geometric summary, whereas the training objective weights the shaped rewards by \gamma^{k} .
+
+## S8: III-B Hybrid Quantum Actor–Critic
+
+We construct \mathbf{o}_{k}\in[-1,1]^{750} by concatenating 30\times 12 object features, 30\times 8 placement/support features, a 14\times 10 committed-height map, and ten global features. Our trainable 750–96–4 encoder f_{\eta} produces \mathbf{e}_{k}\in[-1,1]^{4} , from which we form \bm{\alpha}_{k}=(\pi/2)\mathbf{e}_{k} .
+
+We evaluate a two-layer, four-qubit variational quantum circuit (VQC) using analytic state-vector simulation. The circuit uses data R_{y} rotations, trainable R_{x}R_{y}R_{z} rotations, and the CNOT ring (0,1)(1,2)(2,3)(3,0) . For circuit parameters \omega and the resulting state \rho_{k} , our readout vector is
+
+Each Z_{q} denotes the Pauli- Z observable on qubit q , and each z_{k,q} is its real-valued expectation. We feed \mathbf{z}_{k} to both the 4–64–30 actor g_{\phi} and the 4–64–1 critic v_{\psi} . Thus, the circuit readouts are the sole learned features received by the two heads; the support mask separately encodes the discrete precedence constraints.
+
+Writing \bm{\ell}_{k}=g_{\phi}(\mathbf{z}_{k}) and \theta=(\eta,\omega,\phi,\psi) , we form
+
+We implement masking with a large negative sentinel for invalid logits. During evaluation, we select
+
+so an exact tie is resolved by the smallest admissible index. Our four-qubit bottleneck provides four logged features per decision, while two circuit layers give 24 trainable rotation parameters. Figure 2 details the associated neural-network counts.
+
+## S10: III-D Fixed-State Readout Interventions
+
+We evaluate representation sensitivity at the actor input. Let \bar{\pi}_{\phi}(\cdot\mid\mathbf{z},\mathbf{m}) denote the distribution obtained by passing \mathbf{z} through the actor and applying mask \mathbf{m} . For a readout transformation \iota:\mathbb{R}^{4}\to\mathbb{R}^{4} , we compute
+
+We preserve the original observation, mask, actor parameters, and tie-breaking rule at every comparison. For each evaluated route, we summarize
+
+All evaluated routes have a nonempty \mathcal{K} . A one-action mask makes the selected action invariant to the readout substitution.
+
+We replace the entire readout vector with zero, set each component z_{k,q} individually to zero, reverse the component order, and negate the vector. The zero-vector input yields a fixed actor-logit vector, which each logged mask restricts to its admissible entries. We report action-change rates together with the mean L_{1} probability shifts. At an individual state, this shift is
+
+Our pointwise statistics use the original logged states. We also generate a separately identified recursive zero-readout visualization in which altered selections update subsequent states.
+
+## S12: III-F Deterministic Motion and MuJoCo Settling
+
+We expand each selected object into seven Cartesian keys: home, pregrasp, grasp, lift, preplace, place, and retreat. We solve damped position IK for the seven Panda joints and enforce joint limits. Between successive joint configurations, we use quintic time scaling
+
+with normalized segment time \tau . Each route produces 210 waypoint records.
+
+We prescribe Panda joint motion kinematically and attach the selected object deterministically during transport. We disable robot collision geometries and selected-object contacts during that phase. We detach the object 1.5 mm above its prescribed target pose, restore its free-body contact state, and simulate contact and settling in MuJoCo 3.11.0. These stages retain the object identifier from the sealed route.
+
+We terminate the settling interval after 60 consecutive quiet samples or a maximum of 500 simulation steps. A quiet sample requires linear speed below 5 mm/s and angular speed below 0.05 rad/s. We assess each placement using bin containment, contact with the prescribed support, position error below 5 mm, and final linear speed below 8 mm/s. Thus, the quiet-sample rule specifies the settling duration, while the placement gates specify the recorded outcome. Algorithm 1 summarizes the processing order.
+
+## S16: IV-B Simulation and Recording
+
+For every placement, we record contact samples, penetration derived from negative contact distance, peak normal contact force, settling time, final linear and angular speed, position and yaw error, support identity, containment, and gate status. We save simulator-state histories and render them through EGL at 640\times 360 pixels. We apply Lanczos resampling to produce 1920\times 1080 H.264 video at 30 frames/s, and associate each video with its state-history and model references.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The readout intervention is audit only: its counterfactual action is never executed and is only compared against the recorded action.
+- The learned policy stops once the validated route is sealed; execution in simulation uses only the sealed route, never the policy.
+- The support mask acts on the actor's logits at action selection, not on the network input; the critic's value is only recorded in the ledger.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2244" viewBox="0 0 1600 2244">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 2244 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

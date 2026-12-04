@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b45309"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-size:22px;font-weight:bold}
+.h{font-size:18px;font-weight:bold}
+.c{text-anchor:middle}
+.ln{stroke:#222;stroke-width:2;fill:none}
+.bx{stroke:#222;stroke-width:1.5}
+.sub{font-size:12px;font-style:italic}
+</style>
+</defs>
+<rect width="1600" height="952" fill="#fff"/>
+<text x="800" y="38" class="t c">Self-weighted one-dimensional convolutional network</text>
+
+<!-- top pipeline -->
+<rect x="40" y="66" width="300" height="84" rx="6" fill="#eef2f7" class="bx"/>
+<text x="190" y="92" class="c">Input: two-channel 1-D IQ array</text>
+<text x="190" y="114" class="c">shape (B, 2, L)</text>
+<text x="190" y="136" class="c">B = batch size, L = sequence length</text>
+
+<rect x="400" y="66" width="300" height="84" rx="6" fill="#fde9c8" class="bx" stroke-width="2.5"/>
+<text x="550" y="103" class="c" font-weight="bold">Self-weighted block</text>
+<text x="550" y="127" class="c">stacked × N (detail below)</text>
+
+<rect x="760" y="66" width="180" height="84" rx="6" fill="#eef2f7" class="bx"/>
+<text x="850" y="103" class="c">Global average</text>
+<text x="850" y="125" class="c">pooling (GAP)</text>
+
+<rect x="1000" y="66" width="180" height="84" rx="6" fill="#eef2f7" class="bx"/>
+<text x="1090" y="103" class="c">Fully connected</text>
+<text x="1090" y="125" class="c">layers</text>
+
+<rect x="1240" y="66" width="180" height="84" rx="6" fill="#eef2f7" class="bx"/>
+<text x="1330" y="103" class="c">Softmax decision</text>
+<text x="1330" y="125" class="c">(at inference)</text>
+
+<rect x="1470" y="66" width="110" height="84" rx="6" fill="#eef2f7" class="bx"/>
+<text x="1525" y="103" class="c">Modulation</text>
+<text x="1525" y="125" class="c">class</text>
+
+<path d="M340,108 L400,108" class="ln" marker-end="url(#a)"/>
+<path d="M700,108 L760,108" class="ln" marker-end="url(#a)"/>
+<path d="M940,108 L1000,108" class="ln" marker-end="url(#a)"/>
+<path d="M1180,108 L1240,108" class="ln" marker-end="url(#a)"/>
+<path d="M1420,108 L1470,108" class="ln" marker-end="url(#a)"/>
+
+<!-- zoom lines -->
+<path d="M400,150 L40,220 M700,150 L1560,220" stroke="#888" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+
+<!-- block container -->
+<rect x="40" y="220" width="1520" height="705" rx="10" fill="#fffaf0" stroke="#b45309" stroke-width="2"/>
+<text x="60" y="252" class="h">Self-weighted block l :  input x<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> ,  output x</tspan><tspan dy="5" class="sub">l+1</tspan><tspan dy="-5"> = SE</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">(z</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">)</tspan></text>
+
+<!-- input node -->
+<rect x="70" y="495" width="90" height="50" rx="6" fill="#eef2f7" class="bx"/>
+<text x="115" y="526" class="c" font-size="18">x<tspan dy="5" class="sub">l</tspan></text>
+<path d="M160,520 L190,520 M190,400 L190,640" class="ln"/>
+<circle cx="190" cy="520" r="4" fill="#222"/>
+<path d="M190,400 L220,400" class="ln" marker-end="url(#a)"/>
+<path d="M190,520 L220,520" class="ln" marker-end="url(#a)"/>
+<path d="M190,640 L220,640" class="ln" marker-end="url(#a)"/>
+
+<!-- branch 1 -->
+<text x="220" y="362" font-weight="bold">Branch 1 (self-weighted)</text>
+<rect x="220" y="370" width="170" height="60" rx="6" fill="#dbeafe" class="bx"/>
+<text x="305" y="406" class="c">Conv1d, kernel 3</text>
+<path d="M390,400 L430,400" class="ln" marker-end="url(#a)"/>
+<rect x="430" y="370" width="170" height="60" rx="6" fill="#dcfce7" class="bx"/>
+<text x="515" y="396" class="c">BatchNorm</text>
+<text x="515" y="418" class="c">(no affine)</text>
+<path d="M600,400 L654,400" class="ln" marker-end="url(#a)"/>
+<circle cx="672" cy="400" r="18" fill="#fde9c8" stroke="#b45309" stroke-width="2"/>
+<circle cx="672" cy="400" r="5" fill="#b45309"/>
+<rect x="535" y="272" width="275" height="84" rx="6" fill="#fde9c8" stroke="#b45309" stroke-width="2"/>
+<text x="672" y="296" class="c" font-weight="bold">Learnable scaling vector λ<tspan dy="5" class="sub">l</tspan></text>
+<text x="672" y="320" class="c">one value per output channel (C<tspan dy="5" class="sub">l</tspan><tspan dy="-5">)</tspan></text>
+<text x="672" y="344" class="c">init λ<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> = 1 · zero weight decay</tspan></text>
+<path d="M672,356 L672,382" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#ao)"/>
+<path d="M690,400 L760,400 L760,502" class="ln" marker-end="url(#a)"/>
+
+<!-- branch 2 -->
+<text x="220" y="482" font-weight="bold">Branch 2</text>
+<rect x="220" y="490" width="170" height="60" rx="6" fill="#dbeafe" class="bx"/>
+<text x="305" y="526" class="c">Conv1d, kernel 1</text>
+<path d="M390,520 L430,520" class="ln" marker-end="url(#a)"/>
+<rect x="430" y="490" width="170" height="60" rx="6" fill="#dcfce7" class="bx"/>
+<text x="515" y="516" class="c">BatchNorm</text>
+<text x="515" y="538" class="c">(no affine)</text>
+<path d="M600,520 L742,520" class="ln" marker-end="url(#a)"/>
+
+<!-- branch 3 -->
+<text x="220" y="602" font-weight="bold">Branch 3</text>
+<rect x="220" y="610" width="170" height="60" rx="6" fill="#f3e8ff" class="bx"/>
+<text x="305" y="646" class="c">Direct skip P<tspan dy="5" class="sub">l</tspan></text>
+<path d="M390,640 L430,640" class="ln" marker-end="url(#a)"/>
+<rect x="430" y="610" width="170" height="60" rx="6" fill="#dcfce7" class="bx"/>
+<text x="515" y="636" class="c">BatchNorm</text>
+<text x="515" y="658" class="c">(no affine)</text>
+<path d="M600,640 L760,640 L760,538" class="ln" marker-end="url(#a)"/>
+<text x="220" y="700">P<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> = identity if input/output channels match,</tspan></text>
+<text x="220" y="724">otherwise a 1×1 projection</text>
+
+<!-- sum, relu -->
+<circle cx="760" cy="520" r="18" fill="#fff" class="bx" stroke-width="2"/>
+<path d="M750,520 L770,520 M760,510 L760,530" class="ln"/>
+<path d="M778,520 L815,520" class="ln" marker-end="url(#a)"/>
+<rect x="815" y="495" width="80" height="50" rx="6" fill="#fee2e2" class="bx"/>
+<text x="855" y="526" class="c">ReLU</text>
+<text x="925" y="508" class="c" font-size="18">z<tspan dy="5" class="sub">l</tspan></text>
+
+<!-- SE container -->
+<rect x="955" y="280" width="555" height="310" rx="8" fill="#f0f9ff" stroke="#0369a1" stroke-width="2" stroke-dasharray="7 4"/>
+<text x="1232" y="308" class="c" font-weight="bold">Squeeze-and-excitation SE<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> (input-dependent)</tspan></text>
+
+<path d="M895,520 L1392,520" class="ln" marker-end="url(#a)"/>
+<circle cx="1075" cy="520" r="4" fill="#222"/>
+<path d="M1075,520 L1075,475" class="ln" marker-end="url(#a)"/>
+<rect x="980" y="425" width="190" height="50" rx="6" fill="#e0f2fe" class="bx"/>
+<text x="1075" y="456" class="c">Average pool over time</text>
+<path d="M1075,425 L1075,380" class="ln" marker-end="url(#a)"/>
+<rect x="995" y="330" width="160" height="50" rx="6" fill="#dbeafe" class="bx"/>
+<text x="1075" y="361" class="c">Conv1d, kernel 1</text>
+<path d="M1155,355 L1205,355" class="ln" marker-end="url(#a)"/>
+<rect x="1205" y="330" width="80" height="50" rx="6" fill="#fee2e2" class="bx"/>
+<text x="1245" y="361" class="c">ReLU</text>
+<path d="M1285,355 L1335,355" class="ln" marker-end="url(#a)"/>
+<rect x="1335" y="330" width="150" height="50" rx="6" fill="#dbeafe" class="bx"/>
+<text x="1410" y="361" class="c">Conv1d, kernel 1</text>
+<path d="M1410,380 L1410,420" class="ln" marker-end="url(#a)"/>
+<rect x="1325" y="420" width="170" height="58" rx="6" fill="#e0f2fe" class="bx"/>
+<text x="1410" y="444" class="c">Reshape to one</text>
+<text x="1410" y="466" class="c">value per channel</text>
+<path d="M1410,478 L1410,502" class="ln" marker-end="url(#a)"/>
+<circle cx="1410" cy="520" r="18" fill="#fff" class="bx" stroke-width="2"/>
+<path d="M1403,513 L1417,527 M1417,513 L1403,527" class="ln"/>
+<text x="1500" y="566" text-anchor="end">× multiply back onto SE input</text>
+
+<!-- output and loop -->
+<path d="M1428,520 L1540,520" class="ln"/>
+<text x="1536" y="504" class="c" font-size="17">x<tspan dy="5" class="sub">l+1</tspan></text>
+<path d="M1540,520 L1540,770 L115,770 L115,547" class="ln" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<text x="800" y="758">Repeat N times: x<tspan dy="5" class="sub">l+1</tspan><tspan dy="-5"> is the input of the next block; after the N-th block → GAP</tspan></text>
+
+<!-- aggregation formula -->
+<text x="800" y="630" font-weight="bold">Aggregation (three paths summed, then ReLU):</text>
+<text x="800" y="662" font-size="17">z<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> = ReLU( λ</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5"> ⊙ BN(Conv</tspan><tspan dy="5" font-size="12">k=3</tspan><tspan dy="-5">(x</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">)) + BN(Conv</tspan><tspan dy="5" font-size="12">k=1</tspan><tspan dy="-5">(x</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">)) + BN(P</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">(x</tspan><tspan dy="5" class="sub">l</tspan><tspan dy="-5">)) )</tspan></text>
+
+<!-- notes -->
+<circle cx="72" cy="800" r="11" fill="#fde9c8" stroke="#b45309" stroke-width="2"/><circle cx="72" cy="800" r="3.5" fill="#b45309"/>
+<text x="94" y="806">⊙ : channel-wise multiplication by λ<tspan dy="5" class="sub">l</tspan><tspan dy="-5">, broadcast over the temporal dimension; applied only to the normalized output of the kernel-3 branch</tspan></text>
+<text x="60" y="842">BatchNorm in all three branches uses running statistics but no trainable affine parameters, so λ<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> is not absorbed by a BN scale parameter.</tspan></text>
+<text x="60" y="878">λ<tspan dy="5" class="sub">l</tspan><tspan dy="-5"> is a static trainable scaling vector (separate optimizer parameter group, zero weight decay); the SE response is input-dependent.</tspan></text>
+</svg>

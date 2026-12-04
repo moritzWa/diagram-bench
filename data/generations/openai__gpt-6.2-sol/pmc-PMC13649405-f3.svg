@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1037" viewBox="0 0 1600 1037">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L10 5L0 10Z" fill="#40536a"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#172c43}
+      .title{font-size:38px;font-weight:700}
+      .subtitle{font-size:20px;fill:#435970}
+      .section{font-size:23px;font-weight:700}
+      .block{font-size:19px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+      .note{font-size:17px;fill:#40536a}
+      .scale{font-size:17px;font-weight:700;fill:#5e476e;text-anchor:middle}
+      .wire,.arrow{fill:none;stroke:#40536a;stroke-width:2.5;stroke-linejoin:round}
+      .arrow{marker-end:url(#arrow)}
+      .back{fill:#e6effb;stroke:#6d8eb4}
+      .top{fill:#def2ee;stroke:#619d91}
+      .bottom{fill:#fff0db;stroke:#bd925d}
+      .head{fill:#f1e8f6;stroke:#a88bb8}
+      .box{stroke-width:1.5;rx:9}
+    </style>
+  </defs>
+  <rect width="1600" height="1037" fill="white"/>
+  <text x="36" y="61" class="title">Standard YOLO11n-Seg baseline</text>
+  <text x="38" y="95" class="subtitle">Before integration of CoordAtt and DCNv2</text>
+  <path d="M36 115H1564" stroke="#d3dde7" stroke-width="2"/>
+
+  <rect x="36" y="140" width="255" height="691" rx="16" fill="#f6f9fd" stroke="#d5e0ee"/>
+  <rect x="306" y="140" width="944" height="691" rx="16" fill="#f8fbfb" stroke="#d6e5e4"/>
+  <rect x="1265" y="140" width="299" height="691" rx="16" fill="#fbf8fc" stroke="#e2d8e9"/>
+  <text x="60" y="180" class="section">Backbone</text>
+  <text x="330" y="180" class="section">Multi-scale neck</text>
+  <text x="1289" y="180" class="section">Three-scale head</text>
+
+  <rect x="330" y="205" width="21" height="15" rx="3" class="top"/>
+  <text x="362" y="218" class="note">Deepest-feature processing and top-down fusion</text>
+  <rect x="800" y="205" width="21" height="15" rx="3" class="bottom"/>
+  <text x="832" y="218" class="note">Bottom-up fusion</text>
+
+  <!-- Backbone and its three lateral outputs -->
+  <g class="arrow">
+    <path d="M155 250V266"/>
+    <path d="M155 306V329"/>
+    <path d="M155 371V424"/>
+    <path d="M155 464V529"/>
+    <path d="M155 571V625"/>
+    <path d="M155 665V729"/>
+    <path d="M222 350H635"/>
+    <path d="M222 550H467"/>
+    <path d="M222 750H330"/>
+  </g>
+  <text x="253" y="338" class="note">Shallow</text>
+  <text x="253" y="538" class="note">Middle</text>
+  <text x="236" y="738" class="note">Deepest</text>
+  <g class="box back">
+    <rect x="58" y="207" width="194" height="43" fill="#fff"/>
+    <rect x="88" y="266" width="134" height="40"/>
+    <rect x="88" y="329" width="134" height="42"/>
+    <rect x="88" y="424" width="134" height="40"/>
+    <rect x="88" y="529" width="134" height="42"/>
+    <rect x="88" y="625" width="134" height="40"/>
+    <rect x="88" y="729" width="134" height="42"/>
+  </g>
+  <g class="block">
+    <text x="155" y="228">Input CT slice</text>
+    <text x="155" y="286">Conv</text>
+    <text x="155" y="350">C3K2</text>
+    <text x="155" y="444">Conv</text>
+    <text x="155" y="550">C3K2</text>
+    <text x="155" y="645">Conv</text>
+    <text x="155" y="750">C3K2</text>
+  </g>
+
+  <!-- Top-down path -->
+  <g class="arrow">
+    <path d="M430 750H467"/>
+    <path d="M525 728V672"/>
+    <path d="M525 628V572"/>
+    <path d="M583 550H635"/>
+    <path d="M693 528V472"/>
+    <path d="M693 428V372"/>
+    <path d="M751 350H813"/>
+  </g>
+  <g class="box top">
+    <rect x="330" y="728" width="100" height="44"/>
+    <rect x="467" y="728" width="116" height="44"/>
+    <rect x="463" y="628" width="124" height="44"/>
+    <rect x="467" y="528" width="116" height="44"/>
+    <rect x="635" y="528" width="116" height="44"/>
+    <rect x="631" y="428" width="124" height="44"/>
+    <rect x="635" y="328" width="116" height="44"/>
+    <rect x="813" y="328" width="116" height="44"/>
+  </g>
+  <g class="block">
+    <text x="380" y="750">SPFF</text>
+    <text x="525" y="750">C2PSA</text>
+    <text x="525" y="650">Upsample</text>
+    <text x="525" y="550">Concat</text>
+    <text x="693" y="550">C3K2</text>
+    <text x="693" y="450">Upsample</text>
+    <text x="693" y="350">Concat</text>
+    <text x="871" y="350">C3K2</text>
+  </g>
+
+  <!-- Bottom-up path and neck skip connections -->
+  <g class="arrow">
+    <path d="M871 372V428"/>
+    <path d="M871 472V528"/>
+    <path d="M751 550H813"/>
+    <path d="M929 550H972"/>
+    <path d="M1030 572V628"/>
+    <path d="M1030 672V728"/>
+    <path d="M583 750H972"/>
+    <path d="M1088 750H1124"/>
+  </g>
+  <g class="box bottom">
+    <rect x="813" y="428" width="116" height="44"/>
+    <rect x="813" y="528" width="116" height="44"/>
+    <rect x="972" y="528" width="116" height="44"/>
+    <rect x="972" y="628" width="116" height="44"/>
+    <rect x="972" y="728" width="116" height="44"/>
+    <rect x="1124" y="728" width="106" height="44"/>
+  </g>
+  <g class="block">
+    <text x="871" y="450">Conv</text>
+    <text x="871" y="550">Concat</text>
+    <text x="1030" y="550">C3K2</text>
+    <text x="1030" y="650">Conv</text>
+    <text x="1030" y="750">Concat</text>
+    <text x="1177" y="750">C3K2</text>
+  </g>
+
+  <!-- Scale-specific heads and common output -->
+  <g class="arrow">
+    <path d="M929 350H1290"/>
+    <path d="M1088 550H1290"/>
+    <path d="M1230 750H1290"/>
+  </g>
+  <text x="1391" y="313" class="scale">Finest scale</text>
+  <text x="1391" y="513" class="scale">Middle scale</text>
+  <text x="1391" y="713" class="scale">Coarsest scale</text>
+  <g class="box head">
+    <rect x="1290" y="326" width="202" height="48"/>
+    <rect x="1290" y="526" width="202" height="48"/>
+    <rect x="1290" y="726" width="202" height="48"/>
+  </g>
+  <g class="block">
+    <text x="1391" y="350">Detect &amp; Segment</text>
+    <text x="1391" y="550">Detect &amp; Segment</text>
+    <text x="1391" y="750">Detect &amp; Segment</text>
+  </g>
+  <path class="wire" d="M1492 350H1533V750M1492 550H1533M1492 750H1533"/>
+  <path class="arrow" d="M1533 750V854Q1533 867 1520 867H1378V890"/>
+  <g fill="#40536a">
+    <circle cx="1533" cy="550" r="4"/>
+    <circle cx="1533" cy="750" r="4"/>
+  </g>
+  <rect x="949" y="890" width="615" height="100" rx="14" fill="#f7f2fa" stroke="#a88bb8" stroke-width="1.5"/>
+  <text x="972" y="924" class="section">Bounding boxes and masks</text>
+  <text x="972" y="958" class="subtitle">Right and left maxillary sinuses on the input CT slice</text>
+</svg>

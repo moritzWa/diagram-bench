@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="853" viewBox="0 0 1600 853">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.h{font-weight:bold;font-size:18px}
+.b{font-weight:bold}
+.m{text-anchor:middle}
+.ln{stroke:#333;stroke-width:2;fill:none}
+</style>
+</defs>
+<rect width="1600" height="853" fill="#fff"/>
+<text x="800" y="32" class="m" style="font-size:22px;font-weight:bold">HSE training pipeline (one evolution round)</text>
+
+<!-- Stage 1 -->
+<rect x="20" y="50" width="300" height="690" rx="10" fill="#eef4fb" stroke="#4a78b0" stroke-width="2"/>
+<text x="170" y="78" class="h m">① Frozen coding agent</text>
+<rect x="35" y="95" width="270" height="360" rx="8" fill="#fff" stroke="#4a78b0"/>
+<text x="170" y="120" class="b m">Agent working cycle</text>
+<g fill="#d9e6f5" stroke="#4a78b0">
+<rect x="70" y="135" width="200" height="38" rx="6"/>
+<rect x="70" y="195" width="200" height="38" rx="6"/>
+<rect x="70" y="255" width="200" height="38" rx="6"/>
+<rect x="70" y="315" width="200" height="38" rx="6"/>
+<rect x="70" y="400" width="200" height="38" rx="6" fill="#f8dcd6" stroke="#b0503c"/>
+</g>
+<text x="170" y="160" class="m">Reproduce the issue</text>
+<text x="170" y="220" class="m">Locate the fault</text>
+<text x="170" y="280" class="m">Edit</text>
+<text x="170" y="340" class="m">Validate</text>
+<text x="170" y="425" class="m">Recover</text>
+<path class="ln" d="M170,173 V194" marker-end="url(#a)"/>
+<path class="ln" d="M170,233 V254" marker-end="url(#a)"/>
+<path class="ln" d="M170,293 V314" marker-end="url(#a)"/>
+<path class="ln" d="M170,353 V399" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<text x="180" y="382">validation fails</text>
+<path class="ln" d="M55,455 V519" marker-end="url(#a)"/>
+<text x="68" y="493">each run yields one trajectory</text>
+<rect x="40" y="520" width="260" height="80" rx="8" fill="#fff" stroke="#4a78b0" stroke-width="2"/>
+<text x="170" y="553" class="b m">Execution trajectory</text>
+<text x="170" y="578" class="b m">+ task outcome</text>
+<text x="170" y="660" class="m">receives transferable skills</text>
+<text x="170" y="682" class="m">(model itself stays frozen)</text>
+<path class="ln" d="M300,560 H330 V250 H353" marker-end="url(#a)"/>
+
+<!-- Stage 2 -->
+<rect x="340" y="50" width="870" height="690" rx="10" fill="#f6f6f6" stroke="#666" stroke-width="2"/>
+<text x="775" y="78" class="h m">② Hierarchical evidence aggregation — evidence boundary expands L1 → L2 → L3</text>
+<rect x="355" y="95" width="270" height="300" rx="8" fill="#fff8e6" stroke="#b58a1a" stroke-width="1.5"/>
+<rect x="645" y="95" width="270" height="300" rx="8" fill="#fff8e6" stroke="#b58a1a" stroke-width="1.5"/>
+<rect x="935" y="95" width="260" height="300" rx="8" fill="#fff8e6" stroke="#b58a1a" stroke-width="1.5"/>
+
+<text x="490" y="122" class="h m">L1 · Task</text>
+<text x="490" y="150" class="m">Task evidence from individual</text>
+<text x="490" y="170" class="m">trajectories, by outcome transition:</text>
+<g fill="#fff" stroke="#b58a1a">
+<rect x="390" y="185" width="200" height="28" rx="14"/>
+<rect x="390" y="219" width="200" height="28" rx="14"/>
+<rect x="390" y="253" width="200" height="28" rx="14"/>
+<rect x="390" y="287" width="200" height="28" rx="14"/>
+</g>
+<text x="490" y="205" class="m">failure → success</text>
+<text x="490" y="239" class="m">success → failure</text>
+<text x="490" y="273" class="m">success → success</text>
+<text x="490" y="307" class="m">failure → failure</text>
+<text x="490" y="345" class="m">transition sets how heavily</text>
+<text x="490" y="367" class="m">each trajectory counts</text>
+
+<text x="780" y="122" class="h m">L2 · Repository</text>
+<text x="780" y="150" class="m">Aggregate recurring evidence</text>
+<text x="780" y="170" class="m">within the same repository</text>
+<rect x="660" y="205" width="240" height="80" rx="6" fill="#dff0dc" stroke="#3d8a3d"/>
+<text x="780" y="240" class="m b">Repository-conditioned</text>
+<text x="780" y="262" class="m b">skill candidates</text>
+<rect x="660" y="300" width="240" height="40" rx="6" fill="#f8dcd6" stroke="#b0503c"/>
+<text x="780" y="326" class="m b">Failure patterns</text>
+
+<text x="1065" y="122" class="h m">L3 · Cross-repository</text>
+<text x="1065" y="150" class="m">Consolidate consistent patterns</text>
+<text x="1065" y="170" class="m">across repositories</text>
+<rect x="950" y="205" width="230" height="80" rx="6" fill="#dff0dc" stroke="#3d8a3d"/>
+<text x="1065" y="240" class="m b">Procedural skills</text>
+<text x="1065" y="262" class="m">(success skills)</text>
+<rect x="950" y="300" width="230" height="40" rx="6" fill="#f8dcd6" stroke="#b0503c"/>
+<text x="1065" y="326" class="m b">Recovery skills</text>
+
+<path class="ln" d="M625,245 H659" marker-end="url(#a)"/>
+<path class="ln" d="M625,320 H659" marker-end="url(#a)"/>
+<path class="ln" d="M900,245 H949" marker-end="url(#a)"/>
+<path class="ln" d="M900,320 H949" marker-end="url(#a)"/>
+
+<!-- rule update -->
+<rect x="650" y="440" width="260" height="70" rx="8" fill="#ece3f6" stroke="#6b4a9c" stroke-width="2"/>
+<text x="780" y="468" class="m b">Rule update</text>
+<text x="780" y="492" class="m">writer &amp; evaluator rules</text>
+<path class="ln" d="M490,395 V475 H649" marker-end="url(#a)"/>
+<text x="640" y="497" text-anchor="end">outcome-transition feedback</text>
+<path class="ln" d="M980,395 V475 H911" marker-end="url(#a)"/>
+<text x="918" y="497">promotion feedback</text>
+<path class="ln" d="M700,510 V544" marker-end="url(#a)"/>
+<path class="ln" d="M860,510 V544" marker-end="url(#a)"/>
+<text x="780" y="533" class="m">updated rules</text>
+
+<rect x="375" y="545" width="355" height="150" rx="8" fill="#ece3f6" stroke="#6b4a9c" stroke-width="2"/>
+<text x="552" y="573" class="m h">Writer</text>
+<text x="552" y="600" class="m">drafts skills with:</text>
+<text x="552" y="628" class="m">trigger · evidence gate · action ·</text>
+<text x="552" y="652" class="m">validation · stop condition</text>
+
+<rect x="820" y="545" width="355" height="150" rx="8" fill="#ece3f6" stroke="#6b4a9c" stroke-width="2"/>
+<text x="997" y="573" class="m h">Evaluator</text>
+<text x="997" y="600" class="m">scores: support · scope · safety</text>
+<text x="997" y="628" class="m">then decides:</text>
+<text x="997" y="652" class="m b">accept / revise / reject</text>
+
+<path class="ln" d="M730,592 H819" marker-end="url(#a)"/>
+<text x="775" y="584" class="m">draft</text>
+<path class="ln" d="M820,655 H731" marker-end="url(#a)"/>
+<text x="775" y="647" class="m">revise</text>
+<path class="ln" d="M1120,545 V396" marker-end="url(#a)"/>
+<text x="1128" y="475">accept</text>
+<text x="775" y="722" class="m">External controller: writer–evaluator loop generates and assesses skills; coding model stays frozen</text>
+
+<!-- Stage 3 -->
+<rect x="1230" y="50" width="350" height="690" rx="10" fill="#eef8ee" stroke="#3d8a3d" stroke-width="2"/>
+<text x="1405" y="78" class="h m">③ Held-out validation &amp; transfer</text>
+<rect x="1245" y="95" width="320" height="70" rx="8" fill="#fff" stroke="#3d8a3d" stroke-width="1.5"/>
+<text x="1405" y="123" class="m b">Proposed evolution state</text>
+<text x="1405" y="147" class="m">proposed skills + updated rules</text>
+<path class="ln" d="M1195,130 H1244" marker-end="url(#a)"/>
+<path class="ln" d="M1405,165 V194" marker-end="url(#a)"/>
+<rect x="1245" y="195" width="320" height="90" rx="8" fill="#fff" stroke="#3d8a3d" stroke-width="1.5"/>
+<text x="1405" y="222" class="m b">Held-out validation</text>
+<text x="1405" y="246" class="m">skill library on held-out tasks:</text>
+<text x="1405" y="270" class="m">improves / stable / regresses</text>
+<path class="ln" d="M1322,285 V314" marker-end="url(#a)"/>
+<path class="ln" d="M1487,285 V314" marker-end="url(#a)"/>
+<rect x="1245" y="315" width="155" height="80" rx="8" fill="#dff0dc" stroke="#3d8a3d" stroke-width="1.5"/>
+<text x="1322" y="350" class="m b">Validated:</text>
+<text x="1322" y="374" class="m">new version</text>
+<rect x="1410" y="315" width="155" height="80" rx="8" fill="#f8dcd6" stroke="#b0503c" stroke-width="1.5"/>
+<text x="1487" y="342" class="m b">Rejected:</text>
+<text x="1487" y="364" class="m">keep current</text>
+<text x="1487" y="384" class="m">accepted version</text>
+<path class="ln" d="M1322,395 V429" marker-end="url(#a)"/>
+<rect x="1245" y="430" width="320" height="170" rx="8" fill="#fff" stroke="#3d8a3d" stroke-width="2"/>
+<text x="1405" y="460" class="m h">Transfer package</text>
+<text x="1265" y="495">• success skills</text>
+<text x="1265" y="525">• recovery skills</text>
+<text x="1265" y="555">• updated writer/evaluator rules</text>
+
+<!-- returns -->
+<path class="ln" d="M1330,600 V770 H780 V741" marker-end="url(#a)"/>
+<text x="1055" y="763" class="m">updated writer/evaluator rules → external controller</text>
+<path class="ln" d="M1480,600 V812 H170 V741" marker-end="url(#a)"/>
+<text x="700" y="804" class="m">transferable skills → frozen coding agent; new rollouts provide L1 evidence for the next round</text>
+</svg>

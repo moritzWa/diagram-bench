@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1287" viewBox="0 0 1600 1287">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b22"/></marker>
+<style>text{font-family:sans-serif;font-size:17px;fill:#222}.h{font-size:21px;font-weight:bold}.s{font-size:16px}.t{font-size:28px;font-weight:bold}line,path.c{stroke:#333;stroke-width:2;fill:none}</style>
+</defs>
+<rect width="1600" height="1287" fill="#fff"/>
+<text x="800" y="42" text-anchor="middle" class="t">CellCanon: an agent for prediction, explanation, and updating</text>
+
+<!-- Knowledge sources -->
+<rect x="30" y="70" width="1540" height="110" rx="12" fill="#eef4fb" stroke="#4a78a8" stroke-width="2"/>
+<text x="50" y="100" class="h">Curated knowledge base (shared by Predict and Explain)</text>
+<text x="50" y="130">ChEMBL · Reactome · OmniPath · DoRothEA · PROGENy · MSigDB — drug &amp; gene descriptions, targets, assay records, pathways, signed regulatory relations</text>
+<text x="50" y="160" class="s">Each record keeps source identifier and evidence type; entity aliases link the same compound/gene across sources; DMSO controls: mean expression &amp; detection rates</text>
+
+<!-- Predict -->
+<rect x="30" y="210" width="500" height="560" rx="12" fill="#f3f8ee" stroke="#5a8a3a" stroke-width="2"/>
+<text x="50" y="240" class="h">Predict (condition q = (d, c))</text>
+<rect x="50" y="255" width="460" height="110" rx="8" fill="#fff" stroke="#5a8a3a"/>
+<text x="62" y="280">Evidence compilation (LLM, fixed weights)</text>
+<text x="62" y="304" class="s">≤3 targets; citation, relevance, action scope;</text>
+<text x="62" y="326" class="s">binding / function / background regulation / control</text>
+<text x="62" y="350" class="s">Frozen text embeddings + structured features → x<tspan dy="4" font-size="12">q</tspan></text>
+<rect x="50" y="385" width="460" height="50" rx="8" fill="#fff" stroke="#5a8a3a"/>
+<text x="62" y="416">Projection: z<tspan dy="4" font-size="12">q</tspan><tspan dy="-4"> = P</tspan><tspan dy="4" font-size="12">tr</tspan><tspan dy="-4">(x</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-4">)  (shared across genes)</tspan></text>
+<rect x="50" y="455" width="460" height="130" rx="8" fill="#fff" stroke="#5a8a3a"/>
+<text x="62" y="480">Knowledge-conditioned retrieval</text>
+<text x="62" y="505" class="s">Training-response atlas (training drugs D<tspan dy="4" font-size="12">tr</tspan><tspan dy="-4">): z</tspan><tspan dy="4" font-size="12">ic</tspan><tspan dy="-4">, responses, DE, up labels</tspan></text>
+<text x="62" y="530" class="s">query q<tspan dy="4" font-size="12">dc</tspan><tspan dy="-4">, key k</tspan><tspan dy="4" font-size="12">ic</tspan><tspan dy="-4">, value v</tspan><tspan dy="4" font-size="12">ic</tspan><tspan dy="-4"> + similarities s</tspan><tspan dy="4" font-size="12">r</tspan><tspan dy="-4">(d,i)</tspan></text>
+<text x="62" y="555" class="s">(chemical, target, MoA); donors i ∈ A<tspan dy="4" font-size="12">d</tspan></text>
+<text x="62" y="577" class="s">u<tspan dy="4" font-size="12">dc</tspan><tspan dy="-4"> = MLP</tspan><tspan dy="4" font-size="12">c</tspan><tspan dy="-4">(h</tspan><tspan dy="4" font-size="12">dc</tspan><tspan dy="-4">)</tspan></text>
+<rect x="50" y="605" width="460" height="145" rx="8" fill="#fff" stroke="#5a8a3a"/>
+<text x="62" y="630">Gene-specific readouts</text>
+<text x="62" y="655" class="s">Continuous MLP → ŷ<tspan dy="4" font-size="12">q</tspan></text>
+<text x="62" y="680" class="s">Classification → p<tspan dy="4" font-size="12">q</tspan><tspan dy="-10" font-size="12">DE</tspan><tspan dy="6">, p</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-10" font-size="12">up</tspan></text>
+<text x="62" y="710" class="s">→ guide single-cell expression generation</text>
+<line x1="280" y1="365" x2="280" y2="383" marker-end="url(#a)"/>
+<line x1="280" y1="435" x2="280" y2="453" marker-end="url(#a)"/>
+<line x1="280" y1="585" x2="280" y2="603" marker-end="url(#a)"/>
+<line x1="280" y1="180" x2="280" y2="253" marker-end="url(#a)"/>
+
+<!-- World state -->
+<rect x="560" y="210" width="480" height="560" rx="12" fill="#fdf6e6" stroke="#b8862b" stroke-width="3"/>
+<text x="580" y="240" class="h">Shared world state  S<tspan dy="4" font-size="14">t</tspan></text>
+<text x="580" y="270" font-weight="bold">Predictive fields</text>
+<text x="590" y="295" class="s">• response ŷ<tspan dy="4" font-size="12">q</tspan></text>
+<text x="590" y="318" class="s">• DE belief p<tspan dy="4" font-size="12">q</tspan><tspan dy="-10" font-size="12">DE</tspan><tspan dy="6">, direction belief p</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-10" font-size="12">up</tspan></text>
+<text x="590" y="341" class="s">• uncertainty</text>
+<text x="590" y="364" class="s">• model provenance</text>
+<text x="580" y="398" font-weight="bold">Agent fields</text>
+<text x="590" y="423" class="s">• grounded hypotheses</text>
+<text x="590" y="446" class="s">• audit trail</text>
+<text x="590" y="469" class="s">• policy state</text>
+<text x="580" y="503" font-weight="bold">Linked records</text>
+<text x="590" y="528" class="s">• E<tspan dy="4" font-size="12">q</tspan><tspan dy="-4">: source-linked evidence</tspan></text>
+<text x="590" y="551" class="s">• C<tspan dy="4" font-size="12">q</tspan><tspan dy="-10" font-size="12">(t)</tspan><tspan dy="6">: claims + dependencies</tspan></text>
+<text x="590" y="574" class="s">• O<tspan dy="4" font-size="12">t</tspan><tspan dy="-4">: acquired measurements</tspan></text>
+<text x="580" y="610" class="s">Roles: LLMs interpret evidence; tools check</text>
+<text x="580" y="632" class="s">citations &amp; paths; numerical models predict</text>
+<text x="580" y="654" class="s">and update responses.</text>
+<text x="580" y="690" class="s">New measurements can make claims answerable;</text>
+<text x="580" y="712" class="s">source withdrawal can remove support.</text>
+<line x1="510" y1="680" x2="558" y2="680" marker-end="url(#a)"/>
+
+<!-- Explain -->
+<rect x="1070" y="210" width="500" height="560" rx="12" fill="#f5eef9" stroke="#7a4a9a" stroke-width="2"/>
+<text x="1090" y="240" class="h">Explain: evidence-grounded reasoning</text>
+<rect x="1090" y="255" width="460" height="105" rx="8" fill="#fff" stroke="#7a4a9a"/>
+<text x="1102" y="280">Evidence: drug–target · pathway · gene program</text>
+<text x="1102" y="304" class="s">Target action, control-cell expression, signed paths</text>
+<text x="1102" y="328" class="s">Tools enumerate unknown-sign assignments</text>
+<text x="1102" y="350" class="s">consistently; LLM selects eligible paths</text>
+<rect x="1090" y="380" width="200" height="60" rx="8" fill="#fff" stroke="#7a4a9a"/>
+<text x="1190" y="415" text-anchor="middle">Candidate explanation</text>
+<rect x="1350" y="380" width="200" height="60" rx="8" fill="#fff" stroke="#7a4a9a"/>
+<text x="1450" y="405" text-anchor="middle">Critic / verifier</text>
+<text x="1450" y="428" text-anchor="middle" class="s">citations, biology, paths</text>
+<path class="c" d="M1290,400 L1348,400" marker-end="url(#a)"/>
+<path d="M1450,440 L1450,470 L1190,470 L1190,442" stroke="#b22" stroke-width="2" fill="none" marker-end="url(#r)"/>
+<text x="1320" y="492" text-anchor="middle" class="s" fill="#b22">rejected: diagnostics → revise &amp; resubmit</text>
+<line x1="1320" y1="255" x2="1320" y2="180" stroke="#333" stroke-width="2" marker-end="url(#a)" transform="rotate(180 1320 217)"/>
+<line x1="1190" y1="360" x2="1190" y2="378" marker-end="url(#a)"/>
+<rect x="1090" y="510" width="460" height="200" rx="8" fill="#fff" stroke="#7a4a9a"/>
+<text x="1102" y="535">Structured explanation object</text>
+<text x="1102" y="560" class="s">relation · hypothesis · evidence · uncertainty</text>
+<text x="1102" y="585" class="s">Judgment: supported / contradicted /</text>
+<text x="1102" y="607" class="s">insufficient evidence, with citations</text>
+<text x="1102" y="629" class="s">and natural-language rationale</text>
+<text x="1102" y="655" class="s">Unsupported claims downgraded to hypotheses</text>
+<path class="c" d="M1530,440 L1530,508" marker-end="url(#a)"/>
+<text x="1540" y="480" class="s" transform="rotate(90 1540 480)">pass</text>
+<path class="c" d="M1088,610 L1042,610" marker-end="url(#a)"/>
+<text x="1065" y="600" text-anchor="middle" class="s">write</text>
+<text x="1102" y="735" class="s">Only verifier-passed candidates enter the state</text>
+<path class="c" d="M1042,300 L1088,300" marker-end="url(#a)"/>
+
+<!-- Update -->
+<rect x="30" y="800" width="1540" height="460" rx="12" fill="#eef7f7" stroke="#2a8a8a" stroke-width="2"/>
+<text x="50" y="830" class="h">Update: observed responses transferred across cell contexts (predictor and update-map weights fixed)</text>
+<rect x="60" y="860" width="300" height="140" rx="8" fill="#fff" stroke="#2a8a8a"/>
+<text x="75" y="885">1. World state selects</text>
+<text x="75" y="908">source condition:</text>
+<text x="75" y="935" font-weight="bold">Temsirolimus in A549</text>
+<text x="75" y="962" class="s">Environment reveals measured</text>
+<text x="75" y="984" class="s">response + DE/DIR labels → O<tspan dy="4" font-size="12">t</tspan></text>
+<rect x="430" y="845" width="420" height="120" rx="8" fill="#fff" stroke="#2a8a8a"/>
+<text x="445" y="870">2a. K562 response transfer</text>
+<text x="445" y="895" class="s">Support-trained kernel ridge: measured</text>
+<text x="445" y="917" class="s">source-response similarity + chemical &amp;</text>
+<text x="445" y="939" class="s">biological similarities → target response</text>
+<rect x="430" y="985" width="420" height="140" rx="8" fill="#fff" stroke="#2a8a8a"/>
+<text x="445" y="1010">2b. Classification calibration</text>
+<text x="445" y="1035" class="s">Parent probabilities + source responses +</text>
+<text x="445" y="1057" class="s">source–target label relationships;</text>
+<text x="445" y="1079" class="s">source-activity model adjusts expected</text>
+<text x="445" y="1101" class="s">DE count; updated probabilities rank genes</text>
+<rect x="920" y="920" width="300" height="120" rx="8" fill="#fff" stroke="#2a8a8a"/>
+<text x="935" y="947">3. Merge: revised K562</text>
+<text x="935" y="970">prediction (response,</text>
+<text x="935" y="993">DE, direction) → next</text>
+<text x="935" y="1016">world state S<tspan dy="4" font-size="12">t+1</tspan></text>
+<rect x="1270" y="860" width="280" height="170" rx="8" fill="#fff" stroke="#2a8a8a"/>
+<text x="1285" y="885" font-weight="bold">Settings</text>
+<text x="1285" y="910" class="s">• one or two source-cell</text>
+<text x="1285" y="932" class="s">  responses can be used</text>
+<text x="1285" y="956" class="s">• no source measurement →</text>
+<text x="1285" y="978" class="s">  initial prediction kept</text>
+<text x="1285" y="1002" class="s">• no weight changes</text>
+<path class="c" d="M360,910 L428,905" marker-end="url(#a)"/>
+<path class="c" d="M360,950 L428,1040" marker-end="url(#a)"/>
+<text x="365" y="1010" class="s">DE genes</text>
+<path class="c" d="M850,905 L918,960" marker-end="url(#a)"/>
+<path class="c" d="M850,1055 L918,1010" marker-end="url(#a)"/>
+<path class="c" d="M800,772 L800,800 L210,800 L210,858" marker-end="url(#a)"/>
+<path class="c" d="M1070,1040 L1070,1180 L1000,1180" />
+<path class="c" d="M1000,1180 L1000,1200 L900,1200" />
+<text x="660" y="1205" class="s">measurements &amp; revised predictions enter</text>
+<text x="660" y="1227" class="s">successive world states</text>
+<path class="c" d="M1240,980 L1250,980 L1250,785 L1000,785 L1000,772" marker-end="url(#a)"/>
+</svg>

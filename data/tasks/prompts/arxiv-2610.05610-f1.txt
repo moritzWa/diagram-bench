@@ -1,0 +1,113 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Embodied, ego-centric intelligence fundamentally requires the ability to comprehend spatial audio within complex environments. While large audio-language models excel at mono-channel reasoning, they lack spatial awareness, discarding critical spatial cues that enable sound localization and that can improve the disentanglement of overlapping sound sources. To address this, we present SEA-LM , a Spatial Audio Understanding model. First, we introduce FOACoder , a layout-flexible spatial audio encoder trained on source localization and ego-centric voice activity detection objectives to encode First Order Ambisonics derived from variable-count, variable-position smart-glasses arrays via beamforming. We train a Multimodal Large Language Model (MLLM) to understand these spatial audio embeddings through a two-stage curriculum spanning six tasks, including sound localization and spatially selective transcription in settings with multiple speakers and overlapping sounds. To prevent the transcription outputs from dominating the next token prediction loss and overwhelming the direction predictions, we introduce a Spatio-temporal Weighted Cross-Entropy Loss . On our evaluation set, SEA-LM achieves lower azimuth and elevation MAE, higher temporal IoU, lower external-source hallucination and missing-source rates, and lower WER on most transcription tasks than compared baselines, while remaining robust across 1,211 smart-glasses array configurations with 4 to 9 microphones.
+
+## Caption of the target figure
+
+Figure 1: Overview of SEA-LM and FOACoder architectures. (Left) FOACoder : a causal transformer encoder ingests a multi-channel complex spectrogram and produces encoded spatial tokens. (Right) SEA-LM : a dual-pathway MLLM that combines frozen FOACoder spatial features with a frozen semantic audio encoder, injecting both into an LLM for joint spatial and semantic reasoning over FOA audio and text queries. Tensor dimensions use B B for batch size, F F for STFT frequency bins, T T for time frames, C C for input audio channels, L L for the number of temporal patches or tokens, and D D for the embedding dimension; P P denotes the temporal patch length and N N the number of transformer blocks.
+
+## S3: 3 Methodology
+
+Figure 1 provides an overview of the complete architecture: FOACoder converts the multichannel spectrogram into spatial audio embeddings, which SEA-LM combines with native monaural audio and text embeddings for joint spatial and semantic reasoning. We discuss each component of the model in the following subsections.
+
+## S5: 3.1.1 Pre-processing
+
+To process multichannel audio captured from a selected smart-glasses array, we employ Ambisonic Signal Matching (ASM) beamforming with weights derived for that configuration to transform its variable-count, variable-position channels into a common First-Order Ambisonics format ( Gayer et al., 2024 ) . Given a 30-second time-domain multichannel audio signal \mathbf{X}_{\text{raw}}\in\mathbb{R}^{N_{\text{mics}}\times T} at a 16 kHz sample rate, we transform it into FOA \mathbf{X}_{\text{foa}}\in\mathbb{R}^{4\times T} . Further details regarding this transformation are provided in Appendix B that explains the ASM beamforming.
+
+ASM beamforming introduces spectral changes and artifacts such as low-pass filtering, which can result in information loss. To mitigate this information loss, we concatenate one randomly selected raw microphone channel to the FOA audio, forming a 5-channel audio input. Further details on these artifacts can be found in Appendix C . We then extract features by computing the Short-Time Fourier Transform (STFT) of this combined signal using a window size of 320 (20 ms), a hop size of 160 (10 ms), and a Hann window. This process results in a complex-valued STFT tensor of shape F\times T\times C , where F=161 represents the number of frequency bins, T=3000 denotes the time frames, and C=5 represents the channels.
+
+## S6: 3.1.2 Spatial Audio Encoder Architecture
+
+FOACoder ’s architecture is inspired from Audio Spectrogram Transformer ( Gong et al., 2021 ) with a causal self-attention backbone. The input to the model is the multi-channel complex spectrogram \mathbf{X}\in\mathbb{C}^{B\times F\times T\times C} , where B is the batch size. We interleave the real and imaginary parts of the spectrogram along the channel dimension to form a tensor of shape [B,F,T,2C=10] .
+
+To encode the audio, we first reshape the input by flattening the frequency and channel dimensions, yielding a representation \mathbf{X}^{\prime}\in\mathbb{R}^{B\times T\times(F\cdot 2C)} . We then extract temporal patches using a 1D convolution over the time dimension with a kernel size and stride equal to the patch temporal resolution P=10 , which corresponds to 100 ms. This projection maps the high-dimensional spectrogram into a sequence of continuous embeddings \mathbf{E}\in\mathbb{R}^{B\times L\times D} , where L=300 is the sequence length and D=512 is the hidden dimension. Following patch extraction, we add learnable 1D positional embeddings \mathbf{P}\in\mathbb{R}^{1\times L\times D} to the continuous embeddings \mathbf{E} to retain temporal order. The resulting sequence \mathbf{H}^{(0)} is then passed through a stack of N transformer blocks. We enforce a strict causal self-attention mask so that the spatial encoder can support future streaming use; the current end-to-end model is not streaming because its frozen monaural audio encoder is non-causal.
+
+Because our context window is 30 seconds, audio inputs shorter than this duration are padded with zeros. We produce an attention mask for the encoder of shape [B,L] that indicates which frames in the sequence of length L are valid and which are padding. This mask is utilized as an attention mask within the transformer layers. The final output sequence is denoted as \mathbf{H}\in\mathbb{R}^{B\times L\times D} .
+
+## S7: 3.1.3 Encoder Training Objectives
+
+FOACoder is trained jointly on frame-level wearer Voice Activity Detection (VAD) and Sound Event Localization and Detection (SELD), using the coordinate system specified in Appendix A . Both heads output frame-wise predictions where each frame is 100 ms, resulting in L=300 frames. The VAD head predicts wearer-speech activity with binary cross-entropy. For the SELD head, we use the Multi-ACCDOA format ( Shimada et al., 2022 ) with two classes (speech and non-speech) and three tracks per class to regress Cartesian directions. To address the track permutation problem, we employ the Location-based Training (LBT) loss ( Scheibler et al., 2022 ) . The total loss is the addition of the VAD and SELD losses with equal weights to jointly train the encoder; afterward, both task-specific heads are discarded and the frozen encoder supplies spatial embeddings to SEA-LM . Appendix D.1 provides the complete target construction and objective definitions.
+
+## S14: 3.3.1 Dual Audio Pathway
+
+The two pathways operate at complementary temporal resolutions. In the native audio pathway , the mono signal is converted to Mel features and passed through the pretrained Gemma audio tower and audio projection. Its output is padded or truncated to 750 embeddings, corresponding to one embedding every 40 ms. In the spatial audio pathway , the FOA-plus-reference-channel representation is passed through the frozen FOACoder encoder described in Section 3.1 . It produces 300 512-dimensional embeddings, corresponding to one embedding every 100 ms, together with a validity mask for recordings shorter than 30 seconds. Thus, the native pathway supplies high-resolution acoustic and semantic evidence, while the spatial pathway provides the multichannel cues learned under the SELD and wearer-VAD training objectives.
+
+## S16: 3.3.3 Spatial Audio Supervised Fine-Tuning
+
+The SEA-LM model is trained via supervised fine-tuning (SFT) on questions and responses spanning six task types, returning a structured JSON list of sound sources. Each source entry specifies the sound type, start and end times, and, for external (non-wearer) sources, the wearer-relative location given by numerical azimuth, elevation, and distance values alongside categorical direction and distance descriptors (bins defined in Appendices K and M ). Speech sources also include a transcript, whereas wearer speech contains a transcript and timestamps but no spatial attributes because it originates on the wearer.
+
+We formulate six distinct tasks. Task 1: Holistic Sound Localization asks the model to localize and predict the timestamps of all external sound events. Task 2: Selective Sound Localization asks the model to return the locations and time intervals of all instances of a queried external non-speech class. Task 3: Holistic Captioning requires the model to detect, localize, and transcribe all wearer speech, bystander (non-wearer) speech, and external non-speech sounds. Task 4: Role-Aware Transcription requires the model to transcribe all wearer and bystander speech while providing the speaker roles, time boundaries, and spatial locations for bystanders. Task 5: Targeted Wearer Transcription instructs the model to transcribe only the speech produced by the wearer. Task 6: Targeted External Transcription queries the model to transcribe only bystander speech arriving from a specific categorical direction.
+
+For the two selective tasks (Task 2 and Task 6), we also intentionally generate negative examples by querying the model for an absent sound class or an unoccupied direction. This trains the model to recognize missing targets and output an empty response. We refer the reader to Appendix J for further details regarding Q&A generation.
+
+## S17: 3.3.4 Spatio-Temporal Weighted Cross-Entropy
+
+The structured targets contain long speech transcripts but comparatively few spatial coordinates and sound-event time boundaries. Uniform next-token cross-entropy can therefore allocate most of its aggregate training signal to transcription. We address this imbalance by assigning larger loss weights to target tokens that encode spatial coordinates and sound-event boundaries.
+
+For each target response, we locate the character spans of the numeric values corresponding to the azimuth, elevation, and distance, as well as the start and end times of the sound events, identifying every target token whose character interval overlaps one of these values. Let \mathcal{I} be the supervised target-token positions, and let the disjoint subsets \mathcal{I}_{\mathrm{spatial}} and \mathcal{I}_{\mathrm{temporal}} contain the positions aligned to these spatial and temporal values, respectively. Letting \ell_{t}=-\log p_{\theta}(y_{t}\mid y_{<t},\mathbf{x}) denote the standard autoregressive next-token prediction loss, our weighted objective is
+
+Prompt, multimodal-placeholder, and padding positions are excluded from \mathcal{I} . Because the two position sets are derived from distinct JSON keys, they do not overlap. We use (\alpha_{\mathrm{spatial}},\alpha_{\mathrm{temporal}})=(5,5) for both Stage 1 projector alignment and Stage 2 holistic SFT. We selected these weights empirically using validation-set evaluation loss after comparing (1,1) , (1,5) , (5,1) , (5,5) , and (10,10) while holding the data, curriculum, and all other hyperparameters fixed. Normalizing by the sum of valid weights keeps the objective scale comparable across examples with different source counts and transcript lengths.
+
+## S34: D.1 Training Objectives
+
+The spatial audio encoder is pre-trained using a multi-task learning paradigm that forces the representations to encapsulate both the temporal presence of sound and its precise geometric location in 3D space. We attach two parallel Multi-Layer Perceptron (MLP) heads to the backbone sequence \mathbf{H} : a Voice Activity Detection (VAD) head and a Sound Event Localization and Detection (SELD) head.
+
+1. Voice Activity Detection (VAD) Objective. The VAD head projects the hidden representations to a single logit per time step to predict speech presence. The output \hat{\mathbf{y}}^{\text{vad}}\in\mathbb{R}^{B\times L} represents the unnormalized logits. We optimize this using a standard Binary Cross-Entropy (BCE) loss across the sequence length L . Let m_{t} be 1 if a frame is valid (not padding) and 0 if it is padding. The VAD loss is computed as:
+
+where \sigma(\cdot) is the sigmoid function and y_{t}^{\text{vad}}\in\{0,1\} is the ground-truth VAD label for frame t , which specifically corresponds to self/wearer speech.
+
+2. Sound Event Localization and Detection (SELD) Objective. To handle multiple overlapping sound sources of the same class, we format the model’s output targets using the Multi-Activity Coupled Cartesian Direction of Arrival (Multi-ACCDOA) format ( Shimada et al., 2022 ) . Furthermore, to address the track permutation problem inherent in multi-track outputs, we train the network using the Location-based Training (LBT) paradigm ( Scheibler et al., 2022 ) . Under this framework, to learn precise geometric coordinates, the SELD head projects the hidden representations into a multi-class, multi-track Cartesian coordinate space. For N_{c}=2 distinct sound classes and a maximum of N_{t}=3 overlapping tracks per class, the SELD head outputs \hat{\mathbf{P}}\in\mathbb{R}^{B\times L\times N_{c}\times N_{t}\times 3} , directly regressing the 3D Cartesian coordinates (x,y,z) per frame.
+
+For a given frame and class index, if there are fewer sources than the number of tracks, we perform repeat padding. Specifically, the method fills any remaining unoccupied tracks by duplicating the last present event for that class and frame. If there are no sources that belong to that class, all tracks are simply filled with zeros. When multiple sources of the same class are present, they are sorted amongst the available tracks based on their Cartesian distance to the origin, ensuring consistent target assignment.
+
+Crucially, the (x,y,z) coordinates we regress on are all unit vectors. When no sources are present for a class, (x,y,z)=(0,0,0) ; otherwise the norm \sqrt{x^{2}+y^{2}+z^{2}}=1 , making the norm function as an implicit source detection confidence score. We regress on direction only, omitting explicit distance prediction.
+
+We formulate the localization objective using a standard Mean Squared Error (MSE) loss. Let m_{t} be the mask (1 if the frame is valid, 0 if it is padding). Padded frames are not included in the loss. The SELD loss is computed as:
+
+where \mathbf{p}_{t,c,k} and \hat{\mathbf{p}}_{t,c,k} are the ground-truth and predicted 3D Cartesian coordinates, respectively, and K_{\text{act.}}=\sum_{t,c,k}m_{t} is the total number of valid frames to normalize the loss.
+
+Joint Objective. The total pre-training loss for the spatial audio encoder is the weighted sum of the VAD and SELD objectives:
+
+where \lambda_{\text{VAD}}=1.0 and \lambda_{\text{SELD}}=1.0 are hyperparameters controlling the relative contribution of each task. Upon completion of this pre-training phase, the task-specific heads are discarded, the rest of the architecture is frozen and the embedding sequence \mathbf{H} is routed into the spatial projector of the main LALM architecture.
+
+## S55: Appendix N Training Stages for SEA-LM
+
+SEA-LM is trained using a two-stage curriculum on our synthetic training and validation partitions, without mixing external benchmark data.
+
+Stage 1: Single-Source Projector Alignment. We initialize from Gemma-4-E4B-it and freeze the LLM, its native audio tower, FOACoder , the token embeddings, and the language-model head. Only the randomly initialized spatial projector is trainable. To provide a gradual introduction to the training curriculum with a relatively easier task, we train exclusively on Holistic Sound Localization (Task 1) and filter the training data to include exactly one sound source per recording. For each recording, we construct one prompt-response pair. We train for three epochs with a learning rate of 5\times 10^{-4} , spatial and temporal token weights set to 5, a per-device batch size of 4, and two gradient-accumulation steps. Across eight GPUs, the effective global batch size is 64.
+
+Stage 2: Joint Holistic SFT. We warm-start from the best Stage 1 checkpoint and introduce LoRA adapters on every LLM attention and feed-forward projection while continuing to train the spatial projector. The adapters use rank 128, \alpha=256 , and dropout 0.05; the base LLM, token embeddings, language-model head, native audio tower, and FOACoder remain frozen. We uniformly sample examples across all six tasks, with scenes containing one to four sound sources. For each recording, we construct up to two prompt-response pairs from different tasks, and generate negative queries for Selective Sound Localization (Task 2) and Targeted External Transcription (Task 6) with a probability of 0.3. We train for three epochs with a learning rate of 1\times 10^{-4} , spatial and temporal token weights set to 5, a per-device batch size of 2, and four gradient-accumulation steps, preserving an effective global batch size of 64. Both stages use a 2048-token context, AdamW optimizer, and cosine decay learning rate schedule with 5% warmup.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same smart-glasses multichannel recording feeds both the spatial pathway (through beamforming and the FOA encoder) and the mono-audio pathway (through the Gemma audio tower).
+- The LLM receives spatial, mono-audio and text-query embeddings as three separate input streams, and its structured JSON response is trained with the spatio-temporal weighted loss.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="605" viewBox="0 0 1600 605">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 605 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

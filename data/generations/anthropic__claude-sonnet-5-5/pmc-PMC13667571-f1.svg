@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="997" viewBox="0 0 1600 997">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-size:20px;font-weight:bold}.b{fill:#fff;stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="997" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t" style="font-size:26px">HeRZ system architecture</text>
+
+<rect x="20" y="60" width="300" height="760" rx="12" fill="#eaf3ff" stroke="#3a6ea5" stroke-width="2"/>
+<text x="170" y="90" text-anchor="middle" class="t">Level 0: Event Authentication</text>
+<text x="170" y="112" text-anchor="middle">(Sensor / SE)</text>
+<rect class="b" x="50" y="140" width="240" height="70" rx="8"/>
+<text x="170" y="170" text-anchor="middle">Edge device 1</text>
+<text x="170" y="194" text-anchor="middle">sensor / secure element</text>
+<rect class="b" x="50" y="250" width="240" height="70" rx="8"/>
+<text x="170" y="280" text-anchor="middle">Edge device 2</text>
+<text x="170" y="304" text-anchor="middle">sensor / secure element</text>
+<rect class="b" x="50" y="360" width="240" height="70" rx="8"/>
+<text x="170" y="390" text-anchor="middle">Edge device n</text>
+<text x="170" y="414" text-anchor="middle">sensor / secure element</text>
+<text x="170" y="470" text-anchor="middle">Raw signals digitized into E</text>
+<text x="170" y="495" text-anchor="middle">and authenticated by SE:</text>
+<text x="170" y="520" text-anchor="middle">tagged, encrypted events</text>
+<text x="170" y="560" text-anchor="middle">σ = H_P(d_auth, sk, pk, q, Δ,</text>
+<text x="170" y="585" text-anchor="middle">V, η, τ, r)</text>
+<rect class="b" x="50" y="640" width="240" height="70" rx="8"/>
+<text x="170" y="670" text-anchor="middle">Edge aggregator</text>
+<text x="170" y="694" text-anchor="middle">gathers many instances</text>
+<path class="l" d="M170 210V250M170 320V360M170 430V470" style="display:none"/>
+<path class="l" d="M170 600V640" style="display:none"/>
+
+<rect x="350" y="60" width="650" height="760" rx="12" fill="#fff4e0" stroke="#c98a1b" stroke-width="2"/>
+<text x="675" y="90" text-anchor="middle" class="t">Level 1: Step Evaluation and Cycle Folding</text>
+<text x="675" y="112" text-anchor="middle">(Secure Edge Prover; only folded/public state leaves)</text>
+<rect class="b" x="380" y="150" width="270" height="170" rx="8"/>
+<text x="515" y="178" text-anchor="middle" class="t">Step circuit C_step (loop)</text>
+<text x="515" y="215" text-anchor="middle">1. Poseidon hashing</text>
+<text x="515" y="245" text-anchor="middle">2. Tag validation σ̂ = σ</text>
+<text x="515" y="285" text-anchor="middle">witness-dependent step relation</text>
+<path class="l" d="M290 300H380"/>
+<text x="335" y="290" text-anchor="middle" style="font-size:16px">E_t</text>
+<rect class="b" x="700" y="150" width="270" height="110" rx="8"/>
+<text x="835" y="185" text-anchor="middle" class="t">Continuous instance folding</text>
+<text x="835" y="215" text-anchor="middle">(U_t, W_t) ← Fold(U_t−1, W_t−1, I_t)</text>
+<text x="835" y="240" text-anchor="middle">running accumulator</text>
+<path class="l" d="M650 200H700"/>
+<text x="675" y="190" text-anchor="middle" style="font-size:16px">I_t</text>
+<text x="515" y="345" text-anchor="middle" style="font-size:16px">only constraint witnesses and step instances reach folding</text>
+<rect class="b" x="700" y="340" width="270" height="110" rx="8"/>
+<text x="835" y="372" text-anchor="middle" class="t">Primary curve</text>
+<text x="835" y="398" text-anchor="middle">BN254 (G1), native field</text>
+<text x="835" y="423" text-anchor="middle">hosts C_step</text>
+<rect class="b" x="700" y="530" width="270" height="130" rx="8"/>
+<text x="835" y="562" text-anchor="middle" class="t">Secondary curve</text>
+<text x="835" y="588" text-anchor="middle">Grumpkin (CycleFold)</text>
+<text x="835" y="613" text-anchor="middle">non-native scalar</text>
+<text x="835" y="638" text-anchor="middle">multiplications</text>
+<path class="l" d="M835 260V340"/>
+<path class="l" d="M790 450V530"/>
+<path class="l" d="M880 530V450"/>
+<path class="l" d="M970 595H990V205H970" style="marker-end:url(#a)"/>
+<text x="640" y="470" text-anchor="middle" style="font-size:16px">delegate</text>
+<text x="640" y="492" text-anchor="middle" style="font-size:16px">scalar mults →</text>
+<text x="515" y="740" text-anchor="middle">Accumulator (U_N, W_N), (u_N, w_N)</text>
+<text x="515" y="765" text-anchor="middle">z_N = (acc_N, H_N, pk, q_0+N, τ̄_N)</text>
+<path class="l" d="M290 675H350" />
+
+<rect x="1030" y="60" width="550" height="400" rx="12" fill="#eaf8ea" stroke="#3d8b3d" stroke-width="2"/>
+<text x="1305" y="90" text-anchor="middle" class="t">Level 2: Decider (off-chain, secure edge)</text>
+<rect class="b" x="1060" y="130" width="490" height="90" rx="8"/>
+<text x="1305" y="165" text-anchor="middle" class="t">KZG commitments and openings</text>
+<text x="1305" y="195" text-anchor="middle">π_W, π_E, T̄, ρ, χ_W, χ_E</text>
+<rect class="b" x="1060" y="290" width="490" height="130" rx="8"/>
+<text x="1305" y="325" text-anchor="middle" class="t">Groth16 SNARK compression</text>
+<text x="1305" y="355" text-anchor="middle">Decider circuit C_dec</text>
+<text x="1305" y="385" text-anchor="middle">π = (π_A, π_B, π_C) ∈ G1×G2×G1</text>
+<path class="l" d="M1305 220V290"/>
+<path class="l" d="M990 205V175H1060" style="display:none"/>
+<path class="l" d="M970 300H1010V175H1060"/>
+<text x="1020" y="260" style="font-size:16px" transform="rotate(-90 1020 260)">folded output</text>
+
+<rect x="1030" y="500" width="550" height="320" rx="12" fill="#f3e9fa" stroke="#7a4aa0" stroke-width="2"/>
+<text x="1305" y="530" text-anchor="middle" class="t">On-chain (blockchain)</text>
+<rect class="b" x="1060" y="560" width="490" height="90" rx="8"/>
+<text x="1305" y="592" text-anchor="middle" class="t">Smart contract</text>
+<text x="1305" y="620" text-anchor="middle">proof verification; atomic state settlement</text>
+<rect class="b" x="1060" y="700" width="100" height="60" rx="6"/>
+<rect class="b" x="1200" y="700" width="100" height="60" rx="6"/>
+<rect class="b" x="1340" y="700" width="100" height="60" rx="6"/>
+<text x="1110" y="736" text-anchor="middle">Block</text>
+<text x="1250" y="736" text-anchor="middle">Block</text>
+<text x="1390" y="736" text-anchor="middle">Block</text>
+<path class="l" d="M1160 730H1200M1300 730H1340"/>
+<path class="l" d="M1305 650V700" style="display:none"/>
+<path class="l" d="M1305 420V560"/>
+<text x="1315" y="490" style="font-size:16px">final proof only</text>
+
+<text x="800" y="900" text-anchor="middle">Decider proof generation runs at the secure edge; only verification and state settlement execute on-chain.</text>
+</svg>

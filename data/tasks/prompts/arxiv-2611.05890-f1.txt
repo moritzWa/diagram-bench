@@ -1,0 +1,94 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Biological discovery requires using molecular knowledge and new measurements to infer responses beyond the conditions already observed. We introduce CellCanon, the first agentic cellular world model to unify single-cell expression prediction, evidence-grounded explanation, and observation-driven updating. Its predictive core reuses condition-level biological evidence across gene-specific numerical readouts to guide single-cell expression generation. A shared world state links predictions, acquired measurements, and source-linked claims, supporting explanation and revision. On 339 held-out SciPlex3 conditions across three cell lines, CellCanon improves differential-expression AUPRC and Macro-F1 over the best baseline for each metric by 63.3% and 17.3%, respectively, and direction Macro-F1 by 7.2%. Relative to gene-wise reasoning on matched drug–cell cohorts, measured language-model token use falls by 99.77% for Predict and 98.41% for Explain. On the source-grounded benchmark, Explain correctly answers all answerable questions with supporting proofs and identifies all insufficient-evidence cases. In simulated experimental feedback, Update uses one measured source context per drug to exceed the best fine-tuned baselines in differential-expression AUPRC and Macro-F1 without changing model weights. Together, these capabilities support a cumulative account of cellular responses, with predictions and biological judgments that can be revised as evidence accumulates.
+
+## Caption of the target figure
+
+Figure 1: An agent for prediction, explanation, and updating. Evidence and a training-response atlas condition prediction. The world state links responses, source-linked claims, and measurements. Evidence review supports explanations; Update transfers observed responses across cell contexts with fixed predictor weights.
+
+## S1: 1 Introduction
+
+We introduce CellCanon, the first agentic cellular world model to unify single-cell expression prediction, evidence-grounded explanation, and observation-driven updating. Encoded molecular evidence and a training-response atlas feed continuous multilayer perceptron (MLP) and classification readouts, whose gene-specific outputs guide single-cell generation ( Figure 2 ). A shared world state links these predictions to source-linked claims and acquired measurements; observation-conditioned maps update response estimates ( Figure 1 ).
+
+## S7: 3.1 Cellular world model and evidence state
+
+The shared world state connects three roles: language models interpret evidence, tools check citations and paths, and numerical models predict and update responses.
+
+Let d denote a drug, c a cell context, and q=(d,c) a condition. Training drugs \mathcal{D}_{\mathrm{tr}} supply the support atlas. Each query state contains a continuous response \widehat{\mathbf{y}}_{q} , DE probabilities \mathbf{p}_{q}^{DE} , and conditional up-regulation probabilities \mathbf{p}_{q}^{\mathrm{up}} :
+
+where \mathcal{E}_{q} contains source-linked evidence, \mathcal{C}_{q}^{(t)} contains claims and their dependencies, and \mathcal{O}_{t} records acquired measurements. The atlas supplies training responses; the observation record holds newly revealed measurements.
+
+The knowledge base combines drug and gene descriptions, target and assay records, pathways, and signed regulatory relations, retaining each record’s source identifier and evidence type ( Appendix B ). Solvent-control mean expression and detection rates provide cell-specific target context. Explanations use partial evidence or complete candidate paths.
+
+## S9: Biological evidence compilation.
+
+For each condition, the language model selects source-linked target evidence and qualifies its relevance and assay scope. The evidence packet combines drug knowledge and matched DMSO controls, distinguishing binding, functional action, background regulation, and control-cell expression.
+
+Frozen text embeddings encode selected evidence and weighted target descriptions; structured features preserve evidence categories and quantitative context. Their concatenation \mathbf{x}_{q} undergoes training-fitted projection and normalization, \mathbf{z}_{q}=P_{\mathrm{tr}}(\mathbf{x}_{q}) ( Equations 6 and B ). Source links are retained, and the representation is shared across genes.
+
+## S10: Knowledge-conditioned retrieval.
+
+For each training drug i , the atlas stores knowledge features \mathbf{z}_{ic} and normalized continuous responses, DE labels, and up-regulated DE labels. Learned maps produce a query \mathbf{q}_{dc} , key \mathbf{k}_{ic} , and observation value \mathbf{v}_{ic} . Retrieval combines learned compatibility with chemical, target, and mechanism-of-action similarities s_{r}(d,i) :
+
+A cell-specific map \mathbf{u}_{dc}=\operatorname{MLP}_{c}(\mathbf{h}_{dc}) produces the shared readout representation. Here \mathcal{A}_{d} contains permitted training donors. Whole-drug masking excludes the query identity and its training fold during representation fitting; test-time donors come from the training atlas.
+
+## S13: 3.3 Explain: evidence-grounded reasoning and correction
+
+Explain assesses source support for target action, control-cell expression, regulatory paths, and source statements, returning supported , contradicted , or insufficient evidence judgments with citations and natural-language rationales. Control-cell expression supplies cellular context; functional and binding records characterize drug–target interactions. Candidate drug–target–regulatory paths retain evidence types and edge signs. Tools enumerate unknown-sign assignments consistently across shared edges, and the language model selects eligible paths.
+
+Review checks citations, biological interpretation, and path consistency, providing localized diagnostics for revision. Claims depend on background records, predictions, or measurements: new measurements can make claims answerable; source withdrawal can remove support. Appendix F specifies the source-question and observation-state tasks.
+
+## S14: 3.4 Update: incorporating newly measured responses
+
+Update uses a newly measured drug response to revise predictions for the same drug in unmeasured cell contexts. The environment reveals a selected source condition’s response and DE/DIR labels. A support-trained kernel ridge model combines measured source-response similarity with chemical and biological similarities to infer the target response ( Equations 12 and 13 ). The parent predictor and update maps remain fixed. One or two source-cell responses can be used; without a source measurement, the initial prediction is retained.
+
+Support-trained classification corrections combine parent probabilities with source responses and source–target label relationships. A source-activity model adjusts the expected DE count, and updated probabilities rank the genes. Measurements and revised predictions enter successive states. Appendix G gives the transfer, correction, and count-model settings.
+
+## S30: B.1 Evidence compilation and encoding
+
+The biological knowledge base includes records derived from ChEMBL [ Zdrazil et al., 2024 ] , Reactome [ Ragueneau et al., 2026 ] , OmniPath [ Türei et al., 2021 ] , and DoRothEA [ Garcia-Alonso et al., 2019 ] . Entity aliases connect the same compound or gene across sources.
+
+Each condition is represented by drug descriptions, candidate targets, action or assay records, and cellular baseline features. The evidence compiler selects at most three targets and assigns each target cited evidence, relevance, and action scope. We use DeepSeek-V4-Flash through the deepseek-flash API with fixed language-model weights.
+
+Qwen3-Embedding-0.6B [ Zhang et al., 2025 ] supplies 1,024-dimensional frozen text embeddings. Text is divided into chunks of at most 768 tokens. The last valid token representation is normalized within each chunk; chunk representations are averaged with token-count weights and normalized again. The target-text aggregate weights target descriptions by relevance and control-cell detection. High, medium, low, and unknown relevance receive weights 1, 0.5, 0.1, and 0.25, multiplied by 0.25+0.75\sqrt{\rho} , where \rho is the target’s control detection rate; missing detection uses 0.5.
+
+Structured features \mathbf{s}_{q} are vectorized and normalized separately from the packet embedding \mathbf{e}_{q} and weighted target-description embedding \mathbf{t}_{q} . After component normalization, the concatenation balances structured and semantic features:
+
+Truncated SVD and feature normalization are fitted using the support set. Selected targets are available for 279 of the 339 test conditions; missing evidence is encoded explicitly, and all conditions are evaluated. Citation lists are normalized to the evidence budget while retaining their source identifiers.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same curated knowledge sources feed both the predictor's knowledge-conditioned retrieval and the explanation branch; PROGENy and MSigDB join the four sources the text names.
+- Explanations pass through a revise-and-resubmit loop with a critic; only candidates the verifier passes are written into the world state, and rejected ones are not.
+- The world state holds predictive fields (response, differential-expression and direction beliefs, uncertainty, model provenance) alongside agent fields (grounded hypotheses, audit trail, policy state).
+- In one worked loop, the world state picks a condition (Temsirolimus in A549); its DE genes feed K562 transfer and classification calibration, merged back.
+- The explanation of a condition is a structured object (relation, hypothesis, evidence, uncertainty) built from drug-target, pathway and gene-program evidence, with unsupported claims downgraded to hypotheses.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1287" viewBox="0 0 1600 1287">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1287 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

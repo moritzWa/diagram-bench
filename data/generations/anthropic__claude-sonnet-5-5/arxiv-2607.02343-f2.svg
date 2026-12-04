@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="881" viewBox="0 0 1600 881">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#eef4ff;stroke:#35568f;stroke-width:1.5}.g{fill:#eaf7ea;stroke:#3a7a3a;stroke-width:1.5}.o{fill:#fff3e0;stroke:#b36b00;stroke-width:1.5}.l{stroke:#333;stroke-width:1.8;fill:none;marker-end:url(#a)}.t{font-size:20px;font-weight:bold}.r{fill:none;stroke:#888;stroke-width:1.5;stroke-dasharray:6 4}</style>
+</defs>
+<text x="20" y="28" class="t">SelectTSL: prompt-guided selective target sound localization</text>
+<rect class="r" x="10" y="45" width="880" height="400"/>
+<text x="20" y="68" class="t">PGSA module</text>
+<rect class="r" x="900" y="45" width="690" height="400"/>
+<text x="910" y="68" class="t">DoA estimator</text>
+
+<rect class="b" x="20" y="90" width="130" height="70"/><text x="30" y="117">Dual-channel</text><text x="30" y="140">mixture x₁, x₂</text>
+<rect class="b" x="175" y="90" width="150" height="70"/><text x="185" y="115">Audio Encoder</text><text x="185" y="138">STFT, |S|, Conv1D+ReLU</text>
+<rect class="b" x="350" y="90" width="150" height="70"/><text x="360" y="115">Fusion Layer</text><text x="360" y="138">two-stage FiLM</text>
+<rect class="b" x="525" y="90" width="190" height="70"/><text x="535" y="115">Extraction Network</text><text x="535" y="138">DPRNN + cross-attn</text>
+<rect class="b" x="740" y="90" width="140" height="70"/><text x="750" y="115">Soft mask M</text><text x="750" y="138">+ decoder</text>
+<path class="l" d="M150 125H175"/><path class="l" d="M325 125H350"/><path class="l" d="M500 125H525"/><path class="l" d="M715 125H740"/>
+
+<rect class="o" x="20" y="200" width="150" height="70"/><text x="30" y="225">Audio cue (1 s)</text><text x="30" y="248">CLAP + MLP</text>
+<rect class="o" x="20" y="290" width="150" height="70"/><text x="30" y="315">Text prompt</text><text x="30" y="338">CLAP + MLP</text>
+<rect class="o" x="210" y="235" width="190" height="70"/><text x="220" y="260">c_fused = [c_audio; c_text]</text><text x="220" y="283">∈ ℝ⁵¹²</text>
+<path class="l" d="M170 235L210 255"/><path class="l" d="M170 325L210 290"/>
+<path class="l" d="M400 255L425 160"/>
+<path class="l" d="M400 270L620 160"/>
+<text x="20" y="395">Example: audio of cat + text “Locate the cat”</text>
+<text x="20" y="418">→ only the cat track is kept; piano and dog tracks are rejected.</text>
+
+<rect class="g" x="525" y="200" width="190" height="90"/><text x="535" y="225">EIEs: last K_EIE blocks</text><text x="535" y="248">linear proj → F×T_in, avg over</text><text x="535" y="270">channels → stack H⁽ᵉⁱᵉ⁾</text>
+<path class="l" d="M620 160V200"/>
+<rect class="g" x="740" y="200" width="140" height="70"/><text x="750" y="225">Target magnitude</text><text x="750" y="248">Â₁ ∈ ℝ^(F×T)</text>
+<path class="l" d="M810 160V200"/>
+
+<rect class="b" x="925" y="90" width="200" height="90"/><text x="935" y="115">Spatial cues from STFT:</text><text x="935" y="138">IPD → cos, sin; ILD</text>
+<rect class="g" x="925" y="215" width="320" height="200"/><text x="935" y="238" font-weight="bold">IPD Enhancer</text>
+<rect class="b" x="940" y="252" width="140" height="70"/><text x="948" y="275">Acoustic branch</text><text x="948" y="298">4-ch, DWS Conv2d</text>
+<rect class="o" x="1090" y="252" width="145" height="70"/><text x="1098" y="275">Semantic branch</text><text x="1098" y="298">head, gated FiLM</text>
+<rect class="b" x="940" y="338" width="295" height="60"/><text x="948" y="362">FiLM + spatial gate g, fuse head</text><text x="948" y="385">→ residuals; atan2 → enhanced IPD</text>
+<path class="l" d="M1000 180V252"/>
+<path class="l" d="M1010 322V338"/><path class="l" d="M1160 322V338"/>
+<path class="l" d="M715 245H1090" stroke="#3a7a3a"/>
+<path class="l" d="M880 235H940"/>
+<text x="900" y="200">Â₁</text>
+<text x="780" y="237">H⁽ᵉⁱᵉ⁾</text>
+
+<rect class="b" x="1280" y="215" width="150" height="200"/><text x="1290" y="240">Enhanced IPD,</text><text x="1290" y="263">ILD and Â₁</text><text x="1290" y="286">concatenated</text><text x="1290" y="309">per frame Z_in</text>
+<path class="l" d="M1235 368H1280"/>
+<path class="l" d="M810 270V430H1355V415"/>
+<text x="900" y="455">direct route of Â₁</text>
+<path class="l" d="M1125 150H1450V215" />
+<text x="1300" y="140">ILD</text>
+
+<rect class="b" x="1100" y="500" width="420" height="140"/><text x="1110" y="525" font-weight="bold">PRTM module</text><text x="1110" y="550">Feature Refinement Blocks (DWS conv1D, SE, residual)</text><text x="1110" y="575">→ dilated TCN → BiGRU</text><text x="1110" y="600">→ temporal alignment to T_out</text>
+<path class="l" d="M1400 415V500"/>
+<rect class="g" x="700" y="500" width="330" height="140"/><text x="710" y="525" font-weight="bold">Angle Refiner (two heads)</text><text x="710" y="552">proj_DoA → P_DoA (Θ logits)</text><text x="710" y="578">proj_card → P_card (|𝒩| logits)</text>
+<path class="l" d="M1100 570H1030"/>
+<rect class="o" x="300" y="500" width="330" height="140"/><text x="310" y="525" font-weight="bold">Inference</text><text x="310" y="552">n̂_t = argmax P_card(t,n)</text><text x="310" y="578">top-n̂_t peaks of P_DoA(t,:)</text><text x="310" y="604">smoothing, threshold max(μ+σ, 0.3)</text>
+<path class="l" d="M700 570H630"/>
+<rect class="o" x="20" y="520" width="240" height="100"/><text x="30" y="555">Output: DoA of target</text><text x="30" y="580">and target cardinality</text>
+<path class="l" d="M300 570H260"/>
+</svg>

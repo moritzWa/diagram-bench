@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1259" viewBox="0 0 1600 1259">
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#344956"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203340;font-size:17px}
+.title{font-size:30px;font-weight:bold}
+.head{font-size:23px;font-weight:bold}
+.bold{font-weight:bold}
+.small{font-size:16px}
+.panel{fill:#f5f8fa;stroke:#8095a3;stroke-width:1.5}
+.box{fill:white;stroke:#8095a3;stroke-width:1.5}
+.base{fill:#fff8f7;stroke:#bf3939;stroke-width:1.7}
+.red{fill:#b02e2e;font-weight:bold}
+.line{fill:none;stroke:#344956;stroke-width:2;marker-end:url(#a)}
+.wire{fill:none;stroke:#344956;stroke-width:2}
+.logline{fill:none;stroke:#8095a3;stroke-width:1.5;stroke-dasharray:5 4;marker-end:url(#a)}
+.delay{fill:#fff2cf;stroke:#a88325;stroke-width:1.4}
+</style>
+</defs>
+<rect width="1600" height="1259" fill="white"/>
+<text x="40" y="48" class="title">ATLAS · Closed-loop simulation and software architecture</text>
+<text x="40" y="78">Argonaut descent and landing • modular, asynchronous, multi-rate simulation</text>
+<rect x="1225" y="60" width="23" height="17" class="base"/>
+<text x="1258" y="75" class="small">Baseline navigation sensors</text>
+
+<!-- Flight software -->
+<rect x="40" y="105" width="1510" height="300" rx="10" class="panel"/>
+<text x="60" y="137" class="head">GNC · Flight software</text>
+<text x="1150" y="137">GNC cycle: 8 Hz</text>
+<rect x="60" y="160" width="250" height="210" rx="5" class="box"/>
+<text x="76" y="188" class="bold">Mission &amp; vehicle manager</text>
+<text x="76" y="219">System state machine</text>
+<text x="76" y="246">Mission phases</text>
+<text x="76" y="273">Vehicle configurations</text>
+<text x="76" y="300">Active units</text>
+<text x="76" y="327">Trajectory-leg transitions</text>
+
+<rect x="350" y="160" width="250" height="210" rx="5" class="box"/>
+<text x="366" y="188" class="bold">Navigation</text>
+<text x="366" y="218">6-DoF error-state</text>
+<text x="366" y="241">Schmidt–Kalman filter</text>
+<text x="366" y="270">Sensor + IMU fusion</text>
+<text x="366" y="296">Mass-property estimation</text>
+<text x="366" y="322">Landing-site-centered</text>
+<text x="366" y="345">state transformation</text>
+
+<rect x="640" y="160" width="250" height="210" rx="5" class="box"/>
+<text x="656" y="188" class="bold">Guidance</text>
+<text x="656" y="218">Phase-specific algorithms</text>
+<text x="656" y="245">Reference position, velocity,</text>
+<text x="656" y="268">attitude &amp; angular rate</text>
+<text x="656" y="299">Feed-forward main-engine</text>
+<text x="656" y="322">thrust &amp; RCS torque</text>
+
+<rect x="930" y="160" width="250" height="210" rx="5" class="box"/>
+<text x="946" y="188" class="bold">Control</text>
+<text x="946" y="218">Four SISO channels:</text>
+<text x="946" y="242">vertical, roll, two lateral</text>
+<text x="946" y="271">Cascaded lateral loops:</text>
+<text x="946" y="295">position → force → attitude</text>
+<text x="946" y="324">Redirect main-engine</text>
+<text x="946" y="347">thrust vector</text>
+
+<rect x="1220" y="160" width="260" height="210" rx="5" class="box"/>
+<text x="1236" y="188" class="bold">Command</text>
+<text x="1236" y="218">Simplex-based allocation</text>
+<text x="1236" y="248">Main-engine thrust levels</text>
+<text x="1236" y="276">RCS on-times</text>
+<path d="M310 260H350 M600 260H640 M890 260H930 M1180 260H1220" class="line"/>
+<path d="M1480 260H1515V380H1450" class="line"/>
+<rect x="1350" y="369" width="100" height="27" rx="4" class="delay"/>
+<text x="1377" y="389" class="small">Delay</text>
+<path d="M1350 383H1320V450" class="line"/>
+<text x="1090" y="432" class="small">Actuator commands · 4 Hz</text>
+
+<!-- sensor feedback return -->
+<path d="M55 990V427H475V370" class="line"/>
+<text x="65" y="424" class="small">Delayed, noisy measurements</text>
+<!-- HDA guidance separate routing -->
+<path d="M70 735H25V394H765V370" class="line"/>
+<text x="785" y="395" class="small">HDA safe target → guidance / divert</text>
+
+<!-- ACT -->
+<rect x="1100" y="450" width="450" height="335" rx="9" class="panel"/>
+<text x="1120" y="481" class="head">ACT · Actuator chain</text>
+<path d="M1320 490V506 M1320 506H1205V521 M1320 506H1445V521" class="line"/>
+<rect x="1120" y="521" width="195" height="195" rx="5" class="box"/>
+<text x="1134" y="548" class="bold">3 main engines</text>
+<text x="1134" y="575" class="small">Throttle &amp; rate limits</text>
+<text x="1134" y="599" class="small">On/off transients</text>
+<text x="1134" y="623" class="small">Thrust errors</text>
+<text x="1134" y="647" class="small">Propellant use</text>
+<text x="1134" y="671" class="small">&amp; gauging</text>
+<rect x="1335" y="521" width="195" height="195" rx="5" class="box"/>
+<text x="1349" y="548" class="bold">24 RCS thrusters</text>
+<text x="1349" y="575" class="small">Thruster dynamics</text>
+<text x="1349" y="599" class="small">PWM: on/off pulses</text>
+<text x="1349" y="623" class="small">PAM: equivalent</text>
+<text x="1349" y="647" class="small">average thrust</text>
+<text x="1349" y="678" class="small">Force &amp; torque</text>
+<path d="M1217 716V730 M1432 716V730" class="line"/>
+<rect x="1167" y="730" width="100" height="29" rx="4" class="delay"/>
+<text x="1193" y="751" class="small">Delay</text>
+<rect x="1382" y="730" width="100" height="29" rx="4" class="delay"/>
+<text x="1408" y="751" class="small">Delay</text>
+<path d="M1217 759V800H845V821 M1432 759V800H1217" class="wire"/>
+<path d="M845 800V821" class="line"/>
+<text x="880" y="818" class="small">Continuous thrust propagation</text>
+
+<!-- Sensors -->
+<rect x="65" y="450" width="485" height="620" rx="9" class="panel"/>
+<text x="85" y="480" class="head">SEN · Sensor suite</text>
+<text x="85" y="503" class="small">Independent execution rates and per-sensor delays</text>
+<!-- common truth bus -->
+<path d="M610 955H535V535" class="wire"/>
+<text x="558" y="705" transform="rotate(-90 558 705)" class="small">True state</text>
+<!-- rows -->
+<rect x="160" y="520" width="350" height="46" rx="4" class="base"/>
+<text x="175" y="549" class="red">IMUs · inertial measurements</text>
+<rect x="160" y="578" width="350" height="65" rx="4" class="base"/>
+<text x="175" y="602" class="red">RelNav · relative vision</text>
+<text x="175" y="626" class="small">Feature tracking; two-point odometry</text>
+<rect x="160" y="655" width="350" height="65" rx="4" class="base"/>
+<text x="175" y="679" class="red">AbsNav · absolute vision</text>
+<text x="175" y="703" class="small">Synthetic craters → bearing measurements</text>
+<rect x="160" y="732" width="350" height="65" rx="4" class="base"/>
+<text x="175" y="756" class="red">HDA · LIDAR-based hazard avoidance</text>
+<text x="175" y="780" class="small">Random safe site in accessible field of view</text>
+<rect x="160" y="809" width="350" height="46" rx="4" class="base"/>
+<text x="175" y="838" class="red">Star trackers</text>
+<rect x="160" y="867" width="350" height="46" rx="4" class="box"/>
+<text x="175" y="896">LCNS receiver</text>
+<rect x="160" y="925" width="350" height="46" rx="4" class="box"/>
+<text x="175" y="954">Multi-beam Doppler radar</text>
+<rect x="160" y="983" width="350" height="46" rx="4" class="box"/>
+<text x="175" y="1012">Radar altimeter</text>
+<path d="M535 543H510 M535 610H510 M535 687H510 M535 764H510 M535 832H510 M535 890H510 M535 948H510 M535 1006H510" class="line"/>
+<!-- delay bank -->
+<g>
+<rect x="75" y="530" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="597" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="674" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="751" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="819" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="877" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="935" width="64" height="26" rx="4" class="delay"/>
+<rect x="75" y="993" width="64" height="26" rx="4" class="delay"/>
+<text x="85" y="549" class="small">Delay</text><text x="85" y="616" class="small">Delay</text>
+<text x="85" y="693" class="small">Delay</text><text x="85" y="770" class="small">Delay</text>
+<text x="85" y="838" class="small">Delay</text><text x="85" y="896" class="small">Delay</text>
+<text x="85" y="954" class="small">Delay</text><text x="85" y="1012" class="small">Delay</text>
+</g>
+<path d="M160 543H139 M160 610H139 M160 687H139 M160 764H139 M160 832H139 M160 890H139 M160 948H139 M160 1006H139" class="line"/>
+<path d="M75 543H55 M75 610H55 M75 687H55 M75 832H55 M75 890H55 M75 948H55 M75 1006H55V990 M75 764H25" class="wire"/>
+<path d="M145 543V587H160" class="line"/>
+<text x="85" y="1053" class="small">IMU output also drives the RelNav model</text>
+
+<!-- DKE -->
+<rect x="610" y="821" width="470" height="249" rx="9" class="panel"/>
+<text x="630" y="853" class="head">DKE · Dynamics, kinematics</text>
+<text x="630" y="880" class="head">&amp; environment</text>
+<text x="630" y="913">High-fidelity 6-DoF propagation</text>
+<text x="630" y="943">Propellant depletion; varying mass properties</text>
+<text x="630" y="973">Sloshing: equivalent mechanical models</text>
+<text x="630" y="997">for four main-engine tanks</text>
+<text x="630" y="1041" class="small">DifferentialEquations.jl · continuous dynamics</text>
+
+<!-- side monitors -->
+<rect x="1150" y="865" width="400" height="205" rx="8" class="box"/>
+<text x="1170" y="897" class="head">Event monitors &amp; logging</text>
+<text x="1170" y="930">ContinuousCallback: terminate on</text>
+<text x="1170" y="957">• Out of fuel • Touchdown</text>
+<text x="1170" y="984">• Sloshing stability limit violation</text>
+<text x="1170" y="1024">SavingCallback: collect logged variables</text>
+<path d="M1080 920H1150" class="line" marker-start="url(#a)"/>
+<text x="1100" y="949" class="small">↔</text>
+
+<!-- separate logging outputs -->
+<path d="M1500 405V442H1580V1100H1350V1113" class="logline"/>
+<path d="M1550 775H1564V1090H970V1113" class="logline"/>
+<path d="M845 1070V1113" class="logline"/>
+<path d="M300 1070V1113" class="logline"/>
+<rect x="170" y="1113" width="260" height="38" rx="5" class="box"/>
+<text x="190" y="1138">SEN log</text>
+<rect x="650" y="1113" width="250" height="38" rx="5" class="box"/>
+<text x="670" y="1138">DKE log</text>
+<rect x="930" y="1113" width="250" height="38" rx="5" class="box"/>
+<text x="950" y="1138">ACT log</text>
+<rect x="1210" y="1113" width="300" height="38" rx="5" class="box"/>
+<text x="1230" y="1138">GNC log</text>
+<text x="45" y="1100" class="small">Separate module logging interfaces (dashed): outside the closed feedback loop</text>
+
+<rect x="40" y="1170" width="1510" height="71" rx="7" fill="#edf2f5"/>
+<text x="60" y="1196" class="bold">Shared software pattern: nested Julia structs · parameters + submodels + preallocated caches · dedicated logging</text>
+<text x="60" y="1223" class="small">simStep! / PeriodicCallback: deterministic module execution; base timestep from common rates &amp; delays; trigger counters + FIFO delay buffers</text>
+</svg>

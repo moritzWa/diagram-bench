@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="857" viewBox="0 0 1600 857">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#52647a"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#3478b8"/></marker>
+  <marker id="orangeArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#cc7832"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203148}
+    .head{font-size:22px;font-weight:700}
+    .label{font-size:18px;font-weight:600}
+    .body{font-size:16px}
+    .small{font-size:16px}
+    .panel{fill:#f8fafc;stroke:#aab8c8;stroke-width:1.5}
+    .blue{fill:#eaf3fb;stroke:#5c92c2;stroke-width:1.5}
+    .orange{fill:#fff2e8;stroke:#d18a50;stroke-width:1.5}
+    .green{fill:#edf6ef;stroke:#69a477;stroke-width:1.5}
+    .purple{fill:#f2eff9;stroke:#8877b3;stroke-width:1.5}
+    .arrow{fill:none;stroke:#52647a;stroke-width:2;marker-end:url(#arrow)}
+    .bline{fill:none;stroke:#3478b8;stroke-width:2;marker-end:url(#blueArrow)}
+    .oline{fill:none;stroke:#cc7832;stroke-width:2;marker-end:url(#orangeArrow)}
+    .dash{stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="857" fill="#ffffff"/>
+<text x="38" y="39" class="head">AV-FlowEdit · training-free, inversion-free audio–video editing</text>
+
+<!-- Inputs and encoding -->
+<rect x="30" y="62" width="300" height="458" rx="16" class="panel"/>
+<text x="50" y="94" class="head">Inputs &amp; representations</text>
+<rect x="52" y="114" width="254" height="68" rx="10" class="blue"/>
+<text x="179" y="141" text-anchor="middle" class="label">Source clip Xₛ</text>
+<text x="179" y="166" text-anchor="middle" class="body">video Xₛᵛ  ·  audio Xₛᵃ</text>
+<rect x="52" y="204" width="116" height="78" rx="10" class="blue"/>
+<text x="110" y="232" text-anchor="middle" class="label">Frozen</text>
+<text x="110" y="256" text-anchor="middle" class="body">video VAE</text>
+<rect x="190" y="204" width="116" height="78" rx="10" class="orange"/>
+<text x="248" y="232" text-anchor="middle" class="label">Frozen</text>
+<text x="248" y="256" text-anchor="middle" class="body">audio VAE</text>
+<path d="M120 182 V199" class="bline"/><path d="M238 182 V199" class="oline"/>
+<rect x="52" y="299" width="116" height="62" rx="10" class="blue"/>
+<text x="110" y="325" text-anchor="middle" class="label">zₛᵛ</text>
+<text x="110" y="348" text-anchor="middle" class="body">packed tokens</text>
+<rect x="190" y="299" width="116" height="62" rx="10" class="orange"/>
+<text x="248" y="325" text-anchor="middle" class="label">zₛᵃ</text>
+<text x="248" y="348" text-anchor="middle" class="body">audio tokens</text>
+<path d="M110 282 V294" class="bline"/><path d="M248 282 V294" class="oline"/>
+<rect x="52" y="381" width="254" height="57" rx="10" class="purple"/>
+<text x="179" y="406" text-anchor="middle" class="label">Frozen text encoder</text>
+<text x="179" y="428" text-anchor="middle" class="body">source prompt → cₛ  ·  target prompt → cₜ</text>
+<text x="52" y="473" class="body">Initialize edited trajectories from source:</text>
+<text x="52" y="499" class="label">zₑ,₀ᵐ = zₛᵐ,  m ∈ {v, a}</text>
+
+<!-- Coupled flow estimation -->
+<rect x="356" y="62" width="616" height="458" rx="16" class="panel"/>
+<text x="378" y="94" class="head">Coupled source–target flow estimation</text>
+<text x="378" y="122" class="body">Decreasing flow-time schedule:  t₀ &gt; t₁ &gt; ··· &gt; tᵢ</text>
+<rect x="378" y="140" width="572" height="64" rx="10" class="purple"/>
+<text x="664" y="166" text-anchor="middle" class="label">Kᵢ shared candidate perturbation pairs</text>
+<text x="664" y="190" text-anchor="middle" class="body">εᵢ,ⱼᵛ and εᵢ,ⱼᵃ · Gaussian, correlated across steps</text>
+<rect x="378" y="224" width="260" height="88" rx="10" class="blue"/>
+<text x="508" y="251" text-anchor="middle" class="label">Source-conditioned states</text>
+<text x="508" y="276" text-anchor="middle" class="body">xₛ,ᵢ,ⱼᵐ = (1−tᵢ)zₛᵐ + tᵢεᵢ,ⱼᵐ</text>
+<text x="508" y="299" text-anchor="middle" class="body">condition cₛ</text>
+<rect x="690" y="224" width="260" height="88" rx="10" class="orange"/>
+<text x="820" y="251" text-anchor="middle" class="label">Target-conditioned states</text>
+<text x="820" y="276" text-anchor="middle" class="body">xₜ,ᵢ,ⱼᵐ = zₑ,ᵢᵐ + xₛ,ᵢ,ⱼᵐ − zₛᵐ</text>
+<text x="820" y="299" text-anchor="middle" class="body">same perturbation offset · condition cₜ</text>
+<path d="M664 204 V216 H508 V219" class="arrow"/><path d="M664 216 H820 V219" class="arrow"/>
+<rect x="415" y="331" width="498" height="93" rx="12" class="panel"/>
+<text x="664" y="359" text-anchor="middle" class="label">Frozen joint audio–video denoiser Fθ</text>
+<text x="664" y="384" text-anchor="middle" class="body">separate video and audio branches · cross-attention</text>
+<text x="664" y="408" text-anchor="middle" class="body">jointly predicts both modalities under each text condition</text>
+<path d="M508 312 V326" class="bline"/><path d="M820 312 V326" class="oline"/>
+<rect x="383" y="442" width="562" height="60" rx="10" class="green"/>
+<text x="664" y="468" text-anchor="middle" class="label">Coupled editing directions · for m ∈ {v, a}</text>
+<text x="664" y="491" text-anchor="middle" class="body">Δuᵢ,ⱼᵐ = Fθᵐ(xₜ,ᵢ,ⱼ, cₜ) − Fθᵐ(xₛ,ᵢ,ⱼ, cₛ)</text>
+<path d="M664 424 V437" class="arrow"/>
+
+<!-- stabilization -->
+<rect x="998" y="62" width="260" height="458" rx="16" class="panel"/>
+<text x="1020" y="94" class="head">Stabilize &amp; update</text>
+<text x="1020" y="126" class="body">Cross-step correlated perturbations</text>
+<text x="1020" y="151" class="label">εᵢ,ⱼᵐ = αᵢ εᵢ₋₁,ⱼᵐ</text>
+<text x="1020" y="174" class="body">+ √(1−αᵢ²) ξᵢ,ⱼᵐ</text>
+<text x="1020" y="198" class="body">ξ Gaussian; αᵢ controls correlation</text>
+<rect x="1020" y="220" width="216" height="74" rx="10" class="purple"/>
+<text x="1128" y="247" text-anchor="middle" class="label">Source-consistent</text>
+<text x="1128" y="272" text-anchor="middle" class="body">candidate aggregation</text>
+<text x="1020" y="324" class="body">Project candidate directions to clean endpoint;</text>
+<text x="1020" y="348" class="body">weight by source similarity:</text>
+<text x="1020" y="374" class="body">wᵢ,ⱼ ∝ exp(simⱼ / τ)</text>
+<text x="1020" y="399" class="body">hᵢ = tᵢ − tᵢ₊₁ &gt; 0</text>
+<rect x="1020" y="416" width="216" height="76" rx="10" class="green"/>
+<text x="1128" y="444" text-anchor="middle" class="label">Temporary state</text>
+<text x="1128" y="469" text-anchor="middle" class="body">z̃ₑ,ᵢ₊₁ᵐ = zₑ,ᵢᵐ + γₘhᵢΔūᵢᵐ</text>
+<path d="M945 472 H992" class="arrow"/>
+<path d="M1128 294 V309" class="arrow"/><path d="M1128 399 V411" class="arrow"/>
+
+<!-- preservation -->
+<rect x="1283" y="62" width="287" height="690" rx="16" class="panel"/>
+<text x="1303" y="94" class="head">Video preservation correction</text>
+<text x="1303" y="123" class="body">Flow saliency · where to edit</text>
+<rect x="1303" y="139" width="247" height="81" rx="10" class="blue"/>
+<text x="1426" y="165" text-anchor="middle" class="label">Stabilized video flow</text>
+<text x="1426" y="189" text-anchor="middle" class="body">sᵢᵛ(n) = ‖Δūᵢᵛ(n)‖</text>
+<text x="1426" y="211" text-anchor="middle" class="body">EMA → quantile normalization + smoothing</text>
+<rect x="1303" y="234" width="247" height="73" rx="10" class="orange"/>
+<text x="1426" y="260" text-anchor="middle" class="label">Aligned audio activity</text>
+<text x="1426" y="285" text-anchor="middle" class="body">aggregate ‖Δūᵢᵃ‖ over audio time bins</text>
+<rect x="1303" y="322" width="247" height="72" rx="10" class="green"/>
+<text x="1426" y="349" text-anchor="middle" class="label">Event-aware edit gate</text>
+<text x="1426" y="375" text-anchor="middle" class="body">Gᵢᵉᵛᵗ ∈ [0,1]ᴺᵛ</text>
+<path d="M1426 220 V228" class="bline"/><path d="M1426 307 V316" class="oline"/>
+<text x="1303" y="423" class="body">Visual saliency modulated by aligned activity;</text>
+<text x="1303" y="446" class="body">visual-only flow when no audio edit signal.</text>
+<text x="1303" y="477" class="label">Preservation gate: 1 − Gᵢᵉᵛᵗ</text>
+<text x="1303" y="507" class="body">Multiscale spatiotemporal displacement</text>
+<rect x="1303" y="522" width="247" height="94" rx="10" class="purple"/>
+<text x="1426" y="548" text-anchor="middle" class="label">Dense video grid R(z̃ₑᵛ − zₛᵛ)</text>
+<text x="1426" y="574" text-anchor="middle" class="body">low-pass Lᵣ at local, mid, global</text>
+<text x="1426" y="599" text-anchor="middle" class="body">Dᵢ = Σᵣ∈{local,mid,global} Lᵣ(·)</text>
+<text x="1303" y="641" class="body">Small → local structure; large → object motion</text>
+<text x="1303" y="664" class="body">and global scene-layout drift.</text>
+<rect x="1303" y="682" width="247" height="52" rx="10" class="green"/>
+<text x="1426" y="705" text-anchor="middle" class="label">Correction scales with</text>
+<text x="1426" y="727" text-anchor="middle" class="body">(1−Gᵢᵉᵛᵗ) · Dᵢ · λᵢ</text>
+
+<!-- connections and stage strength -->
+<path d="M1236 454 H1275" class="arrow"/>
+<path d="M1236 454 H1266 V562 H1297" class="arrow"/>
+<path d="M1426 394 V470" class="arrow"/>
+<path d="M1426 616 V675" class="arrow"/>
+<text x="1303" y="765" class="body">λᵢ: strong at high noise → fades to zero at low noise</text>
+
+<!-- output -->
+<rect x="998" y="548" width="260" height="204" rx="16" class="panel"/>
+<text x="1020" y="581" class="head">Edited trajectory</text>
+<rect x="1020" y="600" width="216" height="58" rx="10" class="blue"/>
+<text x="1128" y="625" text-anchor="middle" class="label">Video latent</text>
+<text x="1128" y="648" text-anchor="middle" class="body">preservation-corrected zₑᵛ</text>
+<rect x="1020" y="674" width="216" height="55" rx="10" class="orange"/>
+<text x="1128" y="698" text-anchor="middle" class="label">Audio latent zₑᵃ</text>
+<text x="1128" y="720" text-anchor="middle" class="body">passes unchanged by preservation</text>
+<path d="M1128 492 V536" class="arrow"/>
+<path d="M1236 454 H1267 V629 H1250" class="arrow"/>
+<path d="M1236 454 H1258 V700 H1250" class="oline"/>
+<path d="M1303 707 H1270 V629 H1250" class="arrow"/>
+</svg>

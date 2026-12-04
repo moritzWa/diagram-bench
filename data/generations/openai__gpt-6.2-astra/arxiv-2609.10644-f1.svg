@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="485" viewBox="0 0 1600 485">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#415669"/></marker>
+<style>
+text{font:16px sans-serif;fill:#20374a}.head{font-weight:bold;font-size:19px}.tag{font-weight:bold;letter-spacing:1.1px}.wire{fill:none;stroke:#415669;stroke-width:2.4;marker-end:url(#arr)}.geo{fill:#eff7fa;stroke:#82aeba}.seq{fill:#f2effa;stroke:#ac9dc8}.read{fill:#eff7f2;stroke:#98b9a6}.res{fill:#fff6e8;stroke:#d0af78}
+</style>
+</defs>
+<rect width="1600" height="485" fill="white"/>
+<text x="22" y="36" style="font-size:30px;font-weight:bold">SIRGE</text>
+<text x="134" y="35" style="font-size:22px">Sequence-informed RNA geometric evaluator</text>
+<path d="M22 51H1578" stroke="#c9d5dc"/>
+<!-- Sequence lane -->
+<rect class="seq" x="22" y="67" width="172" height="69" rx="9"/>
+<text x="36" y="94" class="tag" style="fill:#685287">INPUT</text>
+<text x="36" y="120" class="head">RNA sequence</text>
+<path class="wire" d="M194 102H221"/>
+<rect class="seq" x="223" y="67" width="249" height="69" rx="9"/>
+<text x="238" y="94" class="head">Frozen RiNALMo</text>
+<text x="238" y="120">Final layer: 1280-D per base</text>
+<path class="wire" d="M472 102H498"/>
+<rect class="seq" x="500" y="67" width="281" height="69" rx="9"/>
+<text x="515" y="94" class="head">Layer norm → 1280 → 64</text>
+<text x="515" y="120">Learned projection, zero-initialised</text>
+<path class="wire" d="M781 102H823V238"/>
+<!-- Geometry lane -->
+<rect class="geo" x="22" y="172" width="172" height="183" rx="9"/>
+<text x="36" y="202" class="tag" style="fill:#317081">INPUT</text>
+<text x="36" y="230" class="head">3D candidate</text>
+<text x="36" y="258">Heavy-atom graph</text>
+<text x="36" y="282">C, N, O, P, S</text>
+<text x="36" y="311">32 nearest</text>
+<text x="36" y="332">neighbours / atom</text>
+<path class="wire" d="M194 261H221"/>
+<rect class="geo" x="223" y="160" width="249" height="201" rx="9"/>
+<text x="238" y="189" class="head">SE(3)-equivariant</text>
+<text x="238" y="212" class="head">atom transformer</text>
+<text x="238" y="241">3 Equiformer blocks · 4 heads</text>
+<text x="238" y="265">Spherical harmonics: ℓ<tspan dy="4" font-size="11">max</tspan><tspan dy="-4"> = 2</tspan></text>
+<text x="238" y="290">32 scalar, 8 vector and</text>
+<text x="238" y="312">4 second-order channels</text>
+<text x="238" y="340">16 radial bases over 30 Å</text>
+<path class="wire" d="M472 261H498"/>
+<rect class="geo" x="500" y="160" width="281" height="201" rx="9"/>
+<text x="515" y="189" class="head">Nucleotide-local projection</text>
+<text x="515" y="217">Origin: C4′ · axes from P, C4′ and</text>
+<text x="515" y="239">N9 (purine) or N1 (pyrimidine)</text>
+<path d="M515 252H766" stroke="#bfd3da"/>
+<text x="515" y="275">Scalars, frame-rotated vectors</text>
+<text x="515" y="297">and local atom coordinates</text>
+<text x="515" y="325">4-head attention pool</text>
+<text x="515" y="347">→ 64-D per nucleotide</text>
+<path class="wire" d="M781 261H801"/>
+<circle cx="823" cy="261" r="19" fill="#ece8f6" stroke="#9182a9"/>
+<path d="M814 261H832M823 252V270" stroke="#594570" stroke-width="2.5"/>
+<text x="823" y="304" text-anchor="middle">Add per</text><text x="823" y="325" text-anchor="middle">base</text>
+<path class="wire" d="M842 261H867"/>
+<!-- IPA and readout -->
+<rect class="read" x="869" y="67" width="351" height="294" rx="9"/>
+<text x="885" y="96" class="tag" style="fill:#38715b">NUCLEOTIDE REASONING</text>
+<text x="885" y="125" class="head">4 × dense invariant point attention</text>
+<text x="885" y="153">All nucleotide pairs · 4 heads per block</text>
+<text x="885" y="177">16 scalar channels, 4 points per head</text>
+<path d="M885 191H1204" stroke="#bfd3c6"/>
+<text x="885" y="215">Project features to scalar and point Q, K.</text>
+<text x="885" y="240">Local → global: T<tspan dy="4" font-size="11">m,i</tspan><tspan dy="-4">(z) = R</tspan><tspan dy="4" font-size="11">m,i</tspan><tspan dy="-4">z + o</tspan><tspan dy="4" font-size="11">m,i</tspan></text>
+<text x="885" y="265">Scale coordinates by 0.1 (Å → nm).</text>
+<text x="885" y="290">Scalar similarity with invariant point-distance</text>
+<text x="885" y="312">penalty; learned weight γ<tspan dy="4" font-size="11">b,r</tspan><tspan dy="-4"> &gt; 0 per head.</tspan></text>
+<text x="885" y="340">Softmax weights aggregate projected values.</text>
+<path class="wire" d="M1220 261H1243"/>
+<rect class="read" x="1245" y="161" width="223" height="170" rx="9"/>
+<text x="1260" y="190" class="head">Nucleotide readout</text>
+<text x="1260" y="218">Learned-query</text>
+<text x="1260" y="240">attention pool → 64-D g<tspan dy="4" font-size="11">m</tspan></text>
+<text x="1260" y="273">MLP: 64 → 256 → 1</text>
+<text x="1260" y="297">ELU activation</text>
+<path class="wire" d="M1468 261H1513"/>
+<circle cx="1535" cy="261" r="19" fill="#20374a"/>
+<path d="M1526 261H1544M1535 252V270" stroke="white" stroke-width="2.5"/>
+<path class="wire" d="M1535 242V198"/>
+<text x="1535" y="162" class="head" text-anchor="middle">Candidate</text>
+<text x="1535" y="185" class="head" text-anchor="middle">score</text>
+<!-- Residual branch -->
+<path class="wire" d="M347 361V423H497"/>
+<rect class="res" x="500" y="388" width="968" height="70" rx="9"/>
+<text x="516" y="417" class="tag" style="fill:#875e22">ATOM RESIDUAL</text>
+<text x="516" y="442">Invariant scalar features</text>
+<path class="wire" d="M696 424H730"/>
+<text x="743" y="418" class="head">Atom projection η<tspan dy="4" font-size="13">0</tspan></text>
+<text x="743" y="442">Learned, per atom</text>
+<path class="wire" d="M917 424H951"/>
+<text x="964" y="430" class="head">Mean pool</text>
+<path class="wire" d="M1073 424H1111"/>
+<text x="1125" y="417" class="head">MLP: 64 → 256 → 1 · ELU</text>
+<text x="1125" y="442">Final layer zero-initialised</text>
+<path class="wire" d="M1468 424H1535V282"/>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="782" viewBox="0 0 1600 782">
+<title>OrderFusion+ architecture for probabilistic buy–sell price trajectory forecasting</title>
+<defs>
+<style>
+text{font-family:sans-serif;font-size:18px;fill:#183047}.title{font-size:32px;font-weight:bold}.head{font-size:21px;font-weight:bold}.tag{font-size:16px;font-weight:bold;letter-spacing:1.2px}.math{font-family:serif;font-size:21px}.small{font-size:16px}.wire{fill:none;stroke:#40586a;stroke-width:2.5;marker-end:url(#arrow)}.panel{stroke:#b6c9d0;stroke-width:1.5}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#40586a"/></marker>
+<pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H10" fill="none" stroke="#869dac" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="782" fill="white"/>
+<text x="28" y="43" class="title">OrderFusion+</text><text x="270" y="42" font-size="22">Probabilistic buy–sell price trajectory forecasting</text>
+<path d="M28 61H1572" stroke="#a9bdc8"/>
+<text x="28" y="92" class="tag">BACKBONE  /  FEATURE EMBEDDINGS</text>
+<rect x="28" y="109" width="362" height="122" rx="10" fill="#e4f4f2" class="panel"/>
+<text x="46" y="139" class="head">(a) Buy orders</text>
+<text x="46" y="169" class="math">X<tspan dy="5" font-size="14">buy</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-8" font-size="14">T × P × Fₒ</tspan></text>
+<text x="46" y="207">1 × 1 convolution → T × P × H</text>
+<rect x="28" y="247" width="362" height="122" rx="10" fill="#fff0e1" class="panel"/>
+<text x="46" y="278" class="head">(b) Sell orders</text>
+<text x="46" y="309" class="math">X<tspan dy="5" font-size="14">sell</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-8" font-size="14">T × P × Fₒ</tspan></text>
+<text x="46" y="347">1 × 1 convolution → T × P × H</text>
+<text x="30" y="397" class="small">T: historical timesteps</text>
+<text x="30" y="421" class="small">P: target and neighboring delivery products</text>
+<text x="30" y="445" class="small">Features: price, traded volume, time position,</text>
+<text x="30" y="467" class="small">product position</text>
+<path d="M390 167H435M390 309H435" class="wire"/>
+<text x="438" y="92" class="tag">BACKBONE  /  TWO-PASS FUSION</text>
+<rect x="438" y="109" width="582" height="318" rx="10" fill="#f1f6fa" class="panel"/>
+<text x="459" y="141" class="head">(d) Bidirectional cross-attention</text>
+<text x="459" y="174" fill="#17685f">Buy query  ×  sell keys and values  →  buy context</text>
+<text x="459" y="201" fill="#90551c">Sell query  ×  buy keys and values  →  sell context</text>
+<path d="M459 218H997" stroke="#c4d3dc"/>
+<text x="459" y="249" class="math">C<tspan dy="5" font-size="14">s</tspan><tspan dy="-5"> = softmax(Q</tspan><tspan dy="5" font-size="14">s</tspan><tspan dy="-5"> K</tspan><tspan dy="5" font-size="14">opposite</tspan><tspan dy="-13" font-size="14">T</tspan><tspan dy="8"> / √d + key mask) V</tspan><tspan dy="5" font-size="14">opposite</tspan></text>
+<text x="459" y="278" class="small">Over time–product positions; d is the head dimension.</text>
+<text x="459" y="302" class="small">Invalid keys: score −∞ before softmax. Invalid queries: output 0.</text>
+<text x="459" y="338" font-weight="bold">Pass 1</text><text x="539" y="338">M = B   (1: observed; 0: no trade)</text>
+<text x="459" y="368" font-weight="bold">Pass 2</text><text x="539" y="368">M = B ⊙ D   (side-specific masks)</text>
+<text x="459" y="403" class="small">Recompute attention with the same weights in both passes.</text>
+<path d="M1020 227H1072" class="wire"/>
+<rect x="1075" y="109" width="497" height="318" rx="10" fill="#eff4fa" class="panel"/>
+<text x="1097" y="141" class="head">(f) Aggregate fused features</text>
+<text x="1097" y="178">For each side, average valid positions only:</text>
+<text x="1097" y="217" class="math">a<tspan dy="5" font-size="14">s</tspan><tspan dy="-5"> = Σ</tspan><tspan dy="5" font-size="14">t,p</tspan><tspan dy="-5"> (M</tspan><tspan dy="5" font-size="14">s,t,p</tspan><tspan dy="-5"> C</tspan><tspan dy="5" font-size="14">s,t,p</tspan><tspan dy="-5">) / max(1, Σ</tspan><tspan dy="5" font-size="14">t,p</tspan><tspan dy="-5"> M</tspan><tspan dy="5" font-size="14">s,t,p</tspan><tspan dy="-5">)</tspan></text>
+<text x="1097" y="254" class="small">Masks broadcast over the H hidden features.</text>
+<path d="M1097 276H1550" stroke="#c4d3dc"/>
+<text x="1097" y="310">Concatenate with the calendar embedding:</text>
+<text x="1097" y="348" class="math">Z = [ a<tspan dy="5" font-size="14">buy</tspan><tspan dy="-5"> ∥ a</tspan><tspan dy="5" font-size="14">sell</tspan><tspan dy="-5"> ∥ c ]</tspan></text>
+<text x="1097" y="395" class="small">First Z selects masks; updated Z drives forecasts.</text>
+<rect x="28" y="528" width="362" height="224" rx="10" fill="#f1eef8" class="panel"/>
+<text x="46" y="560" class="head">(c) Delivery calendar</text>
+<text x="46" y="593" class="small">Quarter-hour q: 0–95  ·  Weekday d: 0–6</text>
+<text x="46" y="618" class="small">Month m: 0–11  ·  Holiday indicator h</text>
+<text x="46" y="651" class="math">ψ(x,r) = [sin(2πx/r), cos(2πx/r)]</text>
+<text x="46" y="685" class="small">[ψ(q,96), ψ(d,7), ψ(m,12), h]</text>
+<text x="46" y="722">Dense → calendar vector c ∈ ℝ<tspan dy="-7" font-size="12">H</tspan></text>
+<path d="M208 528V496H1292V429" class="wire"/>
+<text x="946" y="488" class="small">c, both passes</text>
+<rect x="438" y="528" width="582" height="224" rx="10" fill="#f7f4e9" class="panel"/>
+<text x="459" y="560" class="head">(e) Sample a dynamic mask per side</text>
+<text x="459" y="592" class="small">30 masks: {15, 30, 60, 120, 180} min × {0, 1, 2, 4, 8, 12} neighbors</text>
+<text x="459" y="618" class="small">Keep a contiguous window from the latest interval and target product.</text>
+<text x="459" y="653" class="math">π<tspan dy="5" font-size="14">s</tspan><tspan dy="-5"> = softmax(Dense</tspan><tspan dy="5" font-size="14">s</tspan><tspan dy="-5">(Z))</tspan></text>
+<text x="459" y="688">Training: draw D from the bank with probabilities π<tspan dy="4" font-size="12">s</tspan>.</text>
+<text x="459" y="722">Prediction: select the highest-probability mask.</text>
+<path d="M1155 427V455H918V526" fill="none" stroke="white" stroke-width="8"/>
+<path d="M1155 427V455H918V526" class="wire"/>
+<text x="947" y="448" class="small">Pass 1 · Z</text>
+<path d="M620 528V430" fill="none" stroke="white" stroke-width="8"/>
+<path d="M620 528V430" class="wire"/>
+<text x="636" y="465" class="small">Pass 2 · buy and sell masks</text>
+<path d="M1450 427V526" class="wire"/>
+<text x="1462" y="473" class="small">Pass 2 · Z</text>
+<rect x="1075" y="528" width="497" height="224" rx="10" fill="#f5f8fa" class="panel"/>
+<text x="1097" y="560" class="head">(g) Trajectory forecast head</text>
+<rect x="1097" y="582" width="450" height="42" rx="5" fill="#dff1ee"/>
+<text x="1110" y="610">Z → Dense<tspan dy="4" font-size="12">buy</tspan><tspan dy="-4"> → buy price quantiles</tspan></text>
+<rect x="1097" y="634" width="450" height="42" rx="5" fill="#ffecd9"/>
+<text x="1110" y="662">Z → Dense<tspan dy="4" font-size="12">sell</tspan><tspan dy="-4"> → sell price quantiles</tspan></text>
+<text x="1097" y="706" class="math">Ŷ<tspan dy="5" font-size="14">s</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-8" font-size="14">L × Q</tspan></text>
+<text x="1097" y="734" class="small">L forecast steps  ·  Q quantiles at levels {0.1, 0.5, 0.9}</text>
+</svg>

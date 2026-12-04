@@ -1,0 +1,60 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "In (a), blue identifies the melody encoder and green identifies the fusion and adapter modules. The words “frozen” and “trainable” distinguish roles independently of color.",
+      "gap": "In (b), “Chunked self-attention” and “neural classifier” occupy one gray box. There is no visual distinction between the Whisper encoder and the trainable phoneme classifier.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The top row traces audio from the reference recording through the backbone to generated audio. Inside the backbone, a green branch takes cross-attention output to IA-EiLM, which points up to the feed-forward layer.",
+      "gap": "No return path conveys the T generation steps. In (b), the training box points to monotonic decoding rather than showing classifier logits connected to two losses with distinct supervision targets.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Most boxes are named in place. “RMVPE” has the gloss “pitch extractor,” and the “P, D” box spells out “phonemes, durations.”",
+      "gap": "“IA-EiLM adapters” is left unexplained, and the combined self-attention/classifier box gives no direct name for the Whisper encoder or the logits z. The CTC and CE terms are not individually labeled with their targets.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "partly",
+      "evidence": "The panel headings distinguish generation from alignment, and the large purple backbone enclosure makes it easy to locate the adapter relative to the feed-forward layer.",
+      "gap": "The hierarchy represents the backbone as one repeated block without distinguishing block repetition from generation-step repetition. The phoneme encoder is a single box, so its internal processing has no place in the hierarchy.",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The audio path runs left to right across the top of (a), with the conditioning branches below it. Panel (b) gives Phonsa a separate left-to-right signal path.",
+      "gap": "The arrangement in (b) puts training beneath the decoder rather than grouping the two supervision paths around the classifier output. In (a), grouping phonemes and durations into a single input hides where their paths join at LR.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "partly",
+      "evidence": "The light panel frames and small color key recede behind the named modules, particularly along the main audio path.",
+      "gap": "The bottom of (a) repeats frozen-state information in a panel-wide sentence after marking components individually. Meanwhile, some of the apparent simplicity comes from collapsing the phoneme encoder stages and omitting the generation loop.",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "partly",
+      "evidence": "“Phonsa aligner · separate · frozen here” in (a) and “Phonsa training (separate model)” in (b) signal a change of context. The backbone is explicitly frozen while the adapter inside it is explicitly trainable.",
+      "gap": "Panel (b) says the combined classifier box is “frozen for MPEcho” but does not identify the phoneme classifier specifically as trainable during Phonsa training.",
+      "uncertain": false,
+      "relevant": true
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The backbone enclosure in (a) denotes computational membership, and the Mel-spectrogram path in (b) denotes signal processing. Neither implies a physical location or apparatus.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "“Transformer block (repeated)” leaves open what repeats within one generation step and what repeats across generation steps.",
+    "The direct cross-attention-to-feed-forward arrow and the route through IA-EiLM leave it unclear how the two inputs to the feed-forward layer are combined.",
+    "The single P, D arrow into the phoneme encoder does not reveal whether durations accompany phonemes throughout encoding or enter at a particular stage.",
+    "The arrows from decoded sequences and durations to the training box and back toward monotonic decoding suggest that decoding, rather than classifier logits, is the point of supervision."
+  ]
+}

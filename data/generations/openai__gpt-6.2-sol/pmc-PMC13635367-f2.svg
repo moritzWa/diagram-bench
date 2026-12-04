@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="845" viewBox="0 0 1600 845">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#405670"/></marker>
+  <marker id="feedback" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#17746c"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203047;font-size:17px}
+    .title{font-size:32px;font-weight:bold}
+    .section{font-size:16px;font-weight:bold;letter-spacing:1.4px;fill:#415671}
+    .heading{font-size:22px;font-weight:bold}
+    .strong{font-weight:bold}
+    .small{font-size:16px}
+    .muted{fill:#455970}
+    .teal{fill:#11645c}
+    .line,.return,.bypass{fill:none;stroke:#405670;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+    .return{stroke:#17746c;marker-end:url(#feedback)}
+    .bypass{stroke-dasharray:6 5}
+  </style>
+</defs>
+<rect width="1600" height="845" fill="white"/>
+<text class="title" x="40" y="51">MCTS-guided crop leaf disease diagnosis</text>
+
+<rect x="291" y="82" width="1269" height="472" rx="19" fill="#f6f8fc" stroke="#c5d1e2"/>
+<text class="section" x="316" y="113">01  ·  ITERATIVE MULTI-AGENT DIAGNOSIS</text>
+<rect x="291" y="599" width="1269" height="207" rx="19" fill="#f7faf8" stroke="#c6d9d0"/>
+<text class="section" x="316" y="630">02  ·  SELECTED DIAGNOSIS AND GOVERNANCE</text>
+
+<!-- Input and fixed visual stream -->
+<rect x="40" y="153" width="209" height="207" rx="15" fill="#fff" stroke="#b9c9d8"/>
+<text class="heading" x="60" y="183">Input leaf image</text>
+<rect x="60" y="198" width="169" height="110" rx="9" fill="#eaf0df"/>
+<path d="M92 282C76 250 113 218 198 211C193 241 180 270 150 286C127 299 106 294 92 282Z" fill="#709d52" stroke="#41683e" stroke-width="2"/>
+<path d="M82 297Q123 257 190 216M104 276Q105 255 117 239M123 262Q146 271 164 262M144 247Q144 231 158 220" fill="none" stroke="#d5e5ad" stroke-width="2"/>
+<path d="M139 268q9-7 16 1q4 8-7 10q-11 0-9-11M158 236q4-8 12-5q5 8-2 12q-10 2-10-7M113 255q7-6 12 0q2 7-5 9q-8 0-7-9" fill="#77543d" stroke="#be9860" stroke-width="2"/>
+<text class="small muted" x="60" y="336">Original image stays fixed</text>
+<path class="line" d="M249 248H316"/>
+<path class="bypass" d="M144 360V777H839"/>
+<text class="small muted" x="160" y="763">Original image</text>
+
+<!-- Search state -->
+<rect x="316" y="147" width="318" height="212" rx="14" fill="#fff" stroke="#aabdd4"/>
+<text class="heading" x="334" y="179">Search state</text>
+<text x="334" y="207">Visual state: original leaf image</text>
+<text x="334" y="235">Text state: observation evidence</text>
+<text x="334" y="263">History: actions and their results</text>
+<path d="M334 280H616" stroke="#d6dfe9"/>
+<text class="small muted" x="334" y="305">At initialization: evidence chain</text>
+<text class="small muted" x="334" y="329">and action history are empty.</text>
+<path class="line" d="M634 249H700"/>
+<text class="small muted" x="667" y="235" text-anchor="middle">Read</text>
+
+<!-- Core search engine -->
+<rect x="700" y="147" width="373" height="377" rx="14" fill="#eaf1fb" stroke="#8eabd0"/>
+<text class="heading" x="720" y="180">MCTS planner</text>
+<text class="small muted" x="720" y="206">Stepwise search over diagnostic states</text>
+
+<g fill="none" stroke-linecap="round">
+<path d="M884 229L834 257M884 229L934 257M834 257L804 285M834 257L865 285M934 257L913 285M934 257L965 285" stroke="#9aacbf" stroke-width="2"/>
+<path d="M884 229L834 257L865 285" stroke="#28629c" stroke-width="3"/>
+</g>
+<g fill="#fff" stroke="#92a7bf" stroke-width="2">
+<circle cx="934" cy="257" r="6"/><circle cx="804" cy="285" r="6"/><circle cx="913" cy="285" r="6"/><circle cx="965" cy="285" r="6"/>
+</g>
+<g fill="#28629c"><circle cx="884" cy="229" r="7"/><circle cx="834" cy="257" r="7"/><circle cx="865" cy="285" r="7"/></g>
+
+<text x="720" y="322"><tspan class="strong">1</tspan><tspan dx="12">Select a state by UCT</tspan></text>
+<text x="720" y="349"><tspan class="strong">2</tspan><tspan dx="12">Expand with an untried action</tspan></text>
+<text x="720" y="376"><tspan class="strong">3</tspan><tspan dx="12">Roll out after observation only</tspan></text>
+<text class="small muted" x="743" y="398">Stop at classification or a terminal state</text>
+<text x="720" y="425"><tspan class="strong">4</tspan><tspan dx="12">Backpropagate reward along visited path</tspan></text>
+<path d="M720 442H1053" stroke="#bacce2"/>
+<text class="small muted" x="720" y="467">Repeat until the search limit is reached.</text>
+<text class="small muted" x="720" y="491">Up to 1,500 iterations; maximum depth</text>
+<text class="small muted" x="720" y="512">equals the number of available actions.</text>
+
+<!-- Action branches and updates -->
+<rect x="1201" y="147" width="335" height="140" rx="14" fill="#eaf7f3" stroke="#91c4b8"/>
+<text class="heading" x="1220" y="178">Executor agent</text>
+<text x="1220" y="207">Inspect the selected leaf region</text>
+<text x="1220" y="231">and generate structured evidence.</text>
+<text class="small teal strong" x="1220" y="263">Output: action + observation text</text>
+<path class="line" d="M1073 196H1201"/>
+<text class="small muted" x="1137" y="183" text-anchor="middle">Observe</text>
+<path class="return" d="M1368 147V129H468V147"/>
+<rect x="736" y="117" width="289" height="24" rx="6" fill="#f6f8fc"/>
+<text class="small teal" x="748" y="135">Append action and result to history</text>
+
+<rect x="1201" y="322" width="335" height="202" rx="14" fill="#f1eef9" stroke="#b8a6d3"/>
+<text class="heading" x="1220" y="353">Classifier agent</text>
+<text x="1220" y="381">Predict from the image and current</text>
+<text x="1220" y="404">observation evidence.</text>
+<path d="M1220 419H1517" stroke="#d6cce5"/>
+<text class="small strong" x="1220" y="443">One of five potato disease classes:</text>
+<text class="small" x="1220" y="468">Early blight — general or severe</text>
+<text class="small" x="1220" y="490">Late blight — general or severe</text>
+<text class="small" x="1220" y="512">Healthy</text>
+<path class="line" d="M1073 359H1201"/>
+<text class="small muted" x="1137" y="346" text-anchor="middle">Classify</text>
+<path class="return" d="M1201 468H1073"/>
+<text class="small teal" x="1137" y="417" text-anchor="middle">Predicted</text>
+<text class="small teal" x="1137" y="437" text-anchor="middle">disease</text>
+<text class="small teal" x="1137" y="457" text-anchor="middle">+ reward</text>
+
+<!-- Selected trajectory and final governance -->
+<path class="line" d="M887 524V575H531V650"/>
+<text class="small muted" x="902" y="580">Return best diagnostic path</text>
+<rect x="316" y="650" width="430" height="106" rx="13" fill="#fff" stroke="#a8beb3"/>
+<text class="heading" x="335" y="679">Selected diagnostic path</text>
+<text x="335" y="707">Predicted disease type</text>
+<text x="335" y="734">Reasoning chain: actions + observation text</text>
+<path class="line" d="M746 702H839"/>
+<rect x="839" y="650" width="321" height="140" rx="13" fill="#e9f5ee" stroke="#9bbfac"/>
+<text class="heading" x="857" y="681">Qwen3-VL-Plus</text>
+<text class="strong" x="857" y="707">Governance</text>
+<text class="small" x="857" y="736">Uses the leaf image, observation text</text>
+<text class="small" x="857" y="759">and classification result.</text>
+<path class="line" d="M1160 702H1247"/>
+<rect x="1247" y="650" width="289" height="140" rx="13" fill="#fff" stroke="#a8beb3"/>
+<text class="heading" x="1266" y="681">Diagnosis guidance</text>
+<text x="1266" y="708">Diagnostic cause</text>
+<text x="1266" y="734">Control strategy:</text>
+<text x="1284" y="759">cultural and chemical</text>
+</svg>

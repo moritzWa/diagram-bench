@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="817" viewBox="0 0 1600 817">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#40566b"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878a5"/></marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#38856e"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203044}
+    .title{font-size:25px;font-weight:700}
+    .section{font-size:19px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .box{stroke-width:2}
+    .flow{fill:none;stroke:#40566b;stroke-width:2.5;marker-end:url(#arrow)}
+    .blueflow{fill:none;stroke:#2878a5;stroke-width:2.5;marker-end:url(#arrowBlue)}
+    .greenflow{fill:none;stroke:#38856e;stroke-width:2.5;marker-end:url(#arrowGreen)}
+  </style>
+</defs>
+<rect width="1600" height="817" fill="#fff"/>
+<text x="800" y="38" text-anchor="middle" class="title">DAMM-Net++ architecture</text>
+
+<!-- input sequence -->
+<rect x="25" y="65" width="190" height="180" rx="12" fill="#f4f7fa" stroke="#9aabba" class="box"/>
+<text x="120" y="92" text-anchor="middle" class="section">Input sequence</text>
+<text x="120" y="119" text-anchor="middle" class="label">T = 5 consecutive</text>
+<text x="120" y="142" text-anchor="middle" class="label">axial CT slices</text>
+<text x="120" y="165" text-anchor="middle" class="small">B × T × 3 × 512 × 512</text>
+<g fill="#dce6ee" stroke="#71879a" stroke-width="1.5">
+ <rect x="48" y="185" width="27" height="38" rx="3"/><rect x="79" y="185" width="27" height="38" rx="3"/>
+ <rect x="110" y="185" width="27" height="38" rx="3"/><rect x="141" y="185" width="27" height="38" rx="3"/>
+ <rect x="172" y="185" width="27" height="38" rx="3"/>
+</g>
+<path d="M120 65 L120 65" stroke="#71879a"/>
+
+<!-- encoder -->
+<path d="M215 155 H245" class="flow"/>
+<rect x="250" y="65" width="340" height="180" rx="12" fill="#e9f2f8" stroke="#6694b1" class="box"/>
+<text x="420" y="93" text-anchor="middle" class="section">Weight-shared ConvNeXt encoder</text>
+<text x="420" y="119" text-anchor="middle" class="small">Each slice encoded independently; no inter-slice mixing</text>
+<g>
+ <rect x="274" y="138" width="70" height="69" rx="7" fill="#d2e5f0" stroke="#6694b1"/>
+ <rect x="354" y="138" width="70" height="69" rx="7" fill="#c6deeb" stroke="#6694b1"/>
+ <rect x="434" y="138" width="70" height="69" rx="7" fill="#b5d4e4" stroke="#6694b1"/>
+ <rect x="514" y="138" width="55" height="69" rx="7" fill="#a4cada" stroke="#6694b1"/>
+ <text x="309" y="162" text-anchor="middle" class="small">H/4</text><text x="309" y="187" text-anchor="middle" class="small">48</text>
+ <text x="389" y="162" text-anchor="middle" class="small">H/8</text><text x="389" y="187" text-anchor="middle" class="small">96</text>
+ <text x="469" y="162" text-anchor="middle" class="small">H/16</text><text x="469" y="187" text-anchor="middle" class="small">192</text>
+ <text x="541" y="162" text-anchor="middle" class="small">H/32</text><text x="541" y="187" text-anchor="middle" class="small">384</text>
+</g>
+<text x="420" y="232" text-anchor="middle" class="small">4×4 stem · stages: (2, 2, 6, 2) ConvNeXt blocks</text>
+
+<!-- skips -->
+<path d="M309 207 V283 H1110 V329" fill="none" stroke="#8497a6" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M389 207 V293 H1085 V329" fill="none" stroke="#8497a6" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M469 207 V303 H1060 V329" fill="none" stroke="#8497a6" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="686" y="279" class="small" fill="#596f80">three encoder skip features</text>
+
+<!-- transition -->
+<path d="M541 207 V259 H646 V291" class="blueflow"/>
+<rect x="610" y="295" width="335" height="170" rx="12" fill="#eef5fb" stroke="#5890b2" class="box"/>
+<text x="777" y="324" text-anchor="middle" class="section">Multi-Scale Inter-Slice Transition</text>
+<text x="777" y="351" text-anchor="middle" class="small">Adjacent bottleneck differences</text>
+<text x="777" y="376" text-anchor="middle" class="label">ΔF₀ = 0; ΔFₜ = Fₜ⁽⁴⁾ − Fₜ₋₁⁽⁴⁾</text>
+<g fill="#d9eaf5" stroke="#5890b2">
+ <rect x="660" y="391" width="69" height="39" rx="5"/><rect x="743" y="391" width="69" height="39" rx="5"/><rect x="826" y="391" width="69" height="39" rx="5"/>
+</g>
+<text x="694" y="416" text-anchor="middle" class="small">native</text><text x="777" y="416" text-anchor="middle" class="small">½</text><text x="860" y="416" text-anchor="middle" class="small">¼</text>
+<text x="777" y="453" text-anchor="middle" class="small">multiscale fusion + channel / spatial attention → ΔEₜ</text>
+
+<!-- memory -->
+<path d="M541 207 V257 H969 V351" class="flow"/>
+<path d="M945 378 H970" class="blueflow"/>
+<rect x="970" y="295" width="340" height="170" rx="12" fill="#eaf5f1" stroke="#5d9a84" class="box"/>
+<text x="1140" y="324" text-anchor="middle" class="section">Bidirectional Selective</text>
+<text x="1140" y="347" text-anchor="middle" class="section">State-Space Memory</text>
+<text x="1140" y="375" text-anchor="middle" class="small">Xₜ = Fₜ⁽⁴⁾ + ΔEₜ</text>
+<rect x="1001" y="390" width="118" height="39" rx="7" fill="#d7eee5" stroke="#5d9a84"/>
+<rect x="1160" y="390" width="118" height="39" rx="7" fill="#d7eee5" stroke="#5d9a84"/>
+<text x="1060" y="416" text-anchor="middle" class="small">forward SSM →</text>
+<text x="1219" y="416" text-anchor="middle" class="small">← backward SSM</text>
+<path d="M1119 409 H1158" class="greenflow"/>
+<text x="1140" y="454" text-anchor="middle" class="small">spatial gate fuses both directions → Mₜ</text>
+
+<!-- output to decoder -->
+<path d="M1310 380 H1330" class="greenflow"/>
+<rect x="1335" y="295" width="235" height="170" rx="12" fill="#f0eff9" stroke="#8580b0" class="box"/>
+<text x="1452" y="323" text-anchor="middle" class="section">Memory-guided</text>
+<text x="1452" y="346" text-anchor="middle" class="section">bottleneck</text>
+<text x="1452" y="376" text-anchor="middle" class="small">Cross-attention</text>
+<text x="1452" y="400" text-anchor="middle" class="small">Q: Fₜ⁽⁴⁾; K,V: Mₜ</text>
+<text x="1452" y="431" text-anchor="middle" class="small">Fₜ⁽⁴⁾ + γₐ Ψ(Q,K,V)</text>
+<text x="1452" y="454" text-anchor="middle" class="small">γₐ initialized to 0</text>
+
+<!-- transition residual -->
+<path d="M777 465 V497 H951 V493" class="blueflow"/>
+<text x="790" y="489" class="small" fill="#2878a5">ΔFₜ + γₘΔEₜ (γₘ = 0 init.)</text>
+
+<!-- decoder -->
+<path d="M1452 465 V496 H1347" class="flow"/>
+<rect x="235" y="505" width="1090" height="183" rx="14" fill="#fbf5eb" stroke="#bc9458" class="box"/>
+<text x="780" y="534" text-anchor="middle" class="section">Memory-Guided Boundary-Aware Decoder</text>
+<text x="780" y="559" text-anchor="middle" class="small">Three successive upsampling levels: H/32 → H/16 → H/8 → H/4; then 4× to full resolution</text>
+<g>
+ <rect x="265" y="578" width="250" height="76" rx="9" fill="#f5e7ce" stroke="#bc9458" stroke-width="1.5"/>
+ <rect x="545" y="578" width="250" height="76" rx="9" fill="#f5e7ce" stroke="#bc9458" stroke-width="1.5"/>
+ <rect x="825" y="578" width="250" height="76" rx="9" fill="#f5e7ce" stroke="#bc9458" stroke-width="1.5"/>
+ <text x="390" y="606" text-anchor="middle" class="label">Decoder level 3</text><text x="390" y="633" text-anchor="middle" class="small">MGSA skip gate + edge refinement</text>
+ <text x="670" y="606" text-anchor="middle" class="label">Decoder level 2</text><text x="670" y="633" text-anchor="middle" class="small">MGSA skip gate + edge refinement</text>
+ <text x="950" y="606" text-anchor="middle" class="label">Decoder level 1</text><text x="950" y="633" text-anchor="middle" class="small">MGSA skip gate + edge refinement</text>
+ <path d="M515 616 H543" class="flow"/><path d="M795 616 H823" class="flow"/>
+</g>
+<path d="M1075 616 H1104" class="flow"/>
+<rect x="1108" y="578" width="190" height="76" rx="9" fill="#f5e7ce" stroke="#bc9458" stroke-width="1.5"/>
+<text x="1203" y="606" text-anchor="middle" class="label">Full resolution</text>
+<text x="1203" y="633" text-anchor="middle" class="small">decoded feature Ŷₜ (48 ch.)</text>
+<text x="780" y="678" text-anchor="middle" class="small">MGSA uses fused memory Mₜ to gate encoder skips · edge refinement amplifies near-boundary features · intermediate boundary maps fused across scales</text>
+
+<!-- memory guidance decoder -->
+<path d="M1140 465 V482 H1178 V575" fill="none" stroke="#38856e" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowGreen)"/>
+<text x="1220" y="486" class="small" fill="#38856e">Mₜ guides skips</text>
+<path d="M1298 616 H1350" class="flow"/>
+<!-- heads -->
+<rect x="1355" y="505" width="215" height="183" rx="12" fill="#f8eef0" stroke="#b47883" class="box"/>
+<text x="1462" y="534" text-anchor="middle" class="section">Task outputs</text>
+<text x="1374" y="564" class="small">Segmentation Ŝₜ</text>
+<text x="1374" y="588" class="small">Boundary B̂ₜ</text>
+<text x="1374" y="612" class="small">Signed distance D̂ₜ</text>
+<text x="1374" y="636" class="small">Presence (from memory)</text>
+<text x="1374" y="660" class="small">Uncertainty / confidence ĉₜ</text>
+
+<!-- footer head details -->
+<text x="800" y="731" text-anchor="middle" class="small">Segmentation, signed distance, boundary, presence, and per-pixel uncertainty heads</text>
+<text x="800" y="759" text-anchor="middle" class="small">Confidence: ĉₜ = σ(−log σ̂²ₜ) = 1 / (1 + σ̂²ₜ) · log-variance output: log σ̂²ₜ</text>
+<text x="800" y="788" text-anchor="middle" class="small">Low-confidence pixels with ĉ &lt; 0.7 are flagged for manual review</text>
+</svg>

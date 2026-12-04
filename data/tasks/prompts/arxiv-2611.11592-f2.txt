@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Recent progress on contrastive audio-language models can be attributed mainly to the scale and quality of their training data. Larger training datasets expose models to a broader range of sounds and corresponding audio captions. To exploit this, we collect 1.48 billion audio samples from academic datasets, internet datasets, web collections, Common Crawl, and YouTube, and process them with a multi-stage curation pipeline. Furthermore, we generate short and long captions for samples in our corpus that lack them. We use our dataset to study the scaling behavior of contrastive audio-language models based on the NaFlex architecture for the audio encoder. Our experiments identify trade-offs between model size and training data for a given compute budget. Moreover, our resulting models, CLAP2, outperform prior audio-text models of comparable size on the MAEB and HEAR benchmarks. We release our dataset, captions, model checkpoints, and code.
+
+## Caption of the target figure
+
+Figure 2: Overview of the LAION-Audio-XL dataset curation pipeline. We collected 1.48B audio samples from online platforms, of which 1.47B entered deduplication. Removing silent audio, duplicates (including SemDeDup [ Abbas et al., 2023 ] ), and evaluation data leaves 1.28B audio samples. We then selected 500M audio samples based on categorical taxonomy annotations. The same annotations were used to prompt Qwen3-Omni [ Xu et al., 2025b ] and MOSS-Audio [ Yang et al., 2026a ] to generate short and long captions for 471M audio samples without textual descriptions, resulting in 500M captioned audio samples in total (the 500M selection). The 365M audio samples that are up to 30 seconds long form LAION-Audio-XL.
+
+## S4: 3.1 Collection
+
+For training contrastive language-audio models, large-scale and diverse datasets are required. For the training of the model presented in this paper, a collection is aggregated over public datasets, YouTube videos, Common Crawl, among others. The final dataset contains 316 academic datasets, each tied to a published paper, preprint, challenge, or other academic release (Appendix A ). Most of these datasets include valid descriptions that are also reused in the final dataset, with even a fraction of the full data being human-annotated. Table 1 compares the final dataset LAION-Audio-XL with existing audio-text datasets, and Figure 2 lists the processing steps outlined in this section.
+
+YouTube contains the majority of our dataset. All audio collected on YouTube originates from Creative Commons-licensed videos with explicit reuse permissions. This source produces 1.18B audio samples extracted from 32.66M full videos. YouTube audio is extracted across the full duration of each video. Each video can contribute many audio samples. The audio is segmented at silence boundaries into audio samples between 5 and 120 seconds.
+
+Common Crawl consists of many websites scraped from the open web [ Common Crawl Foundation, 2024 ] . A scraper extracts all mentions of audio files with valid audio extensions across all crawls through CC-MAIN-2026-08 . The first extraction wave covered 35 crawl directories from 2021 to 2025 and found about 3.3 billion audio links, of which about 423M are unique. The text surrounding the audio on the website is used as a context for subsequent caption generation.
+
+## S5: 3.2 Deduplication, signal checks, and benchmark screening
+
+The pipeline begins with removal of all empty or partial audios, or audios that cannot be read or decoded. Audios are kept if they are between 0.5 and 120 seconds, with an extra check if the audio contains at least 0.5 seconds of audible content. Exact matching groups audio samples by audio duration and the MD5 hash of uncompressed PCM bytes. This step removes 151.1M audio samples. Removing duplicate and silent recordings saves compute [ Lee et al., 2022 ] and prevents performance degradation and lowers memorization of repeated items [ Hernandez et al., 2022 ] .
+
+Near-duplicate deduplication targets recordings with minor acoustic variations. Two complementary strategies are used: acoustic matching through signal-processing fingerprints directly after exact matching, and semantic matching through self-supervised audio embeddings after the signal gate. Acoustic matching uses Olaf fingerprints [ Six, 2023 ] and removes 1.2M audio samples. Semantic near-duplicates are found using SemDeDup [ Abbas et al., 2023 ] based on Dasheng embeddings [ Dinkel et al., 2024b ] . This stage removes 18.2M audio samples. Appendix A.4 describes both implementations in more detail.
+
+The same deduplication also runs against the evaluation data of MAEB [ Assadi et al., 2026 ] , HEAR [ Turian et al., 2022 ] and MSEB [ Heigold et al., 2025 ] . Source identifiers, acoustic fingerprints and a neural fingerprint find evaluation audio in the corpus, and every match is verified on the waveform (Appendix A.5 ).
+
+## S6: 3.3 Clustering and coverage-aware selection
+
+After filtering and deduplication, an annotation pipeline gathers information regarding the audio. These serve as filters in manual selection and as extra content for captioning models. Using the addition of this extra information during captioning helps improve the caption quality (see Appendix C.2 ). A prominent part of our filtering is based on a taxonomy that reduces common content while protecting rare predicted categories. A model is trained with a linear output layer of 3,718 leaf buckets to perform this classification. In addition to the taxonomy filtering, the metadata collection involves emotion classification, language, speaker age and gender, pitch, music genre and style tags, and species predictions.
+
+The selector combines a binary validity gate, a retention fraction, a cluster-density factor, and a mixture factor. Retention floors protect rare predicted categories, languages, expressive emotions, and species, while cluster-density and mixture factors reduce common content. A deterministic hash determines which candidates are kept. Appendix B.3 gives the full calculation and thresholds.
+
+The deduplicated pool is 75.3% speech and 11.7% music by predicted label. After selection and exact-size trimming, 500M base rows are obtained. The final training corpus keeps the 366,006,046 selected audio samples of at most 30 seconds (Appendix F ). This changes the mixture to 44.8% speech, 22.4% music, 16.6% designed sound effects, and 16.2% other classes.
+
+## S7: 3.4 Caption quality and production supervision
+
+Caption quality is evaluated with both model judgments and human listening. Seven captioning systems produced short and long descriptions for a shared sample. The two MOSS-Audio-8B configurations, with thinking on and off, ranked highest in both the LLM review and the human study [ Yang et al., 2026a ] , followed by Qwen3-Omni in the LLM review [ Xu et al., 2025b ] . Appendix C reports the model comparison and human listening study.
+
+The captioners Qwen3-Omni-30B-A3B-Instruct and MOSS-Audio-8B-Thinking [ Xu et al., 2025b ; Yang et al., 2026a ] both caption disjoint halves of the data with a short and a long description for each audio, with 12 and 29 words on average. In total, this stage captions 471,237,555 audio samples with both caption lengths (94.40% of the full 500M selection).
+
+## S20: Exact identity.
+
+All data are converted to 16 kHz mono signed 16-bit PCM signal for exact-match representation. The key combines the MD5 hash of its bytes with the audio length. This checksum is used only for full exact matching. Audios that have the same semantic content, but are in different encodings or formats, will not match exactly. Exact matching of MD5 hash removes 151,056,336 audio samples in total. Common Crawl keeps 51.5M of its 141.5M audio samples after exact and fingerprint deduplication. A small number of repeated files dominate these duplicates: ten files account for 73.6M removals. The raw collection also contained 16.3M audio samples of pure silence.
+
+## S24: A.6 Storage format
+
+The 500M selection and LAION-Audio-XL use WebDataset shards pairing FLAC audio with JSON metadata under a shared key, with numeric archive names and at most 4,096 samples per shard. Audio above 32 kHz was re-encoded to 32 kHz, reducing storage by approximately 16%. This choice was supported by measurements showing that 99.68% of samples contained at least 95% of their spectral energy below 13 kHz.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Selected samples that already have human annotations or captions skip the captioning models and join the captioned samples directly in the 500M selection.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="635" viewBox="0 0 1600 635">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 635 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

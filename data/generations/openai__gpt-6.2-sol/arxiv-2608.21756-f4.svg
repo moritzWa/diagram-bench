@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="615" viewBox="0 0 1600 615">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#40566b"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#182d42}
+      .title{font-size:28px;font-weight:700}
+      .section{font-size:18px;font-weight:700;letter-spacing:1px}
+      .head{font-size:19px;font-weight:700}
+      .body{font-size:17px}
+      .small{font-size:16px}
+      .muted{fill:#40566b}
+      .center{text-anchor:middle}
+      .arrow{fill:none;stroke:#40566b;stroke-width:1.8;marker-end:url(#arrow)}
+      .box{fill:#fff;stroke:#8da3b7;stroke-width:1.5}
+      .op{fill:#e8f1fb;stroke:#6e99c2;stroke-width:1.5}
+    </style>
+  </defs>
+
+  <rect width="1600" height="615" fill="#fff"/>
+  <text x="36" y="42" class="title">Minkowski PointNet-style architecture for TPC events</text>
+
+  <!-- Top: event encoder and source-task head -->
+  <rect x="32" y="65" width="1536" height="262" rx="14" fill="#f6f9fc" stroke="#d5e0ea"/>
+  <text x="54" y="95" class="section">A  ·  EVENT ENCODER</text>
+
+  <rect x="54" y="139" width="261" height="101" rx="9" class="box"/>
+  <text x="184.5" y="165" class="head center">Sparse TPC event</text>
+  <text x="184.5" y="194" class="body center">N × 4 features: (x, y, z, q)</text>
+  <text x="184.5" y="219" class="small muted center">Variable N; no padding</text>
+
+  <rect x="353" y="139" width="206" height="101" rx="9" class="op"/>
+  <text x="456" y="165" class="head center">Shared MLP</text>
+  <text x="456" y="194" class="body center">Sparse 1 × 1 convolutions</text>
+  <text x="456" y="219" class="small muted center">Applied pointwise</text>
+
+  <rect x="597" y="139" width="113" height="101" rx="9" class="box"/>
+  <text x="653.5" y="183" class="head center">N × 512</text>
+  <text x="653.5" y="210" class="small center">Point features</text>
+
+  <rect x="748" y="139" width="182" height="101" rx="9" class="op"/>
+  <text x="839" y="166" class="head center">Global max pooling</text>
+  <text x="839" y="194" class="body center">Across the N points</text>
+  <text x="839" y="219" class="small muted center">Permutation invariant</text>
+
+  <rect x="968" y="139" width="180" height="101" rx="9" fill="#ddf3ed" stroke="#488e7c" stroke-width="1.8"/>
+  <text x="1058" y="181" class="head center">Event embedding</text>
+  <text x="1058" y="210" class="body center">512 dimensions</text>
+  <text x="1058" y="267" class="small center" fill="#235e50">Extraction point</text>
+
+  <rect x="1175" y="111" width="371" height="157" rx="10" fill="#fffaf2" stroke="#ab8655" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="1360.5" y="135" class="small center" font-weight="700">SOURCE-TASK TRAINING ONLY</text>
+  <rect x="1187" y="158" width="101" height="63" rx="7" fill="#fff" stroke="#b39a78"/>
+  <rect x="1309" y="158" width="91" height="63" rx="7" fill="#fff" stroke="#b39a78"/>
+  <rect x="1421" y="158" width="111" height="63" rx="7" fill="#fff" stroke="#b39a78"/>
+  <text x="1237.5" y="195" class="small center">Linear layer</text>
+  <text x="1354.5" y="195" class="small center">Dropout</text>
+  <text x="1476.5" y="184" class="small center">Final</text>
+  <text x="1476.5" y="204" class="small center">classifier</text>
+  <text x="1360.5" y="249" class="small muted center">Not part of the extracted embedding</text>
+
+  <path class="arrow" d="M315 189.5 H348"/>
+  <path class="arrow" d="M559 189.5 H592"/>
+  <path class="arrow" d="M710 189.5 H743"/>
+  <path class="arrow" d="M930 189.5 H963"/>
+  <path class="arrow" d="M1148 189.5 H1183"/>
+  <path class="arrow" d="M1288 189.5 H1305"/>
+  <path class="arrow" d="M1400 189.5 H1417"/>
+  <text x="54" y="273" class="small muted">Features: normalized spatial coordinates and log-scaled ionization charge.</text>
+  <text x="54" y="298" class="small muted">Spatial coordinates also specify the active locations of the sparse tensor.</text>
+
+  <!-- Bottom: independent application of one pointwise layer -->
+  <rect x="32" y="344" width="1536" height="241" rx="14" fill="#f6f9fc" stroke="#d5e0ea"/>
+  <text x="54" y="375" class="section">B  ·  INSIDE A POINTWISE LAYER</text>
+
+  <text x="233" y="410" class="small center" font-weight="700">Active input features</text>
+  <rect x="426" y="392" width="329" height="172" rx="10" fill="#edf5fd" stroke="#6e99c2" stroke-dasharray="5 4"/>
+  <text x="590.5" y="415" class="small center" font-weight="700">Same learned 1 × 1 convolution</text>
+  <text x="948" y="410" class="small center" font-weight="700">Transformed features</text>
+
+  <g class="box">
+    <rect x="151" y="426" width="164" height="31" rx="6"/>
+    <rect x="151" y="464" width="164" height="31" rx="6"/>
+    <rect x="151" y="524" width="164" height="31" rx="6"/>
+    <rect x="866" y="426" width="164" height="31" rx="6"/>
+    <rect x="866" y="464" width="164" height="31" rx="6"/>
+    <rect x="866" y="524" width="164" height="31" rx="6"/>
+  </g>
+  <g class="op">
+    <rect x="479" y="426" width="223" height="31" rx="6"/>
+    <rect x="479" y="464" width="223" height="31" rx="6"/>
+    <rect x="479" y="524" width="223" height="31" rx="6"/>
+  </g>
+  <g class="small center">
+    <text x="233" y="447">Point 1</text>
+    <text x="233" y="485">Point 2</text>
+    <text x="233" y="514">⋮</text>
+    <text x="233" y="545">Point N</text>
+    <text x="590.5" y="447">Shared transformation</text>
+    <text x="590.5" y="485">Shared transformation</text>
+    <text x="590.5" y="514">⋮</text>
+    <text x="590.5" y="545">Shared transformation</text>
+    <text x="948" y="447">Point 1</text>
+    <text x="948" y="485">Point 2</text>
+    <text x="948" y="514">⋮</text>
+    <text x="948" y="545">Point N</text>
+  </g>
+  <path class="arrow" d="M315 441.5 H475"/>
+  <path class="arrow" d="M315 479.5 H475"/>
+  <path class="arrow" d="M315 539.5 H475"/>
+  <path class="arrow" d="M702 441.5 H862"/>
+  <path class="arrow" d="M702 479.5 H862"/>
+  <path class="arrow" d="M702 539.5 H862"/>
+
+  <path d="M1091 420 V549" stroke="#c8d6e3" stroke-width="1.5"/>
+  <text x="1120" y="453" class="head">No mixing within pointwise layers</text>
+  <text x="1120" y="484" class="body muted">Each active input is transformed independently.</text>
+  <text x="1120" y="512" class="body muted">Only global max pooling combines points.</text>
+</svg>

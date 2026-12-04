@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="822" viewBox="0 0 1600 822">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#40536b"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878b5"/></marker>
+  <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#31875a"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172536}
+    .panel{fill:#fff;stroke:#aab8c7;stroke-width:1.5}
+    .subpanel{fill:#f6f8fb;stroke:#c2ccd6;stroke-width:1.2}
+    .tx{fill:#edf5fc;stroke:#73a4cc;stroke-width:1.3}
+    .rx{fill:#eef7f0;stroke:#7eae8c;stroke-width:1.3}
+    .box{fill:#fff;stroke:#64778b;stroke-width:1.3}
+    .blue{fill:#e5f1fa;stroke:#2878b5;stroke-width:1.3}
+    .green{fill:#e8f4eb;stroke:#31875a;stroke-width:1.3}
+    .orange{fill:#fff1df;stroke:#ce8c3c;stroke-width:1.3}
+    .line{fill:none;stroke:#40536b;stroke-width:1.8;marker-end:url(#arrow)}
+    .blueline{fill:none;stroke:#2878b5;stroke-width:2;marker-end:url(#arrowBlue)}
+    .greenline{fill:none;stroke:#31875a;stroke-width:2;marker-end:url(#arrowGreen)}
+    .dashed{fill:none;stroke:#6f8295;stroke-width:1.5;stroke-dasharray:6 5;marker-end:url(#arrow)}
+    .head{font-size:22px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .bold{font-weight:700}
+  </style>
+</defs>
+<rect width="1600" height="822" fill="#ffffff"/>
+
+<!-- Overall system -->
+<rect class="panel" x="22" y="18" width="1556" height="440" rx="12"/>
+<text class="head" x="42" y="48">(a) MirrorComm overall framework</text>
+
+<rect x="42" y="62" width="690" height="380" rx="10" fill="#f4f8fc" stroke="#a8c2d8"/>
+<text class="label bold" x="58" y="88">TRANSMITTER</text>
+<rect x="750" y="62" width="808" height="380" rx="10" fill="#f4f8f2" stroke="#a8c5a7"/>
+<text class="label bold" x="766" y="88">RECEIVER</text>
+
+<!-- transmitter path -->
+<rect class="box" x="58" y="108" width="120" height="58" rx="7"/>
+<text class="label" x="118" y="132" text-anchor="middle">Current LiDAR</text><text class="small" x="118" y="153" text-anchor="middle">observation</text>
+<rect class="box" x="198" y="108" width="110" height="58" rx="7"/>
+<text class="label" x="253" y="143" text-anchor="middle">BEV encoder</text>
+<path class="line" d="M178 137 H198"/>
+<text class="small" x="313" y="132">Fₜ</text>
+<path class="line" d="M308 137 H329"/>
+
+<rect class="tx" x="330" y="102" width="382" height="102" rx="8"/>
+<text class="label bold" x="521" y="126" text-anchor="middle">Compare prediction with observation</text>
+<text class="label" x="521" y="152" text-anchor="middle">score each position: ‖Fₜ[p] − F̃ₜ[p]‖₂</text>
+<text class="small" x="521" y="180" text-anchor="middle">select largest discrepancies within link budget</text>
+
+<!-- shared history and mirrored model -->
+<rect class="subpanel" x="58" y="228" width="280" height="145" rx="8"/>
+<text class="label bold" x="198" y="253" text-anchor="middle">Shared reconstructed history Hₜ</text>
+<text class="small" x="198" y="281" text-anchor="middle">F̂ₜ₋₄ → F̂ₜ₋₃ → F̂ₜ₋₂ → F̂ₜ₋₁</text>
+<text class="small" x="198" y="310" text-anchor="middle">pose-aligned + validity masks + elapsed times</text>
+<text class="small" x="198" y="341" text-anchor="middle">append F̂ₜ; discard oldest frame</text>
+<rect class="blue" x="368" y="250" width="196" height="88" rx="8"/>
+<text class="label bold" x="466" y="278" text-anchor="middle">World model Wψ</text>
+<text class="small" x="466" y="304" text-anchor="middle">predict current BEV</text>
+<text class="small" x="466" y="326" text-anchor="middle">F̃ₜ from four frames</text>
+<path class="line" d="M338 295 H368"/>
+<path class="line" d="M466 250 V204"/>
+<text class="small" x="480" y="224">F̃ₜ</text>
+
+<!-- transmitter update decoder -->
+<rect class="orange" x="578" y="250" width="134" height="88" rx="8"/>
+<text class="label bold" x="645" y="278" text-anchor="middle">Decode own</text>
+<text class="label" x="645" y="301" text-anchor="middle">message</text>
+<text class="small" x="645" y="325" text-anchor="middle">same RVQ</text>
+<path class="line" d="M521 204 V238 H645 V250"/>
+<path class="blueline" d="M564 294 H578"/>
+<path class="line" d="M645 338 V382 H198 V373"/>
+<text class="small" x="399" y="402" text-anchor="middle">identical feature update → identical reconstructed history and world model</text>
+
+<!-- communication -->
+<path class="blueline" d="M712 151 H775"/>
+<text class="small" x="744" y="134" text-anchor="middle">positions + RVQ codes</text>
+
+<!-- receiver side -->
+<rect class="subpanel" x="770" y="105" width="280" height="145" rx="8"/>
+<text class="label bold" x="910" y="130" text-anchor="middle">Shared reconstructed history Hₜ</text>
+<text class="small" x="910" y="158" text-anchor="middle">F̂ₜ₋₄ → F̂ₜ₋₃ → F̂ₜ₋₂ → F̂ₜ₋₁</text>
+<text class="small" x="910" y="187" text-anchor="middle">aligned context, masks, elapsed times</text>
+<text class="small" x="910" y="218" text-anchor="middle">append F̂ₜ; discard oldest frame</text>
+<rect class="blue" x="1080" y="128" width="188" height="84" rx="8"/>
+<text class="label bold" x="1174" y="156" text-anchor="middle">Identical world</text>
+<text class="label bold" x="1174" y="179" text-anchor="middle">model Wψ</text>
+<text class="small" x="1174" y="201" text-anchor="middle">predict F̃ₜ</text>
+<path class="line" d="M1050 177 H1080"/>
+<path class="line" d="M1268 170 H1300"/>
+
+<rect class="green" x="1300" y="111" width="228" height="111" rx="8"/>
+<text class="label bold" x="1414" y="139" text-anchor="middle">Feature update</text>
+<text class="small" x="1414" y="166" text-anchor="middle">F̂ₜ = mₜ ⊙ Uₜ</text>
+<text class="small" x="1414" y="190" text-anchor="middle">+ (1 − mₜ) ⊙ F̃ₜ</text>
+<path class="line" d="M1414 222 V253 H910 V250"/>
+<text class="small" x="1134" y="246" text-anchor="middle">same update at both ends; unselected positions retain prediction</text>
+<path class="line" d="M1414 222 V282"/>
+
+<rect class="box" x="770" y="286" width="175" height="67" rx="7"/>
+<text class="label" x="857" y="313" text-anchor="middle">Receiver’s current</text><text class="label" x="857" y="336" text-anchor="middle">LiDAR → BEV features</text>
+<rect class="green" x="1078" y="286" width="194" height="67" rx="7"/>
+<text class="label bold" x="1175" y="313" text-anchor="middle">Fuse local features</text><text class="label" x="1175" y="336" text-anchor="middle">with updated F̂ₜ</text>
+<rect class="box" x="1320" y="286" width="192" height="67" rx="7"/>
+<text class="label bold" x="1416" y="326" text-anchor="middle">Task head</text>
+<path class="line" d="M945 319 H1078"/>
+<path class="greenline" d="M1414 282 V270 H1175 V286"/>
+<path class="line" d="M1272 319 H1320"/>
+<path class="dashed" d="M857 286 V268 H1058 V319"/>
+<text class="small" x="922" y="281">local input only at final fusion</text>
+<text class="small" x="1158" y="382" text-anchor="middle">Receiver observation is not used for prediction</text>
+
+<!-- RVQ detail -->
+<rect class="panel" x="22" y="472" width="464" height="332" rx="12"/>
+<text class="head" x="42" y="504">(c) Four-stage RVQ message encoding</text>
+<text class="small" x="44" y="536">For selected position p ∈ Sₜ: initialize r₀ = Fₜ[p]</text>
+<rect class="orange" x="43" y="561" width="82" height="66" rx="7"/>
+<text class="label bold" x="84" y="588" text-anchor="middle">r₀</text><text class="small" x="84" y="612" text-anchor="middle">feature</text>
+<rect class="box" x="145" y="561" width="72" height="66" rx="7"/>
+<text class="label bold" x="181" y="588" text-anchor="middle">Stage 1</text><text class="small" x="181" y="612" text-anchor="middle">C₁</text>
+<rect class="box" x="236" y="561" width="72" height="66" rx="7"/>
+<text class="label bold" x="272" y="588" text-anchor="middle">Stage 2</text><text class="small" x="272" y="612" text-anchor="middle">C₂</text>
+<rect class="box" x="327" y="561" width="72" height="66" rx="7"/>
+<text class="label bold" x="363" y="588" text-anchor="middle">Stage 3</text><text class="small" x="363" y="612" text-anchor="middle">C₃</text>
+<rect class="box" x="418" y="561" width="52" height="66" rx="7"/>
+<text class="label bold" x="444" y="588" text-anchor="middle">4</text><text class="small" x="444" y="612" text-anchor="middle">C₄</text>
+<path class="line" d="M125 594 H145"/><path class="line" d="M217 594 H236"/><path class="line" d="M308 594 H327"/><path class="line" d="M399 594 H418"/>
+<text class="small" x="182" y="650" text-anchor="middle">k₁, r₁</text>
+<text class="small" x="272" y="650" text-anchor="middle">k₂, r₂</text>
+<text class="small" x="363" y="650" text-anchor="middle">k₃, r₃</text>
+<text class="small" x="444" y="650" text-anchor="middle">k₄</text>
+<text class="small" x="44" y="681">At each stage: kℓ = arg minₖ ‖rℓ₋₁ − cℓ,k‖₂</text>
+<text class="small" x="44" y="706">rℓ = rℓ₋₁ − cℓ,kℓ; transmit four indices k₁…k₄</text>
+<text class="small" x="44" y="731">Decode: Σℓ cℓ,kℓ; unselected positions are zero in Uₜ</text>
+<text class="small" x="44" y="756">4 codebooks × K entries; up to K⁴ combinations, 4K stored</text>
+<text class="small" x="44" y="782">Packet: bₕ + bᵣ|Sₜ| ≤ C_link</text>
+
+<!-- World model architecture -->
+<rect class="panel" x="504" y="472" width="1074" height="332" rx="12"/>
+<text class="head" x="524" y="504">(b) Multiscale causal spatiotemporal world model Wψ</text>
+
+<rect class="subpanel" x="524" y="523" width="235" height="253" rx="8"/>
+<text class="label bold" x="641" y="550" text-anchor="middle">History embedding</text>
+<text class="small" x="641" y="580" text-anchor="middle">4 aligned reconstructions</text>
+<text class="small" x="641" y="604" text-anchor="middle">+ validity masks</text>
+<text class="small" x="641" y="628" text-anchor="middle">+ elapsed times</text>
+<rect class="box" x="548" y="652" width="187" height="48" rx="6"/>
+<text class="small" x="641" y="682" text-anchor="middle">embed each time step</text>
+<text class="small" x="641" y="728" text-anchor="middle">chronological sequence</text>
+<text class="small" x="641" y="753" text-anchor="middle">t−4, t−3, t−2, t−1</text>
+
+<rect class="blue" x="780" y="523" width="210" height="253" rx="8"/>
+<text class="label bold" x="885" y="550" text-anchor="middle">Stage 1 · H × W</text>
+<text class="small" x="885" y="576" text-anchor="middle">2 ST blocks</text>
+<text class="small" x="885" y="608" text-anchor="middle">SA: local windows</text>
+<text class="small" x="885" y="634" text-anchor="middle">TA: causal over time</text>
+<text class="small" x="885" y="671" text-anchor="middle">4 time steps retained</text>
+<text class="small" x="885" y="718" text-anchor="middle">fine spatial detail</text>
+<path class="line" d="M759 650 H780"/>
+
+<rect class="blue" x="1010" y="523" width="210" height="253" rx="8"/>
+<text class="label bold" x="1115" y="550" text-anchor="middle">Stage 2 · H/2 × W/2</text>
+<text class="small" x="1115" y="576" text-anchor="middle">2 ST blocks</text>
+<text class="small" x="1115" y="608" text-anchor="middle">SA: local windows</text>
+<text class="small" x="1115" y="634" text-anchor="middle">TA: causal over time</text>
+<text class="small" x="1115" y="671" text-anchor="middle">4 time steps retained</text>
+<text class="small" x="1115" y="718" text-anchor="middle">downsample spatially</text>
+<path class="line" d="M990 650 H1010"/>
+
+<rect class="blue" x="1240" y="523" width="210" height="253" rx="8"/>
+<text class="label bold" x="1345" y="550" text-anchor="middle">Stage 3 · H/4 × W/4</text>
+<text class="small" x="1345" y="576" text-anchor="middle">2 ST blocks</text>
+<text class="small" x="1345" y="608" text-anchor="middle">SA: global attention</text>
+<text class="small" x="1345" y="634" text-anchor="middle">TA: causal over time</text>
+<text class="small" x="1345" y="671" text-anchor="middle">4 time steps retained</text>
+<text class="small" x="1345" y="718" text-anchor="middle">broad spatial context</text>
+<path class="line" d="M1220 650 H1240"/>
+
+<rect class="green" x="1470" y="523" width="88" height="253" rx="8"/>
+<text class="small bold" x="1514" y="551" text-anchor="middle">Decoder</text>
+<text class="small" x="1514" y="580" text-anchor="middle">last step</text>
+<text class="small" x="1514" y="604" text-anchor="middle">from each</text>
+<text class="small" x="1514" y="628" text-anchor="middle">scale</text>
+<text class="small" x="1514" y="668" text-anchor="middle">upsample</text>
+<text class="small" x="1514" y="691" text-anchor="middle">+ skips</text>
+<text class="small" x="1514" y="731" text-anchor="middle">ΔFₜ</text>
+<path class="line" d="M1450 650 H1470"/>
+
+<text class="small" x="780" y="797">ST block: PE (depthwise convolution) → SA → causal TA (mask B) → FFN; separate residual connections.</text>
+</svg>

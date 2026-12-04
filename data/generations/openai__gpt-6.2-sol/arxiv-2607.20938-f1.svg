@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="576" viewBox="0 0 1600 576">
+  <title>CCBR pipeline: from multimodal item content to controllable recommendations</title>
+  <desc>Editable textual profiles are encoded and aligned with frozen collaborative user latents. A decoder copied from the collaborative backbone and fine-tuned on the text branch reconstructs the same interaction vector used by the frozen encoder and produces the final recommendation scores.</desc>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#304959"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#82509a"/></marker>
+    <style>
+      text{font-family:sans-serif;font-size:16px;fill:#203647}
+      .title{font-size:27px;font-weight:700}.head{font-size:19px;font-weight:700}.bold{font-weight:700}.mid{text-anchor:middle}.subtle{fill:#435a69}.purple{fill:#693b80}
+      .panel{stroke:#d6e1e8;stroke-width:1.2}.node{fill:white;stroke:#84a4b7;stroke-width:1.3}.profile{fill:#e0f3ec;stroke:#4f8d7b;stroke-width:1.5}.frozen{fill:#e8edf2;stroke:#8195a7;stroke-width:1.3}
+      .line,.train,.brace{fill:none;stroke-width:1.7;stroke-linejoin:round}.line{stroke:#304959;marker-end:url(#a)}.train{stroke:#82509a;stroke-dasharray:5 4;marker-end:url(#b)}.brace{stroke:#82509a;stroke-dasharray:5 4}
+    </style>
+  </defs>
+  <rect width="1600" height="576" fill="white"/>
+  <text x="24" y="38" class="title">CCBR · Controllable and Content-Based Recommendations</text>
+  <path class="line" d="M1105 31h32"/><text x="1146" y="37" class="subtle">Data flow</text>
+  <path class="train" d="M1250 31h32"/><text x="1291" y="37" class="subtle">Training link / supervision</text>
+
+  <rect class="panel" x="24" y="58" width="514" height="282" rx="12" fill="#f2faf7"/>
+  <rect class="panel" x="548" y="58" width="424" height="282" rx="12" fill="#f3f8fc"/>
+  <rect class="panel" x="982" y="58" width="594" height="282" rx="12" fill="#f7f5fb"/>
+  <text x="40" y="88" class="head">1 · Verbalize content and summarize taste</text>
+  <text x="564" y="88" class="head">2 · Encode the text profile</text>
+  <text x="998" y="88" class="head">3 · Align with collaborative filtering and score</text>
+
+  <rect class="node" x="37" y="118" width="132" height="76" rx="8"/>
+  <text x="103" y="149" class="mid bold">Item content</text>
+  <text x="103" y="173" class="mid">Image / audio / video</text>
+  <rect class="node" x="193" y="118" width="130" height="76" rx="8"/>
+  <text x="258" y="149" class="mid bold">Multimodal</text>
+  <text x="258" y="173" class="mid">language model</text>
+  <rect class="node" x="347" y="118" width="170" height="76" rx="8"/>
+  <text x="432" y="149" class="mid bold">Natural-language</text>
+  <text x="432" y="173" class="mid">item descriptions</text>
+  <rect class="node" x="335" y="240" width="182" height="76" rx="8"/>
+  <text x="426" y="264" class="mid bold">Language model</text>
+  <text x="426" y="286" class="mid">Summarizes the user’s</text>
+  <text x="426" y="306" class="mid">interacted items</text>
+  <rect class="profile" x="99" y="240" width="207" height="76" rx="8"/>
+  <text x="202" y="264" class="mid bold">Textual preference profile</text>
+  <text x="202" y="286" class="mid">Human-readable, editable</text>
+  <text x="202" y="306" class="mid">text bottleneck</text>
+  <path class="line" d="M169 156H193"/>
+  <path class="line" d="M323 156H347"/>
+  <path class="line" d="M432 194V240"/>
+  <path class="line" d="M335 278H306"/>
+  <path class="line" d="M202 316V329H562V189H578"/>
+
+  <rect class="node" x="578" y="118" width="170" height="92" rx="8"/>
+  <text x="663" y="143" class="mid bold">BGE-M3 encoder</text>
+  <text x="663" y="166" class="mid">Trainable · [CLS]</text>
+  <text x="663" y="191" class="mid">z<tspan dy="5" font-size="11">text</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="11">1024</tspan></text>
+  <rect class="node" x="784" y="127" width="171" height="60" rx="8"/>
+  <text x="869" y="152" class="mid bold">Linear projection</text>
+  <text x="869" y="174" class="mid">To CF latent space</text>
+  <path class="line" d="M748 157H784"/>
+  <text x="694" y="271" class="purple">Tag-supervised pretraining</text>
+  <path class="train" d="M663 210V356"/>
+
+  <rect class="node" x="997" y="127" width="113" height="60" rx="8"/>
+  <text x="1053" y="149" class="mid bold">Text latent</text>
+  <text x="1053" y="173" class="mid">z′<tspan dy="5" font-size="11">text</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="11">d</tspan></text>
+  <rect class="node" x="1140" y="118" width="176" height="78" rx="8"/>
+  <text x="1228" y="143" class="mid bold">Text-branch decoder</text>
+  <text x="1228" y="165" class="mid">Copied from CF</text>
+  <text x="1228" y="185" class="mid">and fine-tuned</text>
+  <rect class="profile" x="1346" y="118" width="215" height="78" rx="8"/>
+  <text x="1453" y="143" class="mid bold">Candidate-item logits x̂</text>
+  <text x="1453" y="169" class="mid">Final recommendations</text>
+  <path class="line" d="M955 157H997"/>
+  <path class="line" d="M1110 157H1140"/>
+  <path class="line" d="M1316 157H1346"/>
+
+  <rect class="frozen" x="997" y="255" width="113" height="68" rx="8"/>
+  <text x="1053" y="280" class="mid bold">CF latent</text>
+  <text x="1053" y="304" class="mid">z<tspan dy="5" font-size="11">collab</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="11">d</tspan></text>
+  <rect class="frozen" x="1140" y="255" width="176" height="68" rx="8"/>
+  <text x="1228" y="280" class="mid bold">Frozen CF encoder</text>
+  <text x="1228" y="304" class="mid">Pretrained on interactions</text>
+  <rect class="node" x="1346" y="255" width="215" height="68" rx="8"/>
+  <text x="1453" y="280" class="mid bold">User–item interactions</text>
+  <text x="1453" y="306" class="mid">x ∈ {0, 1}<tspan dy="-7" font-size="11">|ℐ|</tspan></text>
+  <path class="line" d="M1346 289H1316"/>
+  <path class="line" d="M1140 289H1110"/>
+  <path class="brace" d="M1053 187V255"/>
+  <circle cx="1053" cy="187" r="3" fill="#82509a"/><circle cx="1053" cy="255" r="3" fill="#82509a"/>
+  <text x="1065" y="227" class="purple">InfoNCE alignment</text>
+  <path class="brace" d="M1453 196V255"/>
+  <circle cx="1453" cy="196" r="3" fill="#82509a"/><circle cx="1453" cy="255" r="3" fill="#82509a"/>
+  <rect x="1334" y="212" width="239" height="25" rx="5" fill="#f7f5fb"/>
+  <text x="1453" y="230" class="mid purple">Reconstruct the same vector x</text>
+
+  <rect class="panel" x="24" y="356" width="667" height="199" rx="12" fill="#f3f8fc"/>
+  <text x="40" y="384" class="head">Training stage 1 · Tag supervision</text>
+  <text x="40" y="413">Aggregate and normalize tags from the user’s interacted items → p<tspan dy="5" font-size="11">tag</tspan></text>
+  <text x="40" y="439" class="subtle">Tags: movie genres, product categories / colors, or music tags</text>
+  <text x="40" y="469">50/50 choice: text [CLS] or mean item embedding from frozen MF</text>
+  <text x="40" y="495">Selected embedding → shared linear tag head → predicted distribution p̂<tspan dy="5" font-size="11">tag</tspan></text>
+  <text x="40" y="528">ℒ<tspan dy="5" font-size="11">stage 1</tspan><tspan dy="-5"> = ℒ</tspan><tspan dy="5" font-size="11">tag</tspan><tspan dy="-5"> = H²(p̂</tspan><tspan dy="5" font-size="11">tag</tspan><tspan dy="-5">, p</tspan><tspan dy="5" font-size="11">tag</tspan><tspan dy="-5">)  ·  Squared Hellinger distance</tspan></text>
+
+  <rect class="panel" x="705" y="356" width="871" height="199" rx="12" fill="#f7f5fb"/>
+  <text x="721" y="384" class="head">Training stage 2 · Alignment and reconstruction</text>
+  <text x="721" y="412">ℒ<tspan dy="5" font-size="11">stage 2</tspan><tspan dy="-5"> = ℒ</tspan><tspan dy="5" font-size="11">tag</tspan><tspan dy="-5"> / 10 + α</tspan><tspan dy="5" font-size="11">2</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" font-size="11">align</tspan><tspan dy="-5"> + α</tspan><tspan dy="5" font-size="11">3</tspan><tspan dy="-5"> ℒ</tspan><tspan dy="5" font-size="11">rec</tspan></text>
+  <text x="721" y="439">InfoNCE (temperature τ): same user is positive; other users’ CF latents in the batch are negatives.</text>
+  <text x="721" y="462">Non-VAE: normalize both latents to unit ℓ<tspan dy="5" font-size="11">2</tspan><tspan dy="-5"> norm.  VAE: no normalization; match norms with Smooth-L1.</tspan></text>
+  <text x="721" y="486">Reconstruction: normalized MSE for EASE and EDLAE (full rank / low rank);</text>
+  <text x="721" y="509">multinomial log-likelihood for Linear-DAE, Multi-DAE, Multi-VAE and MacridVAE.</text>
+  <text x="721" y="533" class="subtle">Item–item backbones are factorized by SVD into an encoder and a decoder.</text>
+</svg>

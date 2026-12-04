@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "yes",
+      "evidence": "In panel (a), color tracks component family while border style tracks training state. For example, the blue RMVPE extractor is dashed and the blue melody encoder is solid. The solid IA-EiLM box stands out inside the dashed DiT block.",
+      "gap": "",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "The token and duration paths from Phonsa separate: tokens enter the phoneme encoder, while durations go directly to the length regulator. Fusion and cross-attention both point to IA-EiLM, which points to feed-forward.",
+      "gap": "No return path shows the T denoising steps. In panel (b), one arrow leads from frame posteriors to the joint loss box; there are no paths pairing the phoneme sequence with CTC and framewise labels with CE.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Most boxes name their role directly, such as “RMVPE pitch extractor” and “Length regulator.” The latter also explains what it does with each duration.",
+      "gap": "The Phonsa-to-regulator line is marked only with a script D, whose definition as durations is in the other panel. “Whisper-based classifier” gives one name for the encoder and classifier together, and the output is labeled as posteriors rather than identifying the classifier logits.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The broad MPEcho panel starts at “Reference recording” and brings three branches into the generation architecture. “Phonsa aligner · see (b)” identifies the narrower transcription panel as an expansion of one component rather than the next stage of generation.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "Melody and phoneme processing sit side by side above their common fusion bar. The DiT has a nested “Each transformer block” region, and panel (b) keeps training loss to the side of the decoding path.",
+      "gap": "The nested region organizes cross-attention, IA-EiLM and feed-forward, but gives no place to self-attention or to the projections surrounding the repeated blocks. The straight path to the decoder also does not distinguish one denoising iteration from the full generation process.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Light panel backgrounds and thin nesting frames let the branch names and processing boxes lead. The single top legend explains styling across the architecture without adding a frozen or trainable annotation to every box.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "partly",
+      "evidence": "The legend scopes solid and dashed borders to training “in MPEcho.” Phonsa is dashed in (a), while (b) is explicitly headed “Separately trained” and sets the losses apart as “Training only.”",
+      "gap": "Panel (b) combines Whisper processing and phoneme classification in one box, so it does not specifically mark the classifier as trainable during separate training.",
+      "uncertain": false,
+      "relevant": true
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The nested DiT boxes and the Mel-spectrogram-to-classifier path depict computational organization and data flow, not physical locations.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Does the path from noisy latent to decoder depict one denoising step or the entire sampling run?",
+    "The ground-truth lyrics or phonemes point to Viterbi decoding. It is unclear from the loss branch which reference labels supervise each loss.",
+    "“Whisper-based classifier” leaves the boundary between feature extraction and the trainable phoneme classifier unclear."
+  ]
+}

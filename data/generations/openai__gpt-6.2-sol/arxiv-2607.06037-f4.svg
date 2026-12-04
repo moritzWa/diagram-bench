@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="882" viewBox="0 0 1600 882">
+  <title>REAN: Reconstruction-aware ECG Anonymizer</title>
+  <desc>Three design steps show nearly orthogonal input gradients, the joint training objective, and bounded residual reconstruction. The training pipeline scores anonymized windows with frozen classifiers and updates only the U-Net. Inference uses the trained U-Net alone.</desc>
+  <defs>
+    <style>
+      text{font-family:sans-serif;fill:#17263b}
+      .title{font-size:34px;font-weight:700}
+      .head{font-size:22px;font-weight:700}
+      .body{font-size:18px}
+      .small{font-size:16px}
+      .tag{font-size:16px;font-weight:700;letter-spacing:1.35px}
+      .math{font-family:serif;font-size:27px}
+      .sub{font-size:15px}
+      .muted{fill:#475972}
+      .util{fill:#00685d}
+      .priv{fill:#963b58}
+      .blue{fill:#264f96}
+      .white{fill:#fff}
+      .wire{fill:none;stroke:#526783;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+      .wave{fill:none;stroke:#264f96;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#526783"/></marker>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#00685d"/></marker>
+    <marker id="rose" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#963b58"/></marker>
+    <marker id="update" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" viewBox="0 0 8 8"><path d="M0 0L8 4L0 8Z" fill="#264f96"/></marker>
+    <path id="clean" d="M0 30h11l5-3 6 3h8l4 4 5-25 6 38 6-17h10q8-11 17 0h13l5-3 6 3h7l4 4 5-25 6 38 6-17h8q8-11 16 0h9"/>
+    <path id="anon" d="M0 30l10-1 6-3 6 5 8-1 4 3 5-23 6 36 6-17 10 2q8-12 17-1l13 1 5-5 6 3 7 2 4 2 5-25 6 37 6-15 8-1q8-11 16 0l9 1"/>
+  </defs>
+
+  <rect width="1600" height="882" fill="#fff"/>
+  <text x="36" y="51" class="title">REAN: Reconstruction-aware ECG Anonymizer</text>
+  <text x="38" y="87" class="tag muted">THREE DESIGN STEPS</text>
+
+  <rect x="36" y="104" width="344" height="278" rx="14" fill="#f6f8fc" stroke="#cdd8e8"/>
+  <rect x="408" y="104" width="415" height="278" rx="14" fill="#f6f8fc" stroke="#cdd8e8"/>
+  <rect x="851" y="104" width="713" height="278" rx="14" fill="#f6f8fc" stroke="#cdd8e8"/>
+  <path d="M383 242h21m422 0h21" class="wire" marker-end="url(#arrow)"/>
+  <g fill="#264f96">
+    <circle cx="63" cy="135" r="15"/><circle cx="435" cy="135" r="15"/><circle cx="878" cy="135" r="15"/>
+  </g>
+  <g class="small white" text-anchor="middle" font-weight="700">
+    <text x="63" y="141">1</text><text x="435" y="141">2</text><text x="878" y="141">3</text>
+  </g>
+
+  <text x="86" y="142" class="head">Gradient geometry</text>
+  <text x="56" y="174" class="small muted">Input gradients on clean ECG</text>
+  <path d="M115 306H285" stroke="#00685d" stroke-width="3" marker-end="url(#teal)"/>
+  <path d="M115 306L107 190" stroke="#963b58" stroke-width="3" marker-end="url(#rose)"/>
+  <path d="M161 306A46 46 0 0 0 112 260" fill="none" stroke="#70829b" stroke-width="1.7"/>
+  <circle cx="115" cy="306" r="4" fill="#17263b"/>
+  <text x="151" y="258" class="body">≈ 90°</text>
+  <text x="125" y="209" class="math priv">∇ℒ<tspan dy="6" class="sub">priv</tspan></text>
+  <text x="249" y="341" class="math util">∇ℒ<tspan dy="6" class="sub">util</tspan></text>
+  <text x="56" y="364" class="small muted">Measured angle ≈ 93.8°</text>
+
+  <text x="458" y="142" class="head">Orthogonality-aware objective</text>
+  <rect x="428" y="162" width="375" height="61" rx="8" fill="#fff" stroke="#dbe3ef"/>
+  <text x="615" y="200" class="math" text-anchor="middle">ℒ = <tspan class="util">ℒ</tspan><tspan class="sub util" dy="6">util</tspan><tspan dy="-6"> − </tspan><tspan class="priv">ℒ</tspan><tspan class="sub priv" dy="6">priv</tspan><tspan dy="-6"> + 𝒟</tspan></text>
+  <circle cx="443" cy="251" r="4" fill="#00685d"/>
+  <circle cx="443" cy="290" r="4" fill="#963b58"/>
+  <circle cx="443" cy="329" r="4" fill="#526783"/>
+  <text x="457" y="257" class="body">Minimize utility loss: preserve diagnosis</text>
+  <text x="457" y="296" class="body">Maximize privacy loss: suppress leakage</text>
+  <text x="457" y="335" class="body">Penalize distortion: preserve waveform</text>
+
+  <text x="901" y="142" class="head">Bounded residual reconstruction</text>
+  <text x="872" y="172" class="small muted">Clean window</text>
+  <text x="872" y="199" class="math">x ∈ ℝ<tspan dy="-10" class="sub">L</tspan></text>
+  <rect x="966" y="199" width="260" height="103" rx="8" fill="#e8effc" stroke="#b0c3e7"/>
+  <path d="M939 187v46h25M939 187v-10h423v43" class="wire" marker-end="url(#arrow)"/>
+  <circle cx="939" cy="187" r="3.5" fill="#526783"/>
+  <text x="1096" y="225" class="body blue" text-anchor="middle" font-weight="700">1-D U-Net • residual predictor</text>
+  <text x="1096" y="250" class="small" text-anchor="middle">Encoder–decoder • strided convolutions</text>
+  <text x="1096" y="274" class="small" text-anchor="middle">Skip connections • 4 resolution levels</text>
+  <text x="1096" y="295" class="small" text-anchor="middle">Base width C = 32</text>
+  <rect x="1250" y="220" width="79" height="49" rx="8" fill="#fff" stroke="#b0c3e7"/>
+  <text x="1289" y="250" class="body blue" text-anchor="middle">Bound</text>
+  <circle cx="1362" cy="244" r="16" fill="#fff" stroke="#526783" stroke-width="1.8"/>
+  <text x="1362" y="252" class="head" text-anchor="middle">+</text>
+  <path d="M1226 244h22m81 0h15m35 0h29" class="wire" marker-end="url(#arrow)"/>
+  <text x="1421" y="236" class="small muted">Anonymized</text>
+  <text x="1421" y="260" class="math">x̂</text>
+  <text x="872" y="333" class="math">x̂ = x + ε<tspan dy="6" class="sub">max</tspan><tspan dy="-6"> tanh(δ</tspan><tspan dy="6" class="sub">θ</tspan><tspan dy="-6">(x))</tspan></text>
+  <text x="1166" y="332" class="body">ε<tspan dy="5" class="sub">max</tspan><tspan dy="-5"> = 0.08 (validation-selected)</tspan></text>
+  <text x="872" y="362" class="small muted">Input-conditioned residual bounded to [−ε<tspan dy="4" font-size="11">max</tspan><tspan dy="-4">, ε</tspan><tspan dy="4" font-size="11">max</tspan><tspan dy="-4">]; output stays in the normalized signal range.</tspan></text>
+
+  <rect x="36" y="402" width="1528" height="298" rx="14" fill="#f8faff" stroke="#cdd8e8"/>
+  <text x="57" y="433" class="tag blue">TRAINING</text>
+  <text x="166" y="433" class="small muted">Frozen classifiers score the anonymized ECG; only the U-Net is updated.</text>
+
+  <rect x="58" y="480" width="206" height="92" rx="9" fill="#fff" stroke="#cdd8e8"/>
+  <text x="161" y="504" class="body" text-anchor="middle">Raw ECG window x</text>
+  <use href="#clean" x="80" y="512" class="wave"/>
+  <rect x="304" y="480" width="201" height="92" rx="9" fill="#e8effc" stroke="#aebfe1"/>
+  <text x="404" y="517" class="head blue" text-anchor="middle">REAN 1-D U-Net</text>
+  <text x="404" y="545" class="small" text-anchor="middle">Trainable parameters θ</text>
+  <rect x="545" y="480" width="206" height="92" rx="9" fill="#fff" stroke="#cdd8e8"/>
+  <text x="648" y="504" class="body" text-anchor="middle">Anonymized ECG x̂</text>
+  <use href="#anon" x="567" y="512" class="wave"/>
+  <path d="M264 526h38m203 0h38m208 0h30v-49h25M781 526v29h25" class="wire" marker-end="url(#arrow)"/>
+  <circle cx="781" cy="526" r="4" fill="#526783"/>
+
+  <rect x="808" y="451" width="439" height="52" rx="8" fill="#e8f5f1" stroke="#a9d4c9"/>
+  <text x="822" y="483" class="body util" font-weight="700">Frozen utility</text>
+  <text x="970" y="483" class="body">Arrhythmia • 1-D ResNet</text>
+  <rect x="808" y="512" width="439" height="79" rx="8" fill="#f9edf1" stroke="#e5bfcc"/>
+  <text x="822" y="538" class="body priv" font-weight="700">Frozen privacy • Three ECGViT classifiers</text>
+  <g fill="#fff" stroke="#e5bfcc">
+    <rect x="822" y="548" width="123" height="30" rx="6"/>
+    <rect x="955" y="548" width="123" height="30" rx="6"/>
+    <rect x="1088" y="548" width="145" height="30" rx="6"/>
+  </g>
+  <g class="small priv" text-anchor="middle">
+    <text x="883" y="569">Identity</text><text x="1016" y="569">Gender</text><text x="1160" y="569">Age</text>
+  </g>
+
+  <rect x="1340" y="474" width="195" height="103" rx="8" fill="#fff" stroke="#aebfe1"/>
+  <text x="1437" y="507" class="body" text-anchor="middle" font-weight="700">Joint objective</text>
+  <text x="1437" y="545" class="math" text-anchor="middle">ℒ<tspan dy="6" class="sub util">util</tspan><tspan dy="-6"> − ℒ</tspan><tspan dy="6" class="sub priv">priv</tspan><tspan dy="-6"> + 𝒟</tspan></text>
+  <path d="M1247 477h47v20h44m-91 58h91M161 572v34h1153v-26h24M648 572v34" class="wire"/>
+  <path d="M1325 497h13m-13 58h13m-13 25h13" class="wire" marker-end="url(#arrow)"/>
+  <circle cx="648" cy="606" r="3.5" fill="#526783"/>
+  <rect x="690" y="594" width="188" height="24" rx="4" fill="#f8faff"/>
+  <text x="703" y="612" class="small muted">Distortion from x and x̂</text>
+
+  <path d="M1437 577v62H404v-64" fill="none" stroke="#264f96" stroke-width="2.3" stroke-dasharray="7 5" marker-end="url(#update)"/>
+  <rect x="833" y="626" width="219" height="25" rx="4" fill="#f8faff"/>
+  <text x="942" y="645" class="small blue" text-anchor="middle" font-weight="700">Update U-Net only</text>
+  <text x="57" y="679" class="small muted">AdamW: lr = 10<tspan dy="-6" font-size="11">−3</tspan><tspan dy="6">, wd = 10</tspan><tspan dy="-6" font-size="11">−4</tspan><tspan dy="6">  •  Cosine annealing  •  Batch size 64  •  100 epochs  •  Balanced subsample of 30,000 windows  •  No test-set selection</tspan></text>
+
+  <rect x="36" y="718" width="1528" height="137" rx="14" fill="#f5f8fd" stroke="#cdd8e8"/>
+  <text x="57" y="749" class="tag blue">INFERENCE</text>
+  <text x="57" y="780" class="body" font-weight="700">One forward pass per window</text>
+  <text x="57" y="806" class="small muted">No classifiers, per-signal detection,</text>
+  <text x="57" y="829" class="small muted">recalibration, or cohort statistics.</text>
+
+  <rect x="433" y="739" width="241" height="95" rx="9" fill="#fff" stroke="#cdd8e8"/>
+  <text x="553" y="764" class="body" text-anchor="middle">Raw ECG window</text>
+  <use href="#clean" x="472" y="773" class="wave"/>
+  <rect x="751" y="739" width="340" height="95" rx="9" fill="#e8effc" stroke="#aebfe1"/>
+  <text x="921" y="780" class="head blue" text-anchor="middle">Trained REAN 1-D U-Net</text>
+  <text x="921" y="806" class="small" text-anchor="middle">Bounded residual reconstruction</text>
+  <rect x="1168" y="739" width="367" height="95" rx="9" fill="#fff" stroke="#cdd8e8"/>
+  <text x="1351" y="764" class="body" text-anchor="middle">Anonymized ECG window</text>
+  <use href="#anon" x="1270" y="773" class="wave"/>
+  <path d="M674 787h75m342 0h75" class="wire" marker-end="url(#arrow)"/>
+</svg>

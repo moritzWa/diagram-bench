@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#506477" stroke-width="1.4"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#203246}
+.title{font-size:23px;font-weight:700}
+.head{font-size:18px;font-weight:700}
+.small{font-size:16px}
+.box{fill:#fff;stroke:#a9b8c7;stroke-width:1.2}
+.line{fill:none;stroke:#506477;stroke-width:1.6;marker-end:url(#arrow)}
+.math{font-family:serif;font-size:19px}
+</style>
+</defs>
+<rect width="1600" height="614" fill="white"/>
+<text x="24" y="30" class="title">BioPRM · contextual verification and two-stage training</text>
+<text x="1576" y="29" text-anchor="end">Inference: query + candidate protocol only</text>
+
+<rect x="20" y="46" width="1560" height="274" rx="10" fill="#f6f9fc" stroke="#cbd6e0"/>
+<text x="36" y="72" class="head">Contextual verifier</text>
+
+<rect x="36" y="93" width="260" height="151" rx="7" class="box"/>
+<text x="50" y="118" class="head">Query q + ordered protocol P</text>
+<text x="50" y="147" class="math">T(q, P): query, step 1, …, step n</text>
+<text x="50" y="175">Each step ends in</text>
+<text x="50" y="198" font-family="monospace">&lt;STEP_END&gt;</text>
+<text x="50" y="226">Offsets locate final token b<tspan dy="4" font-size="11">i</tspan></text>
+<text x="42" y="269">Marker is not a new vocabulary token.</text>
+<path d="M296 165H325" class="line"/>
+
+<rect x="328" y="93" width="290" height="151" rx="7" fill="#e8eff9" stroke="#8ba6c4"/>
+<text x="342" y="118" class="head">Contextual causal encoder F<tspan dy="4" font-size="12">θ</tspan></text>
+<text x="342" y="147">Llama-3.1-8B · hidden size 4,096</text>
+<text x="342" y="175" class="math">H = F<tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">(T(q, P))</tspan></text>
+<text x="342" y="202">Initialized from adapted G<tspan dy="4" font-size="11">base</tspan></text>
+<text x="342" y="228">Generator adaptation precedes training</text>
+<text x="340" y="269">Frozen merged backbone; train fresh</text>
+<text x="340" y="292">LoRA, normalization layers and heads.</text>
+<path d="M618 165H648" class="line"/>
+
+<rect x="651" y="93" width="279" height="151" rx="7" class="box"/>
+<text x="665" y="118" class="head">Extract + normalize features</text>
+<text x="665" y="147" class="math">h<tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> = H[b</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">] : prefix through step i</tspan></text>
+<text x="665" y="175" class="math">g = h<tspan dy="4" font-size="12">n</tspan><tspan dy="-4"> : completed protocol</tspan></text>
+<text x="665" y="202">Step / Type: concatenate features</text>
+<text x="665" y="228">Overall: full-protocol feature only</text>
+<text x="664" y="269">Shared completed-protocol context;</text>
+<text x="664" y="292">at final step, both components coincide.</text>
+
+<path d="M930 165H947V112H966" class="line"/>
+<path d="M947 165V185H966" class="line"/>
+<path d="M947 185V258H966" class="line"/>
+
+<rect x="969" y="84" width="195" height="58" rx="6" fill="#e6f3f0" stroke="#78aa9e"/>
+<text x="982" y="107" class="head">Step head · 8,192</text>
+<text x="982" y="130" class="math">z<tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> ∈ ℝ²</tspan></text>
+<rect x="969" y="157" width="195" height="58" rx="6" fill="#fff2de" stroke="#c6a46f"/>
+<text x="982" y="180" class="head">Type head · 8,192</text>
+<text x="982" y="203" class="math">z<tspan dy="4" font-size="12">i</tspan><tspan dy="-9" font-size="12">type</tspan><tspan dy="5"> ∈ ℝ⁴</tspan></text>
+<rect x="969" y="230" width="195" height="58" rx="6" fill="#e6f3f0" stroke="#78aa9e"/>
+<text x="982" y="253" class="head">Overall head · 4,096</text>
+<text x="982" y="276" class="math">z<tspan dy="4" font-size="12">o</tspan><tspan dy="-4"> ∈ ℝ²</tspan></text>
+<path d="M1164 112H1191" class="line"/>
+<path d="M1164 185H1191" class="line"/>
+<path d="M1164 258H1191" class="line"/>
+<text x="1200" y="102">Step error probability</text>
+<text x="1200" y="127" class="math">p<tspan dy="4" font-size="12">i</tspan><tspan dy="-9" font-size="12">E</tspan><tspan dy="5"> = σ(z</tspan><tspan dy="4" font-size="12">i,ERROR</tspan><tspan dy="-4"> − z</tspan><tspan dy="4" font-size="12">i,CORRECT</tspan><tspan dy="-4">)</tspan></text>
+<text x="1200" y="177">4-category diagnostic prediction</text>
+<text x="1200" y="201">Type supervision: erroneous steps only</text>
+<text x="1200" y="249">Protocol error probability</text>
+<text x="1200" y="274" class="math">p<tspan dy="4" font-size="12">o</tspan><tspan dy="-9" font-size="12">E</tspan><tspan dy="5"> = σ(z</tspan><tspan dy="4" font-size="12">o,ERROR</tspan><tspan dy="-4"> − z</tspan><tspan dy="4" font-size="12">o,CORRECT</tspan><tspan dy="-4">)</tspan></text>
+<text x="978" y="309">Binary logits: [ERROR, CORRECT] • correctness r = 1 − p<tspan dy="-5" font-size="11">E</tspan></text>
+
+<rect x="20" y="335" width="694" height="257" rx="10" fill="#f0f5fb" stroke="#a9bdd4"/>
+<text x="36" y="362" class="head">Stage I · initial verifier</text>
+<text x="36" y="388">A: main classification records (batch ℬ); valid steps masked</text>
+<text x="36" y="417" class="math">L<tspan dy="4" font-size="12">cls</tspan><tspan dy="-4"> = L</tspan><tspan dy="4" font-size="12">step</tspan><tspan dy="-4"> + L</tspan><tspan dy="4" font-size="12">type</tspan><tspan dy="-4"> + L</tspan><tspan dy="4" font-size="12">overall</tspan><tspan dy="-4">       (all coefficients = 1)</tspan></text>
+<text x="36" y="446">Step: BCE on error logit difference; target y = 1 − c.</text>
+<text x="36" y="471">Type: class-weighted CE, annotated error steps only.</text>
+<text x="36" y="496">Step / Type: mean within protocol, then across eligible protocols.</text>
+<text x="36" y="521">Overall: weighted-mean CE; stored correctness c<tspan dy="-5" font-size="11">o</tspan><tspan dy="5">.</tspan></text>
+<text x="36" y="546">Class weights [ERROR, CORRECT] = [1.201106, 0.856579].</text>
+<text x="36" y="577" font-weight="700">Selected Stage I weights → separate comparator</text>
+
+<path d="M714 366H771" class="line"/>
+<text x="727" y="400" text-anchor="middle" transform="rotate(90 727 400)">continue weights</text>
+
+<rect x="775" y="335" width="805" height="257" rx="10" fill="#f0f7f4" stroke="#9dbdaf"/>
+<text x="791" y="362" class="head">Stage II · classification + target-step ranking</text>
+<text x="791" y="388">B: TRAIN-only pairs (q, P⁺, P⁻, k), batch 𝒬; same query and step count</text>
+<text x="791" y="413">P⁺: all steps correct. P⁻: exactly one error at k; only one field at k differs.</text>
+<text x="791" y="438">Unique correct match + usable target boundaries; ineligible records stay in A.</text>
+<text x="791" y="466" class="math">d<tspan dy="4" font-size="12">k</tspan><tspan dy="-4">(P) = z</tspan><tspan dy="4" font-size="12">k,ERROR</tspan><tspan dy="-4">(P) − z</tspan><tspan dy="4" font-size="12">k,CORRECT</tspan><tspan dy="-4">(P)</tspan></text>
+<text x="791" y="493" class="math">ℓ<tspan dy="4" font-size="12">pair</tspan><tspan dy="-4"> = log(1 + exp(−[d</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4">(P⁻) − d</tspan><tspan dy="4" font-size="12">k</tspan><tspan dy="-4">(P⁺)] / τ)), τ = 1</tspan></text>
+<text x="791" y="519" class="math">L<tspan dy="4" font-size="12">II</tspan><tspan dy="-4"> = L</tspan><tspan dy="4" font-size="12">cls</tspan><tspan dy="-4">(A) + L</tspan><tspan dy="4" font-size="12">rank</tspan><tspan dy="-4">(B); L</tspan><tspan dy="4" font-size="12">rank</tspan><tspan dy="-4"> = mean of pair losses</tspan></text>
+<text x="791" y="546">One batched pass: A + two pair endpoints; ranking only at k, not Overall.</text>
+<text x="791" y="577" font-weight="700">Validation step AP selects Stage II checkpoint → primary BioPRM</text>
+
+<text x="24" y="609">Continuation resets optimizer / scheduler. No unchanged-step invariance, hierarchy loss, mechanism-adaptive sampling or curriculum.</text>
+</svg>

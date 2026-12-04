@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="927" viewBox="0 0 1600 927">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40556a"/></marker>
+  <marker id="violet" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#71479c"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#172c40}
+    .title{font-size:34px;font-weight:700}
+    .section{font-size:21px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .tag{font-size:16px;font-weight:700;letter-spacing:.7px}
+    .muted{fill:#40566b}
+    .panel{fill:#f4f7fb;stroke:#c8d4e1;stroke-width:1.4}
+    .input{fill:#fff;stroke:#a8bace;stroke-width:1.4}
+    .mol{fill:#edf7f5;stroke:#78aaa1;stroke-width:1.5}
+    .gpr{fill:#f6effa;stroke:#b49bc9;stroke-width:1.5}
+    .graph{fill:#eaf3fc;stroke:#8eafd0;stroke-width:1.5}
+    .pred{fill:#fff;stroke:#8da4bc;stroke-width:1.5}
+    .result{fill:#edf7f1;stroke:#8eb6a0;stroke-width:1.5}
+    .flow{fill:none;stroke:#40556a;stroke-width:1.7;marker-end:url(#arrow)}
+    .split{fill:none;stroke:#40556a;stroke-width:1.7}
+    .train{fill:none;stroke:#71479c;stroke-width:1.8;stroke-dasharray:6 5;marker-end:url(#violet)}
+    .purple{fill:#69408f}
+    .math{font-family:serif;font-size:18px}
+  </style>
+</defs>
+
+<rect width="1600" height="927" fill="#fff"/>
+<text x="44" y="55" class="title">Growth-coupled gene deletion protocol</text>
+<text x="45" y="86" class="muted">Learn gene priorities for a target metabolite, then assess the resulting deletion sets in the metabolic model.</text>
+
+<rect x="44" y="109" width="1512" height="119" rx="13" class="panel"/>
+<text x="60" y="137" class="section">1 · Target-specific problem definition</text>
+<rect x="60" y="150" width="229" height="64" rx="8" class="input"/>
+<text x="75" y="175" class="head">Gene protein sequences</text>
+<text x="75" y="198" class="muted">KEGG amino acid sequences</text>
+<rect x="303" y="150" width="220" height="64" rx="8" class="input"/>
+<text x="318" y="175" class="head">Metabolite SMILES</text>
+<text x="318" y="198" class="muted">MetaNetX</text>
+<rect x="537" y="150" width="505" height="64" rx="8" class="input"/>
+<text x="552" y="175" class="head">Genome-scale metabolic model (GEM)</text>
+<text x="552" y="198" class="muted">BiGG · SBML · stoichiometric network with GPR rules</text>
+<rect x="1056" y="150" width="174" height="64" rx="8" class="input"/>
+<text x="1070" y="175" class="head">Target metabolite</text>
+<text x="1070" y="198" class="math">m ∈ M</text>
+<rect x="1244" y="150" width="296" height="64" rx="8" class="gpr"/>
+<text x="1258" y="175" class="head">MetNetComp references</text>
+<text x="1258" y="198">Curated deletion sets for each target</text>
+
+<rect x="44" y="251" width="1512" height="444" rx="13" class="panel"/>
+<text x="60" y="282" class="section">2 · HGPRGDel scoring</text>
+
+<path d="M118 214V304" class="flow"/>
+<path d="M404 214V239H350V304" class="flow"/>
+<path d="M662 214V304" class="flow"/>
+<path d="M1010 214V304" class="flow"/>
+<path d="M1143 214V238H1210V588H1123" class="flow"/>
+<path d="M1390 214V552" class="train"/>
+<path d="M1042 181H1049V235H1574V815H1556" class="flow"/>
+
+<text x="674" y="246" class="muted">GPR strings</text>
+<text x="998" y="272" text-anchor="end" class="muted">Reaction–metabolite network</text>
+
+<rect x="60" y="304" width="216" height="126" rx="10" class="mol"/>
+<text x="75" y="329" class="tag">MOLECULAR PRIOR</text>
+<text x="75" y="353" class="head">Gene-M</text>
+<text x="75" y="376">Frozen ESM-2</text>
+<text x="75" y="397">Mean pooling → linear</text>
+<text x="75" y="417">projection · 320 features</text>
+<rect x="290" y="304" width="223" height="126" rx="10" class="mol"/>
+<text x="304" y="329" class="tag">MOLECULAR PRIOR</text>
+<text x="304" y="353" class="head">Meta-M</text>
+<text x="304" y="376">Frozen ChemBERTa</text>
+<text x="304" y="397">Mean pooling → linear</text>
+<text x="304" y="417">projection · 256 features</text>
+
+<rect x="547" y="304" width="358" height="194" rx="10" class="gpr"/>
+<text x="562" y="329" class="tag">GPR PRIOR</text>
+<text x="562" y="353" class="head">GPR-M · Boolean rule encoder</text>
+<text x="562" y="377">Parse rule into a tree with gene leaves;</text>
+<text x="562" y="398">recursively combine child embeddings:</text>
+<text x="562" y="421"><tspan font-weight="700">AND</tspan> · complex: mean + soft bottleneck</text>
+<text x="562" y="443"><tspan font-weight="700">OR</tspan> · isozymes: attention + log-sum-exp</text>
+<text x="562" y="466">Each combiner: concatenate → MLP</text>
+<text x="562" y="487" class="muted">Output: 320 features per reaction</text>
+
+<rect x="939" y="304" width="248" height="194" rx="10" class="graph"/>
+<text x="952" y="329" class="tag">TOPOLOGY PRIOR</text>
+<text x="952" y="353" class="head">Graph-M · Hypergraph</text>
+<text x="952" y="376">Nodes: metabolites</text>
+<text x="952" y="397">Hyperedges: reactions</text>
+<text x="952" y="418">Incidence H; filter currencies</text>
+<text x="952" y="439">Compound + GPR attributes</text>
+<text x="952" y="460">2 attention layers:</text>
+<text x="952" y="481">metabolite → reaction → metabolite</text>
+
+<rect x="1234" y="307" width="306" height="186" rx="10" class="input"/>
+<text x="1249" y="333" class="head">Reaction-centric hypergraph</text>
+<text x="1249" y="356" class="muted">Each reaction groups its participants</text>
+<ellipse cx="1337" cy="414" rx="66" ry="31" fill="#dceafa" stroke="#688fb6" stroke-width="1.5" transform="rotate(18 1337 414)"/>
+<ellipse cx="1424" cy="423" rx="67" ry="32" fill="#e8dff3" fill-opacity=".75" stroke="#9573ae" stroke-width="1.5" transform="rotate(-13 1424 423)"/>
+<g fill="#fff" stroke="#354c64" stroke-width="1.7">
+<circle cx="1298" cy="400" r="7"/><circle cx="1339" cy="428" r="7"/><circle cx="1379" cy="415" r="7"/><circle cx="1432" cy="438" r="7"/><circle cx="1468" cy="410" r="7"/>
+</g>
+<text x="1274" y="474" class="muted">● Metabolite</text>
+<text x="1397" y="474" class="muted">◯ Reaction</text>
+
+<path d="M169 430V584H484" class="flow"/>
+<path d="M169 451H531V389H547" class="flow"/>
+<circle cx="169" cy="451" r="3.6" fill="#40556a"/>
+<path d="M409 430V512H920V413H939" class="flow"/>
+<path d="M905 367H939" class="flow"/>
+<path d="M741 498V550" class="flow"/>
+<path d="M1058 498V550" class="flow"/>
+<path d="M1187 402H1234" stroke="#93a7ba" stroke-width="1.5" fill="none"/>
+<text x="183" y="443" class="muted">Gene embeddings</text>
+<text x="419" y="504" class="muted">Compound features X</text>
+<text x="752" y="541" class="muted">Reaction embeddings</text>
+<text x="1069" y="539" class="muted">Refined compounds</text>
+
+<rect x="484" y="550" width="639" height="127" rx="10" class="pred"/>
+<text x="500" y="575" class="head">Pred-M · Gene–target retention prediction</text>
+<text x="500" y="600">Pool reaction embeddings over <tspan class="math">R</tspan><tspan dy="4" font-size="12">g</tspan><tspan dy="-4"> ∪ R</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4"> → association MLP (128 features)</tspan></text>
+<text x="500" y="623">Concatenate gene embedding, refined target embedding and reaction context</text>
+<text x="500" y="652" class="math">MLP → sigmoid → ŷ<tspan dy="4" font-size="12">g,m</tspan><tspan dy="-4"> ∈ [0,1]</tspan><tspan dx="15" class="muted" font-family="sans-serif" font-size="16">Continuous retention score for each pair</tspan></text>
+
+<rect x="1234" y="552" width="306" height="111" rx="10" class="gpr"/>
+<text x="1249" y="578" class="head">Supervised learning</text>
+<text x="1249" y="601">Reference gene-retention labels</text>
+<text x="1249" y="622">Entropy-weighted binary cross-entropy</text>
+<text x="1249" y="643">Joint training; backbones frozen</text>
+<path d="M1234 624H1123" class="train"/>
+<text x="62" y="568" class="muted">Direct gene path</text>
+<text x="1157" y="578" class="muted">m</text>
+
+<rect x="44" y="727" width="378" height="166" rx="12" class="result"/>
+<rect x="450" y="727" width="435" height="166" rx="12" class="result"/>
+<rect x="913" y="727" width="643" height="166" rx="12" class="result"/>
+<path d="M620 677V709H232V727" class="flow"/>
+<path d="M422 813H450" class="flow"/>
+<path d="M885 813H913" class="flow"/>
+
+<text x="60" y="756" class="section">3 · Deletion-priority ranking</text>
+<text x="60" y="783" class="math">d<tspan dy="4" font-size="12">g,m</tspan><tspan dy="-4"> = 1 − ŷ</tspan><tspan dy="4" font-size="12">g,m</tspan></text>
+<text x="60" y="810">Sort all genes by decreasing deletion priority.</text>
+<text x="60" y="833">Lower retention → earlier in the order.</text>
+<text x="60" y="863" class="muted">Optional threshold θ selects an operating point.</text>
+
+<text x="466" y="756" class="section">4 · Candidate strategy construction</text>
+<text x="466" y="782">At budget k, select the first k ranked genes.</text>
+<text x="466" y="809" class="math">D<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> = {g</tspan><tspan dy="4" font-size="12">(1)</tspan><tspan dy="-4">, …, g</tspan><tspan dy="4" font-size="12">(k)</tspan><tspan dy="-4">}</tspan></text>
+<text x="466" y="837" class="math">D<tspan dy="4" font-size="12">k₁</tspan><tspan dy="-4"> ⊆ D</tspan><tspan dy="4" font-size="12">k₂</tspan><tspan dy="-4"> when k₁ ≤ k₂</tspan></text>
+<text x="466" y="863" class="muted">Reference sets used to evaluate gene recovery.</text>
+
+<text x="929" y="756" class="section">5 · Constraint-based assessment</text>
+<text x="929" y="783">Apply each candidate to the GEM and block reactions disabled by its GPRs.</text>
+<text x="929" y="809">FBA: maximize biomass, fix it at its optimum, then maximize target production.</text>
+<text x="929" y="835" class="head">Weak growth coupling for target m</text>
+<text x="929" y="862">Accept if growth and target production are both ≥ 0.001.</text>
+</svg>

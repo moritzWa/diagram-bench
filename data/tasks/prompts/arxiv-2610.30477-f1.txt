@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Controlling emotional intensity remains challenging in expressive text-to-speech synthesis, particularly when emotion must be inferred without explicit labels. We propose EmoFI-TTS, a face-conditioned framework that derives emotion category and intensity from a single facial image while extracting speaker characteristics from reference audio. Modality-specific representations are fused to condition a pretrained speech synthesizer, with cross-speaker training encouraging separation of affect and vocal identity. An intensity-conditioned refinement module enhances the generated mel-spectrogram, while interpolation of learned intensity embeddings enables continuous control without additional training. On speaker-disjoint MEAD evaluation, EmoFI-TTS 1 1 1 https://github.com/luelhagos/Emofi achieves on average 64.4% and 75.2% objective and subjective emotion intensity accuracies, while retaining low word error rate and high naturalness.
+
+## Caption of the target figure
+
+Figure 1 : System overview. Text, face image, and reference audio each control content, emotion and its intensity, and speaker timbre, respectively. Solid lines carry signal, blue dashed lines carry conditioning, and the orange arrow is the feature-matching loss against the real mel 𝐦 ⋆ \mathbf{m}^{\star} , used only in training. At inference, the emotion intensity level is predicted from the face.
+
+## S2: 2 Method
+
+Problem Formulation. Given text \mathbf{t} , a face image \mathbf{f} , and a reference utterance \mathbf{r} , we synthesize speech \hat{\mathbf{x}} whose content follows \mathbf{t} , emotion category and intensity follow \mathbf{f} , and voice follows \mathbf{r} . The backbone is a pretrained multi-speaker FastSpeech2 model [ 15 ] G , which generates speech conditioned on target text and a speaker’s reference audio (Fig. 1 ).
+
+Affect and Timbre Learning To infer emotion category and intensity from a speaker’s facial expression, we train an ImageNet-pretrained ResNet-50 [ 6 ] encoder \mathrm{enc_{f}} that maps a single face frame to a 768 -d embedding, \mathbf{e}_{f}=\mathrm{enc_{f}}(\mathbf{f}) . Training aligns this embedding against the audio-derived emotion representation of the corresponding training speaker using emotion2vec [ 13 ] , jointly with auxiliary emotion- and intensity-classification heads. Once trained, encoder \mathrm{enc_{f}} is frozen thereafter. Independently, a frozen ECAPA-TDNN [ 3 ] with least-squares erasure [ 2 ] \mathrm{enc_{r}} maps the reference utterance to a 192 -d timbre embedding \mathbf{z}=\mathrm{enc_{r}}(\mathbf{r}) . This separation is deliberate: the face branch is trained to carry only affective information, while the audio branch is trained to carry only speaker identity. The two embeddings are then concatenated and linearly projected into a single style vector:
+
+which conditions the phoneme encoder and mel decoder of G through affine modulation.
+
+As such, given text and style vector, G produces an emotionally salient mel-spectrogram \mathbf{m}=G(\mathbf{t},\mathbf{s}) in the target speaker’s voice. The model is trained with the backbone model’s original mel, pitch, energy, duration, and adversarial losses, and two auxiliary terms for affective information learning:
+
+where \mathcal{L}_{\text{emo}} and \mathcal{L}_{\text{int}} are cross-entropy losses computed by small classification heads reading W_{f}\mathbf{e}_{f} only ( \lambda_{\text{emo}}{=}\lambda_{\text{int}}{=}0.1 ).
+
+To further enforce the separation between affective and timbre learning, half of training uses cross-speaker pairing: the input face is swapped for a different speaker’s, matched only on ground-truth emotion category and intensity label, while the reference audio continues to identify the original target speaker. Since identity information from the face is now mismatched with the target voice, it cannot serve as a shortcut for reconstructing timbre, forcing speaker identity to route exclusively through \mathrm{enc_{r}} .
+
+Intensity-Aware Refinement. Since the decoder is trained to predict a conditional-mean mel-spectrogram, it tends to over-smooth the spectral texture, i.e., harmonicity, spectral flux, and energy, that distinguishes weak from strong emotional expression. As a result, emotion category is well reproduced, but intensity is often under-rendered. This is addressed with a refinement module R that is applied after mel-spectrogram generation. Specifically, the intensity-classification head from training is frozen and then reused as an intensity predictor h_{\text{int}} and the target level \ell\in\{1,2,3\} is inferred directly from the face embedding: \hat{\ell}=\arg\max_{\ell}\,h_{\text{int}}(W_{f}\mathbf{e}_{f})_{\ell} . R then predicts a residual on the initial mel-spectrogram through a level-gated correction:
+
+where f is a stack of dilated convolutions, \mathbf{e}_{\ell} is a learned embedding of the intensity level, and W_{o} is zero-initialized so that R starts as an identity map. Note that the level enters the nonlinearity f rather than scaling \Delta directly, so each level produces a qualitatively distinct correction rather than a uniform gain. Lowest intensity level ( \ell{=}1 ) bypasses R entirely, since applying refinement was found to measurably over-energize already-calm speech.
+
+R is trained with a weighted sum of four terms: a multi-scale LSGAN loss [ 14 ] ; a variance-matching term that restores the per-bin spectral variance; an \ell_{1} content anchor \lVert\mathbf{m}^{\prime}-\mathbf{m}\rVert_{1} ; and a speech-emotion feature-matching loss,
+
+where \phi is an intermediate layer of a frozen wav2vec 2.0 [ 1 ] , \mathbf{m}^{\star} is the ground-truth mel-spectrogram, and both sides are passed through the same frozen universal HiFi-GAN vocoder [ 10 ] . Although trained on three discrete levels, the learned level embeddings also support continuous interpolation: for t\in[1,3] with k=\lfloor t\rfloor and \alpha=t-k ,
+
+which substitutes for \mathbf{e}_{\ell} in Eq. ( 3 ), with gate bypassing at t{=}1 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same style vector conditions three places: the phoneme encoder, the mel decoder, and the intensity refinement step. The variance adaptor receives no style conditioning.
+- The predicted intensity level comes from the same frozen face encoder and passes only to the refinement step, which is skipped when the level is below 2.
+- Feature matching compares the refined mel, after the vocoder, against the real mel, and exists only in training.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 496 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

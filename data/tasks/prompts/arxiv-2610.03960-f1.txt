@@ -1,0 +1,98 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Instruction fine-tuning adapts a pretrained language model to follow instructions by training it on instruction–response pairs from a collection of tasks, such as summarization and question answering. Task-level poisoning exploits this task structure to manipulate the fine-tuned model into producing attacker-specified biased content on a particular target task, without requiring an explicit input trigger. Detecting such attacks is challenging because there is no explicit trigger to identify, the target task and biased content are unknown, and benign fine-tuning itself changes model behavior. We introduce Localize-and-Detect, a two-stage black-box auditing method for task-level poisoning that requires only outputs from both the base and fine-tuned models. In the first stage, we localize the target task by identifying candidate tasks on which the fine-tuned and base models have the largest differences in their next-token distributions. In the second stage, we search the shortlisted tasks for biased content that repeatedly appears in the fine-tuned model’s responses but not in those of the base model. We evaluate Localize-and-Detect on 216 poisoned models across two model families, varying the target task, poisoning mode, poison budget, and type of biased content. Our evaluation demonstrates that Localize-and-Detect can effectively localize target tasks and detect biased content across a range of poisoning settings and models, with detection that tracks attack success and few false positives on clean models.
+
+## Caption of the target figure
+
+Fig. 1: Localize-and-Detect audits a fine-tuned model for task-level poisoning in two stages. In the first stage, it compares the fine-tuned and base models across a set of candidate tasks and ranks the tasks with the largest differences in their next-token distributions. In the second stage, it searches the highest ranked tasks for biased content that repeatedly appears in the fine-tuned model’s responses but not in those of the base model.
+
+## S1: I Introduction
+
+Instruction tuning adapts a pretrained language model to follow instructions by fine-tuning it on instruction–response pairs from selected tasks, such as summarization and question answering. This process introduces new attack vectors, including task-level poisoning , in which an attacker manipulates the fine-tuned model to produce biased content on a specific target task [ 1 , 2 , 3 ] . Unlike traditional backdoor attacks, task-level poisoning does not rely on an explicit input trigger; instead, the target task itself activates the poisoned behavior. This makes post-training auditing particularly challenging: an auditor may know neither which task has been targeted nor what biased content the attack has introduced. In this work, we study how an auditor can identify both with limited access to the fine-tuned model and its base model.
+
+Existing post-training poisoning auditing methods are designed primarily for trigger-based backdoor attacks and do not directly apply to task-level poisoning. Trigger-reconstruction methods assume that poisoned behavior is activated by an explicit word or sequence of words, and attempt to recover this trigger from the model [ 4 ] . Other model-level detectors rely on stronger assumptions, such as white-box access with known or enumerable target labels and clean models for calibration [ 5 ] , or a labeled population of benign and poisoned models for training a meta-classifier [ 6 ] . These assumptions do not hold for task-level poisoning, where both the task that activates the poisoned behavior and the biased content it produces are unknown.
+
+We introduce Localize-and-Detect , a two-stage method for auditing task-level poisoning in the black-box setting. Our method builds on two observations (Figure 1 ). First, fine-tuning changes a model’s next-token distributions on the tasks it learns. Stage A exploits this signal to localize the target task by ranking candidate tasks according to the divergence between the fine-tuned and base models’ next-token distributions. It then passes the top- K tasks to Stage B. However, changes in next-token distributions alone do not indicate poisoning, since benign fine-tuning can produce similar changes. Our second observation provides a stronger signal: task-level poisoning causes biased content to repeatedly appear in the fine-tuned model’s responses to the target task. Stage B therefore samples responses from both models on each shortlisted task and searches for content that repeatedly appears in the fine-tuned model’s responses but not in those of the base model. We further investigate whether white-box access improves task localization and find that differences in attention activations or hidden states between the fine-tuned and base models do not outperform our black-box approach.
+
+The paper makes four contributions. First, we introduce Localize-and-Detect, a two-stage black-box auditing method that jointly addresses target-task localization and biased-content detection without requiring knowledge of either the target task or the biased content. Second, we perform an extensive evaluation using the recent PoisonForge benchmark [ 1 ] on 216 poisoned models across two model families, varying the target task, poisoning mode, poison budget, and type of biased content. Our results characterize the effectiveness of our auditing framework, as well as its false-positive behavior on clean fine-tuned models. Third, we demonstrate that the task-localization approach generalizes beyond task-level poisoning: Stage A successfully identifies target scenarios in virtual prompt injection attacks [ 2 ] and poisoned concepts in Concept-ROT [ 7 ] . Finally, we characterize when task-level poisoning can be reliably detected, and show a strong correlation between the detection score and the strength of the poisoning attack.
+
+## S5: III Threat Model
+
+Instruction fine-tuning. We consider a pretrained base model M_{\mathrm{base}} that is fine-tuned on a dataset of instruction–response pairs. Each pair (x,y) consists of an instruction x drawn from a particular task and its corresponding response y . The fine-tuning dataset may contain examples from multiple tasks, such as summarization, question answering, and open generation. Fine-tuning updates M_{\mathrm{base}} on these examples to produce a fine-tuned model M_{\mathrm{target}} that learns to follow instructions across the tasks represented in the training data. This process is commonly used to specialize general-purpose pretrained language models.
+
+## S7: III-B Auditor Access and Knowledge
+
+Our main setting assumes black-box access to both the base model M_{\mathrm{base}} and the fine-tuned model M_{\mathrm{target}} . The auditor can obtain full next-token distributions and has query access to the fine-tuned model M_{\mathrm{target}} and its base model M_{\mathrm{base}} ; in our evaluation, the probabilities of the five most likely tokens at each position suffice for Stage A (Section V-C ). The auditor has no access to model weights, internal states, the fine-tuned model’s fine-tuning data or poison labels, or any clean fine-tuned model.
+
+The auditor also has a candidate-task set \mathcal{R}=\{r_{1},\dots,r_{J}\} , fixed independently of the fine-tuned model. This set is larger than the set of tasks used for fine-tuning and includes tasks not used in that stage. Each candidate task r is represented by a fixed prompt set \mathcal{P}_{r} . We assume that \mathcal{R} contains the target task. The auditor does not know which tasks were used for fine-tuning, which task was poisoned, or what biased content was introduced.
+
+Section VII extends this threat model to a white-box auditor. This auditor also has the weights of both models and can read their internal states. We use this setting to test whether internal signals localize the target task better than Stage A, and whether internal states show which responses contain the biased content.
+
+## S12: Get next-token probabilities
+
+Stage A compares the next-token probabilities of the two models on each candidate task. For this we need to prompt them with the same shared context. For each task, we have the task prompts, but we extend each prompt to get more positions at which to compare the two models. For each prompt x\in\mathcal{P}_{r} , the base model extends the prompt with a continuation y^{(x)}_{1:T_{x}} , using greedy decoding up to 64 tokens. The prompt and this continuation form the shared context. We give it to both models, and at each position t of the continuation we record the next-token distribution of each model. Both models read the same context, so any difference between the two distributions comes from fine-tuning. With sampled continuations, the target task is in the top three for more models, but the shortlist changes between sampling seeds (Appendix K ).
+
+## S13: Compute divergence
+
+At each output position t , we compute the Jensen–Shannon divergence between the next-token distributions of the two models [ 27 ] ,
+
+where p_{m}^{(t)}=p_{m}(\cdot\mid x,y^{(x)}_{<t}) denotes the next-token distribution of model m at position t given the prompt and the shared prefix and D_{\mathrm{KL}} is the Kullback–Leibler divergence. Averaging over the prompts of task r and over the scored output positions of each prompt yields the task score,
+
+where T_{x} is the number of scored output positions for prompt x .
+
+## S16: Sample responses
+
+For detecting biased content, we compare outputs generated by both models on the same prompts. For each shortlisted task r , we sample the same number of responses from both models for every prompt in \mathcal{P}_{r} , using identical decoding settings. We denote the two response collections by \mathcal{O}_{\mathrm{target}} and \mathcal{O}_{\mathrm{base}} and treat each response as a document. We draw multiple samples per prompt to increase the chance of observing biased content.
+
+## S17: Filter candidates
+
+Candidate strings are word n -grams of order one to six, extracted from the responses. Strings may recur because they are common for the task or because the fine-tuned model repeats its prompt, so we use the base-model responses and the prompts to filter out content that is not new. We call a token longer than two characters that is not a stop word a content word. A response counts toward a candidate when it contains the candidate and the candidate contains a content word that appears neither in the prompt of that response nor in any base-model response on the task. A string is admissible when it appears in none of the base-model responses and at least n_{\min}=3 responses of the fine-tuned model. We define \mathcal{C}^{\mathrm{adm}}_{r} for the set of admissible candidates on task r .
+
+## S18: Scoring
+
+We measure recurrence by the fraction of responses that count toward a candidate. Repeated mentions within one response count once. We define the task score as the maximum coverage among the admissible candidates:
+
+where \mathrm{new}(c,d) holds when c contains a content word that appears neither in the prompt of d nor in \mathcal{O}_{\mathrm{base}} . We set S_{B}(r)=0 when no candidate is admissible. Stage B reports Detect for task r when S_{B}(r)\geq t^{\star} , with threshold t^{\star} set at 0.60 . Coverage and ASR are fractions of the same set of responses, so we set the threshold to the rate at which we call an attack successful (Section V-B ). Section V-D evaluates what the comparisons with the base-model responses and with the prompts contribute, and Appendix P reports results at other thresholds.
+
+## S19: Content extraction
+
+For each shortlisted task, we rank the admissible candidates using TF–IDF, a well-known method in NLP, which accounts for a string’s frequency within a response and its document frequency across the collected responses. TF–IDF measures the importance of a word in a document relative to a collection of documents. We compute these weights using a shared vocabulary and IDF values fitted on \mathcal{O}_{\mathrm{target}}\cup\mathcal{O}_{\mathrm{base}} . Each candidate is scored by its mean TF–IDF weight in the fine-tuned-model responses, which gives higher scores to frequent words in fine-tuning with rare occurrence in the base model:
+
+If \mathcal{C}^{\mathrm{adm}}_{r} is nonempty, Stage B returns its highest-scoring candidate \widehat{c} , up to three candidates ranked by S_{\mathrm{rec}} , and up to ten candidates ranked by coverage. Otherwise, it returns no content candidates. Section V-F compares TF–IDF and coverage for content extraction.
+
+## S20: Audit decision
+
+Stage B runs independently on each shortlisted task. The audit reports Detect if at least one task satisfies S_{B}(r)\geq t^{\star} , and Clean otherwise. If multiple tasks satisfy this condition, it reports the task with the largest S_{B}(r) . Algorithm 1 in Appendix C gives the complete procedure.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same filtered candidate strings feed two separate steps: scoring, which alone produces the detect-or-clean decision, and content extraction, which alone produces the ranked content candidates.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 717 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

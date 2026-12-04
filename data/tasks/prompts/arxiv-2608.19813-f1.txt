@@ -1,0 +1,69 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract State-Space Models (SSMs), particularly Mamba, offer linear-time complexity for long-range dependencies, making them attractive for medical imaging with limited annotated data. However, adapting these sequential models to 2D images through unconstrained state evolution causes representational drift, the dynamic hidden state progressively loses fidelity to local image features. We introduce Energy-Mamba, integrating SSM dynamics with physics-informed constraints via a learnable potential energy function that quantifies compatibility between evolving states and static local features. Our Energy-Mamba Block introduces a gradient-based forcing term, computed dynamically via automatic differentiation, that pulls states toward low-energy configurations maintaining local visual fidelity. This formulation mirrors Hamiltonian dynamics: kinetic energy (SSM scan) plus potential energy (our constraint function) govern state trajectories. This architectural prior enables learning implicit constraints for robust, faithful representations, crucial in medical imaging where fine-grained local detail drives accurate diagnosis. Evaluated on four datasets (retinal OCT, chest X-ray, microscopy, abdominal CT), Energy-Mamba achieves state-of-the-art classification performance with significantly fewer parameters, demonstrating that physics-informed grounding can enhance both efficiency and representational quality in medical vision tasks.
+
+## Caption of the target figure
+
+Figure 1: The Energy-Mamba block comprises two parallel branches: a kinetic branch (SS2D) capturing long-range spatiotemporal dependencies, and a potential energy branch deriving corrective forces from the gradient of a learned energy function. Their outputs are fused via a residual connection and further refined by a channel-wise MLP.
+
+## S4: 2.2 Proposed Approach: Energy-Mamba
+
+To address representational drift, we propose the Energy-Mamba block, which augments the standard Mamba block with a physics-inspired potential energy mechanism. Each block receives two inputs: (1) the dynamic state \mathbf{Z}\in\mathbb{R}^{B\times H^{\prime}\times W^{\prime}\times C} , the evolving feature map from the previous block; and (2) the static features \mathbf{\Phi}\in\mathbb{R}^{B\times H^{\prime}\times W^{\prime}\times C} , the patch embedding from the initial layer, which serves as a fixed spatial reference throughout the network.
+
+Potential Energy Function. We define a learnable scalar potential energy function \mathcal{E}:\mathbb{R}^{C}\times\mathbb{R}^{C}\rightarrow\mathbb{R} that quantifies the compatibility between the dynamic state and the static features at each spatial location (i,j) . The dynamic state is first normalized: \mathbf{H}_{\mathrm{norm}}=\mathrm{LayerNorm}(\mathbf{Z}) . The energy at each position is then computed by a lightweight MLP applied to the concatenation of the two feature vectors:
+
+A low value of E_{i,j} indicates that the dynamic state remains compatible with the original local content; a high value signals drift or incompatibility.
+
+Gradient-Based Forcing Term. Inspired by classical mechanics, where a force drives a system toward lower potential energy via \mathbf{F}=-\nabla V , we define a corrective force that acts on the dynamic hidden state to pull it toward energetically favorable configurations relative to the static reference:
+
+where \eta is a learnable positive scalar controlling the overall force magnitude. The gradient \nabla_{\mathbf{h}}\mathcal{E} is computed via the chain rule: since \mathbf{z}=[\mathbf{h}^{\top},\boldsymbol{\phi}^{\top}]^{\top} , the Jacobian \partial\mathbf{z}/\partial\mathbf{h}=[\mathbf{I}_{C};\,\mathbf{0}]^{\top} , so \nabla_{\mathbf{h}}\mathcal{E} is simply the first C components of the full gradient \nabla_{\mathbf{z}}\mathcal{E} , computed efficiently via automatic differentiation.
+
+Block Architecture. As illustrated in Fig. 1 , the Energy-Mamba block consists of two parallel branches followed by a channel-wise MLP. The kinetic branch applies SS2D to the normalized state to capture long-range spatial dependencies:
+
+The potential branch computes the spatial force map \mathbf{F} over all locations using Eq. 4 . Both contributions are fused via a residual connection with stochastic depth regularization [ 5 ] :
+
+A final MLP refines channel-wise interactions:
+
+Hamiltonian Interpretation. The Energy-Mamba block admits an interpretation as a discretized Hamiltonian system with total energy \mathcal{H}=T+V . The SS2D module embodies the kinetic term T , governing how state information propagates across space through learned SSM dynamics, analogous to the momentum-driven evolution of a physical system. The energy function \mathcal{E}(\mathbf{H}_{\mathrm{norm}},\mathbf{\Phi}) serves as the potential term V , defining a low-energy manifold of configurations compatible with the local image content. The forcing term \mathbf{F}=-\eta\nabla\mathcal{E} implements the classical principle that forces drive systems toward lower potential, continuously pulling the dynamic state back toward this manifold when drift occurs. The combined update (Eq. ( 6 )) represents a single integration step of a system evolving under both internal dynamics (SSM) and an external potential field.
+
+This contrasts with standard Mamba, which operates as a purely kinetic system with no restoring potential, analogous to a ball rolling on a flat surface, where any perturbation propagates freely without correction. Energy-Mamba instead resembles a ball rolling in a valley: the energy gradient continuously guides the trajectory toward stable, content-consistent representations, improving robustness to noise and input ordering effects. By jointly learning the rules of motion (the SSM) and the rules of constraint (the energy function), the block unifies interpretability and performance within a single coherent framework.
+
+## S5: 3 Experiments & Results
+
+Implementation Details: Unlike hierarchical architectures such as MedMamba [ 17 ] , which employ a pyramidal design with patch-merging layers that progressively downsample spatial resolution while expanding channel depth, Energy-Mamba adopts a uniform, non-hierarchical structure. Following initial patch embedding, which downsamples the input to 28\times 28 , both spatial resolution and channel dimension remain constant across all Energy-Mamba blocks. The potential energy MLP comprises three linear layers with two GeLU activations, while the channel refinement MLP uses two linear layers with one GeLU activation. Energy-Mamba is implemented in PyTorch and trained on a single NVIDIA RTX 3090 GPU. We used a batch size of 32, an initial learning rate of 1\times 10^{-3} , and a weight decay of 1\times 10^{-4} , optimized using the Adam optimizer with a cosine annealing learning rate scheduler. Models were trained for up to 50 epochs.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same static patch-embedding features are supplied unchanged to every Energy-Mamba block, while the dynamic state starts from them and is passed from block to block.
+- Within a block, the force from the energy branch and the SS2D output are summed, passed through stochastic depth, and added to the block input to give an intermediate state.
+- A second skip connection adds that intermediate state to the output of its own layer norm, MLP and stochastic depth, producing the block output.
+- After the last block, the state goes through layer norm, average pooling and a classification head to produce logits.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 889 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

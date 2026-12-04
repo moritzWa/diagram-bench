@@ -1,0 +1,79 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract End-to-end driving methods learn from data collected from different drivers. Even in the same scene, different drivers may exhibit distinct driving styles when accelerating, braking, and interacting. During training, these style differences can create ambiguity for the model, leading to limited stable control at inference time. In this paper, we propose representing each style as a learnable style vector that defines a style direction for the planner. A vision-language-action planner is designed to provide continuous, composable driving-style control. During training, the learned style vectors guide a flow-matching decoder to generate feasible trajectories. At inference time, these style vectors can be scaled and combined for the flow-matching decoder without retraining. To quantify the resulting changes in driving behavior, we also introduce the Style Alignment Score (SAS) metric to measure human-referenced kinematic behavior after safety and task gating. On NAVSIM navtest, our PDMS remains above 0.90 across all six styles and their tested blends, reaching 0.954 for the best blend.
+
+## Caption of the target figure
+
+Figure 2 : Overview of our pipeline. The VLA backbone provides content tokens. Styles are distilled through task-vector interpolation applied to those tokens, and a flow-matching decoder samples several feasible candidates before returning one.
+
+## S7: 3.1 Overview
+
+The overall structure of our method is shown in Fig. 2 . At each planning step, the planner takes multi-view images I , ego state e , language instructions, and the navigation prompt command g as input. We use a pretrained VLA backbone to encode these inputs into content tokens. At the same time, task vectors are distilled from pretrained policies to represent the unique driving style through the extracted style direction. We then scale and combine the selected directions to condition a flow-matching decoder. The decoder generates trajectory candidates through a constrained motion model. The selected trajectory is represented as \tau=\big((x_{k},y_{k},\psi_{k})\big)_{k=1}^{T} , where each step includes a location and heading. We use T{=}10 poses at intervals of \Delta t{=}0.5 s.
+
+## S8: 3.2 VLA backbone
+
+We use Qwen2.5-VL-3B [ 1 ] as the multimodal scene encoder to capture scene and command content. Multi-view camera images I are preprocessed as visual tokens, while the ego state e and navigation command g are encoded as text tokens. A DIT backbone then jointly maps x=(I,e,g) to a fixed set of content tokens h_{0}(x)=f_{\theta_{0}}(x)\in\mathbb{R}^{L\times d} . Here, f_{\theta_{0}} denotes the pretrained VL encoder, whose frozen parameter \theta_{0} covers only the encoder structure. The extracted content tokens encode both scene information and the navigation command for trajectory generation.
+
+## S9: 3.3 Style as a direction in VLA content space
+
+Based on the scene and command content, we propose adding a driving-style condition to the content token to enable style-controllable trajectory decoder performance. We employ several predefined policies, including GTRS [ 17 ] , Hydra-MDP [ 16 ] , WoTe [ 15 ] , TransFuser [ 2 ] , GoalFlow [ 24 ] , DiffusionDriveV2 [ 27 ] , to build our teacher pool for distinguishing driving styles. For each teacher policy network p , we add a LoRA adapter [ 7 ] to its learned content tokens while keeping the backbone and trajectory decoder frozen. The LoRA adaptor aligns the content token between the teacher networks and our basic VLA backbone. Following task arithmetic [ 10 ] , we represent the task vector by the parameter update \Delta W_{p} of the LoRA adaptor relative to the backbone parameter \theta_{0} . Then, for a scene input x , we can compute the base and teacher-adapted content token as h_{0}(x) and h_{p}(x)=f_{\theta_{0}+\Delta W_{p}}(x) . The style direction \Delta h_{p}(x) is conditioned on the difference for each teacher policy when handling different scenes.
+
+Scaling and composition. With a single driving teacher, the style direction can be scaled on the base content token as the style-conditioned input c_{p,\alpha}(x) for the trajectory decoder
+
+where \alpha controls the influence of the extracted driving style. \alpha{=}0 indicates using only the base content, and \alpha{=}1 denotes fully adopting the style condition. Furthermore, with multiple teachers, we use a blending operator to combine the different task vectors with weights \beta_{p} . The blending process can be indicated as
+
+where f_{\theta_{0}+\Delta_{W}} represents the combined driving directions. We normalize the \beta_{p} values so that they sum to 1, allowing multiple teachers to function as a single strong expert. Thus, the overall strength \alpha remains independently adjustable as a single driver scale. The base VLA content token preserves the scene and navigation content for the decoder. Meanwhile, our composition method enriches the base content conditioned on the extracted driving style. The style-conditioned content tokens therefore enable a style update for the same trajectory generator without training a separate decoder or limiting the style to a fixed label. We conduct a careful ablation to determine the working scheme for scale and blend. The test results can be found in Sec. 4.5 .
+
+## S10: 3.4 Flow-matching trajectory decoder
+
+With the style-conditioned content tokens, we use a flow-matching decoder to model multiple plausible trajectories [ 18 , 24 ] . The decoder retains the basic multimodal generation capability while enabling style-controllable trajectory generation from continuous, composable style conditions. We use a DiT/AdaLN-based head [ 21 ] with cross-attention to process the style-conditioned content tokens c computed from Eqs. 2 and 3 . Under our scale and composition configuration, the original input to AdaLN can be kept, while the style direction is applied through the content tokens.
+
+The decoder is learned in a standardized two-control-channel space. We predict u_{k}=(a_{k},\omega_{k}) for longitudinal acceleration and yaw rate, where each candidate corresponds to a sequence of control signals z=(u_{1},\dots,u_{T})\in\mathbb{R}^{T\times 2} . The training target z_{1} is computed by inverting the target trajectory through the unicycle model into the standardized two control channels. The ground truth uses human trajectories for base training and the teacher trajectories for style distillation.
+
+Rectified-flow objective. Following rectified flow and flow matching design [ 20 , 19 ] , we construct
+
+for the source z_{0}\sim\mathcal{N}(0,I) and target z_{1} distributions, using the target velocity z_{1}-z_{0} . Our decoder v_{\phi} regresses the velocity through cross-attention with the style-conditioned content token c . The flow-matching training objective can be written as
+
+We also use a lightly weighted control-jerk penalty ( \lambda_{j}{=}0.01 ) on the estimated clean controls, weighted by t when flow times t{>}0.5 . This objective is used for base training and style distillation.
+
+Style Control for the Inference At inference, we use N{=}16 independent initial samples and compute dotz_{t}=v_{p}hi(z_{t},t;c) with K{=}100 Euler steps. The update process can be written as
+
+With the sampled sets, we can represent different styles within the same scene, thereby obtaining a specific style condition rather than averaging them into a single point estimate.
+
+To compute the final trajectory, we reverse the control normalization in the control space. Specifically, we clip the acceleration and yaw rate as \bar{a}_{k}=\operatorname{clip}(a_{k},-a_{\max},a_{\max}) and \bar{\omega}_{k}=\operatorname{clip}(\omega_{k},-\omega_{\max},\omega_{\max}) . We use a_{\max}{=}5 m/s 2 , \omega_{\max}{=}1 rad/s, and v_{\max}{=}25 m/s. Given the initial ego speed v_{0} , heading \psi_{0}=0 , and position p_{0}=(0,0) , the unicycle model processes the control signals as
+
+The converted trajectory can be represented by (v_{k},\psi_{k},p_{k}) , producing candidates within the specified kinematic bounds. To select the best candidate, we use a prediction-based PDM selector [ 3 , 4 ] that ranks the N candidates using the current scene, map content, and constant-velocity forecasts of surrounding agents. The selected candidate is the final planner output and is evaluated on both style and planning performance.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Content tokens feed the decoder's cross-attention, while the weighted style vector goes through an MLP to give scale and shift that modulate its normalization.
+- Each persona's adapter sits on the same base VLA and is learned by offline distillation; style directions are the differences between persona-adapted and base tokens.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="616" viewBox="0 0 1600 616">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 616 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

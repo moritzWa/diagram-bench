@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1938" viewBox="0 0 1600 1938">
+  <defs>
+    <style>
+      text { font-family: sans-serif; fill: #172b3a; }
+      .title { font-size: 29px; font-weight: 700; }
+      .section { font-size: 22px; font-weight: 700; }
+      .head { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .math { font-family: serif; font-size: 21px; }
+      .box { fill: #f5f8fb; stroke: #536b7a; stroke-width: 1.8; }
+      .blue { fill: #e8f2fa; stroke: #3976a5; stroke-width: 2; }
+      .green { fill: #e9f4ec; stroke: #4c8960; stroke-width: 2; }
+      .amber { fill: #fff3df; stroke: #bd8430; stroke-width: 2; }
+      .purple { fill: #f1ecf8; stroke: #755ca1; stroke-width: 2; }
+      .teal { fill: #e7f4f3; stroke: #448d88; stroke-width: 2; }
+      .line { fill: none; stroke: #536b7a; stroke-width: 2.2; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #536b7a; stroke-width: 1.8; stroke-dasharray: 7 5; marker-end: url(#arrow); }
+      .thin { fill: none; stroke: #778b98; stroke-width: 1.5; marker-end: url(#arrowSmall); }
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#536b7a"/>
+    </marker>
+    <marker id="arrowSmall" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#778b98"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1938" fill="#ffffff"/>
+  <text x="800" y="48" text-anchor="middle" class="title">BIOTRAM · full architecture</text>
+
+  <rect x="42" y="72" width="1516" height="170" rx="14" class="box"/>
+  <text x="66" y="105" class="section">Bottle-level inputs and shared features</text>
+  <rect x="66" y="124" width="245" height="86" rx="10" class="blue"/>
+  <text x="188" y="154" text-anchor="middle" class="head">Bottle covariates</text>
+  <text x="188" y="181" text-anchor="middle" class="body">location · collection date</text>
+  <rect x="350" y="124" width="277" height="86" rx="10" class="green"/>
+  <text x="488" y="153" text-anchor="middle" class="head">Geographic encoder</text>
+  <text x="488" y="180" text-anchor="middle" class="body">pretrained · frozen</text>
+  <rect x="665" y="124" width="235" height="86" rx="10" class="green"/>
+  <text x="782" y="153" text-anchor="middle" class="head">Seasonal encoding</text>
+  <text x="782" y="180" text-anchor="middle" class="body">collection date</text>
+  <rect x="938" y="124" width="265" height="86" rx="10" class="amber"/>
+  <text x="1070" y="153" text-anchor="middle" class="head">Bottle specimen total</text>
+  <text x="1070" y="181" text-anchor="middle" class="math">ν⁽ᵇ⁾</text>
+  <rect x="1240" y="124" width="286" height="86" rx="10" class="amber"/>
+  <text x="1383" y="153" text-anchor="middle" class="head">Replicate total reads</text>
+  <text x="1383" y="181" text-anchor="middle" class="math">T⁽ᵇ⁾ρ</text>
+  <path d="M311 167 H350" class="line"/>
+  <path d="M900 167 H938" class="thin"/>
+
+  <rect x="42" y="264" width="1516" height="491" rx="14" fill="#fbfcfd" stroke="#9aaab4" stroke-width="1.8"/>
+  <text x="66" y="299" class="section">Per-BIN features and heads</text>
+  <text x="66" y="328" class="body">Each bottle contains BINs; the same per-BIN feature paths feed the two heads and the replicate amplification module.</text>
+
+  <rect x="66" y="350" width="260" height="115" rx="10" class="blue"/>
+  <text x="196" y="380" text-anchor="middle" class="head">Raw DNA barcode</text>
+  <text x="196" y="408" text-anchor="middle" class="body">barcode sequence</text>
+  <rect x="366" y="350" width="260" height="115" rx="10" class="blue"/>
+  <text x="496" y="380" text-anchor="middle" class="head">Frozen barcode LM</text>
+  <text x="496" y="408" text-anchor="middle" class="body">BarcodeMamba embedding</text>
+  <text x="496" y="437" text-anchor="middle" class="body">own attention layer</text>
+  <rect x="366" y="492" width="260" height="98" rx="10" class="blue"/>
+  <text x="496" y="524" text-anchor="middle" class="head">Barcode CNN</text>
+  <text x="496" y="553" text-anchor="middle" class="body">reads raw barcode directly</text>
+  <rect x="366" y="615" width="260" height="99" rx="10" class="purple"/>
+  <text x="496" y="649" text-anchor="middle" class="head">Learned taxonomy embedding</text>
+  <text x="496" y="678" text-anchor="middle" class="body">BIN taxonomy</text>
+  <rect x="681" y="445" width="273" height="142" rx="10" class="teal"/>
+  <text x="817" y="477" text-anchor="middle" class="head">Joined barcode features</text>
+  <text x="817" y="507" text-anchor="middle" class="body">frozen embedding + CNN</text>
+  <text x="817" y="535" text-anchor="middle" class="body">+ taxonomy embedding</text>
+  <text x="817" y="563" text-anchor="middle" class="body">+ location/date features</text>
+  <path d="M326 407 H350 V395 H366" class="line"/>
+  <path d="M326 407 H346 V541 H366" class="line"/>
+  <path d="M626 407 H681 V475" class="line"/>
+  <path d="M626 541 H681" class="line"/>
+  <path d="M626 664 H650 V565 H681" class="line"/>
+  <path d="M627 167 H644 V573 H681" class="thin"/>
+  <path d="M900 167 H930 V587 H817" class="thin"/>
+
+  <rect x="1000" y="350" width="245" height="115" rx="10" class="amber"/>
+  <text x="1122" y="380" text-anchor="middle" class="head">Body-size estimate</text>
+  <text x="1122" y="408" text-anchor="middle" class="body">barcode-predicted size</text>
+  <text x="1122" y="437" text-anchor="middle" class="body">+ primer efficiencies</text>
+  <rect x="1270" y="350" width="255" height="115" rx="10" class="amber"/>
+  <text x="1397" y="380" text-anchor="middle" class="head">Per-BIN primer features</text>
+  <text x="1397" y="408" text-anchor="middle" class="body">two efficiencies; each marked</text>
+  <text x="1397" y="437" text-anchor="middle" class="body">retrieved or predicted</text>
+  <path d="M1245 407 H1270" class="thin"/>
+
+  <rect x="681" y="615" width="380" height="99" rx="10" class="green"/>
+  <text x="871" y="648" text-anchor="middle" class="head">Body-mass head · MLP</text>
+  <text x="871" y="678" text-anchor="middle" class="body">joined features + predicted body size</text>
+  <text x="871" y="702" text-anchor="middle" class="math">mᵢ</text>
+  <rect x="1088" y="615" width="437" height="99" rx="10" class="purple"/>
+  <text x="1306" y="648" text-anchor="middle" class="head">Presence head · MLP</text>
+  <text x="1306" y="678" text-anchor="middle" class="body">features + primer efficiencies + ν⁽ᵇ⁾ + replicate reads</text>
+  <text x="1306" y="702" text-anchor="middle" class="math">zᵢ⁽ᵇ⁾ → σ(zᵢ⁽ᵇ⁾)</text>
+  <path d="M817 587 V615" class="line"/>
+  <path d="M1122 465 V596 H871 V615" class="line"/>
+  <path d="M817 587 H1088 V615" class="line"/>
+  <path d="M1397 465 V586 H1306 V615" class="line"/>
+  <path d="M1070 210 V580 H1306 V615" class="thin"/>
+
+  <rect x="42" y="779" width="1516" height="596" rx="14" fill="#fbfcfd" stroke="#9aaab4" stroke-width="1.8"/>
+  <text x="66" y="814" class="section">Masked amplification attention · run once per replicate ρ</text>
+  <text x="66" y="842" class="body">Attention spans every BIN in the bottle; padded BINs are masked. The batch is whole bottles, padded to the largest BIN count with a mask.</text>
+
+  <rect x="66" y="866" width="286" height="130" rx="10" class="blue"/>
+  <text x="209" y="895" text-anchor="middle" class="head">BIN identity / barcode</text>
+  <text x="209" y="925" text-anchor="middle" class="body">barcode features</text>
+  <text x="209" y="953" text-anchor="middle" class="body">taxonomy embedding</text>
+  <rect x="66" y="1018" width="286" height="140" rx="10" class="amber"/>
+  <text x="209" y="1048" text-anchor="middle" class="head">BIN and replicate inputs</text>
+  <text x="209" y="1078" text-anchor="middle" class="body">two primer efficiencies + source flags</text>
+  <text x="209" y="1107" text-anchor="middle" class="body">predicted body size · nᵢ,ρ⁽ᵇ⁾</text>
+  <text x="209" y="1136" text-anchor="middle" class="body">read share · total reads T⁽ᵇ⁾ρ</text>
+
+  <rect x="401" y="866" width="302" height="130" rx="10" class="green"/>
+  <text x="552" y="895" text-anchor="middle" class="head">Amplification demand</text>
+  <text x="552" y="925" text-anchor="middle" class="body">predicted body size + two primer</text>
+  <text x="552" y="953" text-anchor="middle" class="body">efficiencies; learned temperature</text>
+  <rect x="401" y="1018" width="302" height="140" rx="10" class="teal"/>
+  <text x="552" y="1048" text-anchor="middle" class="head">Bottle context summary</text>
+  <text x="552" y="1078" text-anchor="middle" class="body">mean BIN representation weighted by</text>
+  <text x="552" y="1107" text-anchor="middle" class="body">softmax over amplification demand</text>
+  <text x="552" y="1136" text-anchor="middle" class="body">+ bottle covariates + replicate total reads</text>
+  <path d="M352 931 H401" class="line"/>
+  <path d="M352 1086 H401" class="line"/>
+  <path d="M352 1086 H380 V965 H401" class="thin"/>
+  <path d="M703 931 V1018" class="line"/>
+
+  <rect x="758" y="904" width="300" height="211" rx="12" class="purple"/>
+  <text x="908" y="937" text-anchor="middle" class="head">Masked self-attention</text>
+  <text x="908" y="969" text-anchor="middle" class="body">all BINs in this bottle</text>
+  <text x="908" y="998" text-anchor="middle" class="body">context + BIN representation</text>
+  <text x="908" y="1038" text-anchor="middle" class="body">padded entries excluded by mask</text>
+  <text x="908" y="1080" text-anchor="middle" class="math">aᵢ,ρ⁽ᵇ⁾</text>
+  <path d="M703 931 H758" class="line"/>
+  <path d="M703 1086 H735 V1078 H758" class="line"/>
+  <path d="M1058 1009 H1112" class="line"/>
+  <rect x="1112" y="944" width="397" height="133" rx="10" class="amber"/>
+  <text x="1310" y="978" text-anchor="middle" class="head">Log amplification per specimen</text>
+  <text x="1310" y="1011" text-anchor="middle" class="math">aᵢ,ρ⁽ᵇ⁾</text>
+  <text x="1310" y="1044" text-anchor="middle" class="body">one estimate for each BIN and replicate</text>
+
+  <rect x="66" y="1190" width="1443" height="144" rx="10" fill="#fffaf1" stroke="#bd8430" stroke-width="1.8"/>
+  <text x="90" y="1224" class="head">Per-replicate count estimate · fixed inversion of read-generation equation</text>
+  <text x="90" y="1264" class="math">n̂ᵢ,ρ⁽ᵇ⁾ = ν⁽ᵇ⁾ × (nᵢ,ρ⁽ᵇ⁾ / T⁽ᵇ⁾ρ) ÷ [mᵢ × exp(aᵢ,ρ⁽ᵇ⁾)]</text>
+  <text x="90" y="1306" class="body">Read share ÷ reads-per-specimen rate, scaled by the bottle’s total specimen count; rate = body-mass term × exp(log amplification).</text>
+  <path d="M1122 1077 V1168 H1310 V1190" class="thin"/>
+  <path d="M871 714 V1175 H400 V1190" class="thin"/>
+
+  <rect x="42" y="1399" width="1516" height="218" rx="14" fill="#fbfcfd" stroke="#9aaab4" stroke-width="1.8"/>
+  <text x="66" y="1434" class="section">Replicate merge and final count distribution</text>
+  <rect x="75" y="1460" width="410" height="120" rx="10" class="blue"/>
+  <text x="280" y="1492" text-anchor="middle" class="head">Three replicate estimates</text>
+  <text x="280" y="1522" text-anchor="middle" class="body">smallest · median · largest read count</text>
+  <text x="280" y="1552" text-anchor="middle" class="body">order-independent channels</text>
+  <rect x="560" y="1460" width="330" height="120" rx="10" class="teal"/>
+  <text x="725" y="1492" text-anchor="middle" class="head">Learned merge Mᵢ</text>
+  <text x="725" y="1522" text-anchor="middle" class="body">small network, starting from mean</text>
+  <text x="725" y="1552" text-anchor="middle" class="math">n̂ᵢ⁽ᵇ⁾</text>
+  <rect x="966" y="1460" width="244" height="120" rx="10" class="purple"/>
+  <text x="1088" y="1492" text-anchor="middle" class="head">Presence gate</text>
+  <text x="1088" y="1528" text-anchor="middle" class="math">× σ(zᵢ⁽ᵇ⁾)</text>
+  <rect x="1287" y="1460" width="230" height="120" rx="10" class="amber"/>
+  <text x="1402" y="1492" text-anchor="middle" class="head">Count prediction</text>
+  <text x="1402" y="1528" text-anchor="middle" class="math">n̂ᵢ⁽ᵇ⁾</text>
+  <path d="M485 1520 H560" class="line"/>
+  <path d="M890 1520 H966" class="line"/>
+  <path d="M1210 1520 H1287" class="line"/>
+  <path d="M1306 714 V1443 H1088 V1460" class="thin"/>
+  <path d="M400 1334 V1444 H280 V1460" class="line"/>
+
+  <rect x="42" y="1641" width="1516" height="257" rx="14" fill="#f8fafc" stroke="#9aaab4" stroke-width="1.8"/>
+  <text x="66" y="1677" class="section">Per-row dispersion and training supervision</text>
+  <rect x="68" y="1700" width="410" height="92" rx="10" class="blue"/>
+  <text x="273" y="1733" text-anchor="middle" class="head">Dispersion MLP inputs</text>
+  <text x="273" y="1764" text-anchor="middle" class="body">n̂ᵢ⁽ᵇ⁾ · zᵢ⁽ᵇ⁾ · mᵢ</text>
+  <rect x="526" y="1700" width="286" height="92" rx="10" class="purple"/>
+  <text x="669" y="1733" text-anchor="middle" class="head">Negative-binomial</text>
+  <text x="669" y="1764" text-anchor="middle" class="math">dispersion αᵢ⁽ᵇ⁾</text>
+  <rect x="865" y="1700" width="630" height="92" rx="10" class="amber"/>
+  <text x="1180" y="1733" text-anchor="middle" class="head">Count distribution · mean n̂ᵢ⁽ᵇ⁾ and dispersion αᵢ⁽ᵇ⁾</text>
+  <text x="1180" y="1764" text-anchor="middle" class="body">negative-binomial count likelihood</text>
+  <path d="M478 1746 H526" class="line"/>
+  <path d="M812 1746 H865" class="line"/>
+  <path d="M1402 1580 V1690 H1180 V1700" class="line"/>
+
+  <rect x="68" y="1810" width="1427" height="68" rx="10" fill="#e8f2fa" stroke="#3976a5" stroke-width="1.8"/>
+  <text x="90" y="1838" class="head">Training objectives (four supervised terms)</text>
+  <text x="90" y="1865" class="body">Counts: negative-binomial likelihood  ·  Composition: per-bottle Jensen–Shannon divergence  ·  Presence: binary loss on yᵢ⁽ᵇ⁾ = 1[nᵢ⁽ᵇ⁾ ≥ 1]  ·  Intermediate reads/specimen rate: supervised</text>
+  <path d="M669 1792 V1800 H276 V1810" class="thin"/>
+  <path d="M1088 1580 V1798 H646 V1810" class="thin"/>
+  <path d="M871 714 V1799 H1010 V1810" class="thin"/>
+</svg>

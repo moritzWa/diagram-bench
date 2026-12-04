@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1013" viewBox="0 0 1600 1013">
+<rect width="1600" height="1013" fill="#fff"/>
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#334155"/></marker>
+  <marker id="bluearr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#1673a5"/></marker>
+  <marker id="greenarr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#24814a"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#17212b}
+    .title{font-size:27px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .label{font-size:17px}
+    .small{font-size:16px}
+    .mono{font-family:monospace;font-size:16px}
+    .box{fill:#f7fafc;stroke:#516273;stroke-width:2}
+    .blue{stroke:#1673a5;fill:none;stroke-width:3}
+    .green{stroke:#24814a;fill:none;stroke-width:3}
+    .dark{stroke:#334155;fill:none;stroke-width:2}
+    .dash{stroke-dasharray:7 6}
+  </style>
+</defs>
+
+<text x="800" y="42" text-anchor="middle" class="title">RF daisy-chain control of distributed microstimulators</text>
+
+<!-- system overview -->
+<rect x="30" y="65" width="1540" height="260" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="55" y="96" class="head">Wireless link and microchip circuitry</text>
+
+<rect x="65" y="135" width="240" height="112" rx="10" class="box"/>
+<text x="185" y="166" text-anchor="middle" class="head">External RF hub</text>
+<text x="185" y="194" text-anchor="middle" class="label">SDR transceiver</text>
+<text x="185" y="220" text-anchor="middle" class="small">pre-scheduled commands</text>
+
+<line x1="305" y1="163" x2="489" y2="163" class="blue" marker-end="url(#bluearr)"/>
+<text x="398" y="127" text-anchor="middle" class="label" fill="#1673a5">Downlink: ASK-PWM, 1 Mbps</text>
+<text x="398" y="149" text-anchor="middle" class="small" fill="#1673a5">RF power + command bits</text>
+<line x1="489" y1="214" x2="305" y2="214" class="green" marker-end="url(#greenarr)"/>
+<text x="397" y="246" text-anchor="middle" class="label" fill="#24814a">Uplink: BPSK, 10 Mbps</text>
+<text x="397" y="270" text-anchor="middle" class="small" fill="#24814a">brief unique-address report</text>
+
+<rect x="505" y="112" width="1025" height="185" rx="12" fill="#fff" stroke="#64748b" stroke-width="2"/>
+<text x="525" y="140" class="head">Each addressed microchip</text>
+
+<rect x="530" y="158" width="178" height="82" rx="8" class="box"/>
+<text x="619" y="190" text-anchor="middle" class="label">RF input</text>
+<text x="619" y="216" text-anchor="middle" class="small">harvested energy</text>
+
+<rect x="740" y="158" width="180" height="82" rx="8" class="box"/>
+<text x="830" y="189" text-anchor="middle" class="label">Active rectifier</text>
+<text x="830" y="216" text-anchor="middle" class="small">power harvesting</text>
+<line x1="708" y1="199" x2="740" y2="199" class="dark" marker-end="url(#arr)"/>
+
+<rect x="955" y="158" width="220" height="82" rx="8" class="box"/>
+<text x="1065" y="188" text-anchor="middle" class="label">ASK-PWM demodulator</text>
+<text x="1065" y="216" text-anchor="middle" class="small">data recovery</text>
+<line x1="920" y1="199" x2="955" y2="199" class="dark" marker-end="url(#arr)"/>
+
+<rect x="1210" y="158" width="285" height="82" rx="8" class="box"/>
+<text x="1352" y="188" text-anchor="middle" class="label">Daisy-chain detector</text>
+<text x="1352" y="216" text-anchor="middle" class="small">sync → read own slot N</text>
+<line x1="1175" y1="199" x2="1210" y2="199" class="dark" marker-end="url(#arr)"/>
+
+<text x="525" y="275" class="small">Power-on-reset → free-running oscillator → BPSK uplink modulator → report chip’s unique address</text>
+<text x="1165" y="275" class="small">3-bit command → controller → selected current waveform</text>
+
+<!-- framing and frame-to-frame commands -->
+<rect x="30" y="345" width="1540" height="276" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+<text x="55" y="378" class="head">Downlink frames: serialized slots; each chip reads only its own 3-bit command</text>
+<text x="55" y="407" class="label">1 Mbps ASK-PWM: relative high/low durations encode 1 and 0; tolerant of free-running oscillator frequency variation</text>
+
+<text x="60" y="453" class="label">Frame 1</text>
+<rect x="160" y="425" width="130" height="43" fill="#dbeafe" stroke="#64748b"/>
+<text x="225" y="453" text-anchor="middle" class="small">SYNC</text>
+<rect x="290" y="425" width="190" height="43" fill="#dcfce7" stroke="#64748b"/>
+<text x="385" y="453" text-anchor="middle" class="small">Chip 1: 101</text>
+<rect x="480" y="425" width="190" height="43" fill="#fef3c7" stroke="#64748b"/>
+<text x="575" y="453" text-anchor="middle" class="small">Chip 2: 010</text>
+<rect x="670" y="425" width="190" height="43" fill="#fce7f3" stroke="#64748b"/>
+<text x="765" y="453" text-anchor="middle" class="small">Chip N: 110</text>
+<rect x="860" y="425" width="130" height="43" fill="#f1f5f9" stroke="#64748b"/>
+<text x="925" y="453" text-anchor="middle" class="small">…</text>
+<rect x="990" y="425" width="495" height="43" fill="#e2e8f0" stroke="#64748b"/>
+<text x="1237" y="453" text-anchor="middle" class="small">unmodulated RF carrier: energy only</text>
+
+<text x="60" y="510" class="label">Frame 2</text>
+<rect x="160" y="482" width="130" height="43" fill="#dbeafe" stroke="#64748b"/>
+<text x="225" y="510" text-anchor="middle" class="small">SYNC</text>
+<rect x="290" y="482" width="190" height="43" fill="#dcfce7" stroke="#64748b"/>
+<text x="385" y="510" text-anchor="middle" class="small">Chip 1: 011</text>
+<rect x="480" y="482" width="190" height="43" fill="#fef3c7" stroke="#64748b"/>
+<text x="575" y="510" text-anchor="middle" class="small">Chip 2: 111</text>
+<rect x="670" y="482" width="190" height="43" fill="#fce7f3" stroke="#64748b"/>
+<text x="765" y="510" text-anchor="middle" class="small">Chip N: 001</text>
+<rect x="860" y="482" width="130" height="43" fill="#f1f5f9" stroke="#64748b"/>
+<text x="925" y="510" text-anchor="middle" class="small">…</text>
+<rect x="990" y="482" width="495" height="43" fill="#e2e8f0" stroke="#64748b"/>
+<text x="1237" y="510" text-anchor="middle" class="small">unmodulated RF carrier: energy only</text>
+<text x="160" y="559" class="small">Each frame carries a new command for the same chips → stimulation pattern changes frame to frame</text>
+<text x="160" y="589" class="small">Sync sequence precedes serialized commands; three bits per chip; a chip selects slot N matching its unique address</text>
+
+<!-- timing -->
+<rect x="30" y="641" width="1540" height="342" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="55" y="676" class="head">Burst timing and low-duty-cycle RF operation</text>
+<text x="55" y="706" class="small">Within each RF burst, sync and command bits come first; the remaining carrier supplies energy. Address uplink is brief at burst start.</text>
+
+<!-- timing axes -->
+<line x1="275" y1="920" x2="1490" y2="920" class="dark" marker-end="url(#arr)"/>
+<text x="1495" y="926" class="small">time</text>
+
+<text x="65" y="758" class="label">RF downlink</text>
+<line x1="275" y1="770" x2="1490" y2="770" stroke="#94a3b8" stroke-width="1"/>
+<path d="M290 770 L290 731 L420 731 L420 770 L1435 770 L1435 731 L1490 731" fill="none" stroke="#1673a5" stroke-width="4"/>
+<text x="350" y="725" text-anchor="middle" class="small" fill="#1673a5">sync + commands</text>
+<text x="920" y="755" text-anchor="middle" class="small" fill="#1673a5">unmodulated carrier for power</text>
+
+<text x="65" y="812" class="label">Address uplink</text>
+<line x1="275" y1="822" x2="1490" y2="822" stroke="#94a3b8" stroke-width="1"/>
+<path d="M290 822 L290 783 L375 783 L375 822 L1490 822" fill="none" stroke="#24814a" stroke-width="4"/>
+<text x="330" y="779" text-anchor="middle" class="small" fill="#24814a">brief BPSK address burst, 10 Mbps</text>
+<text x="700" y="815" class="small" fill="#64748b">after report, downlink continues</text>
+
+<text x="65" y="865" class="label">Supply voltage</text>
+<line x1="275" y1="873" x2="1490" y2="873" stroke="#94a3b8" stroke-width="1"/>
+<path d="M290 901 L290 862 L1435 862 L1435 901 L1490 901" fill="none" stroke="#7c3aed" stroke-width="4"/>
+<text x="855" y="856" text-anchor="middle" class="small" fill="#7c3aed">rectified supply maintained while RF is on</text>
+<text x="1444" y="896" class="small" fill="#7c3aed">collapses</text>
+
+<text x="65" y="954" class="label">RF duty cycle</text>
+<rect x="290" y="936" width="245" height="24" rx="4" fill="#1673a5"/>
+<rect x="535" y="936" width="900" height="24" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+<text x="412" y="955" text-anchor="middle" class="small" fill="#fff">short on-burst when needed</text>
+<text x="985" y="955" text-anchor="middle" class="small">RF off between stimuli → low average RF exposure</text>
+</svg>

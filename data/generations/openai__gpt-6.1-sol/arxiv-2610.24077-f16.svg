@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="753" viewBox="0 0 1600 753">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#334155"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#182635}
+.title{font-size:23px;font-weight:700}
+.label{font-size:18px;font-weight:700}
+.small{font-size:16px}
+.box{stroke:#62778c;stroke-width:1.5;fill:#f1f6fa}
+.blue{fill:#e6f1fc;stroke:#47769c;stroke-width:1.5}
+.green{fill:#eaf5ef;stroke:#56836b;stroke-width:1.5}
+.orange{fill:#fff3e4;stroke:#ae834a;stroke-width:1.5}
+.line{fill:none;stroke:#334155;stroke-width:1.7;marker-end:url(#arrow)}
+.skip{fill:none;stroke:#61748a;stroke-width:1.7;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="753" fill="white"/>
+<text x="25" y="31" class="title">(a) Round-token transformer: streaming syndrome-to-logit pipeline</text>
+<rect x="15" y="47" width="1570" height="291" rx="12" fill="#fbfcfe" stroke="#cad5df"/>
+
+<rect x="30" y="105" width="150" height="86" rx="8" class="box"/>
+<text x="105" y="132" text-anchor="middle" class="label">Syndromes</text>
+<text x="105" y="155" text-anchor="middle">Round r</text>
+<text x="105" y="178" text-anchor="middle" class="small">X, Z and flags</text>
+
+<rect x="210" y="105" width="180" height="86" rx="8" class="blue"/>
+<text x="300" y="132" text-anchor="middle" class="label">Group → encode</text>
+<text x="300" y="155" text-anchor="middle">Shared MLP</text>
+<text x="300" y="178" text-anchor="middle" class="small">(or optional graph)</text>
+
+<rect x="420" y="105" width="172" height="86" rx="8" class="blue"/>
+<text x="506" y="131" text-anchor="middle" class="label">Add start vector</text>
+<text x="506" y="155" text-anchor="middle">Learned embedding</text>
+<text x="506" y="178" text-anchor="middle" class="small">Round index clipped at 4</text>
+
+<rect x="622" y="105" width="182" height="86" rx="8" class="blue"/>
+<text x="713" y="132" text-anchor="middle" class="label">Causal transformer</text>
+<text x="713" y="155" text-anchor="middle">Stack of blocks</text>
+<text x="713" y="178" text-anchor="middle" class="small">Detail in (b)</text>
+
+<rect x="834" y="105" width="116" height="86" rx="8" class="box"/>
+<text x="892" y="140" text-anchor="middle" class="label">Layer norm</text>
+<text x="892" y="168" text-anchor="middle">Token h<tspan dy="4" font-size="12">r</tspan></text>
+
+<rect x="980" y="105" width="142" height="86" rx="8" class="green"/>
+<text x="1051" y="132" text-anchor="middle" class="label">Gating layer</text>
+<text x="1051" y="155" text-anchor="middle">One gate per token</text>
+<text x="1051" y="178" text-anchor="middle">0 ≤ g<tspan dy="4" font-size="12">r</tspan><tspan dy="-4"> ≤ 1</tspan></text>
+
+<rect x="1152" y="105" width="208" height="86" rx="8" class="green"/>
+<text x="1256" y="132" text-anchor="middle" class="label">Running accumulators</text>
+<text x="1256" y="155" text-anchor="middle">G, A, M, n</text>
+<text x="1256" y="178" text-anchor="middle" class="small">Fixed-size history</text>
+
+<rect x="1390" y="105" width="180" height="86" rx="8" class="orange"/>
+<text x="1480" y="132" text-anchor="middle" class="label">Pool → output head</text>
+<text x="1480" y="155" text-anchor="middle">Narrow MLP</text>
+<text x="1480" y="178" text-anchor="middle">Single logit</text>
+
+<path d="M180 148H210 M390 148H420 M592 148H622 M804 148H834 M950 148H980 M1122 148H1152 M1360 148H1390" class="line"/>
+
+<text x="35" y="224" class="label">Within-round spatial encoding</text>
+<text x="35" y="249" class="small">One vector per round; all detectors and flags can mix.</text>
+<text x="35" y="272" class="small">Same encoder at every round; no temporal mixing.</text>
+<text x="35" y="295" class="small">d = 5: W<tspan dy="4" font-size="11">1</tspan><tspan dy="-4"> = (512, 20), W</tspan><tspan dy="4" font-size="11">2</tspan><tspan dy="-4"> = (384, 512).</tspan></text>
+<text x="35" y="318" class="small">Input padding supports lower-dimensional inputs.</text>
+
+<text x="560" y="224" class="label">One token per syndrome-extraction round</text>
+<text x="560" y="249" class="small">Start vector marks distance from experiment start;</text>
+<text x="560" y="272" class="small">clipping makes later-round embeddings identical.</text>
+<text x="560" y="295" class="small">Supports training across different sequence lengths.</text>
+<text x="560" y="318" class="small">Gates depend only on their own tokens, not a sequence softmax.</text>
+
+<text x="1110" y="221" class="small">G = Σ<tspan dy="4" font-size="11">j</tspan><tspan dy="-4"> g</tspan><tspan dy="4" font-size="11">j</tspan><tspan dy="-4">     A = Σ</tspan><tspan dy="4" font-size="11">j</tspan><tspan dy="-4"> g</tspan><tspan dy="4" font-size="11">j</tspan><tspan dy="-4">h</tspan><tspan dy="4" font-size="11">j</tspan></text>
+<text x="1110" y="246" class="small">M = Σ<tspan dy="4" font-size="11">j</tspan><tspan dy="-4"> h</tspan><tspan dy="4" font-size="11">j</tspan><tspan dy="-4">     n = number of tokens</tspan></text>
+<text x="1110" y="271" class="small">Head input: concatenate (A/G, M/n)</text>
+<text x="1110" y="295" class="small">Gated mean + plain mean; readout after any round.</text>
+<text x="1110" y="318" class="small">Logit → probability of logical-observable flip.</text>
+
+<text x="25" y="373" class="title">(b) Inside each causal transformer block</text>
+<rect x="15" y="388" width="1570" height="349" rx="12" fill="#fbfcfe" stroke="#cad5df"/>
+
+<text x="36" y="425" class="small">Process only the current token t; attend to cached history and the present token. Future tokens are masked if supplied.</text>
+
+<text x="35" y="532" class="label">Token</text>
+<path d="M90 526H137" class="line"/>
+<rect x="137" y="491" width="105" height="70" rx="7" class="box"/>
+<text x="189" y="532" text-anchor="middle">Normalize</text>
+
+<path d="M242 526H272" class="line"/>
+<rect x="272" y="480" width="161" height="92" rx="7" class="blue"/>
+<text x="352" y="505" text-anchor="middle" class="label">Compute Q, K, V</text>
+<text x="352" y="531" text-anchor="middle">Normalize Q, K</text>
+<text x="352" y="555" text-anchor="middle" class="small">Current token only</text>
+
+<path d="M433 526H490" class="line"/>
+<rect x="490" y="480" width="232" height="92" rx="7" class="blue"/>
+<text x="606" y="505" text-anchor="middle" class="label">Multi-head causal attention</text>
+<text x="606" y="531" text-anchor="middle" class="small">New Q attends to all K, V</text>
+<text x="606" y="555" text-anchor="middle" class="small">Scores + learned time bias</text>
+
+<path d="M722 526H752" class="line"/>
+<rect x="752" y="491" width="143" height="70" rx="7" class="blue"/>
+<text x="823" y="518" text-anchor="middle">Concatenate</text>
+<text x="823" y="543" text-anchor="middle">heads → project</text>
+
+<path d="M895 526H929" class="line"/>
+<circle cx="946" cy="526" r="17" fill="white" stroke="#62778c" stroke-width="1.5"/>
+<text x="946" y="533" text-anchor="middle" font-size="24">+</text>
+<path d="M111 526V456H946V508" class="skip"/>
+<text x="780" y="449" class="small">Attention residual</text>
+
+<path d="M963 526H1001" class="line"/>
+<rect x="1001" y="491" width="112" height="70" rx="7" class="box"/>
+<text x="1057" y="532" text-anchor="middle">Normalize</text>
+<path d="M1113 526H1143" class="line"/>
+<rect x="1143" y="491" width="150" height="70" rx="7" class="blue"/>
+<text x="1218" y="519" text-anchor="middle">Narrow MLP</text>
+<text x="1218" y="543" text-anchor="middle" class="small">Feed-forward</text>
+<path d="M1293 526H1350" class="line"/>
+<circle cx="1367" cy="526" r="17" fill="white" stroke="#62778c" stroke-width="1.5"/>
+<text x="1367" y="533" text-anchor="middle" font-size="24">+</text>
+<path d="M981 526V456H1367V508" class="skip"/>
+<text x="1150" y="449" class="small">Feed-forward residual</text>
+<path d="M1384 526H1430" class="line"/>
+<text x="1440" y="521" class="label">Updated</text>
+<text x="1440" y="544" class="label">token</text>
+
+<rect x="272" y="619" width="350" height="90" rx="8" class="green"/>
+<text x="447" y="645" text-anchor="middle" class="label">Per-block K, V cache</text>
+<text x="447" y="670" text-anchor="middle">Append current keys and values</text>
+<text x="447" y="694" text-anchor="middle" class="small">Keep earlier K, V for reuse at later rounds</text>
+<path d="M352 572V619" class="line"/>
+<path d="M606 619V572" class="line"/>
+<text x="369" y="600" class="small">Store</text>
+<text x="618" y="600" class="small">Reuse</text>
+
+<rect x="752" y="619" width="395" height="90" rx="8" class="orange"/>
+<text x="949" y="646" text-anchor="middle" class="label">Learned relative-time bias</text>
+<text x="949" y="673" text-anchor="middle">β<tspan dy="4" font-size="12">h</tspan><tspan dy="-4">(j − t)</tspan></text>
+<text x="949" y="697" text-anchor="middle" class="small">Head h; source round j; current round t</text>
+<path d="M752 663H697V572" class="line"/>
+<text x="1200" y="647" class="small">Repeat for each block.</text>
+<text x="1200" y="674" class="small">After the final block:</text>
+<text x="1200" y="701" class="small">layer norm → gated readout in (a).</text>
+</svg>

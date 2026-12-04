@@ -1,0 +1,69 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Single-cell RNA sequencing (scRNA-seq) has become an essential tool in modern cellular biology, and generating accurate synthetic scRNA-seq data is becoming increasingly important. Although diffusion models have achieved promising results in conditional scRNA-seq generation, existing guidance strategies—including classifier guidance and classifier-free guidance (CFG)—rely on an unconditional branch trained to approximate the true marginal distribution, which may retain substantial gene-specific structure and limit guidance effectiveness. Inspired by recent work showing that diffusion models can be effectively guided using intentionally degraded references, we propose a sparsity-biased classifier-free guidance (SB-CFG) strategy for scRNA-seq generation. Rather than approximating the assumed ”neutral” marginal distribution, SB-CFG introduces a deliberately under-informative sparse reference for the unconditional branch, removing gene identity while preserving only coarse sparsity statistics. This “bad” reference amplifies the contrast between conditional and unconditional predictions, leading to stronger and more effective guidance during sampling. We evaluated SB-CFG as a training-free sampling modification on five publicly available scRNA-seq datasets. Experimental results demonstrate consistent improvements over standard CFG-based sampling in terms of marker gene expression fidelity, cell-type consistency, and sparsity preservation, indicating that SB-CFG better captures biologically meaningful gene expression patterns.
+
+## Caption of the target figure
+
+Fig. 1 : Overview of the proposed method. During training, we follow the standard scDiffusion framework and adopt classifier-free guidance (CFG) without any architectural modification. During sampling, we replace conventional CFG with the proposed sparsity-biased classifier-free guidance (SB-CFG). When the sparsity-biased module is removed, the sampling procedure reduces to standard CFG, highlighting SB-CFG as a drop-in, training-free modification.
+
+## S1: I Introduction
+
+Diffusion-based generative models have recently achieved strong performance in high-dimensional generation tasks, including image, video, and language modeling [ 15 , 17 , 18 ] . From a mathematical perspective, diffusion models define a stochastic or deterministic process that gradually perturbs data toward a simple prior distribution, typically a Gaussian distribution. By learning the reverse process, the model can iteratively denoise samples from the prior back to the data space using numerical solvers such as Euler or Heun methods. Existing diffusion models can be categorized based on their learning targets, including noise prediction, score function estimation, flow matching, or direct data prediction with reparameterized losses [ 10 , 19 , 20 , 21 ] . Furthermore, diffusion can be performed either in the original data space or in a learned latent space, where latent diffusion models leverage an autoencoder to reduce dimensionality and improve efficiency [ 16 ] .
+
+## S2: II Proposed Method
+
+In this research, we propose Sparsity-Biased Classifier-Free Guidance (SB-CFG) , a training-free sampling modification for conditional diffusion models tailored to single-cell RNA sequencing (scRNA-seq) data, as shown in Figure 1 . SB-CFG is designed to address the mismatch between existing diffusion guidance mechanisms and the intrinsic sparsity structure of scRNA-seq data.
+
+Our method builds upon the scDiffusion framework, a latent diffusion model that combines a pretrained VAE from SCimilarity [ 23 ] with a diffusion model operating in a one-dimensional latent space to perform conditional generation. The original scDiffusion relies on classifier guidance, which requires training separate classifiers for each condition. Following Zhang et al. [ 26 ] , we first replaced classifier guidance with CFG to enable more flexible conditional generation without additional classifier training. Building on this CFG-based framework, we then introduce SB-CFG, which intervenes only at the sampling stage by replacing the unconditional reference with an intentionally degraded, sparsity-preserving gradient. This gradient removes gene-specific information while preserving global sparsity characteristics, thereby enhancing guidance contrast and improving conditional generation quality for sparse scRNA-seq data.
+
+## S4: II-B Sparsity-Biased Classifier-Free Guidance (SB-CFG)
+
+To address the issue inherent in standard CFG mentioned above, we introduce Sparsity-Biased Classifier-Free Guidance (SB-CFG), a sampling-only modification designed for highly sparse data such as scRNA-seq. SB-CFG mitigates the neutrality assumption issue by constructing a deliberately under-informative, sparsity-preserving baseline, enhancing the effectiveness of conditional guidance.
+
+We first construct a sparse version of the unconditional noise prediction \epsilon_{\text{sparse}} by applying a stochastic binary mask to \epsilon_{\text{uncond}} , as illustrated in Figure 1 . For each dimension i , we sample a Bernoulli mask that zeros out the prediction with probability \pi_{i} :
+
+where \pi_{i} is the empirical probability that gene i has zero expression in the dataset. Intuitively, setting \epsilon_{\text{uncond},i} to zero with probability \pi_{i} is a neutral operation: it does not introduce gene-specific directional bias, but only enforces the expected sparsity level observed in real data.
+
+To bias the unconditional branch in a controlled manner, we blend the original prediction \epsilon_{\text{uncond}} with its sparse version using a mixing coefficient \beta\in[0,1] :
+
+This interpolation yields a sparsity-biased unconditional prediction that preserves the expected sparsity level while reducing gene-specific information. When \beta=0 , SB-CFG reduces to standard CFG; when \beta=1 , the unconditional prediction is fully replaced by the sparse version.
+
+Finally, we apply CFG-style guidance using the biased unconditional branch. Given a conditional prediction \epsilon_{\text{cond}} and guidance weight w , the final guided prediction is:
+
+The key advantage of SB-CFG lies in restoring a neutral baseline by deliberately weakening the unconditional reference. Since \epsilon_{\text{sparse}} lacks gene-specific content but maintains realistic sparsity, the difference \epsilon_{\text{cond}}-\epsilon_{\text{uncond\_bias}} captures condition-specific signals more effectively. SB-CFG thus improves conditional sampling in sparse data regimes without requiring retraining, offering a principled enhancement over standard CFG.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In training, each noised latent is randomly used with a class label (probability P) or without one (1-P); only the diffusion model is trained.
+- In sampling, the diffusion model and the decoder are frozen; only the unconditional prediction is altered, while the conditional prediction is used unchanged.
+- The same noisy latent goes through the conditional and unconditional passes, and the guided result drives each denoising step until a final latent is decoded.
+- The sparse reference is the unconditional prediction multiplied by a random binary mask, which is then blended back with the unconditional prediction to give the biased unconditional prediction.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 2040 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

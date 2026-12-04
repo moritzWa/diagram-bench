@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="985" viewBox="0 0 1600 985">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#44566c"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2675a8"/>
+    </marker>
+    <marker id="arrowGold" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#c88619"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #243347; }
+      .title { font-size: 27px; font-weight: 700; }
+      .head { font-size: 20px; font-weight: 700; }
+      .label { font-size: 16px; }
+      .small { font-size: 16px; }
+      .muted { fill: #53657a; }
+      .box { stroke-width: 2; rx: 12; }
+      .layer { stroke-width: 1.5; rx: 8; }
+      .line { fill: none; stroke: #44566c; stroke-width: 2.5; marker-end: url(#arrow); }
+      .sem-line { fill: none; stroke: #2675a8; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+      .hssc-line { fill: none; stroke: #c88619; stroke-width: 2.5; marker-end: url(#arrowGold); }
+    </style>
+  </defs>
+  <rect width="1600" height="985" fill="#ffffff"/>
+  <text x="800" y="42" text-anchor="middle" class="title">MiDashengLM-Spatial: overall architecture</text>
+
+  <!-- Audio input -->
+  <rect x="28" y="105" width="215" height="145" class="box" fill="#f4f7fa" stroke="#71849a"/>
+  <text x="135" y="135" text-anchor="middle" class="head">Binaural audio</text>
+  <text x="135" y="165" text-anchor="middle" class="label">Left channel</text>
+  <path d="M78 186 C91 166 105 206 120 186 S148 166 163 186 S190 206 204 186" fill="none" stroke="#2675a8" stroke-width="3"/>
+  <text x="135" y="225" text-anchor="middle" class="label">Right channel</text>
+  <path d="M78 237 C91 217 105 257 120 237 S148 217 163 237 S190 257 204 237" fill="none" stroke="#c88619" stroke-width="3"/>
+
+  <!-- Branch input connections -->
+  <path d="M243 154 H275 V230 H302" class="sem-line"/>
+  <text x="258" y="143" class="small" fill="#2675a8">left only</text>
+  <path d="M243 184 H272 V645 H302" class="hssc-line"/>
+  <path d="M243 218 H282 V664 H302" class="hssc-line"/>
+  <text x="249" y="632" class="small" fill="#98600d">both channels</text>
+
+  <!-- Encoder panel -->
+  <rect x="275" y="82" width="740" height="738" class="box" fill="#fbfcfe" stroke="#9aa9b8"/>
+  <text x="645" y="116" text-anchor="middle" class="head">Dual-branch audio encoder</text>
+
+  <!-- Semantic branch -->
+  <rect x="302" y="145" width="655" height="250" class="box" fill="#edf6fb" stroke="#68a4c9"/>
+  <text x="327" y="177" class="head" fill="#1c628e">Dasheng Semantic Encoder</text>
+  <text x="327" y="204" class="label muted">32 layers · monaural semantic pathway</text>
+  <text x="327" y="232" class="label">Left-channel features</text>
+  <g fill="#d5eaf6" stroke="#68a4c9" class="layer">
+    <rect x="327" y="249" width="94" height="76"/><rect x="437" y="249" width="94" height="76"/>
+    <rect x="547" y="249" width="94" height="76"/><rect x="657" y="249" width="94" height="76"/>
+    <rect x="767" y="249" width="94" height="76"/>
+  </g>
+  <g text-anchor="middle" class="label">
+    <text x="374" y="280">Layers</text><text x="374" y="303">1–7</text>
+    <text x="484" y="280">Layers</text><text x="484" y="303">8–15</text>
+    <text x="594" y="280">Layers</text><text x="594" y="303">16–23</text>
+    <text x="704" y="280">Layers</text><text x="704" y="303">24–31</text>
+    <text x="814" y="280">Layer</text><text x="814" y="303">32</text>
+  </g>
+  <path d="M421 287 H435 M531 287 H545 M641 287 H655 M751 287 H765" class="sem-line"/>
+  <text x="327" y="365" class="label">Intermediate semantic representations</text>
+  <text x="327" y="387" class="label" fill="#2675a8">E<tspan baseline-shift="sub" font-size="12">8k−1</tspan><tspan baseline-shift="super" font-size="12">Sem</tspan> at semantic depths 7, 15, 23, 31</text>
+
+  <!-- Spatial branch -->
+  <rect x="302" y="425" width="655" height="330" class="box" fill="#fff8eb" stroke="#d6a54f"/>
+  <text x="327" y="457" class="head" fill="#9a6412">Dasheng Spatial Encoder (Spatial-Dasheng)</text>
+  <text x="327" y="484" class="label muted">12 layers · spatial cue extraction</text>
+  <text x="327" y="510" class="label">Two-channel features</text>
+  <rect x="327" y="523" width="112" height="61" class="layer" fill="#f8e6c4" stroke="#d6a54f"/>
+  <text x="383" y="547" text-anchor="middle" class="label">Lightweight</text>
+  <text x="383" y="569" text-anchor="middle" class="label">CNN fusion</text>
+  <path d="M439 553 H461" class="hssc-line"/>
+  <g fill="#f8e6c4" stroke="#d6a54f" class="layer">
+    <rect x="463" y="523" width="91" height="61"/><rect x="575" y="523" width="91" height="61"/>
+    <rect x="687" y="523" width="91" height="61"/><rect x="799" y="523" width="91" height="61"/>
+  </g>
+  <g text-anchor="middle" class="label">
+    <text x="508" y="548">Layers</text><text x="508" y="570">1–3</text>
+    <text x="620" y="548">Layers</text><text x="620" y="570">4–6</text>
+    <text x="732" y="548">Layers</text><text x="732" y="570">7–9</text>
+    <text x="844" y="548">Layers</text><text x="844" y="570">10–12</text>
+  </g>
+  <path d="M554 553 H573 M666 553 H685 M778 553 H797" class="hssc-line"/>
+  <text x="327" y="613" class="label">Conditioned spatial representations</text>
+  <text x="327" y="638" class="label" fill="#98600d">E<tspan baseline-shift="sub" font-size="12">3k−1</tspan><tspan baseline-shift="super" font-size="12">Spa</tspan> · 4 hierarchical conditioning modules</text>
+  <text x="327" y="682" class="label">Multi-ACCDOA output: N tracks</text>
+  <text x="327" y="708" class="label">O<tspan baseline-shift="sub" font-size="12">nt</tspan> = [P<tspan baseline-shift="sub" font-size="12">nt</tspan>, d<tspan baseline-shift="sub" font-size="12">nt</tspan>] ; P<tspan baseline-shift="sub" font-size="12">nt</tspan> = a<tspan baseline-shift="sub" font-size="12">nt</tspan> R<tspan baseline-shift="sub" font-size="12">nt</tspan>, R<tspan baseline-shift="sub" font-size="12">nt</tspan> = (x<tspan baseline-shift="sub" font-size="12">nt</tspan>, y<tspan baseline-shift="sub" font-size="12">nt</tspan>, z<tspan baseline-shift="sub" font-size="12">nt</tspan>)</text>
+  <text x="327" y="733" class="label">a<tspan baseline-shift="sub" font-size="12">nt</tspan> ∈ {0,1} ; active source: ||R<tspan baseline-shift="sub" font-size="12">nt</tspan>|| = 1 ; d<tspan baseline-shift="sub" font-size="12">nt</tspan> &gt; 0</text>
+
+  <!-- HSSC adapters / injections -->
+  <g>
+    <rect x="453" y="338" width="88" height="36" rx="8" fill="#fff1d5" stroke="#c88619" stroke-width="1.5"/>
+    <rect x="563" y="338" width="88" height="36" rx="8" fill="#fff1d5" stroke="#c88619" stroke-width="1.5"/>
+    <rect x="673" y="338" width="88" height="36" rx="8" fill="#fff1d5" stroke="#c88619" stroke-width="1.5"/>
+    <rect x="783" y="338" width="88" height="36" rx="8" fill="#fff1d5" stroke="#c88619" stroke-width="1.5"/>
+    <text x="497" y="362" text-anchor="middle" class="small">MLP adapter</text>
+    <text x="607" y="362" text-anchor="middle" class="small">MLP adapter</text>
+    <text x="717" y="362" text-anchor="middle" class="small">MLP adapter</text>
+    <text x="827" y="362" text-anchor="middle" class="small">MLP adapter</text>
+    <path d="M497 325 V338" class="hssc-line"/>
+    <path d="M607 325 V338" class="hssc-line"/>
+    <path d="M717 325 V338" class="hssc-line"/>
+    <path d="M827 325 V338" class="hssc-line"/>
+    <path d="M497 374 V522" class="hssc-line"/>
+    <path d="M607 374 V522" class="hssc-line"/>
+    <path d="M717 374 V522" class="hssc-line"/>
+    <path d="M827 374 V522" class="hssc-line"/>
+  </g>
+  <text x="892" y="363" class="small" fill="#98600d">HSSC</text>
+
+  <!-- Branch outputs -->
+  <path d="M957 287 H1043" class="sem-line"/>
+  <path d="M957 553 H1043" class="hssc-line"/>
+  <rect x="1043" y="216" width="204" height="108" class="box" fill="#edf6fb" stroke="#68a4c9"/>
+  <text x="1145" y="251" text-anchor="middle" class="head">E<tspan baseline-shift="super" font-size="13">Sem</tspan></text>
+  <text x="1145" y="283" text-anchor="middle" class="label">Semantic embedding</text>
+  <rect x="1043" y="500" width="204" height="108" class="box" fill="#fff8eb" stroke="#d6a54f"/>
+  <text x="1145" y="535" text-anchor="middle" class="head">E<tspan baseline-shift="super" font-size="13">Spa</tspan></text>
+  <text x="1145" y="567" text-anchor="middle" class="label">Spatial embedding</text>
+  <path d="M1145 324 V408 H1280" class="sem-line"/>
+  <path d="M1145 608 V430 H1280" class="hssc-line"/>
+  <rect x="1280" y="371" width="150" height="96" class="box" fill="#f1effa" stroke="#8478b7"/>
+  <text x="1355" y="407" text-anchor="middle" class="head">Align + fuse</text>
+  <text x="1355" y="439" text-anchor="middle" class="label">Additional adapter</text>
+  <path d="M1430 419 H1475" class="line"/>
+  <rect x="1475" y="380" width="105" height="78" class="box" fill="#eef4f0" stroke="#6a9b7b"/>
+  <text x="1527" y="410" text-anchor="middle" class="label">Unified</text>
+  <text x="1527" y="434" text-anchor="middle" class="label">audio tokens</text>
+  <text x="1527" y="478" text-anchor="middle" class="small">E<tspan baseline-shift="sub" font-size="12">Audio</tspan></text>
+
+  <!-- Language model -->
+  <rect x="1043" y="667" width="505" height="235" class="box" fill="#f7f8fb" stroke="#71849a"/>
+  <text x="1295" y="702" text-anchor="middle" class="head">Language model</text>
+  <rect x="1072" y="723" width="246" height="83" class="box" fill="#e9edf2" stroke="#8794a4"/>
+  <text x="1195" y="755" text-anchor="middle" class="label">Base language model</text>
+  <text x="1195" y="782" text-anchor="middle" class="small muted">Frozen</text>
+  <rect x="1340" y="723" width="178" height="83" class="box" fill="#e7f2e9" stroke="#6a9b7b"/>
+  <text x="1429" y="755" text-anchor="middle" class="label">LoRA adapter</text>
+  <text x="1429" y="782" text-anchor="middle" class="small">Trained</text>
+  <text x="1080" y="840" class="label">Text tokenizer</text>
+  <text x="1080" y="865" class="small muted">Frozen</text>
+  <rect x="1232" y="819" width="281" height="54" rx="8" fill="#ffffff" stroke="#9aa9b8" stroke-width="1.5"/>
+  <text x="1372" y="842" text-anchor="middle" class="label">Text instruction tokens</text>
+  <text x="1372" y="863" text-anchor="middle" class="small muted">with audio tokens</text>
+  <path d="M1527 458 V647 H1294 V667" class="line"/>
+  <text x="1440" y="638" class="small">Audio tokens</text>
+  <path d="M1372 873 V892 H1295 V902" class="line"/>
+  <text x="1048" y="930" class="label">Answer: spatial caption naming source, direction and elevation</text>
+  <path d="M1295 902 V920" class="line"/>
+
+  <!-- Training scope legend -->
+  <rect x="28" y="790" width="965" height="112" rx="12" fill="#f8fafc" stroke="#b5c0cc" stroke-width="1.5"/>
+  <text x="52" y="821" class="head">Training scope</text>
+  <rect x="52" y="840" width="22" height="22" rx="4" fill="#fff1d5" stroke="#c88619" stroke-width="1.5"/>
+  <text x="84" y="858" class="label">Dual-branch audio encoder trained</text>
+  <rect x="410" y="840" width="22" height="22" rx="4" fill="#e7f2e9" stroke="#6a9b7b" stroke-width="1.5"/>
+  <text x="442" y="858" class="label">LoRA adapter trained</text>
+  <rect x="660" y="840" width="22" height="22" rx="4" fill="#e9edf2" stroke="#8794a4" stroke-width="1.5"/>
+  <text x="692" y="858" class="label">Base language model and text tokenizer frozen</text>
+</svg>

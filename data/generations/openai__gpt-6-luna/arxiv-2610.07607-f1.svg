@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#41566b"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2878a5"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #203243; }
+      .title { font-size: 24px; font-weight: 700; }
+      .head { font-size: 18px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 16px; }
+      .mono { font-family: monospace; font-size: 16px; }
+      .panel { fill: #f7fafc; stroke: #9db0bf; stroke-width: 1.5; }
+      .blue { fill: #e8f3fa; stroke: #5793b5; stroke-width: 1.5; }
+      .gold { fill: #fff4db; stroke: #c79a3e; stroke-width: 1.5; }
+      .green { fill: #eaf5ed; stroke: #69a27a; stroke-width: 1.5; }
+      .purple { fill: #f1edfa; stroke: #8e7bb4; stroke-width: 1.5; }
+      .arrow { fill: none; stroke: #41566b; stroke-width: 2; marker-end: url(#arrow); }
+      .arrowblue { fill: none; stroke: #2878a5; stroke-width: 2; marker-end: url(#arrowBlue); }
+      .dash { fill: none; stroke: #708597; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+  <rect width="1600" height="763" fill="#ffffff"/>
+  <text x="40" y="38" class="title">Subspace-Guided Evolutionary Search (SGES)</text>
+  <text x="40" y="65" class="body">Fitness-guided mutation coordinates → subspace surrogate → uncertainty-aware oracle search</text>
+
+  <!-- Discovery lane -->
+  <rect x="30" y="85" width="1540" height="267" rx="14" class="panel"/>
+  <text x="50" y="115" class="head">1  Subspace discovery from a small initial oracle budget</text>
+
+  <rect x="50" y="137" width="180" height="97" rx="10" class="blue"/>
+  <text x="140" y="163" text-anchor="middle" class="head">Wild type</text>
+  <text x="140" y="188" text-anchor="middle" class="mono">s₍wt₎</text>
+  <text x="140" y="215" text-anchor="middle" class="body">starting sequence</text>
+
+  <path d="M230 184 H269" class="arrow"/>
+  <rect x="272" y="137" width="228" height="97" rx="10" class="gold"/>
+  <text x="386" y="163" text-anchor="middle" class="head">Initial sampling</text>
+  <text x="386" y="189" text-anchor="middle" class="body">wild type + random</text>
+  <text x="386" y="213" text-anchor="middle" class="body">single mutants</text>
+  <text x="386" y="258" text-anchor="middle" class="body">N₍init₎ = 32; labeled starting population D₀</text>
+
+  <path d="M500 184 H540" class="arrow"/>
+  <rect x="543" y="137" width="184" height="97" rx="10" class="gold"/>
+  <text x="635" y="163" text-anchor="middle" class="head">Oracle</text>
+  <text x="635" y="190" text-anchor="middle" class="body">evaluate O(s)</text>
+  <text x="635" y="216" text-anchor="middle" class="body">fitness y</text>
+
+  <path d="M727 184 H768" class="arrow"/>
+  <rect x="771" y="127" width="275" height="117" rx="10" class="blue"/>
+  <text x="908" y="153" text-anchor="middle" class="head">Frozen ESM-2 650M</text>
+  <text x="908" y="180" text-anchor="middle" class="body">mutation-aware features</text>
+  <text x="908" y="205" text-anchor="middle" class="mono">δ(sᵢ) = h(sᵢ) − h(s₍wt₎)</text>
+  <text x="908" y="229" text-anchor="middle" class="body">site-level representation change</text>
+
+  <path d="M1046 184 H1083" class="arrow"/>
+  <rect x="1086" y="137" width="206" height="97" rx="10" class="purple"/>
+  <text x="1189" y="163" text-anchor="middle" class="head">Fitness-aligned PLS</text>
+  <text x="1189" y="190" text-anchor="middle" class="body">learn projection W</text>
+  <text x="1189" y="216" text-anchor="middle" class="body">k = 8 dimensions</text>
+
+  <path d="M1292 184 H1325" class="arrow"/>
+  <rect x="1328" y="137" width="216" height="97" rx="10" class="green"/>
+  <text x="1436" y="163" text-anchor="middle" class="head">Learned LFS</text>
+  <text x="1436" y="190" text-anchor="middle" class="body">assay-specific</text>
+  <text x="1436" y="216" text-anchor="middle" class="body">compact coordinates</text>
+
+  <text x="55" y="307" class="body">X = [δ(s₁), …, δ(sₙ)]ᵀ;  y = [y₁, …, yₙ]ᵀ</text>
+  <text x="655" y="307" class="body">PLS selects directions covarying with fitness; the surrogate uses projected site-deltas, not generic high-dimensional embeddings.</text>
+  <path d="M1436 234 V365 H800 V386" class="arrowblue"/>
+
+  <!-- Search loop -->
+  <rect x="30" y="365" width="1540" height="372" rx="14" class="panel"/>
+  <text x="50" y="395" class="head">2  Iterative subspace-guided search</text>
+  <text x="50" y="423" class="body">Each round: propose candidates from the current population → project and score in the LFS → acquire and evaluate → update population.</text>
+
+  <rect x="50" y="452" width="205" height="121" rx="10" class="green"/>
+  <text x="152" y="480" text-anchor="middle" class="head">Current population</text>
+  <text x="152" y="507" text-anchor="middle" class="body">highest-fitness variants</text>
+  <text x="152" y="534" text-anchor="middle" class="body">queried so far</text>
+  <text x="152" y="559" text-anchor="middle" class="body">starting from D₀</text>
+
+  <path d="M255 512 H286" class="arrow"/>
+  <rect x="289" y="442" width="250" height="141" rx="10" class="gold"/>
+  <text x="414" y="469" text-anchor="middle" class="head">Mutation prior</text>
+  <text x="414" y="496" text-anchor="middle" class="body">single-mutation proposals</text>
+  <text x="414" y="522" text-anchor="middle" class="body">+ multi-mutation proposals</text>
+  <line x1="310" y1="535" x2="518" y2="535" stroke="#d8bf87"/>
+  <text x="414" y="558" text-anchor="middle" class="body">multi-mutant batches only:</text>
+  <text x="414" y="578" text-anchor="middle" class="body">Hamming-distance diversity filter</text>
+
+  <path d="M539 512 H570" class="arrow"/>
+  <rect x="573" y="442" width="225" height="141" rx="10" class="blue"/>
+  <text x="685" y="469" text-anchor="middle" class="head">Frozen ESM-2 650M</text>
+  <text x="685" y="497" text-anchor="middle" class="body">four surrogate inputs</text>
+  <text x="685" y="524" text-anchor="middle" class="body">pooled embedding</text>
+  <text x="685" y="548" text-anchor="middle" class="body">site delta · WT site embedding</text>
+  <text x="685" y="572" text-anchor="middle" class="body">zero-shot score</text>
+
+  <path d="M798 512 H829" class="arrow"/>
+  <rect x="832" y="432" width="250" height="161" rx="10" class="purple"/>
+  <text x="957" y="459" text-anchor="middle" class="head">LFS representation</text>
+  <text x="957" y="486" text-anchor="middle" class="mono">z(s) = Wᵀ Σᵢ∈M(s) δᵢ(s)</text>
+  <text x="957" y="513" text-anchor="middle" class="body">sum of per-mutated-site deltas</text>
+  <text x="957" y="540" text-anchor="middle" class="body">additive fitness backbone;</text>
+  <text x="957" y="566" text-anchor="middle" class="body">not a full epistasis model</text>
+
+  <path d="M1082 512 H1113" class="arrow"/>
+  <rect x="1116" y="432" width="204" height="161" rx="10" class="blue"/>
+  <text x="1218" y="459" text-anchor="middle" class="head">Deep ensemble</text>
+  <text x="1218" y="485" text-anchor="middle" class="body">5 members in k-D LFS</text>
+  <text x="1218" y="513" text-anchor="middle" class="body">mean prediction μ</text>
+  <text x="1218" y="540" text-anchor="middle" class="body">epistemic: Var(member means)</text>
+  <text x="1218" y="567" text-anchor="middle" class="body">aleatoric: mean log-variance</text>
+
+  <path d="M1320 512 H1351" class="arrow"/>
+  <rect x="1354" y="432" width="190" height="161" rx="10" class="gold"/>
+  <text x="1449" y="459" text-anchor="middle" class="head">Acquisition</text>
+  <text x="1449" y="488" text-anchor="middle" class="mono">UCB = μ + βσ</text>
+  <text x="1449" y="516" text-anchor="middle" class="body">σ² = epistemic</text>
+  <text x="1449" y="540" text-anchor="middle" class="body">+ aleatoric</text>
+  <text x="1449" y="568" text-anchor="middle" class="body">select candidates</text>
+
+  <path d="M1449 593 V626 H145 V583" class="arrow"/>
+  <rect x="451" y="618" width="330" height="82" rx="10" class="gold"/>
+  <text x="616" y="645" text-anchor="middle" class="head">Oracle evaluation</text>
+  <text x="616" y="671" text-anchor="middle" class="body">selected variants consume experimental budget</text>
+  <path d="M1354 560 H1280 V659 H784" class="arrow"/>
+  <rect x="807" y="618" width="328" height="82" rx="10" class="green"/>
+  <text x="971" y="645" text-anchor="middle" class="head">Add labeled variants</text>
+  <text x="971" y="671" text-anchor="middle" class="body">update active dataset and population</text>
+
+  <path d="M781 659 H807" class="arrow"/>
+  <path d="M1135 659 H1200 V713 H152 V576" class="arrowblue"/>
+  <text x="1175" y="650" class="body">keep highest fitness</text>
+  <text x="1205" y="703" class="body">re-estimate W every 50 oracle evaluations</text>
+  <text x="50" y="728" class="body">Total budget B₍max₎ = 500  ·  Uncertainty-aware exploration is performed after projection into the fitness-aligned subspace.</text>
+</svg>

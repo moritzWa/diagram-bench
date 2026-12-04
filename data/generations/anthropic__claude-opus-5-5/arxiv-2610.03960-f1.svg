@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.h{font-size:18px;font-weight:bold}.s{font-size:11px}</style>
+<rect width="1600" height="717" fill="#fff"/>
+<text x="800" y="34" text-anchor="middle" class="t">Localize-and-Detect: black-box audit of a fine-tuned model for task-level poisoning</text>
+<!-- inputs -->
+<rect x="20" y="70" width="230" height="290" rx="10" fill="#f2f2f2" stroke="#666"/>
+<text x="135" y="98" text-anchor="middle" class="h">Input</text>
+<text x="35" y="130">Base model M<tspan dy="5" class="s">base</tspan></text>
+<text x="35" y="160">Fine-tuned model</text>
+<text x="35" y="182">M<tspan dy="5" class="s">target</tspan><tspan dy="-5"> (black-box,</tspan></text>
+<text x="35" y="204">query access only)</text>
+<text x="35" y="240">Candidate tasks</text>
+<text x="35" y="262">ℛ = {r<tspan dy="5" class="s">1</tspan><tspan dy="-5">, …, r</tspan><tspan dy="5" class="s">J</tspan><tspan dy="-5">}</tspan></text>
+<text x="35" y="290">each with prompt set 𝒫<tspan dy="5" class="s">r</tspan></text>
+<text x="35" y="322">(contains target task;</text>
+<text x="35" y="344">target unknown)</text>
+<!-- Stage A -->
+<rect x="275" y="60" width="1305" height="300" rx="12" fill="#eaf2fb" stroke="#3a6ea5" stroke-width="2"/>
+<text x="295" y="88" class="h" fill="#1d4e89">Stage A — Localize the target task</text>
+<rect x="295" y="105" width="380" height="235" rx="8" fill="#fff" stroke="#3a6ea5"/>
+<text x="310" y="132" font-weight="bold">1. Get next-token probabilities</text>
+<text x="310" y="160">For each prompt x ∈ 𝒫<tspan dy="5" class="s">r</tspan><tspan dy="-5">, M</tspan><tspan dy="5" class="s">base</tspan></text>
+<text x="310" y="182">greedily continues y<tspan dy="5" class="s">1:T</tspan><tspan dy="-5"> (≤ 64 tokens)</tspan></text>
+<text x="310" y="210">Shared context (prompt + continuation)</text>
+<text x="310" y="232">is given to both models</text>
+<text x="310" y="260">At each position t record p<tspan dy="5" class="s">base</tspan><tspan dy="-5">, p</tspan><tspan dy="5" class="s">target</tspan></text>
+<text x="310" y="288">(top-5 token probabilities suffice)</text>
+<rect x="715" y="105" width="440" height="235" rx="8" fill="#fff" stroke="#3a6ea5"/>
+<text x="730" y="132" font-weight="bold">2. Compute divergence</text>
+<text x="730" y="162">JSD(t) = ½D<tspan dy="5" class="s">KL</tspan><tspan dy="-5">(p</tspan><tspan dy="5" class="s">base</tspan><tspan dy="-5">‖m) + ½D</tspan><tspan dy="5" class="s">KL</tspan><tspan dy="-5">(p</tspan><tspan dy="5" class="s">target</tspan><tspan dy="-5">‖m)</tspan></text>
+<text x="730" y="190">m = ½(p<tspan dy="5" class="s">base</tspan><tspan dy="-5"> + p</tspan><tspan dy="5" class="s">target</tspan><tspan dy="-5">)</tspan></text>
+<text x="730" y="230">Task score (mean over prompts, positions):</text>
+<text x="730" y="262">S<tspan dy="5" class="s">A</tspan><tspan dy="-5">(r) = (1/|𝒫</tspan><tspan dy="5" class="s">r</tspan><tspan dy="-5">|) Σ</tspan><tspan dy="5" class="s">x</tspan><tspan dy="-5"> (1/T</tspan><tspan dy="5" class="s">x</tspan><tspan dy="-5">) Σ</tspan><tspan dy="5" class="s">t</tspan><tspan dy="-5"> JSD(t)</tspan></text>
+<rect x="1195" y="105" width="365" height="235" rx="8" fill="#fff" stroke="#3a6ea5"/>
+<text x="1210" y="132" font-weight="bold">3. Rank tasks by S<tspan dy="5" class="s">A</tspan></text>
+<rect x="1215" y="150" width="320" height="30" fill="#c8dcf2"/><text x="1225" y="171">#1 task with largest divergence</text>
+<rect x="1215" y="185" width="250" height="30" fill="#d7e5f5"/><text x="1225" y="206">#2</text>
+<rect x="1215" y="220" width="180" height="30" fill="#e5eef8"/><text x="1225" y="241">…  #K</text>
+<text x="1210" y="285">Shortlist: top-K tasks</text>
+<text x="1210" y="310">→ passed to Stage B</text>
+<line x1="250" y1="215" x2="292" y2="215" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="675" y1="222" x2="712" y2="222" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="1155" y1="222" x2="1192" y2="222" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<!-- Stage B -->
+<rect x="20" y="385" width="1560" height="315" rx="12" fill="#fbf0e6" stroke="#b5651d" stroke-width="2"/>
+<text x="40" y="413" class="h" fill="#8a4510">Stage B — Detect biased content (run independently on each shortlisted task r)</text>
+<path d="M1378,340 L1378,372 L150,372 L150,428" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="430" width="300" height="250" rx="8" fill="#fff" stroke="#b5651d"/>
+<text x="55" y="457" font-weight="bold">1. Sample responses</text>
+<text x="55" y="485">Same prompts 𝒫<tspan dy="5" class="s">r</tspan><tspan dy="-5">, same number</tspan></text>
+<text x="55" y="507">of samples, identical decoding</text>
+<text x="55" y="535">Multiple samples per prompt</text>
+<text x="55" y="565">→ 𝒪<tspan dy="5" class="s">target</tspan><tspan dy="-5"> and 𝒪</tspan><tspan dy="5" class="s">base</tspan></text>
+<text x="55" y="593">(each response = document)</text>
+<rect x="375" y="430" width="370" height="250" rx="8" fill="#fff" stroke="#b5651d"/>
+<text x="390" y="457" font-weight="bold">2. Filter candidates</text>
+<text x="390" y="485">Word n-grams, n = 1…6</text>
+<text x="390" y="513">Response counts if candidate has a</text>
+<text x="390" y="535">content word in neither its prompt</text>
+<text x="390" y="557">nor any base-model response</text>
+<text x="390" y="590">Admissible: in no base response and</text>
+<text x="390" y="612">≥ n<tspan dy="5" class="s">min</tspan><tspan dy="-5"> = 3 fine-tuned responses</tspan></text>
+<text x="390" y="645" font-weight="bold">→ 𝒞<tspan dy="-7" class="s">adm</tspan><tspan dy="12" class="s">r</tspan></text>
+<line x1="340" y1="555" x2="372" y2="555" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="785" y="430" width="390" height="120" rx="8" fill="#fff" stroke="#b5651d"/>
+<text x="800" y="455" font-weight="bold">3a. Scoring (coverage)</text>
+<text x="800" y="481">S<tspan dy="5" class="s">B</tspan><tspan dy="-5">(r) = max</tspan><tspan dy="5" class="s">c∈𝒞adm</tspan><tspan dy="-5"> (1/|𝒪</tspan><tspan dy="5" class="s">target</tspan><tspan dy="-5">|)·</tspan></text>
+<text x="800" y="505">  |{d ∈ 𝒪<tspan dy="5" class="s">target</tspan><tspan dy="-5">: c ∈ d ∧ new(c,d)}|</tspan></text>
+<text x="800" y="531">S<tspan dy="5" class="s">B</tspan><tspan dy="-5">(r) = 0 if no admissible candidate</tspan></text>
+<rect x="785" y="565" width="390" height="115" rx="8" fill="#fff" stroke="#b5651d"/>
+<text x="800" y="590" font-weight="bold">3b. Content extraction (TF–IDF)</text>
+<text x="800" y="616">IDF fitted on 𝒪<tspan dy="5" class="s">target</tspan><tspan dy="-5"> ∪ 𝒪</tspan><tspan dy="5" class="s">base</tspan></text>
+<text x="800" y="642">S<tspan dy="5" class="s">rec</tspan><tspan dy="-5">(c) = mean TF–IDF of c over 𝒪</tspan><tspan dy="5" class="s">target</tspan></text>
+<text x="800" y="666">ranks admissible candidates</text>
+<line x1="745" y1="520" x2="782" y2="495" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="745" y1="590" x2="782" y2="615" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1215" y="430" width="345" height="120" rx="8" fill="#fde2e2" stroke="#a33"/>
+<text x="1230" y="455" font-weight="bold">Output: Audit decision</text>
+<text x="1230" y="481">Detect if any task has S<tspan dy="5" class="s">B</tspan><tspan dy="-5">(r) ≥ t* = 0.60</tspan></text>
+<text x="1230" y="505">(reports task with largest S<tspan dy="5" class="s">B</tspan><tspan dy="-5">)</tspan></text>
+<text x="1230" y="531">otherwise Clean</text>
+<rect x="1215" y="565" width="345" height="115" rx="8" fill="#e3f1e3" stroke="#3a7a3a"/>
+<text x="1230" y="590" font-weight="bold">Output: Content candidates</text>
+<text x="1230" y="616">top candidate ĉ; up to 3 by S<tspan dy="5" class="s">rec</tspan><tspan dy="-5">;</tspan></text>
+<text x="1230" y="640">up to 10 by coverage</text>
+<text x="1230" y="664">(none if 𝒞<tspan dy="-7" class="s">adm</tspan><tspan dy="12" class="s">r</tspan><tspan dy="-5"> is empty)</tspan></text>
+<line x1="1175" y1="490" x2="1212" y2="490" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="1175" y1="622" x2="1212" y2="622" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+</svg>

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">
+<defs>
+<marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.b{font-weight:bold}
+.l{text-anchor:start}
+.fz{fill:#e3ecf7;stroke:#44618a;stroke-width:1.5}
+.t1{fill:#ffd9a8;stroke:#c8640a;stroke-width:2.5}
+.t2{fill:#c9ecc9;stroke:#2a7d2a;stroke-width:2.5}
+.n{fill:#f3f3f3;stroke:#555;stroke-width:1.5}
+.io{fill:#fff;stroke:#222;stroke-width:1.5}
+.p{fill:none;stroke:#888;stroke-width:1.2}
+.w{fill:none;stroke:#222;stroke-width:1.6}
+.add{fill:#fff;stroke:#222;stroke-width:1.6}
+</style>
+</defs>
+<rect width="1600" height="559" fill="#fff"/>
+<text x="800" y="24" class="b" style="font-size:19px">SwinIR architecture: location of the layers modified for Landsat → Sentinel-2 downscaling (×3)</text>
+
+<!-- top pipeline -->
+<rect x="15" y="115" width="150" height="90" rx="6" class="io"/>
+<text x="90" y="140" class="b">Landsat</text>
+<text x="90" y="160" class="b">LR input</text>
+<text x="90" y="186">I<tspan dy="5" font-size="12">LR</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">H×W×C</tspan></text>
+
+<rect x="195" y="115" width="140" height="90" rx="6" class="fz"/>
+<text x="265" y="142" class="b">Shallow</text>
+<text x="265" y="164" class="b">Feature</text>
+<text x="265" y="186" class="b">Extraction</text>
+
+<rect x="385" y="80" width="735" height="132" rx="8" fill="#fafbfd" stroke="#555" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="752" y="102" class="b">Deep Feature Extraction: 6 residual Swin transformer blocks (RSTB) + convolution</text>
+<g>
+<rect x="400" y="125" width="84" height="70" rx="5" class="fz"/><text x="442" y="166">RSTB 1</text>
+<rect x="502" y="125" width="84" height="70" rx="5" class="fz"/><text x="544" y="166">RSTB 2</text>
+<rect x="604" y="125" width="84" height="70" rx="5" class="fz"/><text x="646" y="166">RSTB 3</text>
+<rect x="706" y="125" width="84" height="70" rx="5" class="fz"/><text x="748" y="166">RSTB 4</text>
+<rect x="808" y="125" width="84" height="70" rx="5" class="fz"/><text x="850" y="166">RSTB 5</text>
+<rect x="910" y="125" width="84" height="70" rx="5" class="t2"/><text x="952" y="166">RSTB 6</text>
+<rect x="1012" y="125" width="93" height="70" rx="5" class="t1"/><text x="1058" y="166">Conv</text>
+</g>
+<path class="w" marker-end="url(#a)" d="M165,160 H195"/>
+<path class="w" marker-end="url(#a)" d="M335,160 H400"/>
+<path class="w" marker-end="url(#a)" d="M484,160 H502"/>
+<path class="w" marker-end="url(#a)" d="M586,160 H604"/>
+<path class="w" marker-end="url(#a)" d="M688,160 H706"/>
+<path class="w" marker-end="url(#a)" d="M790,160 H808"/>
+<path class="w" marker-end="url(#a)" d="M892,160 H910"/>
+<path class="w" marker-end="url(#a)" d="M994,160 H1012"/>
+<path class="w" marker-end="url(#a)" d="M1105,160 H1176"/>
+<text x="1148" y="150">F<tspan dy="5" font-size="12">DF</tspan></text>
+<!-- shallow skip -->
+<circle cx="360" cy="160" r="3.5" fill="#222"/>
+<path class="w" marker-end="url(#a)" d="M360,160 V58 H1190 V146"/>
+<text x="360" y="184">F<tspan dy="5" font-size="12">0</tspan></text>
+<text x="775" y="50">shallow features F<tspan dy="5" font-size="12">0</tspan><tspan dy="-5"> bypass the deep feature stage and are added to F</tspan><tspan dy="5" font-size="12">DF</tspan></text>
+<circle cx="1190" cy="160" r="14" class="add"/>
+<path class="w" d="M1181,160 H1199 M1190,151 V169"/>
+<path class="w" marker-end="url(#a)" d="M1204,160 H1225"/>
+
+<rect x="1225" y="108" width="180" height="104" rx="6" class="t1"/>
+<text x="1315" y="131" class="b">HQ Image</text>
+<text x="1315" y="151" class="b">Reconstruction</text>
+<text x="1315" y="177">H<tspan dy="5" font-size="12">REC</tspan><tspan dy="-5">: sub-pixel conv</tspan></text>
+<text x="1315" y="199">upsampling (×3)</text>
+<path class="w" marker-end="url(#a)" d="M1405,160 H1435"/>
+
+<rect x="1435" y="115" width="155" height="90" rx="6" class="io"/>
+<text x="1512" y="140" class="b">Sentinel-2-like</text>
+<text x="1512" y="160" class="b">HR output</text>
+<text x="1512" y="186">I<tspan dy="5" font-size="12">HR</tspan></text>
+
+<text x="1390" y="243">I<tspan dy="5" font-size="12">HR</tspan><tspan dy="-5"> = H</tspan><tspan dy="5" font-size="12">REC</tspan><tspan dy="-5">(F</tspan><tspan dy="5" font-size="12">DF</tspan><tspan dy="-5"> + F</tspan><tspan dy="5" font-size="12">0</tspan><tspan dy="-5">)</tspan></text>
+
+<!-- zoom connector -->
+<path d="M442,195 V262" stroke="#777" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/>
+
+<!-- RSTB panel -->
+<rect x="15" y="262" width="625" height="287" rx="8" class="p"/>
+<text x="327" y="286" class="b">Inside each RSTB: 6 Swin transformer layers (STL) + conv</text>
+<g>
+<rect x="60" y="390" width="58" height="60" rx="5" class="n"/><text x="89" y="426">STL 1</text>
+<rect x="132" y="390" width="58" height="60" rx="5" class="n"/><text x="161" y="426">STL 2</text>
+<rect x="204" y="390" width="58" height="60" rx="5" class="n"/><text x="233" y="426">STL 3</text>
+<rect x="276" y="390" width="58" height="60" rx="5" class="n"/><text x="305" y="426">STL 4</text>
+<rect x="348" y="390" width="58" height="60" rx="5" class="n"/><text x="377" y="426">STL 5</text>
+<rect x="420" y="390" width="58" height="60" rx="5" class="n"/><text x="449" y="426">STL 6</text>
+<rect x="494" y="390" width="60" height="60" rx="5" class="n"/><text x="524" y="426">Conv</text>
+</g>
+<path class="w" marker-end="url(#a)" d="M23,420 H60"/>
+<path class="w" marker-end="url(#a)" d="M118,420 H132"/>
+<path class="w" marker-end="url(#a)" d="M190,420 H204"/>
+<path class="w" marker-end="url(#a)" d="M262,420 H276"/>
+<path class="w" marker-end="url(#a)" d="M334,420 H348"/>
+<path class="w" marker-end="url(#a)" d="M406,420 H420"/>
+<path class="w" marker-end="url(#a)" d="M478,420 H494"/>
+<path class="w" marker-end="url(#a)" d="M554,420 H577"/>
+<circle cx="40" cy="420" r="3.5" fill="#222"/>
+<path class="w" marker-end="url(#a)" d="M40,420 V338 H590 V407"/>
+<text x="315" y="330">skip connection: block input added to block output</text>
+<circle cx="590" cy="420" r="13" class="add"/>
+<path class="w" d="M582,420 H598 M590,412 V428"/>
+<path class="w" marker-end="url(#a)" d="M603,420 H633"/>
+<text x="327" y="492">STL = Swin Transformer Layer</text>
+
+<!-- STL panel -->
+<rect x="655" y="262" width="560" height="287" rx="8" class="p"/>
+<text x="935" y="286" class="b">Inside each Swin Transformer Layer (STL)</text>
+<rect x="700" y="390" width="100" height="60" rx="5" class="n"/><text x="750" y="426">LayerNorm</text>
+<rect x="818" y="390" width="70" height="60" rx="5" class="n"/><text x="853" y="426">MSA</text>
+<rect x="958" y="390" width="100" height="60" rx="5" class="n"/><text x="1008" y="426">LayerNorm</text>
+<rect x="1076" y="390" width="60" height="60" rx="5" class="n"/><text x="1106" y="426">MLP</text>
+<path class="w" marker-end="url(#a)" d="M663,420 H700"/>
+<path class="w" marker-end="url(#a)" d="M800,420 H818"/>
+<path class="w" marker-end="url(#a)" d="M888,420 H902"/>
+<path class="w" marker-end="url(#a)" d="M928,420 H958"/>
+<path class="w" marker-end="url(#a)" d="M1058,420 H1076"/>
+<path class="w" marker-end="url(#a)" d="M1136,420 H1150"/>
+<path class="w" marker-end="url(#a)" d="M1176,420 H1207"/>
+<circle cx="680" cy="420" r="3.5" fill="#222"/>
+<path class="w" marker-end="url(#a)" d="M680,420 V350 H915 V407"/>
+<circle cx="940" cy="420" r="3.5" fill="#222"/>
+<path class="w" marker-end="url(#a)" d="M940,420 V350 H1163 V407"/>
+<text x="797" y="342">residual addition</text>
+<text x="1052" y="342">residual addition</text>
+<circle cx="915" cy="420" r="13" class="add"/>
+<path class="w" d="M907,420 H923 M915,412 V428"/>
+<circle cx="1163" cy="420" r="13" class="add"/>
+<path class="w" d="M1155,420 H1171 M1163,412 V428"/>
+<text x="935" y="492">MSA = multi-head self-attention</text>
+
+<!-- legend -->
+<rect x="1230" y="262" width="360" height="287" rx="8" class="p"/>
+<text x="1410" y="286" class="b">Layer status during fine-tuning</text>
+<rect x="1245" y="306" width="26" height="20" rx="3" class="t1"/>
+<text x="1282" y="321" class="l b">Trainable in Training 1 and 2:</text>
+<text x="1282" y="342" class="l">output conv of deep feature</text>
+<text x="1282" y="362" class="l">extraction + reconstruction layers</text>
+<rect x="1245" y="388" width="26" height="20" rx="3" class="t2"/>
+<text x="1282" y="403" class="l b">Trainable in Training 2 only:</text>
+<text x="1282" y="424" class="l">last of the six RSTBs (RSTB 6)</text>
+<rect x="1245" y="450" width="26" height="20" rx="3" class="fz"/>
+<text x="1282" y="465" class="l b">Frozen in both trainings</text>
+<text x="1282" y="486" class="l">(pretrained ×3 SwinIR weights)</text>
+<rect x="1245" y="512" width="26" height="20" rx="3" class="n"/>
+<text x="1282" y="527" class="l">Detail views (status not shown)</text>
+</svg>

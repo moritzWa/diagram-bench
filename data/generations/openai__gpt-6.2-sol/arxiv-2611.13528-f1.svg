@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920">
+<defs>
+  <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#385166"/></marker>
+  <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#8a5711"/></marker>
+  <marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#6b448a"/></marker>
+  <style>
+    text{font:16px sans-serif;fill:#203549}
+    .title{font-size:31px;font-weight:bold;fill:#132c40}
+    .head{font-size:19px;font-weight:bold}
+    .label{font-weight:bold}
+    .box{fill:white;stroke:#9aafbf;stroke-width:1.25}
+    .link,.bus,.reset{fill:none;stroke-width:2;stroke-linejoin:round}
+    .link{stroke:#385166;marker-end:url(#a)}
+    .bus{stroke:#8a5711}
+    .fixed{marker-end:url(#b)}
+    .reset{stroke:#6b448a;stroke-dasharray:7 5;marker-end:url(#c)}
+    .amber{fill:#784a0b}
+    .purple{fill:#613a80}
+    .sub{font-size:12px}
+  </style>
+</defs>
+<rect width="1600" height="920" fill="white"/>
+<text x="58" y="44" class="title">GEMOR-GS · System overview</text>
+<path d="M1120 38h32" class="bus fixed"/><text x="1162" y="44" class="amber">Fixed extrinsic</text>
+<path d="M1312 38h32" class="reset"/><text x="1354" y="44" class="purple">Unvalidated reset loop</text>
+
+<!-- Lane backgrounds -->
+<rect x="58" y="63" width="1502" height="105" rx="12" fill="#fff5e3" stroke="#d8b77c"/>
+<rect x="58" y="200" width="1502" height="257" rx="12" fill="#edf6fc" stroke="#9ebfd4"/>
+<rect x="58" y="490" width="1502" height="193" rx="12" fill="#edf7f4" stroke="#9abfb2"/>
+<rect x="58" y="721" width="1502" height="175" rx="12" fill="#f5f0fa" stroke="#bba9cf"/>
+
+<!-- Calibration -->
+<text x="77" y="89" class="head amber">③ Independent calibration</text>
+<rect class="box" x="77" y="100" width="288" height="55" rx="7"/>
+<text x="92" y="123" class="label">Dedicated calibration segments</text>
+<text x="92" y="145">LiDAR intensity + camera images</text>
+<rect class="box" x="389" y="100" width="660" height="55" rx="7"/>
+<text x="405" y="123" class="label">Targetless direct LiDAR–camera alignment · two-stage BFGS</text>
+<text x="405" y="145">Minimize NID between projected LiDAR intensity and image gradients</text>
+<rect x="1073" y="100" width="465" height="55" rx="7" fill="#ffebc5" stroke="#b3823d"/>
+<text x="1089" y="123" class="label amber">Calibrated LiDAR–camera extrinsic <tspan>T</tspan><tspan class="sub" dy="4">c</tspan><tspan class="sub" dy="-10">l*</tspan></text>
+<text x="1089" y="145" class="amber">Estimated once per rig; no run-time update</text>
+<path class="link" d="M365 128h24 M1049 128h24"/>
+<path class="bus" d="M1300 155v28H30v652"/>
+<path class="bus fixed" d="M501 183v68 M30 557h48 M30 835h48"/>
+<circle cx="501" cy="183" r="3.5" fill="#8a5711"/><circle cx="30" cy="557" r="3.5" fill="#8a5711"/>
+
+<!-- Online track -->
+<text x="77" y="229" class="head">① Online modeling</text>
+<text x="270" y="229">Causal, real-time pose estimation and keyframe logging</text>
+<rect class="box" x="78" y="251" width="211" height="143" rx="8"/>
+<text x="93" y="275" class="label">Rigid sensor rig</text>
+<text x="93" y="299">IMU · inertial samples</text>
+<text x="93" y="322">3D LiDAR · metric clouds</text>
+<text x="93" y="345">Color camera · images</text>
+<text x="93" y="378">Fixed time offset δt</text>
+<rect class="box" x="314" y="251" width="359" height="143" rx="8"/>
+<text x="329" y="275" class="label">IESKF front end · FAST-LIO2 style</text>
+<text x="329" y="300">IMU error-state propagation</text>
+<text x="329" y="323">δx = [δp, δv, δq, δb<tspan class="sub" dy="4">a</tspan><tspan dy="-4">, δb</tspan><tspan class="sub" dy="4">g</tspan><tspan dy="-4">]</tspan><tspan class="sub" dy="-6">T</tspan></text>
+<text x="329" y="348">LiDAR point-to-plane update · ikd-Tree</text>
+<text x="329" y="373">Visual photometric update</text>
+<rect class="box" x="783" y="251" width="369" height="143" rx="8"/>
+<text x="798" y="275" class="label">Compact Gaussian tracking reference</text>
+<text x="798" y="299">One Gaussian per LiDAR return; image color</text>
+<text x="798" y="322">No densification · visible FoV subset only</text>
+<text x="798" y="345">Budgeted Adam: N<tspan class="sub" dy="4">max</tspan><tspan dy="-4"> steps (e.g. 50)</tspan></text>
+<text x="798" y="370">Freeze G<tspan class="sub" dy="4">t</tspan><tspan class="sub" dy="-10">frozen</tspan><tspan dy="6"> for subsequent frames only</tspan></text>
+<path class="link" d="M289 320h25 M673 286h110 M783 364H673"/>
+<text x="705" y="277">Poses</text>
+<text x="728" y="324" text-anchor="middle">Rendered</text>
+<text x="728" y="344" text-anchor="middle">reference</text>
+<rect x="1182" y="226" width="357" height="218" rx="9" fill="#e1edf6" stroke="#799cb6" stroke-width="1.4"/>
+<text x="1198" y="251" class="head">Shared keyframe schema 𝒜</text>
+<text x="1198" y="274">Only track interface · atomic, versioned</text>
+<path d="M1198 285h325" stroke="#a1bacd"/>
+<text x="1198" y="307" class="label">Five-channel contract</text>
+<text x="1198" y="329">I<tspan class="sub" dy="4">k</tspan><tspan dy="-4">  ·  Rectified image</tspan></text>
+<text x="1198" y="351">D<tspan class="sub" dy="4">k</tspan><tspan dy="-4">  ·  LiDAR-projected sparse depth</tspan></text>
+<text x="1198" y="373">M<tspan class="sub" dy="4">k</tspan><tspan dy="-4">  ·  Dynamic mask</tspan></text>
+<text x="1198" y="395">P<tspan class="sub" dy="4">k</tspan><tspan dy="-4">  ·  Rectified world-frame cloud</tspan></text>
+<text x="1198" y="417">T<tspan class="sub" dy="4">k</tspan><tspan dy="-4">  ·  Keyframe pose</tspan></text>
+<path class="link" d="M620 394v35h562"/>
+<text x="649" y="420">Keyframe selection: translation / rotation thresholds + minimum interval</text>
+
+<!-- Offline track -->
+<text x="77" y="517" class="head">② Offline mapping</text>
+<text x="265" y="517">No real-time constraints</text>
+<path class="link" d="M1359 444v29H354v59"/>
+<rect x="623" y="460" width="172" height="23" fill="white"/>
+<text x="634" y="477">Archived keyframes</text>
+<rect class="box" x="78" y="532" width="562" height="139" rx="8"/>
+<text x="93" y="555" class="label">Joint optimization · alternate poses and Gaussian map</text>
+<text x="93" y="577">Train map → freeze map, refine poses → freeze poses, retrain ↻</text>
+<text x="93" y="599">Differentiable rendering + cloud consistency; map regularization</text>
+<text x="93" y="621">Fixed δt + pose interpolation · reject failed updates</text>
+<text x="93" y="643">Gates: valid pixels ≥ N<tspan class="sub" dy="4">min</tspan><tspan dy="-4">; opacity coverage &gt; η</tspan><tspan class="sub" dy="4">min</tspan></text>
+<text x="93" y="663">Update limits: (Δt<tspan class="sub" dy="4">max</tspan><tspan dy="-4">, Δθ</tspan><tspan class="sub" dy="4">max</tspan><tspan dy="-4">)</tspan></text>
+<rect x="665" y="532" width="209" height="139" rx="8" fill="#dceee7" stroke="#86afa1"/>
+<text x="679" y="555" class="label">Refined schema</text>
+<text x="679" y="580">Refined poses {T<tspan class="sub" dy="4">k</tspan><tspan class="sub" dy="-10">*</tspan><tspan dy="6">}</tspan></text>
+<text x="679" y="603">Fixed extrinsic T<tspan class="sub" dy="4">c</tspan><tspan class="sub" dy="-10">l*</tspan></text>
+<text x="679" y="626">Archived clouds {P<tspan class="sub" dy="4">k</tspan><tspan dy="-4">}</tspan></text>
+<text x="679" y="649">Failed gates: keep pose</text>
+<rect class="box" x="899" y="532" width="424" height="139" rx="8"/>
+<text x="914" y="555" class="label">Global reconstruction · re-initialize Gaussians</text>
+<text x="914" y="577">Reproject sparse depth; fix poses and extrinsic</text>
+<text x="914" y="599">Train map only: L<tspan class="sub" dy="4">1</tspan><tspan dy="-4"> + SSIM; robust depth supervision</tspan></text>
+<text x="914" y="621">Confidence-weighted depth term decays</text>
+<text x="914" y="643">Adaptive densification · global opacity pruning</text>
+<text x="914" y="663">Spherical harmonics: degree 0 → 3</text>
+<rect x="1348" y="532" width="191" height="139" rx="8" fill="#dceee7" stroke="#86afa1"/>
+<text x="1443" y="561" text-anchor="middle" class="label">Final 3DGS model</text>
+<g fill-opacity=".65">
+<ellipse cx="1406" cy="612" rx="28" ry="13" transform="rotate(-28 1406 612)" fill="#4c8d91"/>
+<ellipse cx="1438" cy="608" rx="34" ry="13" transform="rotate(17 1438 608)" fill="#6ca570"/>
+<ellipse cx="1460" cy="624" rx="27" ry="11" transform="rotate(-18 1460 624)" fill="#bc9a54"/>
+<ellipse cx="1485" cy="602" rx="23" ry="10" transform="rotate(-35 1485 602)" fill="#5a88ae"/>
+<ellipse cx="1431" cy="635" rx="22" ry="9" transform="rotate(-17 1431 635)" fill="#61939e"/>
+</g>
+<path class="link" d="M640 596h25 M874 596h25 M1323 596h25"/>
+
+<!-- Bypass and cross-track dependencies -->
+<text x="77" y="749" class="head purple">④ Bypass relocalization</text>
+<path class="link" d="M375 394v17H46v381h44v19"/>
+<text x="78" y="782">Tracking loss</text>
+<path class="link" d="M769 671v28H651v42"/>
+<text x="422" y="705">Archived keyframe model</text>
+<path class="link" d="M1443 671v29h-462v64h-29"/>
+<path class="link" d="M1443 700v91h-327v20"/>
+<text x="1185" y="783">RGB-D reference render</text>
+<rect class="box" x="350" y="741" width="602" height="52" rx="7"/>
+<text x="365" y="762" class="label">Relocalization database · built once</text>
+<text x="365" y="782">Mask + back-project XFeat; anchor to Gaussians; fuse and count-filter</text>
+<path class="link" d="M482 793v18"/>
+<rect class="box" x="78" y="811" width="244" height="56" rx="7"/>
+<text x="93" y="833" class="label">Query camera image</text>
+<text x="93" y="855">Extract XFeat descriptors</text>
+<rect class="box" x="350" y="811" width="262" height="56" rx="7"/>
+<text x="365" y="833" class="label">Descriptor matching</text>
+<text x="365" y="855">2D–3D correspondences</text>
+<rect class="box" x="640" y="811" width="248" height="56" rx="7"/>
+<text x="655" y="833" class="label">RANSAC-PnP</text>
+<text x="655" y="855">Coarse pose T<tspan class="sub" dy="4">coarse</tspan></text>
+<rect class="box" x="916" y="811" width="363" height="56" rx="7"/>
+<text x="931" y="833" class="label">Direct RGB-D warp alignment</text>
+<text x="931" y="855">Render at coarse pose; refine against query</text>
+<rect x="1307" y="811" width="232" height="56" rx="7" fill="#ebdff6" stroke="#a48aba"/>
+<text x="1322" y="833" class="label">Recovered global pose</text>
+<text x="1322" y="855">Refined pose T<tspan class="sub" dy="4">fine</tspan></text>
+<path class="link" d="M322 839h28 M612 839h28 M888 839h28 M1279 839h28"/>
+<path d="M1422 867v36H13V440h527v-46" class="reset"/>
+<text x="640" y="889" class="purple">Proposed filter reset using refined pose · end-to-end validation pending</text>
+</svg>

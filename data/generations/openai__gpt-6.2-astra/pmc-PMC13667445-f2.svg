@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#405666"/></marker>
+<style>
+text{font-family:sans-serif;fill:#193648;font-size:20px}.title{font-size:36px;font-weight:bold}.head{font-size:24px;font-weight:bold}.small{font-size:17px}.mid{text-anchor:middle}.box{fill:white;stroke:#839aa6;stroke-width:1.8}.blue{fill:#e6f2f7;stroke:#46819a;stroke-width:2}.gold{fill:#fff2cd;stroke:#ae7919;stroke-width:2}.green{fill:#e3f5ef;stroke:#39816f;stroke-width:2}.wire,.line{fill:none;stroke:#405666;stroke-width:2.4;stroke-linejoin:round}.wire{marker-end:url(#a)}.tag{font-size:16px;font-weight:bold;letter-spacing:1.5px;fill:#477184}
+</style></defs>
+<rect width="1600" height="952" fill="white"/>
+<text x="52" y="60" class="title">Self-weighted one-dimensional convolutional network</text>
+<text x="54" y="103" class="tag">NETWORK ARCHITECTURE</text>
+<g class="mid">
+<rect class="box" x="52" y="122" width="224" height="82" rx="9"/><text x="164" y="156">IQ sequence</text><text x="164" y="184">(B, 2, L)</text>
+<rect class="blue" x="342" y="122" width="294" height="82" rx="9"/><text x="489" y="156" font-weight="bold">Self-weighted block</text><text x="489" y="184">stacked N times</text>
+<rect class="box" x="702" y="122" width="226" height="82" rx="9"/><text x="815" y="156">Global average</text><text x="815" y="184">pooling</text>
+<rect class="box" x="994" y="122" width="226" height="82" rx="9"/><text x="1107" y="156">Fully connected</text><text x="1107" y="184">layers</text>
+<rect class="box" x="1286" y="122" width="262" height="82" rx="9"/><text x="1417" y="156">Softmax decision</text><text x="1417" y="184" class="small">modulation class at inference</text>
+</g>
+<path class="wire" d="M276 163H339"/><path class="wire" d="M636 163H699"/><path class="wire" d="M928 163H991"/><path class="wire" d="M1220 163H1283"/>
+<text x="52" y="235" class="small">B: batch size   ·   L: sequence length   ·   2 channels: in-phase and quadrature</text>
+<rect x="52" y="265" width="1496" height="379" rx="16" fill="#f4f9fb" stroke="#96b9c8" stroke-width="2"/>
+<text x="80" y="307" class="head">Inside block ℓ</text>
+<text x="280" y="306" class="small">Three normalized paths, one static channel scale</text>
+<g class="mid">
+<text x="105" y="438">Input</text><text x="105" y="467">x<tspan dy="5" font-size="14">ℓ</tspan></text>
+<rect class="box" x="208" y="343" width="270" height="56" rx="8"/><text x="343" y="378">Conv1D · kernel 3</text>
+<rect class="box" x="208" y="433" width="270" height="56" rx="8"/><text x="343" y="468">Conv1D · kernel 1</text>
+<rect class="box" x="208" y="522" width="270" height="74" rx="8"/><text x="343" y="552">Skip P<tspan dy="5" font-size="14">ℓ</tspan></text><text x="343" y="580" class="small">identity or 1 × 1 projection</text>
+<rect class="box" x="529" y="343" width="78" height="56" rx="8"/><text x="568" y="378">BN</text>
+<rect class="box" x="529" y="433" width="78" height="56" rx="8"/><text x="568" y="468">BN</text>
+<rect class="box" x="529" y="531" width="78" height="56" rx="8"/><text x="568" y="566">BN</text>
+<rect class="gold" x="669" y="343" width="196" height="56" rx="8"/><text x="767" y="378">Scale by λ<tspan dy="5" font-size="14">ℓ</tspan><tspan dy="-5">  ⊙</tspan></text>
+<circle cx="922" cy="461" r="26" fill="white" stroke="#405666" stroke-width="2"/><text x="922" y="470" font-size="30">+</text>
+<rect class="box" x="991" y="433" width="109" height="56" rx="8"/><text x="1045" y="468">ReLU</text>
+<text x="1142" y="445">z<tspan dy="5" font-size="14">ℓ</tspan></text>
+<rect class="green" x="1181" y="418" width="200" height="86" rx="8"/><text x="1281" y="455">Squeeze-and-</text><text x="1281" y="482">excitation (SE)</text>
+<text x="1483" y="468">x<tspan dy="5" font-size="14">ℓ+1</tspan></text></g>
+<path class="line" d="M133 461H167M167 371V559"/><circle cx="167" cy="461" r="4" fill="#405666"/>
+<path class="wire" d="M167 371H205"/><path class="wire" d="M167 461H205"/><path class="wire" d="M167 559H205"/>
+<path class="wire" d="M478 371H526"/><path class="wire" d="M478 461H526"/><path class="wire" d="M478 559H526"/>
+<path class="wire" d="M607 371H666"/><path class="wire" d="M865 371H922V433"/><path class="wire" d="M607 461H893"/><path class="wire" d="M607 559H922V489"/>
+<path class="wire" d="M948 461H988"/><path class="wire" d="M1100 461H1178"/><path class="wire" d="M1381 461H1447"/>
+<text x="80" y="626" class="small">Skip: identity for matching channel counts; projection otherwise.</text>
+<text x="703" y="626" class="small">BN: running statistics, no trainable affine parameters in any branch.</text>
+<rect x="52" y="668" width="406" height="237" rx="14" fill="#fffbef" stroke="#d6b871" stroke-width="2"/>
+<text x="78" y="705" class="head">Learnable scaling vector</text>
+<text x="78" y="745">λ<tspan dy="5" font-size="14">ℓ</tspan><tspan dy="-5">: one weight per kernel-3 channel</tspan></text>
+<text x="78" y="778" class="small">C<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4"> weights; broadcast over time.</tspan></text>
+<text x="78" y="812" class="small">Initialized to ones (unweighted sum).</text>
+<text x="78" y="846" class="small">Separate optimizer parameter group</text>
+<text x="78" y="872" class="small">with zero weight decay.</text>
+<rect x="480" y="668" width="1068" height="237" rx="14" fill="#f1f9f6" stroke="#91bbac" stroke-width="2"/>
+<text x="506" y="705" class="head">Inside SE</text><text x="637" y="704" class="small">Input-dependent channel recalibration</text>
+<g class="mid">
+<text x="519" y="799">z<tspan dy="5" font-size="14">ℓ</tspan></text>
+<rect class="box" x="577" y="762" width="123" height="63" rx="7"/><text x="638" y="789" class="small">Pool over</text><text x="638" y="812" class="small">time</text>
+<rect class="box" x="729" y="762" width="111" height="63" rx="7"/><text x="784" y="789" class="small">Conv1D</text><text x="784" y="812" class="small">kernel 1</text>
+<rect class="box" x="869" y="762" width="90" height="63" rx="7"/><text x="914" y="800">ReLU</text>
+<rect class="box" x="988" y="762" width="110" height="63" rx="7"/><text x="1043" y="789" class="small">Conv1D</text><text x="1043" y="812" class="small">kernel 1</text>
+<rect class="green" x="1127" y="762" width="175" height="63" rx="7"/><text x="1214" y="789">Reshape</text><text x="1214" y="812" class="small">1 value per channel</text>
+<circle cx="1358" cy="794" r="23" fill="white" stroke="#39816f" stroke-width="2"/><text x="1358" y="802" font-size="27">⊙</text>
+<text x="1470" y="801">x<tspan dy="5" font-size="14">ℓ+1</tspan></text></g>
+<path class="wire" d="M535 794H574"/><path class="wire" d="M700 794H726"/><path class="wire" d="M840 794H866"/><path class="wire" d="M959 794H985"/><path class="wire" d="M1098 794H1124"/><path class="wire" d="M1302 794H1332"/><path class="wire" d="M1381 794H1436"/>
+<circle cx="552" cy="794" r="4" fill="#405666"/><path class="wire" d="M552 794V865H1358V820"/>
+<text x="774" y="853" class="small">Block activation (unchanged)</text>
+</svg>

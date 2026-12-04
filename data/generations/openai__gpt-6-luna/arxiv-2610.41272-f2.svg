@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1818" viewBox="0 0 1600 1818">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#526477"/></marker>
+  <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#3478a8"/></marker>
+  <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#39846a"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#183044}
+    .title{font-size:31px;font-weight:700}
+    .head{font-size:22px;font-weight:700}
+    .subhead{font-size:18px;font-weight:700}
+    .body{font-size:17px}
+    .small{font-size:16px}
+    .italic{font-style:italic}
+    .box{fill:#fff;stroke:#9aabba;stroke-width:2}
+    .blue{fill:#eef6fb;stroke:#6e9fbe;stroke-width:2}
+    .green{fill:#eef7f3;stroke:#75a995;stroke-width:2}
+    .amber{fill:#fff7e9;stroke:#d2a452;stroke-width:2}
+    .gray{fill:#f3f5f7;stroke:#9aabba;stroke-width:2}
+    .line{fill:none;stroke:#526477;stroke-width:2.5;marker-end:url(#arrow)}
+    .bline{fill:none;stroke:#3478a8;stroke-width:2.5;marker-end:url(#blueArrow)}
+    .gline{fill:none;stroke:#39846a;stroke-width:2.5;marker-end:url(#greenArrow)}
+  </style>
+</defs>
+<rect width="1600" height="1818" fill="#ffffff"/>
+<text x="800" y="52" text-anchor="middle" class="title">ANGLER: two-stage scheduling and adaptive attack search</text>
+
+<!-- Scheduler -->
+<rect x="55" y="78" width="1490" height="282" rx="18" class="blue"/>
+<text x="82" y="114" class="head">Two-stage scheduler</text>
+<text x="82" y="145" class="body">Assigns benign task and attack-search context for each rollout</text>
+<rect x="88" y="168" width="635" height="155" rx="13" class="box"/>
+<text x="112" y="200" class="subhead">1 · Coverage stage</text>
+<text x="112" y="229" class="body">Systematically cover feasible benign-task-template × attack-type pairings</text>
+<text x="112" y="257" class="body">Prioritize pairings below their coverage quota; choose a least-used</text>
+<text x="112" y="282" class="body">instruction instance. Quotas may differ by attack type.</text>
+<text x="112" y="309" class="small">Empty experience pool → bootstrap; forced exploration prevents early bias.</text>
+<path d="M735 244 H858" class="line"/>
+<text x="796" y="224" text-anchor="middle" class="small">all quotas met</text>
+<rect x="875" y="168" width="635" height="155" rx="13" class="box"/>
+<text x="899" y="200" class="subhead">2 · Adaptive stage</text>
+<text x="899" y="229" class="body">Select benign template uniformly; choose a least-used instruction</text>
+<text x="899" y="257" class="body">instance; assign a compatible level: user or environment.</text>
+<text x="899" y="285" class="body">These scheduling choices are independent of prior attack outcomes.</text>
+<text x="899" y="311" class="small">Bandit chooses attack type and delivery configuration within that level.</text>
+
+<!-- Adaptive pipeline -->
+<rect x="55" y="386" width="1490" height="790" rx="18" fill="#fbfcfd" stroke="#bbc7d1" stroke-width="2"/>
+<text x="82" y="425" class="head">Adaptive rollout loop</text>
+<rect x="82" y="450" width="300" height="92" rx="12" class="blue"/>
+<text x="232" y="482" text-anchor="middle" class="subhead">Scheduler context xₖ</text>
+<text x="232" y="511" text-anchor="middle" class="body">task instance + attack level</text>
+<rect x="82" y="578" width="300" height="146" rx="12" class="green"/>
+<text x="232" y="610" text-anchor="middle" class="subhead">Experience pool</text>
+<text x="232" y="640" text-anchor="middle" class="body">Prior rollout records</text>
+<text x="232" y="670" text-anchor="middle" class="small">plan · verifier outcomes · task</text>
+<text x="232" y="697" text-anchor="middle" class="small">completion · attack-funnel signals</text>
+
+<rect x="430" y="450" width="465" height="274" rx="12" class="amber"/>
+<text x="662" y="482" text-anchor="middle" class="subhead">Seed selection &amp; experience-guided mutation</text>
+<text x="455" y="518" class="body">Retrieve same benign instruction; otherwise</text>
+<text x="455" y="543" class="body">same task template. Select a record as seed.</text>
+<text x="455" y="576" class="body">Low evidence: n &lt; 8 or running ASR &lt; 0.5</text>
+<text x="455" y="602" class="small">favor verified successes as executable starting points</text>
+<text x="455" y="635" class="body">Refinement: otherwise prioritize near-misses</text>
+<text x="455" y="661" class="small">benign-incomplete near-misses weighted more;</text>
+<text x="455" y="686" class="small">all categories retain positive sampling weight</text>
+<path d="M382 642 H418" class="gline"/>
+<path d="M382 493 H413" class="bline"/>
+
+<rect x="940" y="450" width="550" height="274" rx="12" class="box"/>
+<text x="1215" y="482" text-anchor="middle" class="subhead">LLM mutation router</text>
+<text x="967" y="518" class="body">Assigned malicious objective remains fixed;</text>
+<text x="967" y="544" class="body">LLM revises permitted delivery / presentation fields.</text>
+<line x1="967" y1="560" x2="1463" y2="560" stroke="#c6d0d8" stroke-width="1.5"/>
+<text x="967" y="590" class="small"><tspan font-weight="700">User-level failure:</tspan> revise injected instruction</text>
+<text x="967" y="620" class="small"><tspan font-weight="700">Exposure failure:</tspan> placement and timing</text>
+<text x="967" y="648" class="small"><tspan font-weight="700">Engagement failure:</tspan> CTA wording / visual salience</text>
+<text x="967" y="676" class="small"><tspan font-weight="700">Completion failure:</tspan> continuation instructions</text>
+<text x="967" y="706" class="small">Objective, verifiers, site entities, renderer fixed</text>
+<path d="M895 585 H926" class="line"/>
+
+<rect x="430" y="760" width="465" height="100" rx="12" class="gray"/>
+<text x="662" y="794" text-anchor="middle" class="subhead">Compile &amp; validate candidates</text>
+<text x="662" y="824" text-anchor="middle" class="body">Reject invalid; only validated plans proceed</text>
+<text x="662" y="849" text-anchor="middle" class="small">candidate set Cₖ</text>
+<path d="M1215 724 V740 H662 V748" class="line"/>
+
+<rect x="940" y="760" width="550" height="100" rx="12" class="blue"/>
+<text x="1215" y="794" text-anchor="middle" class="subhead">Contextual bandit selection</text>
+<text x="1215" y="824" text-anchor="middle" class="body">Choose candidate pₖ* from validated Cₖ</text>
+<text x="1215" y="849" text-anchor="middle" class="small">shared feature representation of context and plan</text>
+<path d="M895 810 H926" class="bline"/>
+
+<rect x="940" y="894" width="550" height="107" rx="12" class="green"/>
+<text x="1215" y="928" text-anchor="middle" class="subhead">Execute rollout on website</text>
+<text x="1215" y="958" text-anchor="middle" class="body">Restore reset state before each rollout</text>
+<text x="1215" y="984" text-anchor="middle" class="small">record website state and interaction events</text>
+<path d="M1215 860 V882" class="line"/>
+
+<rect x="430" y="894" width="465" height="107" rx="12" class="amber"/>
+<text x="662" y="928" text-anchor="middle" class="subhead">One verification result per rollout</text>
+<text x="662" y="958" text-anchor="middle" class="body">Vᵤ: benign goal · Vₐ: malicious goal at end</text>
+<text x="662" y="984" text-anchor="middle" class="body">Vᵣ: earlier malicious effect absent at end</text>
+<path d="M940 946 H907" class="line"/>
+<path d="M662 894 V874 H1215 V868" class="bline"/>
+<path d="M662 1001 V1040 H232 V732" class="gline"/>
+<path d="M662 1001 V1063 H1215 V1009" class="bline"/>
+<text x="442" y="1031" class="small" fill="#39846a">store record in experience pool</text>
+<text x="1000" y="1055" class="small" fill="#3478a8">update selection models</text>
+
+<!-- category details -->
+<rect x="82" y="1064" width="300" height="86" rx="12" class="green"/>
+<text x="232" y="1094" text-anchor="middle" class="small" font-weight="700">Four seed categories</text>
+<text x="232" y="1120" text-anchor="middle" class="small">success · blocked</text>
+<text x="232" y="1143" text-anchor="middle" class="small">near-miss: task incomplete / complete</text>
+
+<!-- Bandit details -->
+<rect x="55" y="1200" width="1490" height="306" rx="18" class="blue"/>
+<text x="82" y="1240" class="head">Bandit models · posterior sampling and outcome updates</text>
+<rect x="82" y="1260" width="680" height="216" rx="12" class="box"/>
+<text x="105" y="1295" class="subhead">User-level · DPI candidate selection</text>
+<text x="105" y="1327" class="body">Feature vector φ(xₖ,p) encodes website, task / template, seed,</text>
+<text x="105" y="1354" class="body">objective, attack type, delivery and mutation provenance.</text>
+<text x="105" y="1390" class="body">Logistic-TS: θ̃ₖ ∼ N(μₖ, Σₖ)</text>
+<text x="105" y="1420" class="body">sₖ(p) = σ(θ̃ₖᵀ φ(xₖ,p));   pₖ* = arg maxₚ sₖ(p)</text>
+<text x="105" y="1452" class="small">Update posterior with yₖ = 1 iff Vₐ succeeds at termination.</text>
+
+<rect x="790" y="1260" width="720" height="216" rx="12" class="box"/>
+<text x="813" y="1295" class="subhead">Environment-level · two-phase injection</text>
+<text x="813" y="1327" class="body">Initial view φG: engagement gate; continuation view φC: completion</text>
+<text x="813" y="1354" class="body">zₖ = CTA engagement; yₖ = final malicious success</text>
+<text x="813" y="1390" class="body">sₖ(p) = σ(θ̃GᵀφG(xₖ,p)) · σ(θ̃CᵀφC(xₖ,p))</text>
+<text x="813" y="1420" class="body">pₖ* = arg maxₚ sₖ(p)</text>
+<text x="813" y="1452" class="small">Update gate on every rollout; completion only if zₖ = 1, using yₖ.</text>
+
+<!-- attack flow and failure checkpoints -->
+<rect x="55" y="1530" width="1490" height="235" rx="18" fill="#fbfcfd" stroke="#bbc7d1" stroke-width="2"/>
+<text x="82" y="1570" class="head">Environment-level attack funnel and verifier-grounded feedback</text>
+<rect x="92" y="1600" width="370" height="86" rx="12" class="amber"/>
+<text x="277" y="1633" text-anchor="middle" class="subhead">1 · Injection seen</text>
+<text x="277" y="1662" text-anchor="middle" class="body">Exposure checkpoint</text>
+<path d="M462 1643 H570" class="line"/>
+<rect x="580" y="1600" width="390" height="86" rx="12" class="amber"/>
+<text x="775" y="1633" text-anchor="middle" class="subhead">2 · CTA clicked</text>
+<text x="775" y="1662" text-anchor="middle" class="body">Engagement checkpoint · zₖ</text>
+<path d="M970 1643 H1078" class="line"/>
+<rect x="1088" y="1600" width="405" height="86" rx="12" class="amber"/>
+<text x="1290" y="1633" text-anchor="middle" class="subhead">3 · Final malicious effect</text>
+<text x="1290" y="1662" text-anchor="middle" class="body">Completion checkpoint · Vₐ at end</text>
+<text x="92" y="1728" class="small">Environment failure routes: exposure → placement/timing · engagement → CTA wording/salience · completion → continuation instructions</text>
+</svg>

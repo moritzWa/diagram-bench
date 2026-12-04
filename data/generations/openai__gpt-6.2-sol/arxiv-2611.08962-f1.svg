@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#192b3c;font-size:17px}.title{font-size:32px;font-weight:bold}.head{font-size:21px;font-weight:bold}.label{font-size:18px;font-weight:bold}.note{fill:#465c70;font-size:16px}.math{font-family:serif;font-size:20px}.sub,.sup{font-size:13px}.card{fill:white;stroke:#b7c7d4;stroke-width:1.4}.line{fill:none;stroke:#526c81;stroke-width:1.8;marker-end:url(#arrow)}.dash{stroke-dasharray:5 4}.b{fill:#245a94}.n{fill:#116a60}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#526c81"/></marker>
+<path id="contour" d="M31 44C31 31 47 22 64 25C80 27 97 21 106 33C119 48 104 65 87 65C73 65 67 73 51 66C40 62 31 57 31 44Z"/>
+<path id="rimwarn" d="M34 36C40 28 51 24 63 25M91 64C103 62 111 54 111 46"/>
+<path id="farwarn" d="M126 43C133 37 145 42 146 50C146 58 134 60 128 55C125 52 123 47 126 43Z"/>
+<radialGradient id="hot"><stop stop-color="#aa3e12"/><stop offset=".42" stop-color="#f29a42"/><stop offset="1" stop-color="#fff2d4" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="856" fill="white"/>
+<text x="30" y="42" class="title">RACE-Triage</text>
+<text x="246" y="41" class="head">Region-Aware Calibrated Error Triage</text>
+<text x="1570" y="40" text-anchor="end" class="note">Map panels are schematic</text>
+
+<rect x="24" y="61" width="1552" height="205" rx="13" fill="#f0f4f8"/>
+<text x="44" y="89" class="head">01  /  Learn an error map from out-of-fold predictions</text>
+<rect x="44" y="104" width="219" height="127" rx="9" class="card"/>
+<text x="58" y="130" class="label">Development pool</text>
+<text x="58" y="155" class="math">𝒟<tspan dy="5" class="sub">fit</tspan></text>
+<text x="58" y="181">K = 5 group-preserving folds</text>
+<g stroke="#9aadc1"><rect x="59" y="194" width="31" height="17" rx="3" fill="#dce6ef"/><rect x="96" y="194" width="31" height="17" rx="3" fill="#dce6ef"/><rect x="133" y="194" width="31" height="17" rx="3" fill="#a8c4e5"/><rect x="170" y="194" width="31" height="17" rx="3" fill="#dce6ef"/><rect x="207" y="194" width="31" height="17" rx="3" fill="#dce6ef"/></g>
+<path d="M263 161H284" class="line"/>
+<rect x="285" y="104" width="330" height="127" rx="9" class="card"/>
+<text x="300" y="130" class="label">For each held-out fold k</text>
+<text x="300" y="155">Train f<tspan dy="5" class="sub">k</tspan><tspan dy="-5"> on the other four folds</tspan></text>
+<text x="300" y="179" class="note">Fixed epochs; no held-out checkpoint selection</text>
+<text x="300" y="207">Predict p and ŷ on fold k only</text>
+<path d="M615 161H636" class="line"/>
+<rect x="637" y="104" width="466" height="127" rx="9" class="card"/>
+<text x="652" y="130" class="label">Pool records from all five held-out folds</text>
+<text x="652" y="155">Inputs: normalized x, p, ŷ, optional clipped distance d</text>
+<text x="652" y="181" class="math">Target: e<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = 𝟙[ŷ</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ≠ y</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">]  (FP or FN; uses reference y)</tspan></text>
+<text x="652" y="207" class="note">No hidden activations, raw logits or reference-derived inputs</text>
+<path d="M1103 161H1124" class="line"/>
+<rect x="1125" y="104" width="426" height="127" rx="9" class="card"/>
+<text x="1140" y="130" class="label">Train a single risk network h</text>
+<text x="1140" y="155">Multiscale encoder–decoder (default)</text>
+<text x="1140" y="180">Unweighted binary cross-entropy</text>
+<text x="1140" y="205" class="note">Average over pixels within each case, then over cases</text>
+<path d="M154 231V249H296" class="line"/>
+<text x="309" y="254" class="note">Train f<tspan dy="4" class="sub">final</tspan><tspan dy="-4"> on the full development pool with the same recipe; freeze for calibration and deployment.</tspan></text>
+<path d="M1338 231V271" class="line"/>
+<rect x="24" y="274" width="1552" height="290" rx="13" fill="#edf5f6"/>
+<text x="44" y="303" class="head">02  /  Deploy on the image alone</text>
+<text x="1550" y="302" text-anchor="end" class="note">Use the trained h, frozen final segmenter and two calibrated settings</text>
+
+<rect x="44" y="342" width="243" height="152" rx="9" class="card"/>
+<text x="59" y="370" class="label">Image x → final segmenter</text>
+<text x="59" y="400">Foreground probability p</text>
+<text x="59" y="429" class="math">ŷ<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = 𝟙[p</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ≥ 0.5]</tspan></text>
+<text x="59" y="460" class="note">Derive d from the predicted</text>
+<text x="59" y="480" class="note">foreground–background interface</text>
+<path d="M287 404H314" class="line"/>
+<path d="M287 472H301V542H509V486H527" class="line"/>
+<rect x="315" y="342" width="180" height="180" rx="9" class="card"/>
+<text x="329" y="368" class="label">Risk map from h</text>
+<text x="329" y="393" class="math">r<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ≈ Pr(e</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = 1)</tspan></text>
+<g transform="translate(325 402)">
+<rect width="160" height="88" rx="6" fill="#fff2d4"/>
+<ellipse cx="45" cy="30" rx="34" ry="23" fill="url(#hot)"/><ellipse cx="99" cy="59" rx="27" ry="23" fill="url(#hot)"/><ellipse cx="135" cy="49" rx="24" ry="24" fill="url(#hot)"/>
+<use href="#contour" fill="none" stroke="#756451" stroke-dasharray="4 3"/>
+</g>
+<text x="405" y="511" text-anchor="middle" class="note">Low → high risk</text>
+
+<rect x="528" y="342" width="454" height="180" rx="9" class="card"/>
+<text x="542" y="368" class="label">Partition by distance to the predicted contour</text>
+<g transform="translate(542 381)">
+<rect width="160" height="88" rx="6" fill="#cdebe2"/>
+<use href="#contour" fill="none" stroke="#9dbfe8" stroke-width="18"/>
+<use href="#contour" fill="none" stroke="#245a94" stroke-width="1.9"/>
+</g>
+<text x="718" y="402" class="math b">G<tspan dy="5" class="sub">B</tspan><tspan dy="-5"> = {i : d</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ≤ b}</tspan></text>
+<text x="718" y="424" class="note">Boundary band (half-width b)</text>
+<text x="718" y="449" class="math n">G<tspan dy="5" class="sub">N</tspan><tspan dy="-5"> = Ω ∖ G</tspan><tspan dy="5" class="sub">B</tspan></text>
+<text x="718" y="470" class="note">Far foreground and background</text>
+<text x="542" y="494" class="note">Empty/full mask: all pixels in G<tspan dy="4" class="sub">N</tspan><tspan dy="-4">, d channel at clip value.</tspan></text>
+<text x="542" y="514" class="note">No contour is constructed from the image frame.</text>
+<path d="M495 353H506V327H999V365H1016" class="line"/>
+<path d="M982 438H1001V425H1016" class="line"/>
+
+<rect x="1017" y="342" width="308" height="180" rx="9" class="card"/>
+<text x="1031" y="368" class="label">Apply separate calibrated rules</text>
+<rect x="1031" y="381" width="279" height="32" rx="5" fill="#e1edfa"/>
+<rect x="1031" y="420" width="279" height="32" rx="5" fill="#dff2eb"/>
+<text x="1043" y="403" class="math b">G<tspan dy="5" class="sub">B</tspan><tspan dy="-5"> + r → W</tspan><tspan dy="5" class="sub">B</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" class="sub">B</tspan><tspan dy="-5">)</tspan></text>
+<text x="1043" y="442" class="math n">G<tspan dy="5" class="sub">N</tspan><tspan dy="-5"> + r → W</tspan><tspan dy="5" class="sub">N</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" class="sub">N</tspan><tspan dy="-5">)</tspan></text>
+<text x="1031" y="481" class="note">Increasing λ only adds warnings.</text>
+<text x="1031" y="506" class="note">No reference mask at inference.</text>
+<path d="M1325 421H1354" class="line"/>
+<path d="M286 363H299V319H1449V341" class="line"/>
+<rect x="1355" y="342" width="196" height="195" rx="9" class="card"/>
+<text x="1368" y="368" class="label">Review output</text>
+<text x="1368" y="391" class="note">Unchanged mask ŷ</text>
+<g transform="translate(1373 399)">
+<rect width="160" height="88" rx="6" fill="#edf1f4"/>
+<use href="#contour" fill="#bbc7d2" stroke="#354c62" stroke-width="2"/>
+<use href="#rimwarn" fill="none" stroke="#ca5a20" stroke-width="8" stroke-linecap="round"/>
+<use href="#farwarn" fill="#e78542" stroke="#ad4b1f"/>
+</g>
+<text x="1368" y="510" class="math">W = W<tspan dy="5" class="sub">B</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" class="sub">B</tspan><tspan dy="-5">) ∪ W</tspan><tspan dy="5" class="sub">N</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" class="sub">N</tspan><tspan dy="-5">)</tspan></text>
+<text x="1368" y="530" class="note" style="fill:#9d3d14">Orange: review overlay</text>
+
+<rect x="24" y="574" width="1552" height="258" rx="13" fill="#f3f1f8"/>
+<text x="44" y="603" class="head">03  /  Calibrate offline, separately for each group</text>
+<path d="M1169 621V523" class="line dash"/>
+<text x="1180" y="598" class="note">Pass λ̂<tspan dy="4" class="sub">B</tspan><tspan dy="-4"> and λ̂</tspan><tspan dy="4" class="sub">N</tspan><tspan dy="-4"> to deployment</tspan></text>
+
+<rect x="44" y="621" width="389" height="156" rx="9" class="card"/>
+<text x="59" y="647" class="label">Independent labeled calibration cases</text>
+<text x="59" y="672" class="note">Run frozen pipeline; compute errors using y.</text>
+<text x="59" y="700" class="math">E<tspan dy="5" class="sub">jg</tspan><tspan dy="-5"> = Σ</tspan><tspan dy="5" class="sub">i∈Gg</tspan><tspan dy="-5"> e</tspan><tspan dy="5" class="sub">ji</tspan><tspan dy="-5">,   g ∈ {B, N}</tspan></text>
+<text x="59" y="728" class="note">For each g, keep only cases with E<tspan dy="4" class="sub">jg</tspan><tspan dy="-4"> &gt; 0.</tspan></text>
+<text x="59" y="752" class="note">Let n<tspan dy="4" class="sub">g</tspan><tspan dy="-4"> be the number kept in that group.</tspan></text>
+
+<path d="M433 698H454" class="line"/>
+<rect x="455" y="621" width="520" height="156" rx="9" class="card"/>
+<text x="470" y="647" class="label">Evaluate nested warnings and missed-error fractions</text>
+<text x="470" y="672" class="math">Fixed: W<tspan dy="5" class="sub">g</tspan><tspan dy="-5">(λ) = {i ∈ G</tspan><tspan dy="5" class="sub">g</tspan><tspan dy="-5"> : r</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ≥ 1 − λ},   λ ∈ [0, 1]</tspan></text>
+<text x="470" y="697" class="math">Adaptive: top min(|G<tspan dy="5" class="sub">g</tspan><tspan dy="-5">|, ⌈λ a</tspan><tspan dy="5" class="sub">g</tspan><tspan dy="-5">⌉) scores in G</tspan><tspan dy="5" class="sub">g</tspan></text>
+<text x="470" y="721" class="math">a<tspan dy="5" class="sub">g</tspan><tspan dy="-5"> = max(1, Σ</tspan><tspan dy="5" class="sub">i∈Gg</tspan><tspan dy="-5"> r</tspan><tspan dy="5" class="sub">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="724" y="721" class="note">Ties broken by pixel index</text>
+<text x="470" y="752" class="math">L<tspan dy="5" class="sub">jg</tspan><tspan dy="-5">(λ) = (Σ</tspan><tspan dy="5" class="sub">i∈Gg∖Wg(λ)</tspan><tspan dy="-5"> e</tspan><tspan dy="5" class="sub">ji</tspan><tspan dy="-5">) / E</tspan><tspan dy="5" class="sub">jg</tspan></text>
+
+<path d="M975 698H996" class="line"/>
+<rect x="997" y="621" width="554" height="156" rx="9" class="card"/>
+<text x="1012" y="647" class="label">Conformal risk control for each g ∈ {B, N}</text>
+<text x="1012" y="676" class="math">λ̂<tspan dy="5" class="sub">g</tspan><tspan dy="-5"> = min {λ ∈ Λ : (Σ</tspan><tspan dy="5" class="sub">j:E</tspan><tspan dy="3" font-size="11">jg</tspan><tspan dy="-3" class="sub">&gt;0</tspan><tspan dy="-5"> L</tspan><tspan dy="5" class="sub">jg</tspan><tspan dy="-5">(λ) + 1)/(n</tspan><tspan dy="5" class="sub">g</tspan><tspan dy="-5"> + 1) ≤ δ</tspan><tspan dy="5" class="sub">g</tspan><tspan dy="-5">}</tspan></text>
+<text x="1012" y="704" class="note">Grid Λ fixed on development data; includes all-warning endpoint.</text>
+<text x="1012" y="728" class="note">If no feasible setting or n<tspan dy="4" class="sub">g</tspan><tspan dy="-4"> = 0, warn the entire group.</tspan></text>
+<text x="1012" y="754" class="math">𝔼[L<tspan dy="5" class="sub">test,g</tspan><tspan dy="-5">(λ̂</tspan><tspan dy="5" class="sub">g</tspan><tspan dy="-5">) | E</tspan><tspan dy="5" class="sub">test,g</tspan><tspan dy="-5"> &gt; 0] ≤ δ</tspan><tspan dy="5" class="sub">g</tspan></text>
+<text x="44" y="810" class="note">The bound averages over calibration and test draws from the same distribution, assuming independent cases and a pipeline fixed before calibration. It is not a per-image guarantee.</text>
+</svg>

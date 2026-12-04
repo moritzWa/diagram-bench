@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1066" viewBox="0 0 1600 1066">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<marker id="arg" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#777"/></marker>
+<marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b3261e"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.ln{stroke:#222;stroke-width:1.8;fill:none}
+.sub{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="1066" fill="#fff"/>
+<text x="36" y="26" class="b" style="font-size:20px">Adaptive-WAM overview: multi-exit trajectory decoding with quality-guided early exit</text>
+
+<!-- loop back -->
+<path d="M790,980 L790,1030 L16,1030 L16,58 L820,58 L820,73" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arr)"/>
+<text x="340" y="48" fill="#b3261e" style="fill:#b3261e">No → continue to next exit: only the not-yet-evaluated DiT blocks run, from the cached hidden state</text>
+<text x="800" y="1004" class="b" style="fill:#b3261e">No</text>
+
+<!-- inputs -->
+<rect x="36" y="70" width="254" height="164" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="46" y="92" class="b">Input: observation</text>
+<text x="46" y="114">o = (I, S<tspan dy="5" class="sub">ego</tspan><tspan dy="-5">, L</tspan><tspan dy="5" class="sub">nav</tspan><tspan dy="-5">)</tspan></text>
+<rect x="46" y="124" width="234" height="52" rx="5" fill="#fff" stroke="#555"/>
+<text x="163" y="145" class="c">Current front-camera image I</text>
+<text x="163" y="166" class="c">1600×900 → 1280×704</text>
+<text x="74" y="198">S<tspan dy="5" class="sub">ego</tspan><tspan dy="-5">: current + history</tspan></text>
+<text x="74" y="220">L<tspan dy="5" class="sub">nav</tspan><tspan dy="-5">: navigation command</tspan></text>
+
+<rect x="84" y="268" width="206" height="72" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="187" y="290" class="c b">Text description d(o)</text>
+<text x="187" y="311" class="c">from deployment-</text>
+<text x="187" y="331" class="c">available attributes</text>
+<path d="M187,234 L187,267" class="ln" marker-end="url(#ar)"/>
+
+<rect x="84" y="372" width="206" height="94" rx="8" fill="#f3f3f3" stroke="#555"/>
+<text x="187" y="393" class="c b">Video-noise index</text>
+<text x="187" y="414" class="c">s★ = 17 (of 40 steps)</text>
+<text x="187" y="435" class="c">future latent initialized</text>
+<text x="187" y="455" class="c">from scheduler noise</text>
+
+<path d="M280,150 L334,150" class="ln" marker-end="url(#ar)"/>
+<path d="M290,304 L304,304 L304,185 L334,185" class="ln" marker-end="url(#ar)"/>
+<path d="M290,419 L320,419 L320,215 L334,215" class="ln" marker-end="url(#ar)"/>
+
+<!-- image to scorer -->
+<path d="M58,176 L58,722 L349,722" class="ln" marker-end="url(#ar)"/>
+<text x="70" y="712">image I only</text>
+
+<!-- backbone -->
+<rect x="335" y="74" width="965" height="166" rx="10" fill="#e6effa" stroke="#2c5a96" stroke-width="1.8"/>
+<text x="348" y="96" class="b">Wan2.2-TI2V-5B video DiT, 30 blocks — one conditional forward (no CFG branch, no video VAE decoding)</text>
+<text x="348" y="120">h<tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" class="sub">1:ℓ</tspan><tspan dy="-5">(I, d(o); s★) — hidden state after block ℓ (conditional backbone prefix);  exits ℰ = {5, 9, 15, 18, 22, 30}</tspan></text>
+
+<g>
+<rect x="346" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<rect x="506" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<rect x="666" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<rect x="826" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<rect x="986" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<rect x="1146" y="132" width="142" height="74" rx="6" fill="#fff" stroke="#2c5a96" stroke-width="1.5"/>
+<text x="417" y="158" class="c">DiT blocks 1–5</text>
+<text x="577" y="158" class="c">DiT blocks 6–9</text>
+<text x="737" y="158" class="c">DiT blocks 10–15</text>
+<text x="897" y="158" class="c">DiT blocks 16–18</text>
+<text x="1057" y="158" class="c">DiT blocks 19–22</text>
+<text x="1217" y="158" class="c">DiT blocks 23–30</text>
+</g>
+<g fill="#ffd9a8" stroke="#b86a00">
+<rect x="389" y="170" width="56" height="26" rx="5"/>
+<rect x="549" y="170" width="56" height="26" rx="5"/>
+<rect x="709" y="170" width="56" height="26" rx="5"/>
+<rect x="869" y="170" width="56" height="26" rx="5"/>
+<rect x="1029" y="170" width="56" height="26" rx="5"/>
+<rect x="1189" y="170" width="56" height="26" rx="5"/>
+</g>
+<g class="c">
+<text x="417" y="189">LoRA</text><text x="577" y="189">LoRA</text><text x="737" y="189">LoRA</text><text x="897" y="189">LoRA</text><text x="1057" y="189">LoRA</text><text x="1217" y="189">LoRA</text>
+</g>
+<g class="ln">
+<path d="M488,150 L505,150" marker-end="url(#ar)"/>
+<path d="M648,150 L665,150" marker-end="url(#ar)"/>
+<path d="M808,150 L825,150" marker-end="url(#ar)"/>
+<path d="M968,150 L985,150" marker-end="url(#ar)"/>
+<path d="M1128,150 L1145,150" marker-end="url(#ar)"/>
+</g>
+
+<!-- heads band -->
+<rect x="335" y="290" width="965" height="208" rx="10" fill="#e9f6ea" stroke="#2e7d32" stroke-width="1.8"/>
+<g class="ln">
+<path d="M417,206 L417,303" marker-end="url(#ar)"/>
+<path d="M577,206 L577,303" marker-end="url(#ar)"/>
+<path d="M737,206 L737,303" marker-end="url(#ar)"/>
+<path d="M897,206 L897,303" marker-end="url(#ar)"/>
+<path d="M1057,206 L1057,303" marker-end="url(#ar)"/>
+<path d="M1217,206 L1217,303" marker-end="url(#ar)"/>
+</g>
+<text x="425" y="270">exit 5 · h<tspan dy="5" class="sub">5</tspan></text>
+<text x="585" y="270">exit 9 · h<tspan dy="5" class="sub">9</tspan></text>
+<text x="745" y="270">exit 15 · h<tspan dy="5" class="sub">15</tspan></text>
+<text x="905" y="270">exit 18 · h<tspan dy="5" class="sub">18</tspan></text>
+<text x="1065" y="270">exit 22 · h<tspan dy="5" class="sub">22</tspan></text>
+<text x="1225" y="270">exit 30 · h<tspan dy="5" class="sub">30</tspan></text>
+
+<g fill="#fff" stroke="#2e7d32" stroke-width="1.5">
+<rect x="350" y="304" width="134" height="38" rx="5"/><rect x="510" y="304" width="134" height="38" rx="5"/><rect x="670" y="304" width="134" height="38" rx="5"/><rect x="830" y="304" width="134" height="38" rx="5"/><rect x="990" y="304" width="134" height="38" rx="5"/><rect x="1150" y="304" width="134" height="38" rx="5"/>
+<rect x="350" y="360" width="134" height="62" rx="5"/><rect x="510" y="360" width="134" height="62" rx="5"/><rect x="670" y="360" width="134" height="62" rx="5"/><rect x="830" y="360" width="134" height="62" rx="5"/><rect x="990" y="360" width="134" height="62" rx="5"/><rect x="1150" y="360" width="134" height="62" rx="5"/>
+</g>
+<g fill="#d5edd7" stroke="#2e7d32" stroke-width="1.5">
+<rect x="350" y="440" width="134" height="38" rx="19"/><rect x="510" y="440" width="134" height="38" rx="19"/><rect x="670" y="440" width="134" height="38" rx="19"/><rect x="830" y="440" width="134" height="38" rx="19"/><rect x="990" y="440" width="134" height="38" rx="19"/><rect x="1150" y="440" width="134" height="38" rx="19"/>
+</g>
+<g class="c">
+<text x="417" y="328">Projection P<tspan dy="5" class="sub">5</tspan></text>
+<text x="577" y="328">Projection P<tspan dy="5" class="sub">9</tspan></text>
+<text x="737" y="328">Projection P<tspan dy="5" class="sub">15</tspan></text>
+<text x="897" y="328">Projection P<tspan dy="5" class="sub">18</tspan></text>
+<text x="1057" y="328">Projection P<tspan dy="5" class="sub">22</tspan></text>
+<text x="1217" y="328">Projection P<tspan dy="5" class="sub">30</tspan></text>
+<text x="417" y="384" class="c b">Head G<tspan dy="5" class="sub">5</tspan></text>
+<text x="577" y="384" class="c b">Head G<tspan dy="5" class="sub">9</tspan></text>
+<text x="737" y="384" class="c b">Head G<tspan dy="5" class="sub">15</tspan></text>
+<text x="897" y="384" class="c b">Head G<tspan dy="5" class="sub">18</tspan></text>
+<text x="1057" y="384" class="c b">Head G<tspan dy="5" class="sub">22</tspan></text>
+<text x="1217" y="384" class="c b">Head G<tspan dy="5" class="sub">30</tspan></text>
+<text x="417" y="408">5 DDIM steps</text><text x="577" y="408">5 DDIM steps</text><text x="737" y="408">5 DDIM steps</text><text x="897" y="408">5 DDIM steps</text><text x="1057" y="408">5 DDIM steps</text><text x="1217" y="408">5 DDIM steps</text>
+<text x="417" y="464">1 trajectory τ<tspan dy="5" class="sub">5</tspan></text>
+<text x="577" y="464">1 trajectory τ<tspan dy="5" class="sub">9</tspan></text>
+<text x="737" y="464">1 trajectory τ<tspan dy="5" class="sub">15</tspan></text>
+<text x="897" y="464">1 trajectory τ<tspan dy="5" class="sub">18</tspan></text>
+<text x="1057" y="464">1 trajectory τ<tspan dy="5" class="sub">22</tspan></text>
+<text x="1217" y="464">1 trajectory τ<tspan dy="5" class="sub">30</tspan></text>
+</g>
+<g class="ln">
+<path d="M417,342 L417,359" marker-end="url(#ar)"/><path d="M577,342 L577,359" marker-end="url(#ar)"/><path d="M737,342 L737,359" marker-end="url(#ar)"/><path d="M897,342 L897,359" marker-end="url(#ar)"/><path d="M1057,342 L1057,359" marker-end="url(#ar)"/><path d="M1217,342 L1217,359" marker-end="url(#ar)"/>
+<path d="M417,422 L417,439" marker-end="url(#ar)"/><path d="M577,422 L577,439" marker-end="url(#ar)"/><path d="M737,422 L737,439" marker-end="url(#ar)"/><path d="M897,422 L897,439" marker-end="url(#ar)"/><path d="M1057,422 L1057,439" marker-end="url(#ar)"/><path d="M1217,422 L1217,439" marker-end="url(#ar)"/>
+<path d="M417,478 L417,532"/><path d="M577,478 L577,532"/><path d="M737,478 L737,532"/><path d="M897,478 L897,532"/><path d="M1057,478 L1057,532"/><path d="M1217,478 L1217,532"/>
+<path d="M417,532 L1217,532"/>
+</g>
+<text x="620" y="558">one decoded trajectory per attempted exit</text>
+
+<!-- scorer -->
+<rect x="335" y="574" width="965" height="206" rx="10" fill="#f1eafa" stroke="#6a3fa0" stroke-width="1.8"/>
+<path d="M460,532 L460,595" class="ln" marker-end="url(#ar)"/>
+<text x="600" y="602" class="b">Trajectory-quality scorer (lightweight; receives no ego state or navigation command)</text>
+<rect x="350" y="596" width="220" height="64" rx="6" fill="#fff" stroke="#6a3fa0" stroke-width="1.5"/>
+<text x="460" y="622" class="c">MLP embedding of</text>
+<text x="460" y="644" class="c">flattened 8-pose trajectory</text>
+<rect x="350" y="690" width="220" height="64" rx="6" fill="#fff" stroke="#6a3fa0" stroke-width="1.5"/>
+<text x="460" y="716" class="c">DINOv2-Small image</text>
+<text x="460" y="738" class="c">encoder (fine-tuned)</text>
+<rect x="600" y="650" width="90" height="54" rx="6" fill="#fff" stroke="#6a3fa0" stroke-width="1.5"/>
+<text x="645" y="683" class="c">Concat</text>
+<path d="M570,628 L645,628 L645,649" class="ln" marker-end="url(#ar)"/>
+<path d="M570,722 L645,722 L645,705" class="ln" marker-end="url(#ar)"/>
+<rect x="730" y="622" width="270" height="116" rx="6" fill="#fff" stroke="#6a3fa0" stroke-width="1.5"/>
+<text x="865" y="647" class="c">6 independent 2-layer</text>
+<text x="865" y="669" class="c">MLP heads → components</text>
+<text x="865" y="697" class="c b">NC · DAC · DDC</text>
+<text x="865" y="721" class="c b">TTC · EP · Comf</text>
+<path d="M690,677 L729,677" class="ln" marker-end="url(#ar)"/>
+<rect x="1040" y="622" width="246" height="116" rx="6" fill="#fff" stroke="#6a3fa0" stroke-width="1.5"/>
+<text x="1163" y="647" class="c">PDMS composition</text>
+<text x="1163" y="669" class="c">Γ(·) ∈ [0, 1]</text>
+<text x="1163" y="697" class="c b">score = 100 · Γ(components)</text>
+<text x="1163" y="721" class="c">(100-point scale)</text>
+<path d="M1000,677 L1039,677" class="ln" marker-end="url(#ar)"/>
+<text x="600" y="766">Component predictions and trajectory scores are cached and reused across exits</text>
+
+<!-- controller -->
+<path d="M495,780 L495,805" class="ln" marker-end="url(#ar)"/>
+<text x="505" y="798">score of newest trajectory</text>
+<rect x="335" y="806" width="965" height="240" rx="10" fill="#fff6dc" stroke="#9a7400" stroke-width="1.8"/>
+<text x="350" y="832" class="b">Exit controller (quality threshold η)</text>
+<rect x="350" y="850" width="300" height="150" rx="6" fill="#fff" stroke="#9a7400" stroke-width="1.5"/>
+<text x="362" y="878">After j attempted exits:</text>
+<text x="362" y="908">A<tspan dy="5" class="sub">j</tspan><tspan dy="-5"> = {τ</tspan><tspan dy="5" class="sub">ℓ1</tspan><tspan dy="-5">, …, τ</tspan><tspan dy="5" class="sub">ℓj</tspan><tspan dy="-5">},   |A</tspan><tspan dy="5" class="sub">j</tspan><tspan dy="-5">| = j ≤ 6</tspan></text>
+<text x="362" y="940">q̂<tspan dy="5" class="sub">j</tspan><tspan dy="-5"> = max score(τ),  τ ∈ A</tspan><tspan dy="5" class="sub">j</tspan></text>
+<text x="362" y="972">(best accumulated trajectory)</text>
+<path d="M650,925 L689,925" class="ln" marker-end="url(#ar)"/>
+<path d="M690,925 L790,870 L890,925 L790,980 z" fill="#fff" stroke="#9a7400" stroke-width="1.8"/>
+<text x="790" y="931" class="c b">q̂<tspan dy="5" class="sub">j</tspan><tspan dy="-5"> ≥ η ?</tspan></text>
+<path d="M890,925 L1317,925" class="ln" marker-end="url(#ar)"/>
+<text x="905" y="912"><tspan class="b">Yes</tspan> → terminate, return best trajectory in A<tspan dy="5" class="sub">j</tspan></text>
+<text x="905" y="952">Final exit (block 30): always return the</text>
+<text x="905" y="974">highest-scoring trajectory of all six exits</text>
+<text x="905" y="1004">η ∈ [0, 100], selected on the validation set</text>
+
+<!-- output -->
+<rect x="1318" y="850" width="272" height="160" rx="8" fill="#f3f3f3" stroke="#555" stroke-width="1.8"/>
+<text x="1454" y="876" class="c b">Output: ego trajectory</text>
+<text x="1454" y="906" class="c">τ = {(x<tspan dy="5" class="sub">t</tspan><tspan dy="-5">, y</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5">, θ</tspan><tspan dy="5" class="sub">t</tspan><tspan dy="-5">)},  t = 1…8</tspan></text>
+<text x="1454" y="936" class="c">4 s horizon, 0.5 s intervals</text>
+<text x="1454" y="966" class="c">best accumulated trajectory</text>
+<text x="1454" y="988" class="c">(default deployed path)</text>
+
+<!-- training branch -->
+<path d="M1288,170 L1329,170" fill="none" stroke="#777" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<rect x="1330" y="78" width="260" height="170" rx="8" fill="#fafafa" stroke="#777" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="1460" y="102" class="c b">Future-scene branch</text>
+<text x="1460" y="124" class="c b">(training supervision only)</text>
+<text x="1460" y="150" class="c">video prediction of the</text>
+<text x="1460" y="172" class="c">8 future frames (2 Hz, 4 s)</text>
+<text x="1460" y="198" class="c">loss L<tspan dy="5" class="sub">vid</tspan><tspan dy="-5">: native Wan</tspan></text>
+<text x="1460" y="220" class="c">video-diffusion objective</text>
+<text x="1460" y="240" class="c">same forward, s★ = 17</text>
+
+<!-- heads note -->
+<rect x="1318" y="290" width="272" height="232" rx="8" fill="#e9f6ea" stroke="#2e7d32"/>
+<text x="1330" y="314" class="b">Trajectory heads (×6)</text>
+<text x="1330" y="338">τ<tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5"> = G</tspan><tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5">(P</tspan><tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5">(h</tspan><tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5">))</tspan></text>
+<text x="1330" y="362">P<tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5">: h</tspan><tspan dy="5" class="sub">ℓ</tspan><tspan dy="-5"> → trajectory-</tspan></text>
+<text x="1330" y="383">conditioning tokens</text>
+<text x="1330" y="407">ReCogDrive-style, same</text>
+<text x="1330" y="428">architecture, independent</text>
+<text x="1330" y="449">parameters, no exchange</text>
+<text x="1330" y="473">Training: logged-trajectory</text>
+<text x="1330" y="494">diffusion loss; P, G trained in</text>
+<text x="1330" y="515">full; gradients → shared LoRA</text>
+
+<!-- legend -->
+<rect x="1318" y="580" width="272" height="190" rx="8" fill="#fff" stroke="#999"/>
+<text x="1330" y="604" class="b">Legend</text>
+<path d="M1330,626 L1376,626" class="ln" marker-end="url(#ar)"/>
+<text x="1386" y="632">inference path</text>
+<path d="M1330,656 L1376,656" fill="none" stroke="#b3261e" stroke-width="2" marker-end="url(#arr)"/>
+<text x="1386" y="662">continue to next exit</text>
+<path d="M1330,686 L1376,686" fill="none" stroke="#777" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arg)"/>
+<text x="1386" y="692">training only</text>
+<rect x="1330" y="706" width="56" height="26" rx="5" fill="#ffd9a8" stroke="#b86a00"/>
+<text x="1358" y="725" class="c">LoRA</text>
+<text x="1396" y="725">Wan adaptation</text>
+<text x="1330" y="756">Heads / LoRA sites schematic</text>
+</svg>

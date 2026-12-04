@@ -1,0 +1,42 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract In recent years, deep-learning efforts have increasingly shifted towards foundation model approaches. In experimental physics, this allows for models and learned representations to be reused beyond the experiments in which they were originally developed. This work evaluates the reusability of model representations across experiments and detector systems via probes on frozen encoders. These frozen probes reveal task-relevant structure available before downstream adaptation, providing a complementary diagnostic to fine-tuning. Together with random-weight controls, they distinguish contributions between architecture and encoder training that downstream performance alone cannot resolve. Time projection chamber (TPC) data provide a useful testbed for studying this problem because events from different TPC systems can be represented as variable-length sparse tensors, while the underlying detector geometries, event topologies, and scientific tasks can differ substantially. We investigate whether fixed-dimensional TPC event representations can be reused across classification tasks, experiments, and detector systems. Sparse ResNet and PointNet-style encoders produce 512-dimensional embeddings for four experimental datasets from the GADGET II TPC and the Active-Target TPC. Randomly initialized encoders isolate the contribution from the architecture before supervised encoder training. We then train each encoder on a simple classification task, freeze its parameters, and train a new linear or nonlinear probe on the latent representation for each downstream task. We find that this architecture-induced structure remains useful across experiments and detector systems. The randomly initialized PointNet-style representation is already highly informative on several tasks. The two architectures organize their embedding spaces differently, but neither exhibits a large, systematic loss of utility in the cross-detector setting. These results show that the architecture is a major source of task-relevant structure in TPC embeddings and should be treated explicitly when assessing representation learning and developing reusable detector models.
+
+## Caption of the target figure
+
+Figure 4 : Minkowski PointNet-style architecture used to embed TPC events. Top: a shared multilayer perceptron is applied independently to each of the input points. Global max pooling aggregates the resulting N × 512 N\times 512 features into the 512-dimensional event embedding. The post-pooling linear layer, dropout, and final classifier are used during source-task training but are not included in the extracted embedding. Bottom: each pointwise layer applies the same learned transformation independently to every active input; information is combined across inputs only by global pooling.
+
+## S14: III.2 Network Architectures and Training
+
+We investigated frozen representations produced by sparse ResNet14 and PointNet-style encoders implemented with the Minkowski Engine. Each event is represented by a variable-length set of three-dimensional spatial coordinates and associated ionization charge. In the final models, the normalized spatial coordinates and log-scaled charge, (x,y,z,q) , are supplied as four feature channels; the spatial coordinates also specify the locations of the sparse inputs. This representation therefore retains both the event topology and the measured charge information without padding events to a common length.
+
+## S16: III.2.2 PointNet-style backbone
+
+An alternative backbone is comprised of a Minkowski-Engine adaptation of the PointNet architecture [ 6 , 7 ] . The main components are outlined in Figure 4 . The hybrid approach follows the PointNet approach of shared point-wise transformations, accomplishing this in a sparse tensor framework through 1\times 1 convolutions followed by symmetric global pooling for permutation invariance. The sparse tensor implementation extends the capabilities of the original PointNet implementation to allow for variable length inputs, which enables the preservation of the variable length structure of our detector events.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="615" viewBox="0 0 1600 615">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 615 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

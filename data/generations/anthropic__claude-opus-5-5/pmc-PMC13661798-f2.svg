@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="886" viewBox="0 0 1600 886">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.s{font-size:16px}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="886" fill="#fff"/>
+<text x="800" y="32" text-anchor="middle" class="t">Dual-path Encoding with Attention-enhanced Fusion (DAF)</text>
+<rect x="20" y="380" width="110" height="70" rx="8" fill="#eee" stroke="#333"/>
+<text x="75" y="410" text-anchor="middle">Input X</text><text x="75" y="432" text-anchor="middle">H×W×C</text>
+<text x="330" y="70" text-anchor="middle" class="t">CNN branch (ResNet-50, ImageNet)</text>
+<text x="330" y="490" text-anchor="middle" class="t">MaxViT branch</text>
+<g id="lv">
+<rect x="190" y="85" width="280" height="80" rx="6" fill="#dbeafe" stroke="#1e40af"/>
+<rect x="190" y="505" width="280" height="80" rx="6" fill="#fde68a" stroke="#b45309"/>
+</g>
+<text x="330" y="112" text-anchor="middle">CNN stage ×4: Conv → BN → ReLU</text>
+<text x="330" y="140" text-anchor="middle">F<tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">H/2^l × W/2^l × C_l</tspan><tspan dy="7">, l=1…4</tspan></text>
+<text x="330" y="530" text-anchor="middle">MaxViT stage ×4 (window-grid attention)</text>
+<text x="330" y="560" text-anchor="middle">f<tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan dy="-7" font-size="12">H/2^l × W/2^l × D_l</tspan><tspan dy="7">, l=1…4</tspan></text>
+<rect x="150" y="600" width="360" height="270" rx="8" fill="#fffbeb" stroke="#b45309" stroke-dasharray="5 4"/>
+<text x="330" y="624" text-anchor="middle" font-weight="bold">One MaxViT stage</text>
+<rect x="175" y="636" width="310" height="34" fill="#fff" stroke="#333"/><text x="330" y="659" text-anchor="middle">Conv + Squeeze-Excitation</text>
+<rect x="175" y="688" width="310" height="34" fill="#fff" stroke="#333"/><text x="330" y="711" text-anchor="middle">Block (local window) Attention</text>
+<rect x="175" y="736" width="310" height="30" fill="#fff" stroke="#333"/><text x="330" y="757" text-anchor="middle">FFN (+ residual)</text>
+<rect x="175" y="782" width="310" height="34" fill="#fff" stroke="#333"/><text x="330" y="805" text-anchor="middle">Grid Attention</text>
+<rect x="175" y="830" width="310" height="30" fill="#fff" stroke="#333"/><text x="330" y="851" text-anchor="middle">FFN (+ residual)</text>
+<path class="l" d="M330 670V686M330 722V734M330 766V780M330 816V828"/>
+<path class="l" d="M130 400H160V125H188"/><path class="l" d="M160 415V545H188"/>
+<text x="330" y="200" text-anchor="middle">local texture, fine boundaries</text>
+<text x="330" y="470" text-anchor="middle">global context</text>
+<rect x="560" y="60" width="1020" height="530" rx="10" fill="#f0fdf4" stroke="#15803d"/>
+<text x="1070" y="88" text-anchor="middle" class="t">Merge Block (applied at each scale l = 1…4)</text>
+<rect x="580" y="110" width="150" height="56" fill="#fff" stroke="#333"/><text x="655" y="134" text-anchor="middle">1×1 Conv</text><text x="655" y="156" text-anchor="middle">F<tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> → C=512</tspan></text>
+<rect x="580" y="480" width="150" height="56" fill="#fff" stroke="#333"/><text x="655" y="504" text-anchor="middle">1×1 Conv</text><text x="655" y="526" text-anchor="middle">f<tspan dy="-7" font-size="12">l</tspan><tspan dy="7"> → C=512</tspan></text>
+<path class="l" d="M470 125H578"/><path class="l" d="M470 545H525V508H578"/>
+<rect x="760" y="290" width="70" height="60" fill="#fff" stroke="#333"/><text x="795" y="317" text-anchor="middle">Concat</text><text x="795" y="338" text-anchor="middle">2C</text>
+<path class="l" d="M730 138H795V288"/><path class="l" d="M730 508H795V352"/>
+<rect x="860" y="105" width="470" height="300" rx="8" fill="#fff" stroke="#15803d"/>
+<text x="1095" y="128" text-anchor="middle" font-weight="bold">Coordinate Attention (input U = F<tspan dy="5" font-size="12">cat</tspan><tspan dy="-5">)</tspan></text>
+<rect x="875" y="300" width="110" height="40" fill="#e0f2fe" stroke="#333"/><text x="930" y="325" text-anchor="middle">Residual</text>
+<path class="l" d="M830 320H873"/>
+<text x="1000" y="160" font-size="16">z<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">(i,c)=(1/w)Σ</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">U(i,j,c)  [X-pool]</tspan></text>
+<text x="1000" y="185">z<tspan dy="5" font-size="12">w</tspan><tspan dy="-5">(j,c)=(1/h)Σ</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">U(i,j,c)  [Y-pool]</tspan></text>
+<text x="1000" y="215">f = δ([z<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">; z</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">] W</tspan><tspan dy="5" font-size="12">1</tspan><tspan dy="-5">)  (concat, shared reduce)</tspan></text>
+<text x="1000" y="240">[f<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">; f</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">] = Split(f)</tspan></text>
+<text x="1000" y="265">a<tspan dy="5" font-size="12">h</tspan><tspan dy="-5">=σ(f</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">),  a</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">=σ(f</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">)</tspan></text>
+<text x="1000" y="290">W<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">: C→C/r;  W</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">, W</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">: C/r→C</tspan></text>
+<text x="1000" y="345">U<tspan dy="5" font-size="12">out</tspan><tspan dy="-5"> = U ⊙ Expand(a</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">) ⊙ Expand(a</tspan><tspan dy="5" font-size="12">w</tspan><tspan dy="-5">)</tspan></text>
+<text x="1000" y="372">(weights × residual input)</text>
+<path class="l" d="M930 298V180H995"/><path class="l" d="M985 335H995"/>
+<rect x="1360" y="140" width="200" height="60" fill="#dbeafe" stroke="#1e40af"/><text x="1460" y="165" text-anchor="middle">Conv Block</text><text x="1460" y="188" text-anchor="middle">Conv → BN → ReLU</text>
+<path class="l" d="M1330 340H1345V170H1358"/>
+<rect x="860" y="425" width="700" height="150" rx="8" fill="#fff" stroke="#15803d"/>
+<text x="1210" y="448" text-anchor="middle" font-weight="bold">SENetV2 (input V)</text>
+<text x="880" y="478">s(c)=(1/hw)Σ<tspan dy="5" font-size="12">i,j</tspan><tspan dy="-5">V(i,j,c)  (global avg pool)</tspan></text>
+<text x="880" y="504">split s into B subsets:  h<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = δ(s</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">W</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + b</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">),  i=1…B  (FC + ReLU)</tspan></text>
+<text x="880" y="530">e = σ([h<tspan dy="5" font-size="12">1</tspan><tspan dy="-5">;…;h</tspan><tspan dy="5" font-size="12">B</tspan><tspan dy="-5">] W</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5"> + b</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5">) ∈ ℝ</tspan><tspan dy="-7" font-size="12">C</tspan></text>
+<text x="880" y="556">V<tspan dy="5" font-size="12">out</tspan><tspan dy="-5"> = V ⊙ Expand(e)   (channel recalibration)</tspan></text>
+<path class="l" d="M1460 200V423"/>
+<text x="1070" y="625" text-anchor="middle" font-weight="bold">F<tspan dy="-7" font-size="12">l</tspan><tspan dy="12" font-size="12">enh</tspan><tspan dy="-5"> = SENetV2(ConvBlock(CoordAtt(F</tspan><tspan dy="5" font-size="12">cat</tspan><tspan dy="-5">)))   — spatial → channel refinement</tspan></text>
+<path class="l" d="M1210 575V650"/>
+<rect x="600" y="655" width="980" height="200" rx="10" fill="#f5f3ff" stroke="#6d28d9"/>
+<text x="1090" y="680" text-anchor="middle" class="t">Decoder levels (skip connections from Merge Blocks)</text>
+<g text-anchor="middle">
+<rect x="630" y="700" width="200" height="60" fill="#fff" stroke="#333"/><text x="730" y="725">F<tspan dy="-7" font-size="12">1</tspan><tspan dy="12" font-size="12">enh</tspan></text><text x="730" y="748">→ decoder level 1</text>
+<rect x="860" y="700" width="200" height="60" fill="#fff" stroke="#333"/><text x="960" y="725">F<tspan dy="-7" font-size="12">2</tspan><tspan dy="12" font-size="12">enh</tspan></text><text x="960" y="748">→ decoder level 2</text>
+<rect x="1090" y="700" width="200" height="60" fill="#fff" stroke="#333"/><text x="1190" y="725">F<tspan dy="-7" font-size="12">3</tspan><tspan dy="12" font-size="12">enh</tspan></text><text x="1190" y="748">→ decoder level 3</text>
+<rect x="1320" y="700" width="220" height="60" fill="#fff" stroke="#333"/><text x="1430" y="725">F<tspan dy="-7" font-size="12">4</tspan><tspan dy="12" font-size="12">enh</tspan><tspan dy="-5"> (deepest)</tspan></text><text x="1430" y="748">→ BRA (bottleneck)</text>
+<text x="845" y="800">shallow levels: local spatial detail for upsampling</text>
+<text x="1280" y="800">deepest: aggregated local–global representation</text>
+</g>
+</svg>

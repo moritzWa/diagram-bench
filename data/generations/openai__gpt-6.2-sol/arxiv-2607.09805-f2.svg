@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1035" viewBox="0 0 1600 1035">
+<defs>
+  <marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#355268"/></marker>
+  <marker id="reuse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#167568"/></marker>
+  <style>
+    text{font-family:sans-serif;font-size:16px;fill:#183248}
+    .title{font-size:30px;font-weight:700}
+    .section{font-size:22px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .bold{font-weight:700}
+    .muted{fill:#466073}
+    .green{fill:#13695e}
+    .purple{fill:#633d83}
+    .panel{fill:#f7f9fc;stroke:#cad6e2;stroke-width:1.4}
+    .card{fill:#fff;stroke:#a8bdce;stroke-width:1.4}
+    .weights{fill:#e8f6f2;stroke:#63aa9a;stroke-width:1.4}
+    .target{fill:#f4eef9;stroke:#b79bc9;stroke-width:1.4}
+    .flow{fill:none;stroke:#355268;stroke-width:2;marker-end:url(#arr)}
+    .bus{fill:none;stroke:#355268;stroke-width:2}
+    .transfer{fill:none;stroke:#167568;stroke-width:2.2;stroke-dasharray:7 5;marker-end:url(#reuse)}
+    .s{font-size:11px}
+  </style>
+</defs>
+<rect width="1600" height="1035" fill="#fff"/>
+<text class="title" x="32" y="45">Training a unified model for dynamic coronary roadmapping</text>
+<path class="transfer" d="M1241 37H1283"/>
+<text x="1295" y="43" class="green">Pretrained weight transfer</text>
+
+<!-- Stage A -->
+<rect class="panel" x="30" y="70" width="624" height="330" rx="14"/>
+<circle cx="56" cy="100" r="15" fill="#215b76"/>
+<text x="56" y="106" text-anchor="middle" style="fill:#fff;font-weight:700">a</text>
+<text class="section" x="80" y="108">Self-supervised encoder pretraining</text>
+
+<rect class="card" x="48" y="130" width="328" height="114" rx="9"/>
+<text class="head" x="63" y="155">Unlabeled coronary X-rays</text>
+<text x="63" y="180">Angiography and fluoroscopy</text>
+<text class="muted" x="63" y="205">241,362 sequences · 21,589 patients</text>
+<text class="muted" x="63" y="227">16,342,992 frames</text>
+<path class="flow" d="M376 184H407"/>
+
+<rect class="card" x="48" y="255" width="328" height="126" rx="9"/>
+<text class="head" x="63" y="279">Supplementary vesselness cues</text>
+<text x="63" y="302">ResUNet: 3,300 angiography sequences</text>
+<text x="63" y="322">(91 for testing). Target maps from</text>
+<text x="63" y="342">centerline points and approximate radii</text>
+<text x="63" y="362">on five highly contrasted frames.</text>
+<path class="flow" d="M376 315H391V220H407"/>
+
+<rect class="card" x="407" y="145" width="229" height="105" rx="9"/>
+<text class="head" x="521.5" y="171" text-anchor="middle">Spatio-temporal</text>
+<text class="head" x="521.5" y="193" text-anchor="middle">transformer encoder</text>
+<text x="521.5" y="222" text-anchor="middle">FIMAE-SC · 10-frame input</text>
+<path class="flow" d="M521 250V275"/>
+<rect class="weights" x="407" y="275" width="229" height="70" rx="9"/>
+<text class="head green" x="521.5" y="302" text-anchor="middle">Pretrained weights</text>
+<text class="green" x="521.5" y="326" text-anchor="middle">Encoder E<tspan class="s" dy="4">θ</tspan></text>
+
+<!-- Stage B -->
+<rect class="panel" x="674" y="70" width="896" height="330" rx="14"/>
+<circle cx="701" cy="100" r="15" fill="#215b76"/>
+<text x="701" y="106" text-anchor="middle" style="fill:#fff;font-weight:700">b</text>
+<text class="section" x="725" y="108">Train a tip tracker and generate pseudo-labels</text>
+
+<rect class="card" x="696" y="134" width="291" height="92" rx="9"/>
+<text class="head" x="711" y="160">Separate catheter-tip dataset</text>
+<text x="711" y="185">Sparse manual tip annotations</text>
+<text class="muted" x="711" y="207">3–5 annotated frames per sequence on average</text>
+<path class="flow" d="M841 226V263"/>
+
+<rect class="card" x="696" y="263" width="291" height="88" rx="9"/>
+<text class="head" x="711" y="289">Train HiFT tip tracker</text>
+<text x="711" y="313">Historical Feature Guided Tracker</text>
+<text class="green" x="711" y="335">Initialize with pretrained encoder</text>
+<path class="transfer" d="M636 309H696"/>
+
+<rect class="card" x="1035" y="134" width="269" height="92" rx="9"/>
+<text class="head" x="1051" y="160">ECG-labeled dataset</text>
+<text x="1051" y="185">Angiography and fluoroscopy</text>
+<text x="1051" y="207">with ECG R-peak labels</text>
+<path class="flow" d="M1304 180H1331"/>
+<rect class="target" x="1331" y="140" width="216" height="80" rx="9"/>
+<text class="head purple" x="1346" y="169">R · R-peak labels</text>
+<text x="1346" y="195">From recorded ECG</text>
+
+<path class="flow" d="M1169 226V263"/>
+<path class="flow" d="M987 307H1035"/>
+<rect class="card" x="1035" y="263" width="269" height="88" rx="9"/>
+<text class="head" x="1051" y="291">Run the trained tracker</text>
+<text x="1051" y="316">Predict catheter tips for all frames</text>
+<text x="1051" y="337">of the ECG-labeled sequences</text>
+<path class="flow" d="M1304 307H1331"/>
+<rect class="target" x="1331" y="263" width="216" height="88" rx="9"/>
+<text class="head purple" x="1346" y="291">T · Tip pseudo-labels</text>
+<text x="1346" y="316">Catheter-tip heatmaps</text>
+<text x="1346" y="337">for joint training</text>
+
+<!-- Stage C -->
+<rect class="panel" x="30" y="415" width="1540" height="596" rx="14"/>
+<circle cx="56" cy="447" r="15" fill="#215b76"/>
+<text x="56" y="453" text-anchor="middle" style="fill:#fff;font-weight:700">c</text>
+<text class="section" x="80" y="455">Joint training of the unified DRM model</text>
+<path class="transfer" d="M521 345V474H430V505"/>
+
+<rect class="card" x="49" y="505" width="259" height="145" rx="9"/>
+<text class="head" x="63" y="531">Paired X-ray sequences</text>
+<text x="63" y="554">Angio: S<tspan class="s" dy="4">A</tspan><tspan dy="-4"> = [I</tspan><tspan class="s" dy="-7">A</tspan><tspan class="s" dx="-7" dy="11">1</tspan><tspan dy="-4">, …, I</tspan><tspan class="s" dy="-7">A</tspan><tspan class="s" dx="-7" dy="11">n</tspan><tspan dy="-4">]</tspan></text>
+<text x="63" y="580">Fluoro: S<tspan class="s" dy="4">F</tspan><tspan dy="-4"> = [I</tspan><tspan class="s" dy="-7">F</tspan><tspan class="s" dx="-6" dy="11">1</tspan><tspan dy="-4">, …, I</tspan><tspan class="s" dy="-7">F</tspan><tspan class="s" dx="-6" dy="11">n</tspan><tspan dy="-4">]   ·   n ≤ 10</tspan></text>
+<text x="63" y="608">Match the last fluoro frame;</text>
+<text x="63" y="630">earlier frames give motion context.</text>
+<path class="flow" d="M308 568H331"/>
+
+<rect class="weights" x="331" y="505" width="198" height="145" rx="9"/>
+<text class="head green" x="344" y="531">Shared encoder E<tspan class="s" dy="4">θ</tspan></text>
+<text x="344" y="555">One backbone for</text>
+<text x="344" y="576">both modalities</text>
+<text x="344" y="607">Alternate stop-gradient</text>
+<text x="344" y="630">between angio and fluoro</text>
+<path class="flow" d="M529 568H607"/>
+<text x="568" y="554" text-anchor="middle">f<tspan class="s" dy="-6">A</tspan><tspan dy="6">, f</tspan><tspan class="s" dy="-6">F</tspan></text>
+<circle cx="568" cy="568" r="3.5" fill="#355268"/>
+
+<rect class="card" x="607" y="505" width="207" height="145" rx="9"/>
+<text class="head" x="621" y="531">Frame CNN C<tspan class="s" dy="4">φ</tspan></text>
+<text x="621" y="555">4 convolutions with</text>
+<text x="621" y="577">max pooling, then global</text>
+<text x="621" y="599">average pooling</text>
+<text x="621" y="629">768-d embedding / frame</text>
+<path class="flow" d="M814 568H837"/>
+
+<rect class="card" x="837" y="505" width="257" height="145" rx="9"/>
+<text class="head" x="851" y="531">Joint frame embeddings</text>
+<text x="851" y="555">Concatenate in time; add</text>
+<text x="851" y="577">learned positional encodings P.</text>
+<text x="851" y="606">Separate angio / fluoro tables:</text>
+<text x="851" y="628">select n of 10 entries from each.</text>
+<path class="flow" d="M1094 568H1117"/>
+<text x="1105" y="552" text-anchor="middle">ê</text>
+
+<rect class="card" x="1117" y="490" width="433" height="160" rx="9"/>
+<text class="head" x="1132" y="516">Multi-head self-attention</text>
+<text x="1132" y="542">Q<tspan class="s" dy="4">h</tspan><tspan dy="-4"> = ê W</tspan><tspan class="s" dy="4">h</tspan><tspan class="s" dx="-6" dy="-11">Q</tspan><tspan dy="7">,   K</tspan><tspan class="s" dy="4">h</tspan><tspan dy="-4"> = ê W</tspan><tspan class="s" dy="4">h</tspan><tspan class="s" dx="-6" dy="-11">K</tspan><tspan dy="7">,   V</tspan><tspan class="s" dy="4">h</tspan><tspan dy="-4"> = ê W</tspan><tspan class="s" dy="4">h</tspan><tspan class="s" dx="-6" dy="-11">V</tspan></text>
+<text x="1132" y="568">W<tspan class="s" dy="4">h</tspan><tspan class="s" dx="-6" dy="-11">Q,K,V</tspan><tspan dy="7"> ∈ ℝ</tspan><tspan class="s" dy="-7">d × d</tspan><tspan class="s" dy="4">h</tspan><tspan dy="3">   (learned projections)</tspan></text>
+<text x="1132" y="594">head<tspan class="s" dy="4">h</tspan><tspan dy="-4"> = softmax(Q</tspan><tspan class="s" dy="4">h</tspan><tspan dy="-4">K</tspan><tspan class="s" dy="4">h</tspan><tspan class="s" dx="-6" dy="-11">⊤</tspan><tspan dy="7"> / √d</tspan><tspan class="s" dy="4">h</tspan><tspan dy="-4">) V</tspan><tspan class="s" dy="4">h</tspan></text>
+<text x="1132" y="623">Concatenate H heads → project → e = MHA(ê)</text>
+
+<!-- Outputs: attention goes to phase and ECG; encoder features go to tip -->
+<path class="flow" d="M1181 650V671H291V725"/>
+<path class="flow" d="M794 671V725"/>
+<circle cx="794" cy="671" r="3.5" fill="#355268"/>
+<text x="1188" y="674" class="muted">e</text>
+<path d="M568 568V661Q553 671 568 681V700H1301V725" fill="none" stroke="#f7f9fc" stroke-width="8"/>
+<path class="flow" d="M568 568V661Q553 671 568 681V700H1301V725"/>
+<rect x="950" y="686" width="226" height="24" rx="5" fill="#f7f9fc"/>
+<text class="muted" x="1063" y="704" text-anchor="middle">Spatio-temporal features f<tspan class="s" dy="-6">A</tspan><tspan dy="6">, f</tspan><tspan class="s" dy="-6">F</tspan></text>
+
+<!-- Three jointly optimized objectives -->
+<rect class="card" x="49" y="725" width="481" height="205" rx="9"/>
+<path d="M60 741V773" stroke="#297398" stroke-width="4"/>
+<text class="head" x="73" y="751">Cardiac phase matching</text>
+<text class="muted" x="73" y="774">Main task · triplet loss on attended embeddings</text>
+
+<circle cx="133" cy="811" r="8" fill="#276582"/>
+<circle cx="438" cy="811" r="8" fill="#fff" stroke="#276582" stroke-width="2"/>
+<path d="M384 811H173" class="flow"/>
+<rect x="205" y="798" width="148" height="24" rx="4" fill="#fff"/>
+<text x="279" y="816" text-anchor="middle" class="bold">Same phase: pull</text>
+<text x="73" y="842">Fluoro anchor a</text>
+<text x="499" y="842" text-anchor="end">Angio positive p</text>
+<text x="73" y="869">Angio negative n: different cardiac phase</text>
+<text x="73" y="895">ℒ<tspan class="s" dy="4">Pm</tspan><tspan dy="-4"> = max(0, 0.8 + cos(a,n) − cos(a,p))</tspan></text>
+<text class="muted" x="73" y="917">a, p, n denote the corresponding frame embeddings.</text>
+
+<rect class="card" x="548" y="725" width="493" height="205" rx="9"/>
+<path d="M560 741V773" stroke="#8b5aa8" stroke-width="4"/>
+<text class="head" x="573" y="751">ECG R-peak prediction</text>
+<text class="muted" x="573" y="774">Auxiliary · linear projection → sigmoid</text>
+<rect class="target" x="573" y="787" width="440" height="29" rx="6"/>
+<text class="purple" x="585" y="807">R · ECG target y: R-peak (1) or not (0) per frame</text>
+<text x="573" y="842">ŷ<tspan class="s" dy="4">i</tspan><tspan dy="-4"> = σ(z</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4">) ∈ [0,1]   ·   Adaptive weighted BCE</tspan></text>
+<text x="573" y="868">ℒ<tspan class="s" dy="4">Rp</tspan><tspan dy="-4"> = −(1/N) Σ</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> w</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> [y</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> ln ŷ</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> + (1−y</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4">) ln(1−ŷ</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4">)]</tspan></text>
+<text x="573" y="894">w<tspan class="s" dy="4">i</tspan><tspan dy="-4"> = N/(2N</tspan><tspan class="s" dy="4">0</tspan><tspan dy="-4">) if y</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> = 0; N/(2N</tspan><tspan class="s" dy="4">1</tspan><tspan dy="-4">) if y</tspan><tspan class="s" dy="4">i</tspan><tspan dy="-4"> = 1</tspan></text>
+<text class="muted" x="573" y="917">N<tspan class="s" dy="4">0</tspan><tspan dy="-4">, N</tspan><tspan class="s" dy="4">1</tspan><tspan dy="-4">: batch class counts; N = N</tspan><tspan class="s" dy="4">0</tspan><tspan dy="-4"> + N</tspan><tspan class="s" dy="4">1</tspan></text>
+
+<rect class="card" x="1059" y="725" width="491" height="205" rx="9"/>
+<path d="M1071 741V773" stroke="#8b5aa8" stroke-width="4"/>
+<text class="head" x="1084" y="751">Catheter-tip tracking</text>
+<text class="muted" x="1084" y="774">Auxiliary · heatmap prediction for both modalities</text>
+<rect class="target" x="1084" y="787" width="440" height="29" rx="6"/>
+<text class="purple" x="1096" y="807">T · Tracker-generated target heatmaps H</text>
+<text x="1084" y="842">CNN upsampling head C<tspan class="s" dy="4">Φ</tspan><tspan dy="-4"> on each stream</tspan></text>
+<text x="1084" y="868">Concatenate outputs → project → heatmap Ĥ</text>
+<text x="1084" y="895">Dice loss: ℒ<tspan class="s" dy="4">Ct</tspan><tspan dy="-4"> = 1 − 2Σ(H Ĥ) / (ΣH + ΣĤ)</tspan></text>
+
+<path class="flow" d="M290 930V951"/>
+<path class="flow" d="M794 930V951"/>
+<path class="flow" d="M1302 930V951"/>
+<rect x="49" y="951" width="1501" height="43" rx="8" fill="#e8eff6" stroke="#a8bdce" stroke-width="1.4"/>
+<text class="head" x="799.5" y="979" text-anchor="middle">Joint objective:  ℒ = 1.0 ℒ<tspan class="s" dy="4">Pm</tspan><tspan dy="-4"> + 0.5 ℒ</tspan><tspan class="s" dy="4">Rp</tspan><tspan dy="-4"> + 0.5 ℒ</tspan><tspan class="s" dy="4">Ct</tspan></text>
+</svg>

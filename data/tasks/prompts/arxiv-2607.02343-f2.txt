@@ -1,0 +1,109 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Humans can selectively attend to a target sound and estimate its direction in complex scenarios, whereas such selective localization remains challenging for current deep learning based systems. Sound source localization (SSL) has achieved remarkable success with deep learning, yet most methods localize all active sources without selectivity. Conversely, target sound extraction (TSE) extracts sources using multimodal prompts but typically fails to preserve the multichannel spatial information required for accurate localization. To bridge this gap, we formulate the task of prompt-guided selective target sound localization and propose SelectTSL, an end-to-end architecture that localizes only the user-specified target in multi-source acoustic scenes. Specifically, we design an target-aware selective localization strategy that employs a Prompt-Guided Selective Attention Module (PGSA) to generate prompt-informed embeddings. These embeddings guide an inter-channel phase difference (IPD) enhancer to refine raw phase cues, fusing with target magnitudes to jointly estimate direction of arrival (DoA) and target-source cardinality (i.e., the number of target sound sources). This coupled design effectively focuses on the user-specified target spatial cues for selective localization and also handles time-varying numbers of target sources. Extensive experiments on both synthetic data and real-world recordings demonstrate that our proposed method consistently outperforms other baselines and exhibits robust generalization to real acoustic environments. Dataset and code will be released.
+
+## Caption of the target figure
+
+Fig. 2: Overall architecture of SelectTSL. The PGSA module outputs the target magnitude spectrogram and a stack of EIEs 𝐇 ( eie ) \mathbf{H}^{(\mathrm{eie})} (from the Extraction Network). The DoA estimator enhances spatial cues with these EIEs and aggregates semantic & spatial information for localization and cardinality estimation.
+
+## S7: IV SelectTSL Architecture
+
+SelectTSL is an end-to-end framework for prompt-guided selective target sound localization, in which a PGSA module generates extraction-informed embeddings from a dual-channel mixture and a DoA estimator jointly predicts frame-level DoA and source cardinality. The overall architecture is shown in Fig. 2 and is described as follows.
+
+## S9: IV-A 1 Audio Encoder
+
+Given a dual-channel signal \mathbf{x}_{m}(t) for m\in\{1,2\} , we compute complex spectrograms \mathbf{S}_{m}(\tau,\nu) by short-time Fourier transform (STFT) using a Hann window, where \tau\in\{1,\dots,T_{\mathrm{in}}\} and \nu\in\{1,\dots,F\} represent time frames and frequency bins, respectively. We extract
+
+Magnitude cues: \mathbf{A}_{m}(\tau,\nu)=|\mathbf{S}_{m}(\tau,\nu)| , which are encoded by a \mathrm{Conv1D} followed by a \mathrm{ReLU} module into \mathbf{H}_{m}^{(\mathrm{enc})}\in\mathbb{R}^{D_{\mathrm{emb}}\times T_{\mathrm{in}}} :
+
+Spatial cues: IPD and inter-channel level difference (ILD):
+
+## S10: IV-A 2 Prompt Encoders
+
+We employ a frozen CLAP model to extract audio cue \mathbf{x}_{\text{cue}}(t) and text \mathbf{x}_{\text{text}} :
+
+Here, \mathrm{MLP}_{\text{cue}} and \mathrm{MLP}_{\text{text}} serve as projection layers. During training, we freeze the CLAP encoders and optimize only the projection layers. We then form a unified guidance vector \mathbf{c}_{\text{fused}}=[\mathbf{c}_{\text{audio}};\mathbf{c}_{\text{text}}]\in\mathbb{R}^{512} . In our model, the audio prompt \mathbf{x}_{\text{cue}}(t) is taken as the first 1\,\mathrm{s} of a 6\,\mathrm{s} clip, and the remaining 5\,\mathrm{s} of that clip is used as the target segment for selection and localization.
+
+## S11: IV-A 3 Fusion Layer
+
+We condition the encoded magnitude features \mathbf{H}_{m}^{(\text{enc})} using a two-stage FiLM cascade driven by \mathbf{c}_{\text{fused}} :
+
+where \gamma(\cdot) and \beta(\cdot) are learnable functions that map the conditioning vector to scale and shift parameters. First, \mathbf{c}_{\text{fused}} modulates the full-dimensional \mathbf{H}_{m}^{(\text{enc})} , followed by a projection. Then, a downsampled guidance modulates the projected features, yielding \mathbf{H}_{m}^{(\text{fused})} .
+
+## S12: IV-A 4 Extraction Network
+
+We segment \mathbf{H}_{m}^{(\text{fused})} into overlapping chunks of length L_{\mathrm{chunk}} with 50% overlap, and process them using N_{\mathrm{dprnn}} dual-path blocks (intra-/inter-chunk RNNs from DPRNN [ 29 ] ). Inside the stack, we periodically inject cross-attention between the current audio features and the semantic guidance \mathbf{c}_{\text{fused}} . Let \mathbf{H}\in\mathbb{R}^{T\times D_{h}} denote the frame-level features in a block and \mathbf{c}_{\text{fused}}\in\mathbb{R}^{D_{c}} the guidance vector. We broadcast the guidance across time as \tilde{\mathbf{C}}\in\mathbb{R}^{T\times D_{c}} and compute cross-attention:
+
+with \mathbf{W}^{\mathrm{Q}}\!\in\!\mathbb{R}^{D_{c}\times d_{k}} and \mathbf{W}^{\mathrm{K}},\mathbf{W}^{\mathrm{V}}\!\in\!\mathbb{R}^{D_{h}\times d_{k}} . The attention weights and residual update are
+
+After the DPRNN stack, we project its output to a soft mask \mathbf{M}_{m} , which filters the encoder features and a decoder reconstructs the target magnitude:
+
+We use the extracted target features \hat{\mathbf{A}}_{1}\in\mathbb{R}^{F\times T} for DoA estimation, where F and T denote frequency bins and frames.
+
+From the last K_{\mathrm{EIE}} DPRNN blocks (before overlap-and-add), we export extraction-informed embeddings (EIEs). Each block’s features are linearly projected to a TF feature map in \mathbb{R}^{F\times T_{\mathrm{in}}} , as illustrated in the Extraction Network (bottom-left) of Fig. 2 . Averaging across the two channels yields \mathbf{H}^{(\mathrm{eie})}_{k}\in\mathbb{R}^{F\times T_{\mathrm{in}}} , k=1,\dots,K_{\mathrm{EIE}} . Stacking forms
+
+These maps emphasize TF regions that are relevant for extracting the target and serve as guidance for IPD enhancement.
+
+## S14: IV-B 1 IPD Enhancer
+
+We refine the mixture IPD with an IPD Enhancer that is explicitly conditioned on both low-level spatial cues and high-level EIEs (Fig. 2 ).
+
+Acoustic branch. The input to the acoustic branch comprises \hat{\mathbf{A}}_{1} , \mathbf{C}_{0}=\cos(\mathrm{IPD}) , \mathbf{S}_{0}=\sin(\mathrm{IPD}) , and \mathrm{ILD} . These features are concatenated to form a 4-channel spectrogram representation, which is subsequently processed by an acoustic feature encoder (denoted as ac head ). This module employs a lightweight depthwise-separable Conv2d (DWS Conv2d) to efficiently capture fine-grained spectro-spatial features.
+
+Semantic branch. Operating in parallel, this branch exclusively processes \mathbf{H}^{(\mathrm{eie})} from the Extraction Network. It is encoded by a semantic head into a conditioning representation that drives a gated FiLM modulation. Specifically, global pooling is employed to derive channel-wise scale and shift parameters, while a concurrent spatial gate modulates the acoustic features to enable spatially selective IPD enhancement.
+
+Fusion and residual prediction. Let \mathbf{A}_{\mathrm{ac}} denote the acoustic features produced by the acoustic branch and \mathbf{A}_{\mathrm{sem}} the semantic features produced by the semantic head. We fuse them by applying FiLM conditioning followed by a gated modulation:
+
+where g(\cdot) is a spatial gating head that modulates the FiLM-conditioned features to enable spatially selective IPD enhancement. A fuse head then predicts cosine–sine residuals (IPD deltas), and the enhanced IPD is recovered by the four-quadrant inverse tangent \operatorname{atan2}(\cdot,\cdot) :
+
+## S15: IV-B 2 Progressive Refinement and Temporal Modeling (PRTM) Module
+
+For each frame \tau , we concatenate the features:
+
+Stacking over time gives \mathbf{Z}_{\text{in}}\in\mathbb{R}^{T_{\mathrm{in}}\times C_{\mathrm{feat}}} . The sequence is then processed by a PRTM module. First, the input is projected and processed by a stack of Feature Refinement Blocks (FRBs), whose composite operation is denoted as \mathcal{R}(\cdot) . This module progressively fuses three distinct cues: target magnitude, enhanced IPD, and ILD. Each FRB is implemented using depthwise-separable 1D convolutions, squeeze-and-excitation modules, and residual connections. This progressive fusion projects the inputs into a unified feature space where spatial and spectral evidence are tightly coupled. On top of this fused representation, a dilated temporal convolutional network (TCN) and a bidirectional gated recurrent unit (BiGRU) focus on modeling longer-range temporal patterns:
+
+A temporal alignment layer adjusts the frame rate to obtain
+
+The alignment layer \mathcal{T}(\cdot) compresses the sequence to a fixed length T_{\mathrm{out}} , so that the prediction heads operate at the same temporal resolution as the labels.
+
+## S16: IV-B 3 Prediction Heads
+
+The aligned features \mathbf{H}^{(\mathrm{aligned})}\!\in\!\mathbb{R}^{T_{\mathrm{out}}\times 2D_{\mathrm{gru}}} are decoded by the Angle Refiner (Fig. 2 ), which is implemented as two parallel heads. Let \mathrm{proj}_{\mathrm{DoA}}(\cdot) and \mathrm{proj}_{\mathrm{card}}(\cdot) denote two learned frame-wise affine projections that output logits, applied row-wise to \mathbf{H}^{(\mathrm{aligned})} :
+
+where \mathrm{proj}_{\mathrm{DoA}}:\mathbb{R}^{2D_{\mathrm{gru}}}\!\to\!\mathbb{R}^{\Theta} and \mathrm{proj}_{\mathrm{card}}:\mathbb{R}^{2D_{\mathrm{gru}}}\!\to\!\mathbb{R}^{|\mathcal{N}|} .
+
+During inference, we strictly couple the two predictions frame-wise. First, the number of active sources is estimated as \hat{n}_{t}=\arg\max_{n\in\mathcal{N}}\hat{\mathbf{P}}_{\mathrm{card}}(t,n) . Then, the DoA estimates are derived from the top- \hat{n}_{t} peaks of \hat{\mathbf{P}}_{\mathrm{DoA}}(t,:) . Specifically, peak picking involves: (i) circular Gaussian smoothing on \hat{\mathbf{P}}_{\mathrm{DoA}}(t,:) to mitigate jaggedness while handling the 0^{\circ} - 180^{\circ} wrap-around; (ii) identifying strict local maxima that exceed an adaptive threshold \tau_{t}=\max(\mu_{t}+\sigma_{t},\tau_{\min}) (where \mu_{t},\sigma_{t} are the frame-wise mean and std, and \tau_{\min}=0.3 ); and (iii) selecting the \hat{n}_{t} highest peaks as the final DoA predictions.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- With the cat's audio and the text 'Locate the cat', only the cat's direction track is kept; the piano and dog tracks are rejected.
+- The extracted target magnitude reaches the final temporal stage by two routes: through the phase-cue enhancer and directly, alongside the enhanced phase and level difference.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="881" viewBox="0 0 1600 881">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 881 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

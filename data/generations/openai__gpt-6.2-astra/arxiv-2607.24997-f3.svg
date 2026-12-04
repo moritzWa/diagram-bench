@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1214" viewBox="0 0 1600 1214">
+<defs>
+<style>
+text{font-family:sans-serif;fill:#193446;font-size:20px}.title{font-size:35px;font-weight:bold}.section{font-weight:bold;font-size:22px}.tag{font-weight:bold;font-size:16px;letter-spacing:1.5px}.head{font-weight:bold;font-size:21px}.math{font-family:serif;font-size:24px}.sm{font-size:18px}.sub{font-size:15px}.panel{fill:#f6f9fb;stroke:#c1d0d8;stroke-width:1.5}.card{fill:white;stroke:#aabdc9;stroke-width:1.5}.flow{fill:none;stroke:#425f70;stroke-width:2;marker-end:url(#arrow)}.wire{fill:none;stroke:#425f70;stroke-width:2}
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#425f70"/></marker>
+</defs>
+<rect width="1600" height="1214" fill="white"/>
+<text x="40" y="37" class="tag" fill="#287074">MANDALA   /   MODEL ARCHITECTURE</text>
+<text x="40" y="81" class="title">E(3)-equivariant learning of sparse electronic operators</text>
+
+<rect x="40" y="106" width="1520" height="281" rx="14" class="panel"/>
+<text x="64" y="141" class="section">01   Periodic geometry and irrep encoding</text>
+<rect x="64" y="158" width="329" height="65" rx="7" class="card"/>
+<text x="82" y="198">Atomic species index <tspan class="math">z<tspan dy="6" class="sub">i</tspan></tspan></text>
+<path d="M393 190H444" class="flow"/>
+<rect x="448" y="158" width="399" height="65" rx="7" class="card"/>
+<text x="467" y="198"><tspan font-weight="bold">Node encoder</tspan>   ·   species embedding</text>
+<path d="M847 190H1194" class="flow"/>
+<rect x="1198" y="158" width="338" height="65" rx="7" fill="#dcefee"/>
+<text x="1216" y="198">Scalar node state   <tspan class="math">h<tspan dy="5" class="sub">i</tspan><tspan dy="-15" class="sub">(0)</tspan></tspan></text>
+
+<rect x="64" y="240" width="329" height="127" rx="7" class="card"/>
+<text x="82" y="268" class="head">Directed periodic edge (i, j, L)</text>
+<text x="82" y="300" class="math">r<tspan dy="6" class="sub">ij</tspan><tspan dy="-6"> = R</tspan><tspan dy="6" class="sub">j</tspan><tspan dy="-6"> − R</tspan><tspan dy="6" class="sub">i</tspan><tspan dy="-6"> + ∑</tspan><tspan dy="6" class="sub">α</tspan><tspan dy="-6"> L</tspan><tspan dy="6" class="sub">α</tspan><tspan dy="-6"> a</tspan><tspan dy="6" class="sub">α</tspan></text>
+<text x="82" y="335" class="sm">Self and neighbor edges in cutoff</text>
+<path d="M393 300H422" class="flow"/>
+<rect x="426" y="240" width="313" height="127" rx="7" class="card"/>
+<text x="444" y="268" class="head">Geometric expansion</text>
+<text x="444" y="302">Distance → radial basis φ(r)</text>
+<text x="444" y="338">Direction → harmonics Y(r̂)</text>
+<path d="M739 300H771" class="flow"/>
+<rect x="775" y="240" width="390" height="127" rx="7" class="card"/>
+<text x="794" y="268" class="head">Edge encoder   <tspan class="sm" font-weight="normal">/ choose one</tspan></text>
+<text x="794" y="302" class="math">Emb(t<tspan dy="6" class="sub">ij</tspan><tspan dy="-6">) ⊗ [φ(r) ⊕ Y(r̂)]</tspan></text>
+<text x="794" y="338">or   Linear[φ(r)]</text>
+<path d="M1165 300H1194" class="flow"/>
+<rect x="1198" y="240" width="338" height="127" rx="7" fill="#dcefee"/>
+<text x="1216" y="308">Edge irrep state   <tspan class="math">e<tspan dy="5" class="sub">ij</tspan><tspan dy="-15" class="sub">(0)</tspan></tspan></text>
+
+<path d="M800 387V410" class="flow"/>
+<rect x="40" y="414" width="1520" height="339" rx="14" fill="#f0f8f7" stroke="#a7c7c4" stroke-width="1.5"/>
+<text x="64" y="451" class="section">02   Sequential equivariant message passing</text>
+<text x="1528" y="450" text-anchor="end" class="tag">REPEAT FOR EACH LAYER t</text>
+<rect x="64" y="473" width="616" height="217" class="card" rx="8"/>
+<text x="85" y="507" class="head">Form edge messages from current states</text>
+<text x="85" y="542" class="math">c = h<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> ⊕ h</tspan><tspan dy="5" class="sub">j</tspan><tspan dy="-5"> ⊕ e</tspan><tspan dy="5" class="sub">ij</tspan></text>
+<text x="85" y="579">Tensor product with Y(r̂) and equivariant linear maps</text>
+<text x="85" y="614">Optional parity-aware nonlinearity → irrep slices z̃<tspan dy="5" class="sub">a</tspan></text>
+<text x="85" y="656" class="math">w = MLP[φ(r)] ;    m<tspan dy="5" class="sub">ij</tspan><tspan dy="-5"> = ⊕</tspan><tspan dy="5" class="sub">a</tspan><tspan dy="-5"> w</tspan><tspan dy="5" class="sub">a</tspan><tspan dy="-5"> z̃</tspan><tspan dy="5" class="sub">a</tspan></text>
+<path d="M680 578H726" class="flow"/>
+<rect x="730" y="473" width="374" height="217" class="card" rx="8"/>
+<text x="751" y="507" class="head">Aggregate and update nodes</text>
+<text x="751" y="550" class="math">M<tspan dy="6" class="sub">i</tspan><tspan dy="-6"> = Agg {m</tspan><tspan dy="6" class="sub">ij</tspan><tspan dy="-6"> : j ∈ 𝒩(i)}</tspan></text>
+<text x="751" y="590">Sum or attention over neighbors</text>
+<text x="751" y="643" class="math">h<tspan dy="6" class="sub">i</tspan><tspan dy="-16" class="sub">(t+1)</tspan><tspan dy="10"> = Φ</tspan><tspan dy="6" class="sub">node</tspan><tspan dy="-6">(h</tspan><tspan dy="6" class="sub">i</tspan><tspan dy="-16" class="sub">(t)</tspan><tspan dy="10">, M</tspan><tspan dy="6" class="sub">i</tspan><tspan dy="-6">)</tspan></text>
+<path d="M1104 578H1150" class="flow"/>
+<rect x="1154" y="473" width="382" height="217" class="card" rx="8"/>
+<text x="1175" y="507" class="head">Update edges</text>
+<text x="1175" y="549">Use the new endpoint states</text>
+<text x="1175" y="580">with the current edge and geometry.</text>
+<text x="1175" y="640" class="math">Φ<tspan dy="6" class="sub">edge</tspan><tspan dy="-6"> → e</tspan><tspan dy="6" class="sub">ij</tspan><tspan dy="-16" class="sub">(t+1)</tspan></text>
+<text x="65" y="729" class="sm"><tspan font-weight="bold">Layer options</tspan>    Configurable tensor products and nonlinearities; optional self-connections and residual paths for node and edge updates.</text>
+
+<path d="M800 753V777" class="flow"/>
+<rect x="40" y="781" width="1520" height="398" rx="14" fill="#faf7f1" stroke="#d3c6af" stroke-width="1.5"/>
+<text x="64" y="818" class="section">03   Operator-specific readout and orbital-block reconstruction</text>
+<rect x="64" y="845" width="360" height="301" rx="8" class="card"/>
+<text x="85" y="879" class="head">Shared final latent states</text>
+<text x="85" y="917">Read out the final edge feature;</text>
+<text x="85" y="945">optional tensor-square transform.</text>
+<path d="M85 969H400" stroke="#c4cdd0"/>
+<text x="85" y="1002" class="tag">HEAD CONFIGURATION</text>
+<text x="85" y="1036">Shared or per chemical pair</text>
+<text x="85" y="1071">Optional edge-class maps:</text>
+<text x="85" y="1100">on-site versus off-site</text>
+<path d="M424 992H452M452 888V1088" class="wire"/>
+<path d="M452 888H479M452 992H479M452 1088H479" class="flow"/>
+<g fill="#f2e4cd" stroke="#d2b995">
+<rect x="483" y="851" width="235" height="73" rx="7"/><rect x="483" y="955" width="235" height="73" rx="7"/><rect x="483" y="1051" width="235" height="73" rx="7"/>
+</g>
+<text x="600" y="895" text-anchor="middle" class="head">Hamiltonian   H</text>
+<text x="600" y="999" text-anchor="middle" class="head">Overlap   S</text>
+<text x="600" y="1095" text-anchor="middle" class="head">Density   D</text>
+<path d="M718 888H749M718 992H749M718 1088H749" class="flow"/>
+<rect x="753" y="845" width="383" height="301" rx="8" class="card"/>
+<text x="775" y="879" class="head">Symmetry-adapted coefficients</text>
+<text x="775" y="917">Final-block irreps selected for</text>
+<text x="775" y="945">each species pair and operator.</text>
+<path d="M775 969H1112" stroke="#c4cdd0"/>
+<text x="775" y="1002" class="tag">OPTIONAL PARAMETERIZATIONS</text>
+<text x="775" y="1036">Split scalar / non-scalar channels</text>
+<text x="775" y="1071">or predict normalized direction</text>
+<text x="775" y="1100">times positive scalar magnitude.</text>
+<path d="M1136 992H1167" class="flow"/>
+<rect x="1171" y="845" width="365" height="301" rx="8" class="card"/>
+<text x="1191" y="879" class="head">BlockIrrepMapper</text>
+<text x="1191" y="914">Inverse basis map for the pair’s</text>
+<text x="1191" y="942">orbital and shell metadata</text>
+<text x="1191" y="987" class="math">vec(X<tspan dy="6" class="sub">ij</tspan><tspan dy="-16" class="sub">L</tspan><tspan dy="10">) = Q</tspan><tspan dy="6" class="sub">pair</tspan><tspan dy="-16" class="sub">T</tspan><tspan dy="10"> c</tspan><tspan dy="6" class="sub">X,ij</tspan><tspan dy="-16" class="sub">L</tspan></text>
+<text x="1191" y="1030" class="sm">Optional radial envelope at readout</text>
+<rect x="1186" y="1053" width="334" height="73" rx="5" fill="#e5ecef"/>
+<text x="1201" y="1081" class="tag">SPARSE ORBITAL BLOCKS</text>
+<text x="1201" y="1112" class="math">X<tspan dy="5" class="sub">ij</tspan><tspan dy="-15" class="sub">L</tspan><tspan dy="10">,    X ∈ {H, S, D}</tspan></text>
+</svg>

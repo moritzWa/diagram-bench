@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{fill:#fff;stroke:#333;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}.s{font-size:16px}</style>
+<rect width="1600" height="889" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" font-size="24" font-weight="bold">Energy-Mamba architecture and block</text>
+
+<!-- left: overall -->
+<rect x="20" y="60" width="330" height="800" rx="12" fill="#f6f6f6" stroke="#999"/>
+<text x="185" y="88" text-anchor="middle" font-weight="bold">Overall network</text>
+<rect class="b" x="60" y="110" width="250" height="50" rx="6" fill="#e8f0fe"/>
+<text x="185" y="141" text-anchor="middle">Patch embedding</text>
+<text x="185" y="185" text-anchor="middle" class="s">Φ (static), Z (dynamic) = Φ</text>
+<rect class="b" x="60" y="250" width="250" height="60" rx="6" fill="#fde9d0"/>
+<text x="185" y="287" text-anchor="middle">Energy-Mamba block 1</text>
+<rect class="b" x="60" y="350" width="250" height="60" rx="6" fill="#fde9d0"/>
+<text x="185" y="387" text-anchor="middle">Energy-Mamba block 2</text>
+<text x="185" y="448" text-anchor="middle" font-size="24">⋮</text>
+<rect class="b" x="60" y="470" width="250" height="60" rx="6" fill="#fde9d0"/>
+<text x="185" y="507" text-anchor="middle">Energy-Mamba block N</text>
+<rect class="b" x="60" y="570" width="250" height="44" rx="6"/>
+<text x="185" y="599" text-anchor="middle">LayerNorm</text>
+<rect class="b" x="60" y="650" width="250" height="44" rx="6"/>
+<text x="185" y="679" text-anchor="middle">Average pooling</text>
+<rect class="b" x="60" y="730" width="250" height="44" rx="6"/>
+<text x="185" y="759" text-anchor="middle">Classification head</text>
+<text x="185" y="810" text-anchor="middle">Logits</text>
+<path class="l" d="M185,160V248"/><path class="l" d="M185,310V348"/><path class="l" d="M185,410V430"/><path class="l" d="M185,455V468"/><path class="l" d="M185,530V568"/><path class="l" d="M185,614V648"/><path class="l" d="M185,694V728"/><path class="l" d="M185,774V794"/>
+<!-- Phi to every block -->
+<path d="M310,135H335V280H312M335,380H312M335,500H312" stroke="#c0392b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M335,380V380" stroke="#c0392b"/>
+<text x="185" y="838" text-anchor="middle" class="s" fill="#c0392b">Φ fed unchanged to every block (red)</text>
+
+<!-- right: block -->
+<rect x="380" y="60" width="1200" height="800" rx="12" fill="#fff" stroke="#999"/>
+<text x="980" y="88" text-anchor="middle" font-weight="bold">Energy-Mamba block</text>
+<text x="500" y="800" class="s">Input Z (dynamic state)</text>
+<text x="1330" y="130" class="s" fill="#c0392b">Φ (static features)</text>
+
+<!-- Z input line -->
+<path d="M560,780V720" class="l"/>
+<path d="M560,720V690" stroke="#333" stroke-width="2.5"/>
+<circle cx="560" cy="690" r="0"/>
+<!-- LN -->
+<rect class="b" x="480" y="620" width="160" height="44" rx="6"/>
+<text x="560" y="649" text-anchor="middle">LayerNorm</text>
+<path d="M560,720V664" class="l"/>
+<!-- branches -->
+<path d="M560,620V560H620V540" class="l"/>
+<rect class="b" x="440" y="470" width="190" height="64" rx="6" fill="#e8f0fe"/>
+<text x="535" y="498" text-anchor="middle">Kinetic: SS2D</text>
+<text x="535" y="522" text-anchor="middle" class="s">long-range, T</text>
+<path d="M560,620V560H535V536" class="l"/>
+<rect class="b" x="800" y="470" width="480" height="64" rx="6" fill="#fde9d0"/>
+<text x="1040" y="498" text-anchor="middle">Potential: E = MLP([H_norm, Φ])</text>
+<text x="1040" y="522" text-anchor="middle" class="s">F = −η ∇ₕ E (autodiff), V</text>
+<path d="M560,560H1040V536" class="l"/>
+<path d="M1330,140V560H1200V536" stroke="#c0392b" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<text x="900" y="552" class="s">H_norm</text>
+<!-- sum -->
+<circle cx="800" cy="410" r="20" class="b"/><text x="800" y="418" text-anchor="middle" font-size="24">+</text>
+<path d="M535,470V410H778" class="l"/>
+<path d="M1040,470V410H822" class="l"/>
+<rect class="b" x="720" y="320" width="160" height="44" rx="6"/>
+<text x="800" y="349" text-anchor="middle">Stochastic depth</text>
+<path d="M800,390V366" class="l"/>
+<circle cx="800" cy="270" r="20" class="b"/><text x="800" y="278" text-anchor="middle" font-size="24">+</text>
+<path d="M800,320V292" class="l"/>
+<!-- skip 1 -->
+<path d="M400,780V270H778" class="l"/>
+<path d="M400,780H560" stroke="#333" stroke-width="2.5" fill="none"/>
+<text x="830" y="262" class="s">intermediate state</text>
+<!-- MLP branch -->
+<path d="M800,250V215" stroke="#333" stroke-width="2.5"/>
+<rect class="b" x="1000" y="220" width="130" height="44" rx="6"/>
+<text x="1065" y="249" text-anchor="middle">LayerNorm</text>
+<path d="M820,270H998" class="l"/>
+<rect class="b" x="1160" y="220" width="90" height="44" rx="6"/>
+<text x="1205" y="249" text-anchor="middle">MLP</text>
+<path d="M1130,242H1158" class="l"/>
+<rect class="b" x="1280" y="220" width="170" height="44" rx="6"/>
+<text x="1365" y="249" text-anchor="middle">Stochastic depth</text>
+<path d="M1250,242H1278" class="l"/>
+<circle cx="1365" cy="170" r="20" class="b"/><text x="1365" y="178" text-anchor="middle" font-size="24">+</text>
+<path d="M1365,220V192" class="l"/>
+<path d="M880,270V170H1343" stroke="#333" stroke-width="2.5" fill="none" marker-end="url(#a)"/>
+<path d="M1387,170H1500V110" class="l"/>
+<text x="1500" y="100" text-anchor="middle">Output Z</text>
+</svg>

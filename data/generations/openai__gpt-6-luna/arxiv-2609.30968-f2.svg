@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="821" viewBox="0 0 1600 821">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#45566b"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878b5"/></marker>
+  <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#c87427"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#213247}
+    .title{font-size:27px;font-weight:700}
+    .head{font-size:21px;font-weight:700}
+    .body{font-size:18px}
+    .small{font-size:16px}
+    .box{stroke-width:2;rx:13}
+    .arrow{fill:none;stroke:#45566b;stroke-width:2.5;marker-end:url(#arrow)}
+    .blue{fill:none;stroke:#2878b5;stroke-width:3;marker-end:url(#arrowBlue)}
+    .orange{fill:none;stroke:#c87427;stroke-width:3;marker-end:url(#arrowOrange)}
+    .dash{stroke-dasharray:8 7}
+  </style>
+</defs>
+<rect width="1600" height="821" fill="#ffffff"/>
+<text x="800" y="42" text-anchor="middle" class="title">FAVoR workflow: shared competence, local author-style retention</text>
+
+<!-- federation boundary -->
+<rect x="38" y="78" width="1036" height="696" rx="18" fill="#f8fbfe" stroke="#9aabbc" stroke-width="2"/>
+<text x="58" y="111" class="head">Client devices — local data and private updates</text>
+
+<!-- client 1 -->
+<rect x="58" y="139" width="420" height="601" class="box" fill="#ffffff" stroke="#b9c7d5"/>
+<text x="78" y="174" class="head">Client i (author i)</text>
+<rect x="78" y="194" width="380" height="93" class="box" fill="#edf4fa" stroke="#92abc0"/>
+<text x="96" y="222" class="body">Local training corpus Dᵢᵗʳᵃⁱⁿ</text>
+<text x="96" y="250" class="body">Local reference set Dᵢʳᵉᶠ</text>
+<text x="96" y="275" class="small">Data remain on device</text>
+
+<rect x="78" y="306" width="380" height="75" class="box" fill="#eef6f0" stroke="#83a88d"/>
+<text x="96" y="336" class="body">Fixed ASCE encoder Eφ</text>
+<text x="96" y="363" class="small">Frozen during federated learning</text>
+<path d="M268 287 V304" class="arrow"/>
+<path d="M268 381 V399" class="arrow"/>
+<rect x="78" y="399" width="380" height="71" class="box" fill="#f4f8f4" stroke="#83a88d"/>
+<text x="96" y="429" class="body">Local author target qᵢ</text>
+<text x="96" y="455" class="small">Computed from Dᵢʳᵉᶠ; stays local</text>
+
+<rect x="78" y="489" width="380" height="105" class="box" fill="#eaf3fb" stroke="#2878b5"/>
+<text x="96" y="519" class="body" font-weight="700">Shared stage</text>
+<text x="96" y="547" class="small">Broadcast Aₜ⁽ᵍ⁾ → local shared copy</text>
+<text x="96" y="574" class="small">Task loss + proximal stabilization</text>
+<text x="96" y="590" class="small">No explicit style alignment</text>
+
+<rect x="78" y="612" width="380" height="108" class="box" fill="#fff3e8" stroke="#c87427"/>
+<text x="96" y="642" class="body" font-weight="700">Private stage</text>
+<text x="96" y="670" class="small">Personalized model: frozen shared endpoint</text>
+<text x="96" y="696" class="small">+ local residual; update residual only</text>
+<text x="96" y="715" class="small">Lprivate = Ltask + κₜ λalign Lalign</text>
+<path d="M268 470 V487" class="arrow"/>
+<path d="M268 594 V610" class="arrow"/>
+<path d="M145 287 C145 310 145 315 145 397" fill="none" stroke="#83a88d" stroke-width="2" stroke-dasharray="6 5"/>
+
+<!-- private details -->
+<rect x="501" y="139" width="548" height="601" class="box" fill="#fffaf5" stroke="#d3a477"/>
+<text x="525" y="174" class="head">Local style-alignment path</text>
+<rect x="525" y="194" width="500" height="90" class="box" fill="#fff3e8" stroke="#c87427"/>
+<text x="547" y="224" class="body">Teacher-forced personalized-model pass</text>
+<text x="547" y="252" class="small">Response-token hidden states Hᵢ(Bᵢ)</text>
+<text x="547" y="274" class="small">Mask Mᵢ excludes prompt and padding</text>
+<rect x="525" y="305" width="500" height="84" class="box" fill="#fff8ef" stroke="#c87427"/>
+<text x="547" y="336" class="body">Masked response-token pooling</text>
+<text x="547" y="368" class="small">h̄ᵢ = Σₗ Mᵢ,ₗ Hᵢ,ₗ / Σₗ Mᵢ,ₗ</text>
+<path d="M775 284 V303" class="orange"/>
+<rect x="525" y="410" width="500" height="78" class="box" fill="#fff8ef" stroke="#c87427"/>
+<text x="547" y="441" class="body">Per-client, per-round projection Pψ</text>
+<text x="547" y="469" class="small">2-layer MLP → projected style representation</text>
+<path d="M775 389 V408" class="orange"/>
+<rect x="525" y="510" width="500" height="88" class="box" fill="#fff3e8" stroke="#c87427"/>
+<text x="547" y="541" class="body">Style alignment to local target qᵢ</text>
+<text x="547" y="572" class="small">Lalign = cosine distance(Pψ(h̄ᵢ), qᵢ)</text>
+<path d="M775 488 V508" class="orange"/>
+<text x="547" y="632" class="small">Pψ is optimized with the private residual, then discarded.</text>
+<text x="547" y="661" class="small">Hidden states, target, references and style signals</text>
+<text x="547" y="686" class="small">remain local; none are uploaded or aggregated.</text>
+<path d="M458 665 H498" class="orange"/>
+<text x="460" y="650" class="small" fill="#c87427">local</text>
+
+<!-- server -->
+<rect x="1110" y="111" width="450" height="629" class="box" fill="#f7f9fc" stroke="#778ba2"/>
+<text x="1335" y="148" text-anchor="middle" class="head">Federated server</text>
+<rect x="1150" y="184" width="370" height="85" class="box" fill="#eaf3fb" stroke="#2878b5"/>
+<text x="1335" y="217" text-anchor="middle" class="body">Current shared adapter</text>
+<text x="1335" y="247" text-anchor="middle" class="body">Aₜ⁽ᵍ⁾</text>
+<rect x="1150" y="394" width="370" height="108" class="box" fill="#edf4fa" stroke="#2878b5"/>
+<text x="1335" y="427" text-anchor="middle" class="body">Aggregate sampled-client deltas</text>
+<text x="1335" y="459" text-anchor="middle" class="small">ΔAₜ⁽ᵍ⁾ = Σᵢ∈Sₜ ωᵢ⁽ᵗ⁾ ΔAᵢ,ₜ⁽ᵍ⁾</text>
+<text x="1335" y="486" text-anchor="middle" class="small">Uniform sampled-client weighting</text>
+<rect x="1150" y="548" width="370" height="93" class="box" fill="#eaf3fb" stroke="#2878b5"/>
+<text x="1335" y="582" text-anchor="middle" class="body">Update shared adapter</text>
+<text x="1335" y="613" text-anchor="middle" class="body">Aₜ₊₁⁽ᵍ⁾ = Aₜ⁽ᵍ⁾ + ηg ΔAₜ⁽ᵍ⁾</text>
+<path d="M1335 269 V391" class="arrow"/>
+<path d="M1335 502 V545" class="arrow"/>
+<path d="M1150 594 H1100 V225 H1076" class="blue"/>
+<text x="1092" y="577" text-anchor="end" class="small" fill="#2878b5">broadcast updated shared adapter</text>
+
+<!-- upload flow -->
+<path d="M458 533 H1086 V446 H1147" class="blue"/>
+<text x="785" y="520" text-anchor="middle" class="small" fill="#2878b5">Upload only shared-adapter delta ΔAᵢ,ₜ⁽ᵍ⁾</text>
+<path d="M458 551 H1070" class="blue"/>
+
+<!-- boundary annotation -->
+<rect x="1147" y="665" width="376" height="48" rx="10" fill="#ffffff" stroke="#c2ccd6"/>
+<text x="1335" y="686" text-anchor="middle" class="small">Only shared-adapter deltas cross</text>
+<text x="1335" y="706" text-anchor="middle" class="small">the aggregation boundary</text>
+
+<!-- private pack callout -->
+<rect x="69" y="744" width="958" height="1" fill="#ffffff"/>
+<text x="58" y="794" class="small" fill="#9a5420">Private residual pack ΔAᵢ,τᵢ⁽ᵖ⁾ is stored locally relative to the shared endpoint; never uploaded or aggregated.</text>
+</svg>

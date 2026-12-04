@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1287" viewBox="0 0 1600 1287">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#416075"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172f40;font-size:16px}
+    .title{font-size:34px;font-weight:700}
+    .subtitle{font-size:18px;fill:#476173}
+    .section{font-size:20px;font-weight:700;letter-spacing:1px}
+    .heading{font-size:18px;font-weight:700}
+    .small{font-size:16px;fill:#395569}
+    .box{fill:white;stroke:#a7bac7;stroke-width:1.4}
+    .predict{fill:#edf6fc;stroke:#8cb5d0;stroke-width:1.5}
+    .explain{fill:#f6f1fb;stroke:#b7a3ce;stroke-width:1.5}
+    .update{fill:#eef8f3;stroke:#91bda8;stroke-width:1.5}
+    .state{fill:#eaf1f5;stroke:#6f8fa3;stroke-width:1.7}
+    .flow{fill:none;stroke:#416075;stroke-width:2;marker-end:url(#arrow)}
+    .wire{fill:none;stroke:#416075;stroke-width:2}
+    .dash{stroke-dasharray:6 5}
+    .math{font-family:serif;font-size:19px;font-weight:700}
+  </style>
+</defs>
+<rect width="1600" height="1287" fill="white"/>
+<text x="36" y="50" class="title">CellCanon | An agent for prediction, explanation, and updating</text>
+<text x="38" y="78" class="subtitle">A shared cellular world state connects numerical responses, source-linked judgments, and acquired measurements.</text>
+
+<!-- Shared inputs -->
+<rect x="36" y="100" width="1528" height="118" rx="14" class="box"/>
+<path d="M405 114V204M1161 114V204" stroke="#ccd7df"/>
+<text x="54" y="129" class="heading">Query condition</text>
+<text x="54" y="159" class="math">q = (d, c)</text>
+<text x="54" y="187">Drug d in cell context c</text>
+<text x="426" y="129" class="heading">Shared curated knowledge base</text>
+<text x="426" y="154">ChEMBL · Reactome · OmniPath · DoRothEA · PROGENy · MSigDB</text>
+<text x="426" y="178">Drug and gene descriptions, targets and assays, pathways, signed regulation</text>
+<text x="426" y="201" class="small">Entity aliases link records; source identifiers and evidence types are retained.</text>
+<text x="1180" y="129" class="heading">Matched solvent controls</text>
+<text x="1180" y="156">DMSO mean expression and detection rates</text>
+<text x="1180" y="181" class="small">Cell-specific context for candidate targets</text>
+<path d="M212 218V231H399M783 218V231H399M1370 218V231H783" class="wire"/>
+<path d="M399 231V294M1202 231V294" class="flow"/>
+<path d="M783 231H1202" class="wire"/>
+
+<!-- Branches -->
+<rect x="36" y="249" width="746" height="500" rx="15" class="predict"/>
+<rect x="818" y="249" width="746" height="500" rx="15" class="explain"/>
+<path d="M399 249V294M1202 249V294" class="flow"/>
+<text x="54" y="279" class="section">01  PREDICT</text>
+<text x="836" y="279" class="section">02  EXPLAIN</text>
+
+<rect x="54" y="295" width="710" height="157" rx="10" class="box"/>
+<text x="70" y="320" class="heading">Compile and encode source-linked evidence once per condition</text>
+<text x="70" y="344">LM selects up to three targets and qualifies cited evidence, relevance, and assay scope.</text>
+<text x="70" y="365">Distinguish binding, functional action, background regulation, and control expression.</text>
+<text x="70" y="386">Frozen packet and relevance/detection-weighted target embeddings + structured features</text>
+<text x="70" y="407" class="small">Normalize and concatenate; encode missing evidence explicitly and retain source links.</text>
+<text x="70" y="432" class="math">z<tspan dy="4" font-size="13">q</tspan><tspan dy="-4"> = P</tspan><tspan dy="4" font-size="13">tr</tspan><tspan dy="-4">(x</tspan><tspan dy="4" font-size="13">q</tspan><tspan dy="-4">)</tspan></text>
+<text x="235" y="432" class="small">Support-fitted SVD projection and normalization; shared across genes</text>
+
+<rect x="54" y="476" width="324" height="134" rx="10" class="box"/>
+<text x="70" y="501" class="heading">Training-response atlas</text>
+<text x="70" y="525">Per training drug and cell: knowledge</text>
+<text x="70" y="546">features, normalized responses, DE</text>
+<text x="70" y="567">and up-regulated DE labels</text>
+<text x="70" y="590" class="small">Distinct from acquired measurements</text>
+<rect x="407" y="476" width="357" height="134" rx="10" class="box"/>
+<text x="421" y="501" class="heading">Knowledge-conditioned retrieval</text>
+<text x="421" y="525">Learned query, key, and observation value</text>
+<text x="421" y="546">Compatibility + chemical, target, and MOA</text>
+<text x="421" y="567">similarities over permitted training donors</text>
+<text x="421" y="590" class="small">Fitting masks query drug and its fold.</text>
+<path d="M553 452V476M378 537H407M553 610V631" class="flow"/>
+<rect x="54" y="631" width="710" height="102" rx="10" class="box"/>
+<text x="70" y="657" class="heading">Cell-specific map → gene-specific numerical readouts</text>
+<text x="70" y="681" class="math">u<tspan dy="4" font-size="13">dc</tspan><tspan dy="-4"> = MLP</tspan><tspan dy="4" font-size="13">c</tspan><tspan dy="-4">(h</tspan><tspan dy="4" font-size="13">dc</tspan><tspan dy="-4">)</tspan></text>
+<text x="239" y="681">Continuous MLP and DE / conditional direction classifiers</text>
+<text x="70" y="711">Gene-specific numerical outputs guide single-cell expression generation.</text>
+
+<rect x="836" y="295" width="710" height="103" rx="10" class="box"/>
+<text x="852" y="321" class="heading">Assemble condition evidence and candidate paths</text>
+<text x="852" y="345">Drug–target action, control expression, pathways, gene programs, source statements</text>
+<text x="852" y="372">Tools check shared-edge sign assignments; LM selects eligible source-linked paths.</text>
+
+<rect x="836" y="422" width="416" height="140" rx="10" class="box"/>
+<text x="852" y="448" class="heading">Structured explanation candidate</text>
+<text x="852" y="473">Relation · hypothesis · evidence · uncertainty</text>
+<text x="852" y="495">Supported / contradicted / insufficient evidence</text>
+<text x="852" y="517">Cited rationale from partial evidence or full paths</text>
+<text x="852" y="539">Unsupported claims downgraded to hypotheses</text>
+
+<rect x="1283" y="422" width="263" height="140" rx="10" class="box"/>
+<text x="1298" y="448" class="heading">Review critic</text>
+<text x="1298" y="474">Check citations, biological</text>
+<text x="1298" y="496">interpretation, and path</text>
+<text x="1298" y="518">consistency; return localized</text>
+<text x="1298" y="540">diagnostics for revision.</text>
+<path d="M1044 398V422M1252 481H1283" class="flow"/>
+<path d="M1414 562V594H1044V562" class="flow"/>
+<text x="1060" y="586" class="small">Revise and resubmit</text>
+
+<rect x="836" y="616" width="710" height="67" rx="10" class="box"/>
+<text x="852" y="642" class="heading">Verifier decision</text>
+<text x="852" y="666">Pass → write to world state</text>
+<text x="1200" y="666">Reject → no write</text>
+<path d="M1490 562V616" class="flow"/>
+<text x="850" y="708" class="small">Claims depend on background records, predictions, or measurements.</text>
+<text x="850" y="731" class="small">New measurements can resolve questions; source withdrawal can remove support.</text>
+<path d="M970 683V693H825V764H973V783" class="flow"/>
+<path d="M1504 783V762H1577V348H1546" class="flow dash"/>
+
+<!-- World state -->
+<path d="M400 733V783" class="flow"/>
+<rect x="36" y="783" width="1528" height="164" rx="15" class="state"/>
+<text x="54" y="813" class="section">SHARED WORLD STATE</text>
+<text x="305" y="813" class="small">Per-condition response estimates linked to claims and observations as evidence changes</text>
+<rect x="54" y="829" width="630" height="99" rx="9" class="box"/>
+<rect x="697" y="829" width="451" height="99" rx="9" class="box"/>
+<rect x="1161" y="829" width="385" height="99" rx="9" class="box"/>
+<text x="70" y="854" class="heading">Predictive fields</text>
+<text x="70" y="880">Response ŷ<tspan dy="4" font-size="12">q</tspan><tspan dy="-4"> · DE belief p</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-11" font-size="12">DE</tspan><tspan dy="7"> · Conditional up-regulation belief p</tspan><tspan dy="4" font-size="12">q</tspan><tspan dy="-11" font-size="12">up</tspan></text>
+<text x="70" y="905">Uncertainty · Model provenance</text>
+<text x="713" y="854" class="heading">Agent fields</text>
+<text x="713" y="880">Grounded hypotheses · Audit trail · Policy state</text>
+<text x="713" y="905">Source-linked evidence and claim dependencies</text>
+<text x="1177" y="854" class="heading">Observation record</text>
+<text x="1177" y="880">Acquired responses and DE / direction labels</text>
+<text x="1177" y="905">Updated alongside revised predictions</text>
+
+<!-- Update loop -->
+<rect x="36" y="976" width="1528" height="276" rx="15" class="update"/>
+<text x="54" y="1007" class="section">03  UPDATE</text>
+<text x="190" y="1007">Same drug, unmeasured target context · Parent predictor weights and support-trained update maps stay fixed.</text>
+
+<rect x="54" y="1030" width="286" height="176" rx="10" class="box"/>
+<text x="70" y="1057" class="heading">Choose and observe</text>
+<text x="70" y="1084">World state selects a condition:</text>
+<text x="70" y="1109" font-weight="700">Temsirolimus in A549</text>
+<text x="70" y="1136">Environment reveals response</text>
+<text x="70" y="1158">and DE / direction labels.</text>
+<text x="70" y="1184">Measured A549 DE genes</text>
+
+<rect x="384" y="1030" width="736" height="79" rx="10" class="box"/>
+<text x="400" y="1056" class="heading">K562 response transfer</text>
+<text x="400" y="1080">Support-trained kernel ridge combines measured source-response similarity with</text>
+<text x="400" y="1100">chemical and biological similarities to infer the target response.</text>
+
+<rect x="384" y="1123" width="736" height="83" rx="10" class="box"/>
+<text x="400" y="1149" class="heading">K562 classification calibration</text>
+<text x="400" y="1173">Correct parent probabilities using source responses and source–target label relations.</text>
+<text x="400" y="1195">Source activity adjusts the expected DE count; revised probabilities rank genes.</text>
+
+<rect x="1164" y="1030" width="382" height="176" rx="10" class="box"/>
+<text x="1180" y="1057" class="heading">Merge into successive world state</text>
+<text x="1180" y="1084">Record A549 measurements.</text>
+<text x="1180" y="1110">Replace K562 response estimates</text>
+<text x="1180" y="1132">and DE / direction beliefs with</text>
+<text x="1180" y="1154">the revised predictions.</text>
+
+<path d="M148 947V976M1355 976V947" class="flow"/>
+<path d="M148 976V1030M1355 1030V976" class="flow"/>
+<path d="M340 1180H359V1069H384" class="flow"/>
+<path d="M359 1164H384M1120 1069H1164M1120 1164H1164" class="flow"/>
+<path d="M198 1206V1219H1355V1206" class="flow"/>
+<text x="53" y="1241" class="small">Use one or two measured source-cell responses. If no source measurement is available, retain the initial prediction.</text>
+<text x="38" y="1276" class="small">DE = differential expression · Direction = up-regulation conditional on DE · MOA = mechanism of action · Dashed arrow = current state informs evidence review</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.b{fill:#e8f0fb;stroke:#345;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.n{stroke:#333;stroke-width:2;fill:none}</style>
+<rect width="1600" height="952" fill="#fff"/>
+<text x="40" y="40" style="font-size:24px;font-weight:bold">Self-weighted 1-D convolutional network</text>
+
+<!-- main chain -->
+<rect class="b" x="40" y="400" width="130" height="60" rx="8"/>
+<text x="62" y="426">Input</text><text x="52" y="448">(B, 2, L)</text>
+<path class="l" d="M170 430H230"/>
+<rect x="230" y="110" width="920" height="760" rx="14" fill="#fafafa" stroke="#345" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="250" y="145" style="font-weight:bold">Self-weighted block l (stacked N times)</text>
+<text x="1000" y="145" style="font-weight:bold">× N</text>
+
+<!-- branches -->
+<path class="n" d="M230 430H280V260M280 430V430M280 430V620M280 430V780"/>
+<path class="l" d="M280 260H320"/><path class="l" d="M280 430H320"/><path class="l" d="M280 780H320"/>
+<path class="n" d="M280 430V780"/>
+<rect class="b" x="320" y="230" width="190" height="60" rx="8"/><text x="335" y="266">Conv1D, kernel 3</text>
+<rect class="b" x="320" y="400" width="190" height="60" rx="8"/><text x="335" y="436">Conv1D, kernel 1</text>
+<rect class="b" x="320" y="750" width="190" height="60" rx="8"/><text x="345" y="786">Skip: P<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> (identity</tspan></text>
+<text x="335" y="835">or 1×1 projection)</text>
+<path class="l" d="M510 260H550"/><path class="l" d="M510 430H550"/><path class="l" d="M510 780H550"/>
+<path class="n" d="M280 430V430"/>
+<rect class="b" x="550" y="230" width="120" height="60" rx="8"/><text x="565" y="266">BN (no affine)</text>
+<rect class="b" x="550" y="400" width="120" height="60" rx="8"/><text x="565" y="436">BN (no affine)</text>
+<rect class="b" x="550" y="750" width="120" height="60" rx="8"/><text x="565" y="786">BN (no affine)</text>
+
+<!-- lambda -->
+<path class="l" d="M670 260H730"/>
+<rect x="730" y="230" width="170" height="60" rx="30" fill="#fff3d6" stroke="#a60" stroke-width="2"/>
+<text x="755" y="258">⊙ λ<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> (learnable)</tspan></text>
+<text x="755" y="280" style="font-size:16px">C<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> channels, init 1</tspan></text>
+<text x="690" y="215" style="font-size:16px">scaled branch only</text>
+
+<!-- sum -->
+<path class="n" d="M900 260H950V430"/>
+<path class="n" d="M670 430H950"/>
+<path class="n" d="M670 780H950V430"/>
+<circle cx="950" cy="430" r="26" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="938" y="439" style="font-size:28px">+</text>
+<text x="905" y="480">z<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> (sum)</tspan></text>
+<path class="l" d="M950 456V520"/>
+<rect class="b" x="900" y="520" width="100" height="50" rx="8"/><text x="930" y="552">ReLU</text>
+<path class="l" d="M950 570V600"/>
+<rect x="860" y="600" width="270" height="250" rx="10" fill="#eef8ee" stroke="#262" stroke-width="2"/>
+<text x="875" y="628" style="font-weight:bold">SE<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> block</tspan></text>
+<text x="875" y="660" style="font-size:16px">1. Pool over time</text>
+<text x="875" y="690" style="font-size:16px">2. Conv1D k=1 → ReLU → Conv1D k=1</text>
+<text x="875" y="720" style="font-size:16px">3. Reshape: one value per channel</text>
+<text x="875" y="750" style="font-size:16px">4. Multiply onto its own input ⊗</text>
+<text x="875" y="800" style="font-size:16px">output x<tspan dy="5" font-size="11">l+1</tspan><tspan dy="-5"> = SE<tspan dy="5" font-size="11">l</tspan><tspan dy="-5">(z</tspan><tspan dy="5" font-size="11">l</tspan><tspan dy="-5">)</tspan></tspan></text>
+
+<!-- head -->
+<path class="l" d="M1150 730H1200V430"/>
+<path class="l" d="M1200 430H1230"/>
+<rect class="b" x="1230" y="400" width="100" height="60" rx="8"/><text x="1262" y="436">GAP</text>
+<path class="l" d="M1330 430H1360"/>
+<rect class="b" x="1360" y="400" width="110" height="60" rx="8"/><text x="1372" y="428">Fully</text><text x="1372" y="450">connected</text>
+<path class="l" d="M1415 460V520"/>
+<rect class="b" x="1360" y="520" width="110" height="60" rx="8"/><text x="1372" y="556">Softmax</text>
+<text x="1330" y="610" style="font-size:16px">(at inference)</text>
+<text x="1380" y="380">Output</text>
+
+<text x="40" y="900" style="font-size:16px">⊙: channel-wise multiplication, broadcast over time. λ<tspan dy="5" font-size="11">l</tspan><tspan dy="-5"> has zero weight decay; static, unlike input-dependent SE.</tspan></text>
+</svg>

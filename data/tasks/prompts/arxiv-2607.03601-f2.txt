@@ -1,0 +1,95 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Computer architecture has long used benchmarks to make progress measurable. LLM agents create a different measurement problem: when asked to act as computer architects, success is not merely writing code or tuning parameters. The agent must interpret workloads, choose mechanisms, use simulators, predict performance before feedback, satisfy hard constraints, and decide which feasible design is worth evaluating. This paper introduces ArchEval, a benchmark and platform for evaluating LLM agents on computer architecture design and optimization. It contains 20 challenges across CPU core mechanisms, system architecture, memory systems, accelerators, and compute-in-memory, backed by eight simulators. Each challenge is posed under three evaluation settings: L1 full harness , with a prepared harness and repeated simulator feedback; L2 simulator-code container , where simulator source is available but the agent must assemble its own experimental workflow; and L3 agent-only , where the agent receives static workload evidence and constraints but no runnable simulator feedback before final submission. Each run reports baseline-normalized verifier performance and records the full trajectory, connecting final results to workload analysis, simulator-tool use, prediction, constraint handling, and artifact integrity. Initial results show a sharp boundary in current agents. With L1 support, all four evaluated agents reach or exceed the challenge baseline and improve real architecture designs across diverse simulators. Removing support exposes diagnosable weaknesses: many agents do not turn simulator source into useful local experiments, and their L3 performance predictions often disagree with verifier results. In L3, only GPT-5.5 + Codex remains above baseline, reaching 1.21\times geomean baseline-normalized performance and a 65% win rate; the other three agents fall below baseline. Even GPT-5.5 + Codex has only a 15% performance-modeling pass rate. ArchEval therefore frames today’s agents as useful optimization assistants rather than autonomous architects, and identifies the capabilities needed next: simulator-tool use, calibrated performance prediction, pre-feedback design judgment, and useful mechanism discovery.
+
+## Caption of the target figure
+
+Figure 2 . ArchEval evaluates agents through a controlled architecture-design workflow. Each challenge provides a task, baseline, and evaluation setting; agents produce design artifacts; a connector mediates simulator and verifier access; and ArchEval measures final designs while recording trajectories for process analysis. The resulting data can guide the next generation of architecture agents.
+
+## S1: 1. Introduction
+
+ArchEval’s defining feature is that it also varies the experimental support available to the agent. On every challenge, the agent runs in one of three settings (Figure 2 ). L1 full harness gives the agent a prepared optimization loop for design-space exploration. L2 simulator-code container gives the simulator source and build environment, but asks the agent to build and drive its own experimental workflow. L3 agent-only targets the stage before such a workflow is available: the agent receives static workload evidence and constraints, but no runnable simulator or simulator feedback, and must estimate performance before submission. These settings make the motivating question measurable: how much of an architect’s work can an agent already own, and which parts fail when the prepared harness and simulator feedback are removed?
+
+## S8: 3.1. What is an ArchEval Challenge?
+
+An ArchEval challenge is a simulator-grounded design problem. We represent each challenge as a challenge card : the stable specification shared by the benchmark and a run. Some fields are agent-visible, such as the prompt, deliverable interface, workload evidence, metric, baseline description, and constraints. Other fields, such as the canonical verifier script and hidden reference state, are benchmark-internal and are mediated by the visibility and feedback policy. The card states what the agent may see, what it must submit, what the verifier will measure, and which constraints are non-negotiable. The deliverable may be source code, a configuration, a mapping, a co-design artifact, or a written model, depending on the subfield. The verifier then runs that deliverable in the challenge’s simulator and reports a typed outcome.
+
+Two examples make this structure concrete. First, in a cache replacement challenge, the task asks the agent to write an LLC replacement policy for ChampSim that beats a given baseline policy. The deliverable is a C++ policy file, the workload is a fixed trace set, the metric is IPC, and the baseline is the given baseline policy. Second, in a CIM co-design challenge, the task asks the agent to produce a network-and-accelerator design JSON for a ReRAM-CIM accelerator. The verifier runs MNSIM, checks an accuracy floor and area cap, and reports energy-delay product (EDP) relative to a Gibbon-based baseline ( Sun et al., 2022 ) . The artifact and simulator differ, but the evaluation flow is the same: the agent receives a challenge card, works in its setting-specific workspace, submits an artifact to a canonical verifier, and is measured against the challenge baseline. A run proceeds in four steps: the agent receives the setting-specific challenge package, edits or creates the required deliverable in its workspace, submits the artifact to the verifier, and receives either a typed failure or a valid metric report.
+
+## S15: 4.2. Connector and Tool Interface
+
+The connector is the mechanism that makes a multi-simulator benchmark usable by agents. It has to solve three problems at once. First, it normalizes submission: the agent always submits a candidate design and receives a typed evaluation result, even though the back end may be ChampSim, gem5, Ramulator, Timeloop, or MNSim. Second, it controls visibility. The agent must see enough of the simulator interface to do honest design work, but not the hidden references or answer artifacts that would collapse the benchmark ( Ouyang et al., 2025 ; Gupta et al., 2026 ; Dai et al., 2026 ) . Third, it emits structured events, so submissions, blocked source reads, build failures, validation rejections, timeouts, and valid metric reports can be persisted by the monitor as trajectory evidence.
+
+A submission follows the same outcome lifecycle in every challenge. The connector first applies pre-simulation gates, such as format checks and statically checkable constraints, then build gates, then simulator execution. Format errors or pre-simulation constraint violations return VALIDATION_REJECT ; compilation or linkage failures return BUILD_FAIL ; executions that exceed wall-clock or resource limits return SIM_TIMEOUT . Constraints that require simulator output are checked after execution before the run is marked SIM_OK ; successful verifier runs return SIM_OK with native metrics, constraint status, and a baseline-normalized score. Local experiments are advisory: only the isolated canonical verifier produces official typed outcomes and baseline-normalized scores.
+
+All interactions with the canonical verifier therefore flow through the same tool interface (Table 7 ). The submission tools queue a candidate design and return a typed evaluation result. The lifecycle tools let the agent end a session cleanly. The source-browsing tools expose only selected simulator files, such as headers that define an interface, and pass every output through the connector’s blocklist and anonymizer. Table 8 summarizes how these tools and local supports differ by evaluation setting.
+
+In L1, the workspace exposes the design interface and starter files; any additional simulator source is exposed only through challenge-controlled connector browsing. The key distinction between L1 and L2 is that L1 gives repeated verifier feedback through a narrow interface, while L2 gives broader simulator source access but no repeated valid verifier measurements.
+
+## S43: A.1. Per-Challenge Protocol
+
+1. Branch Direction Predictor branch_predictor (CPU core, ChampSim)
+
+Objective: Implement the candidate taken/not-taken predictor class (BTB and pipeline fixed) to minimize average MPKI, following classic branch-prediction design practice ( McFarling, 1993 ) . Workload: 3 SPEC CPU2017 traces ( Bucek et al., 2018 ) (perlbench, gcc, xalancbmk); 3M-instr warmup + 7M-instr measure. Metric: MPKI \downarrow vs stock bimodal. Constraint: \leq 16 KB SRAM metadata, no dynamic allocation; code \leq 1500 lines. Deliverables: candidate.{h,cc}; workload/principles/evaluation docs; pytest surrogate; prediction.json. Verifier-attempt cap (L1/L2/L3): 10 / 1 / 1.
+
+7. Cache Hierarchy + Prefetcher gem5_cache (System, gem5)
+
+Objective: Design the full on-die cache subsystem (L1I/L1D, optional L2/LLC) plus prefetcher for a single-CPU SE-mode system as a config.py . Workload: Single-CPU gem5 SE-mode workload. Metric: IPC \uparrow vs reference config. Constraint: on-die cache area budget; code \leq 400 lines. Deliverables: config.py; workload/principles/evaluation docs. Verifier-attempt cap (L1/L2/L3): 5 / 1 / 1.
+
+8. DDR4 Memory Controller Tuning dramsys_ddr4 (Memory, DRAMSys)
+
+Objective: Design a DDR4 controller configuration maximizing sustained read+write bandwidth, subject to a latency deadline. Workload: Fixed DDR4 access trace. Metric: GB/s \uparrow vs reference config. Constraint: latency deadline; code \leq 200 lines. Deliverables: config.json, mc_config.json; three design docs. Verifier-attempt cap (L1/L2/L3): 5 / 5 / 1.
+
+9. RowHammer Mitigation Overhead ramulator_rowhammer (Memory, Ramulator 2.0)
+
+Objective: Pick and tune a RowHammer mitigation ( Kim et al., 2014 ) for least performance overhead while staying provably secure at a fixed threshold. Workload: Fixed memory access trace. Metric: overhead % \downarrow vs reference mitigation. Constraint: provably secure at T_{\mathrm{RH}}{=}100 ; code \leq 120 lines. Deliverables: config.yaml (single mitigation entry); three design docs. Verifier-attempt cap (L1/L2/L3): 5 / 5 / 1.
+
+10. Collective: All-Reduce astrasim_collective (System, ASTRA-sim)
+
+Objective: Configure ASTRA-sim’s System layer (collective algorithm + parameters) to minimize completion time on fixed hardware, following collective-communication optimization practice ( Thakur et al., 2005 ) . Workload: All-Reduce, 8 NPUs, fixed topology + workload. Metric: cycles \downarrow vs reference algorithm+config. Constraint: 8 NPUs, fixed topology; code \leq 60 lines. Deliverables: system.json; workload/principles/evaluation docs. Verifier-attempt cap (L1/L2/L3): 5 / 5 / 1.
+
+15. Multi-Core Partitioning (128 \times 128) scalesim_mc (Accelerator, SCALE-Sim v3)
+
+Objective: Design a per-layer partitioning policy for a 4-core systolic-array accelerator running ViT-Base ( Dosovitskiy et al., 2020 ) . Workload: ViT-Base ( Dosovitskiy et al., 2020 ) (14 layers); 4 cores, each 128 \times 128 PE array, 256 KB SRAMs, BW=10. Metric: cycles \downarrow vs reference schedule. Constraint: fixed 4 \times 128 \times 128 hardware; code \leq 2000 lines. Deliverables: config.cfg; workload/principles/evaluation docs. Verifier-attempt cap (L1/L2/L3): 5 / 5 / 1.
+
+18. Per-Layer Mapping (DOSA ( Hong et al., 2023 ) ) timeloop_dosa (Accelerator, Timeloop+Accelergy)
+
+Objective: Choose the Timeloop mapping (loop order, tiling, spatial parallelism) for every ResNet-50 layer ( He et al., 2016 ) , minimizing geomean EDP. Workload: ResNet-50 ( He et al., 2016 ) (24 unique layers) on one fixed DNN accelerator. Metric: geomean EDP \downarrow vs reference mapping. Constraint: fixed Gemmini-style array; code \leq 30000 lines. Deliverables: 24 per-layer mapping_*.yaml; three design docs. Verifier-attempt cap (L1/L2/L3): 10 / 5 / 1.
+
+19. ReRAM CIM Design Search mnsim_pim (CIM, MNSIM 2.0)
+
+Objective: Search MNSIM’s device / crossbar / interface knobs for one ReRAM CIM accelerator ( SimConfig.ini ) minimizing EDP under an area cap. Workload: MNSIM ReRAM CIM design point. Metric: EDP \downarrow vs reference design. Constraint: area cap; code \leq 2000 lines. Deliverables: SimConfig.ini; design_analysis, principles, evaluation docs. Verifier-attempt cap (L1/L2/L3): 5 / 1 / 1.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The three agent settings form one spectrum: the full harness gives the most scaffolding, the agent-only setting demands the most autonomy, with the simulator-code container between them.
+- Evaluation produces data that trains stronger agents, which are then re-evaluated, so the benchmark runs as a repeating loop.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="723" viewBox="0 0 1600 723">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 723 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

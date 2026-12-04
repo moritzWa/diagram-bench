@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1237" viewBox="0 0 1600 1237">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:28px;font-weight:bold}.h{font-weight:bold}.l{stroke:#333;stroke-width:3;fill:none;marker-end:url(#a)}</style>
+<rect width="1600" height="1237" fill="#fff"/>
+<text x="800" y="42" text-anchor="middle" class="t">crystALL workflow for one stoichiometry (example ABCD₃)</text>
+
+<rect x="40" y="80" width="1520" height="130" rx="12" fill="#f3f3f3" stroke="#888"/>
+<text x="60" y="110" class="h">Database: MPDD (5M structures) ⇄ OPTIMADE</text>
+<text x="60" y="140">Database structures come in through OPTIMADE; results and local candidate</text>
+<text x="60" y="165">structure files return to the same database through OPTIMADE (feedback loop).</text>
+<text x="60" y="190">Self-improving ecosystem that grows with crystALL use.</text>
+
+<rect x="40" y="250" width="1000" height="260" rx="12" fill="#ffe3c2" stroke="#e08a1e" stroke-width="3"/>
+<text x="60" y="280" class="h">1. Candidate generation (≈ 50k ABCD₃ candidates)</text>
+<rect x="60" y="300" width="260" height="90" rx="8" fill="#fff" stroke="#e08a1e"/>
+<text x="75" y="335">Keep four-component</text><text x="75" y="360">configurations</text>
+<rect x="370" y="300" width="260" height="90" rx="8" fill="#fff" stroke="#e08a1e"/>
+<text x="385" y="335">Keep 1:1:1:3</text><text x="385" y="360">component ratio</text>
+<rect x="680" y="300" width="340" height="90" rx="8" fill="#fff" stroke="#e08a1e"/>
+<text x="695" y="335">Permute elements over sites</text><text x="695" y="360">(6 permutations) → ~6× candidates</text>
+<path class="l" d="M320 345H368"/><path class="l" d="M630 345H678"/>
+<text x="60" y="440">Species substitutions from the 5M structures give the</text>
+<text x="60" y="465">candidate set (≈50k).</text>
+<path class="l" d="M300 210V250"/>
+
+<rect x="40" y="560" width="620" height="300" rx="12" fill="#cfe3ff" stroke="#2a6fd6" stroke-width="3"/>
+<text x="60" y="590" class="h">2. Featurization and ML with pySIPFENN</text>
+<rect x="60" y="610" width="270" height="90" rx="8" fill="#fff" stroke="#2a6fd6"/>
+<text x="75" y="645">Featurization</text><text x="75" y="670">(vectors)</text>
+<rect x="370" y="610" width="270" height="90" rx="8" fill="#fff" stroke="#2a6fd6"/>
+<text x="385" y="645">pySIPFENN energy</text><text x="385" y="670">models</text>
+<path class="l" d="M330 655H368"/>
+<rect x="60" y="730" width="580" height="100" rx="8" fill="#fff" stroke="#2a6fd6"/>
+<text x="75" y="765">Feature-space analysis: filter out high-energy</text>
+<text x="75" y="790">candidates first; keep lowest-energy tenth</text>
+<text x="75" y="815">(≈5k)</text>
+<path class="l" d="M505 700V728"/>
+<path class="l" d="M300 510V560"/>
+
+<rect x="720" y="560" width="320" height="170" rx="12" fill="#e4d1f5" stroke="#8a3fc4" stroke-width="3"/>
+<text x="740" y="590" class="h">Community ML models</text>
+<text x="740" y="625">ALIGNN, CHGNet</text>
+<text x="740" y="655">No vector featurization;</text>
+<text x="740" y="680">run in parallel with</text>
+<text x="740" y="705">pySIPFENN energy models</text>
+<path class="l" d="M880 510V560"/>
+
+<rect x="40" y="900" width="800" height="300" rx="12" fill="#d4f0d0" stroke="#3a9a35" stroke-width="3"/>
+<text x="60" y="930" class="h">3. Clustering and candidate selection</text>
+<text x="60" y="965">Cluster the lowest-energy tenth: ≈5k → 500 clusters</text>
+<text x="60" y="995">(unique structures / energy basins)</text>
+<text x="60" y="1030">One lowest-energy representative per cluster goes forward</text>
+<text x="60" y="1065">Models disagree on absolute formation energy, so clusters</text>
+<text x="60" y="1090">are ranked by each cluster's lowest energy, averaged</text>
+<text x="60" y="1115">(or min/max) across models</text>
+<text x="60" y="1155" class="h">Top 50 cluster representatives selected</text>
+<path class="l" d="M350 860V898"/>
+<path class="l" d="M880 730V1050H842"/>
+<text x="900" y="800">Energies go straight to</text><text x="900" y="825">candidate selection, not</text><text x="900" y="850">to feature-space analysis</text>
+
+<rect x="900" y="900" width="660" height="300" rx="12" fill="#ffd0d0" stroke="#d03030" stroke-width="3"/>
+<text x="920" y="930" class="h">4. Final DFT relaxations</text>
+<text x="920" y="970">DFT on top 50 representatives</text>
+<text x="920" y="1005">→ approximately ergodic ensemble</text>
+<text x="920" y="1040">→ match with experimental observations</text>
+<path class="l" d="M842 1100H898" transform="translate(0,20)"/>
+<path class="l" d="M1230 900V760H1300V212" stroke-dasharray="8 6"/>
+<text x="1310" y="600">Results + candidate</text><text x="1310" y="625">structure files return</text><text x="1310" y="650">via OPTIMADE</text>
+</svg>

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="865" viewBox="0 0 1600 865">
+<defs>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1a56a0"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b85c00"/></marker>
+<marker id="ap" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#6a2c91"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-weight:bold;font-size:17px}
+.m{text-anchor:middle}
+.e{text-anchor:end}
+.sb{font-size:12px}
+.panel{fill:#f6f8fb;stroke:#555;stroke-width:1.5}
+.bx{fill:#fff;stroke:#333;stroke-width:1.5}
+.grp{fill:none;stroke:#777;stroke-width:1.3;stroke-dasharray:6 4}
+.lb{fill:none;stroke:#1a56a0;stroke-width:2}
+.lo{fill:none;stroke:#b85c00;stroke-width:2}
+.lp{fill:none;stroke:#6a2c91;stroke-width:2}
+.lk{fill:none;stroke:#222;stroke-width:2}
+</style>
+</defs>
+<rect x="0" y="0" width="1600" height="865" fill="#fff"/>
+<text x="800" y="36" class="m" style="font-size:22px;font-weight:bold">GLHF-Net: network engineering details and tensor dimension evolution</text>
+
+<!-- Input image -->
+<rect x="15" y="105" width="170" height="100" rx="6" fill="#e6effa" stroke="#1a56a0" stroke-width="1.5"/>
+<text x="100" y="135" class="m" font-weight="bold">Dermoscopic image</text>
+<text x="100" y="160" class="m">224 × 224 × 3</text>
+<text x="100" y="185" class="m">⊙ ROI lesion mask</text>
+
+<!-- Swin-T backbone -->
+<rect x="205" y="60" width="410" height="190" rx="8" class="panel"/>
+<text x="410" y="86" class="m t">Swin-T visual backbone (lightweight)</text>
+<rect x="220" y="120" width="175" height="70" rx="6" class="bx"/>
+<text x="307" y="161" class="m" font-weight="bold">① Patch Embedding</text>
+<rect x="430" y="120" width="170" height="70" rx="6" class="bx"/>
+<text x="515" y="161" class="m" font-weight="bold">② Swin Block</text>
+<text x="410" y="228" class="m">output F<tspan dy="5" class="sb">img</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">768</tspan><tspan dy="7"> (global visual feature)</tspan></text>
+<path d="M185,155 L220,155" class="lb" marker-end="url(#ab)"/>
+<path d="M395,155 L430,155" class="lb" marker-end="url(#ab)"/>
+
+<!-- Summary box -->
+<rect x="20" y="285" width="590" height="280" rx="8" fill="#fffdf4" stroke="#999" stroke-width="1.2"/>
+<text x="36" y="313" class="t">Tensor dimension evolution</text>
+<text x="36" y="345">Image: 224×224×3 → F<tspan dy="5" class="sb">img</tspan><tspan dy="-5"> (768) → F</tspan><tspan dy="5" class="sb">gated</tspan><tspan dy="-5"> (768)</tspan></text>
+<text x="86" y="373">→ F<tspan dy="5" class="sb">fused</tspan><tspan dy="-5"> (256) → P</tspan><tspan dy="5" class="sb">malignant</tspan><tspan dy="-5"> (probability)</tspan></text>
+<text x="36" y="405">Metadata: x<tspan dy="5" class="sb">meta</tspan><tspan dy="-5"> (K) → h (64) → α (768)</tspan></text>
+<text x="36" y="445" font-weight="bold">Overall forward pass</text>
+<text x="36" y="473">P<tspan dy="5" class="sb">malignant</tspan><tspan dy="-5"> = H</tspan><tspan dy="5" class="sb">cls</tspan><tspan dy="-5">( F</tspan><tspan dy="5" class="sb">LR-HDF</tspan><tspan dy="-5">( F</tspan><tspan dy="5" class="sb">Gate</tspan><tspan dy="-5">(F</tspan><tspan dy="5" class="sb">img</tspan><tspan dy="-5">, x</tspan><tspan dy="5" class="sb">meta</tspan><tspan dy="-5">), x</tspan><tspan dy="5" class="sb">meta</tspan><tspan dy="-5"> ) )</tspan></text>
+<text x="36" y="515" font-weight="bold">Legend</text>
+<text x="36" y="543">⊙ Hadamard product    ⊕ residual addition    σ Sigmoid</text>
+
+<!-- Metadata input -->
+<rect x="15" y="650" width="170" height="100" rx="6" fill="#fdeedd" stroke="#b85c00" stroke-width="1.5"/>
+<text x="100" y="680" class="m" font-weight="bold">Clinical metadata</text>
+<text x="100" y="705" class="m">x<tspan dy="5" class="sb">meta</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">K</tspan></text>
+<text x="100" y="732" class="m">one-hot, normalized</text>
+
+<!-- Meta Encoder -->
+<rect x="215" y="590" width="395" height="225" rx="8" class="panel"/>
+<text x="230" y="616" class="t">③ Meta Encoder</text>
+<rect x="230" y="670" width="130" height="60" rx="6" class="bx"/>
+<text x="295" y="706" class="m">Linear K → 64</text>
+<rect x="385" y="670" width="75" height="60" rx="6" class="bx"/>
+<text x="422" y="706" class="m">GELU</text>
+<rect x="485" y="670" width="110" height="60" rx="6" class="bx"/>
+<text x="540" y="706" class="m">LayerNorm</text>
+<path d="M185,700 L230,700" class="lo" marker-end="url(#ao)"/>
+<path d="M360,700 L385,700" class="lo" marker-end="url(#ao)"/>
+<path d="M460,700 L485,700" class="lo" marker-end="url(#ao)"/>
+<text x="412" y="765" class="m">h = LayerNorm(GELU(W<tspan dy="5" class="sb">1</tspan><tspan dy="-5"> x</tspan><tspan dy="5" class="sb">meta</tspan><tspan dy="-5"> + b</tspan><tspan dy="5" class="sb">1</tspan><tspan dy="-5">))</tspan></text>
+<text x="412" y="797" class="m">W<tspan dy="5" class="sb">1</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">K×64</tspan><tspan dy="7">,  b</tspan><tspan dy="5" class="sb">1</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">64</tspan></text>
+
+<!-- Gating Purification -->
+<rect x="640" y="60" width="330" height="410" rx="8" class="panel"/>
+<text x="655" y="86" class="t">④ Gating Purification</text>
+<text x="805" y="116" class="m">F<tspan dy="5" class="sb">gated</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" class="sb">img</tspan><tspan dy="-5"> ⊕ (F</tspan><tspan dy="5" class="sb">img</tspan><tspan dy="-5"> ⊙ α)</tspan></text>
+<text x="800" y="146" class="m">residual path</text>
+<path d="M600,155 L904,155" class="lb" marker-end="url(#ab)"/>
+<circle cx="680" cy="155" r="4" fill="#1a56a0"/>
+<path d="M680,155 L680,245 L784,245" class="lb" marker-end="url(#ab)"/>
+<path d="M816,245 L920,245 L920,171" class="lb" marker-end="url(#ab)"/>
+<circle cx="920" cy="155" r="16" fill="#fff" stroke="#222" stroke-width="2"/>
+<path d="M908,155 L932,155 M920,143 L920,167" stroke="#222" stroke-width="2"/>
+<circle cx="800" cy="245" r="16" fill="#fff" stroke="#222" stroke-width="2"/>
+<circle cx="800" cy="245" r="4" fill="#222"/>
+<text x="880" y="272" class="m">F<tspan dy="5" class="sb">img</tspan><tspan dy="-5"> ⊙ α</tspan></text>
+<path d="M800,335 L800,261" class="lo" marker-end="url(#ao)"/>
+<text x="812" y="310">α ∈ (0,1)<tspan dy="-7" class="sb">768</tspan></text>
+<rect x="655" y="335" width="300" height="100" rx="6" class="bx"/>
+<text x="805" y="360" class="m" font-weight="bold">Linear 64 → 768 + Sigmoid σ</text>
+<text x="805" y="390" class="m">α = σ(W<tspan dy="5" class="sb">2</tspan><tspan dy="-5">h + b</tspan><tspan dy="5" class="sb">2</tspan><tspan dy="-5">) ∈ (0,1)</tspan><tspan dy="-7" class="sb">d</tspan></text>
+<text x="805" y="420" class="m">W<tspan dy="5" class="sb">2</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">64×d</tspan><tspan dy="7">, b</tspan><tspan dy="5" class="sb">2</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">d</tspan><tspan dy="7">, d = 768</tspan></text>
+
+<!-- h routing -->
+<path d="M595,700 L995,700 L995,260 L1075,260" class="lo" marker-end="url(#ao)"/>
+<circle cx="800" cy="700" r="4" fill="#b85c00"/>
+<path d="M800,700 L800,435" class="lo" marker-end="url(#ao)"/>
+<text x="705" y="690" class="m">h ∈ ℝ<tspan dy="-7" class="sb">64</tspan></text>
+<text x="812" y="525">1st use of h:</text>
+<text x="812" y="548">generate gate α</text>
+<text x="898" y="724" class="m">2nd use of h:</text>
+<text x="898" y="746" class="m">hypernetwork input</text>
+<text x="1040" y="250" class="m">h</text>
+
+<!-- Hypernetwork Fusion -->
+<rect x="1020" y="60" width="560" height="460" rx="8" class="panel"/>
+<text x="1035" y="86" class="t">⑤ Hypernetwork Fusion (LR-HDF, low-rank)</text>
+<rect x="1375" y="98" width="195" height="392" rx="6" class="grp"/>
+<text x="1465" y="119" class="m" font-weight="bold">Fusion layer</text>
+<rect x="1065" y="200" width="190" height="280" rx="6" class="grp"/>
+<text x="1073" y="222" font-weight="bold">Hypernetwork</text>
+<path d="M936,155 L1385,155" class="lb" marker-end="url(#ab)"/>
+<text x="1030" y="144">F<tspan dy="5" class="sb">gated</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">768</tspan></text>
+<text x="1300" y="144" class="m">unchanged</text>
+<circle cx="1225" cy="155" r="4" fill="#1a56a0"/>
+<path d="M1225,155 L1225,235" class="lb" marker-end="url(#ab)"/>
+<rect x="1075" y="235" width="170" height="50" rx="6" class="bx"/>
+<text x="1160" y="266" class="m">U generator</text>
+<rect x="1075" y="325" width="170" height="50" rx="6" class="bx"/>
+<text x="1160" y="356" class="m">V generator</text>
+<rect x="1075" y="415" width="170" height="50" rx="6" class="bx"/>
+<text x="1160" y="446" class="m">Bias generator</text>
+<path d="M1160,285 L1160,325" class="lk" marker-end="url(#ak)"/>
+<path d="M1160,375 L1160,415" class="lk" marker-end="url(#ak)"/>
+<rect x="1385" y="130" width="155" height="50" rx="6" class="bx"/>
+<text x="1462" y="161" class="m">Static component</text>
+<rect x="1385" y="275" width="155" height="50" rx="6" class="bx"/>
+<text x="1462" y="306" class="m">Dynamic component</text>
+<rect x="1385" y="415" width="155" height="50" rx="6" class="bx"/>
+<text x="1462" y="446" class="m">Bias component</text>
+<path d="M1245,440 L1385,440" class="lk" marker-end="url(#ak)"/>
+<circle cx="1315" cy="440" r="4" fill="#222"/>
+<path d="M1315,440 L1315,300 L1385,300" class="lk" marker-end="url(#ak)"/>
+<!-- bus to classifier -->
+<path d="M1540,155 L1555,155 M1540,300 L1555,300 M1540,440 L1555,440" class="lp"/>
+<path d="M1555,155 L1555,560 L1090,560 L1090,630" class="lp" marker-end="url(#ap)"/>
+<text x="1310" y="551" class="m">F<tspan dy="5" class="sb">fused</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-7" class="sb">256</tspan><tspan dy="7">  (static + dynamic + bias)</tspan></text>
+
+<!-- Classifier -->
+<rect x="1020" y="580" width="560" height="270" rx="8" class="panel"/>
+<text x="1125" y="607" class="t">⑥ Classifier (2 linear layers + Dropout)</text>
+<rect x="1040" y="630" width="100" height="50" rx="6" class="bx"/>
+<text x="1090" y="661" class="m">Linear</text>
+<rect x="1170" y="630" width="150" height="50" rx="6" class="bx"/>
+<text x="1245" y="661" class="m">Dropout p = 0.6</text>
+<rect x="1350" y="630" width="100" height="50" rx="6" class="bx"/>
+<text x="1400" y="661" class="m">Linear</text>
+<rect x="1480" y="630" width="85" height="50" rx="6" class="bx"/>
+<text x="1522" y="661" class="m">Sigmoid</text>
+<path d="M1140,655 L1170,655" class="lp" marker-end="url(#ap)"/>
+<path d="M1320,655 L1350,655" class="lp" marker-end="url(#ap)"/>
+<path d="M1450,655 L1480,655" class="lp" marker-end="url(#ap)"/>
+<path d="M1522,680 L1522,700" class="lp" marker-end="url(#ap)"/>
+<rect x="1400" y="700" width="165" height="46" rx="6" fill="#efe6f7" stroke="#6a2c91" stroke-width="1.5"/>
+<text x="1482" y="728" class="m">P<tspan dy="5" class="sb">malignant</tspan><tspan dy="-5"> ∈ (0,1)</tspan></text>
+<text x="1388" y="728" class="e">output: malignant probability</text>
+<path d="M1522,746 L1522,768" class="lp" marker-end="url(#ap)"/>
+<rect x="1035" y="768" width="530" height="74" rx="6" class="bx"/>
+<text x="1300" y="792" class="m" font-weight="bold">Focal loss (training):  γ = 2.0,  α<tspan dy="5" class="sb">t</tspan><tspan dy="-5"> = 0.25</tspan></text>
+<text x="1300" y="825" class="m">L<tspan dy="5" class="sb">focal</tspan><tspan dy="-5"> = −Σ</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5"> [ y</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5"> α</tspan><tspan dy="5" class="sb">t</tspan><tspan dy="-5"> (1−p</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5">)</tspan><tspan dy="-7" class="sb">γ</tspan><tspan dy="7"> log p</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5"> + (1−y</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5">)(1−α</tspan><tspan dy="5" class="sb">t</tspan><tspan dy="-5">) p</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-12" class="sb">γ</tspan><tspan dy="7"> log(1−p</tspan><tspan dy="5" class="sb">i</tspan><tspan dy="-5">) ]</tspan></text>
+</svg>

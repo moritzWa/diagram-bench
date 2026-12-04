@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L9 4.5L0 9Z" fill="#344861"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#172a40;font-size:16px}
+      .title{font-size:34px;font-weight:700}
+      .heading{font-size:22px;font-weight:700}
+      .bold{font-weight:700}
+      .muted{fill:#475b71}
+      .mono{font-family:monospace}
+      .box{fill:#fff;stroke:#b7c8da;stroke-width:1.4}
+      .arrow{fill:none;stroke:#344861;stroke-width:1.7;marker-end:url(#arrow)}
+      .staff{stroke:#344257;stroke-width:1.1;fill:none}
+      .note{fill:#172a40}
+      .stem{stroke:#172a40;stroke-width:1.7;fill:none}
+      .key{fill:#683687}
+      .chord{fill:#835212}
+      .melody{fill:#125a79}
+      .guide{stroke:#a8b9ca;stroke-dasharray:4 5;stroke-width:1}
+    </style>
+    <g id="clef">
+      <path d="M15 52C25 55 28 48 26 38L19 8C16 -3 22 -13 25 -10C31 -5 25 6 19 12C11 20 5 25 7 34C9 44 23 45 30 38C36 31 31 22 24 22C16 22 13 29 17 34" fill="none" stroke="#172a40" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="15" cy="50" rx="3.4" ry="3.7" fill="#172a40"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="889" fill="#fff"/>
+  <text x="34" y="51" class="title">SheetSage2-AR inference</text>
+  <text x="35" y="80" class="muted">One chronological event sequence for rhythm, harmony, melody, and musical form</text>
+
+  <rect x="32" y="105" width="492" height="749" rx="17" fill="#f4f8fc" stroke="#cfdae6"/>
+  <rect x="544" y="105" width="1024" height="749" rx="17" fill="#fbfcfe" stroke="#cfdae6"/>
+  <text x="53" y="140" class="heading">A  ·  Audio to notation</text>
+  <text x="567" y="140" class="heading">B  ·  One measure in three representations</text>
+
+  <!-- Inference pathway -->
+  <rect x="59" y="160" width="359" height="61" rx="9" class="box"/>
+  <path d="M78 190h14l4-8 5 18 6-23 5 26 5-17 5 8 4-4h12" stroke="#28779a" stroke-width="2" fill="none"/>
+  <text x="156" y="196" class="bold">Mono audio x · 24 kHz</text>
+  <path d="M239 221v17" class="arrow"/>
+
+  <rect x="59" y="239" width="359" height="73" rx="9" class="box"/>
+  <text x="239" y="268" text-anchor="middle" class="bold">MERT-v2-FullSong encoder</text>
+  <text x="239" y="292" text-anchor="middle" class="muted">MERT2-FS · 24 layers</text>
+  <path d="M239 312v17" class="arrow"/>
+  <rect x="59" y="330" width="359" height="57" rx="9" fill="#e3f2fa" stroke="#a1c7da"/>
+  <text x="239" y="364" text-anchor="middle" class="bold">Learned mix of all 24 encoder layers</text>
+  <path d="M239 387v43" class="arrow"/>
+  <text x="252" y="412" class="muted">audio representations</text>
+
+  <rect x="59" y="431" width="359" height="100" rx="9" fill="#e3f2fa" stroke="#a1c7da"/>
+  <text x="239" y="457" text-anchor="middle" class="bold">Autoregressive decoder</text>
+  <text x="239" y="481" text-anchor="middle">Cross-attention reads the learned layer mix</text>
+  <text x="239" y="511" text-anchor="middle" style="font-size:20px">p<tspan dy="5" font-size="13">θ</tspan><tspan dy="-5">(y</tspan><tspan dy="5" font-size="13">n</tspan><tspan dy="-5"> | y</tspan><tspan dy="5" font-size="13">&lt;n</tspan><tspan dy="-5">, x)</tspan></text>
+  <path d="M239 531v17" class="arrow"/>
+  <rect x="59" y="549" width="359" height="60" rx="9" class="box"/>
+  <text x="239" y="573" text-anchor="middle" class="bold">Grammar-constrained greedy decoding</text>
+  <text x="239" y="595" text-anchor="middle" class="muted">Select the highest-probability allowed token</text>
+  <path d="M239 609v17" class="arrow"/>
+  <rect x="59" y="627" width="359" height="45" rx="9" fill="#e9e9fa" stroke="#bcbce1"/>
+  <text x="239" y="655" text-anchor="middle" class="bold">Unified event sequence</text>
+  <path d="M418 649h73V470h-72" class="arrow"/>
+  <text x="474" y="558" text-anchor="middle" transform="rotate(-90 474 558)" class="muted">preceding events y<tspan dy="4" font-size="12">&lt;n</tspan></text>
+  <path d="M239 672v17" class="arrow"/>
+  <rect x="59" y="690" width="359" height="45" rx="9" class="box"/>
+  <text x="239" y="718" text-anchor="middle" class="bold">Deterministic notation builder</text>
+  <path d="M239 735v8H165v10" class="arrow"/>
+  <path d="M239 743h116v10" class="arrow"/>
+  <rect x="59" y="754" width="212" height="33" rx="7" fill="#e3f2fa" stroke="#a1c7da"/>
+  <text x="165" y="776" text-anchor="middle" class="bold">ABC notation</text>
+  <rect x="292" y="754" width="126" height="33" rx="7" class="box"/>
+  <text x="355" y="776" text-anchor="middle">MIDI file</text>
+  <path d="M165 787v14" class="arrow"/>
+  <rect x="59" y="802" width="212" height="35" rx="7" fill="#e3f2fa" stroke="#a1c7da"/>
+  <text x="165" y="825" text-anchor="middle" class="bold">Editable lead sheet</text>
+
+  <!-- Example score -->
+  <text x="568" y="170" class="muted">Independently serialized excerpt · Chorus · F♯ minor · 4/4</text>
+  <rect x="563" y="184" width="985" height="199" rx="9" fill="#fff" stroke="#dce5ee"/>
+  <text x="579" y="207" class="bold">Lead sheet</text>
+  <text x="579" y="254">Vocal</text>
+  <text x="579" y="335">Instrumental</text>
+  <path d="M681 230H1531M681 240H1531M681 250H1531M681 260H1531M681 270H1531M681 309H1531M681 319H1531M681 329H1531M681 339H1531M681 349H1531M1531 230v40m0 39v40" class="staff"/>
+  <use href="#clef" x="682" y="230"/>
+  <use href="#clef" x="682" y="309"/>
+  <g class="bold">
+    <text x="721" y="236">♯</text><text x="738" y="251">♯</text>
+    <text x="721" y="315">♯</text><text x="738" y="330">♯</text>
+    <text x="759" y="247">4</text><text x="759" y="264">4</text>
+    <text x="759" y="326">4</text><text x="759" y="343">4</text>
+  </g>
+  <g class="guide">
+    <path d="M800 273v32m0 49v196M985 273v32m0 49v196M1117 273v32m0 49v196M1249 273v32m0 49v196M1412 273v32m0 49v196"/>
+  </g>
+  <text x="800" y="219" text-anchor="middle" class="bold chord">F♯m</text>
+  <text x="1249" y="219" text-anchor="middle" class="bold chord">Bm</text>
+  <g class="note">
+    <ellipse cx="800" cy="265" rx="7" ry="4.5" transform="rotate(-17 800 265)"/>
+    <ellipse cx="985" cy="255" rx="7" ry="4.5" transform="rotate(-17 985 255)"/>
+    <ellipse cx="1117" cy="250" rx="7" ry="4.5" transform="rotate(-17 1117 250)"/>
+    <ellipse cx="1412" cy="270" rx="7" ry="4.5" transform="rotate(-17 1412 270)"/>
+  </g>
+  <path d="M806 264v-33M991 254v-33M1123 249v-33M1418 269v-33" class="stem"/>
+  <path d="M991 220L1123 215v5l-132 5Z" class="note"/>
+  <path d="M1247 236l6 10-6 7 7 7-7-2 2 7" class="stem" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M1146 319h17v6h-17Z" class="note"/>
+  <text x="1154" y="373" text-anchor="middle" class="muted">Instrumental staff rests for the whole measure</text>
+
+  <!-- Aligned ABC fragments -->
+  <rect x="563" y="390" width="985" height="134" rx="9" fill="#edf3fa" stroke="#dce5ee"/>
+  <text x="579" y="415" class="bold">ABC notation</text>
+  <text x="770" y="415" class="mono">X:1   M:4/4   L:1/8   K:F#m</text>
+  <text x="579" y="455" class="mono">[V:1]</text>
+  <text x="579" y="490" class="mono">[V:2]</text>
+  <g text-anchor="middle" class="mono">
+    <text x="800" y="455" class="mono">"F#m"F2</text>
+    <text x="985" y="455" class="mono">A</text>
+    <text x="1117" y="455" class="mono">B</text>
+    <text x="1249" y="455" class="mono">"Bm"z2</text>
+    <text x="1412" y="455" class="mono">E2 |</text>
+    <text x="800" y="490" class="mono">z8 |</text>
+  </g>
+  <text x="770" y="513" class="muted">Voice labels: V:1 vocal · V:2 instrumental</text>
+
+  <!-- Chronological event groups; short display names and musical durations -->
+  <text x="568" y="548" class="bold">Unified events</text>
+  <text x="729" y="548" class="muted">Read left to right, then top to bottom within each onset group.</text>
+  <g stroke="#d5dfeb">
+    <rect x="710" y="560" width="181" height="216" rx="8" fill="#edf3fa"/>
+    <rect x="901" y="560" width="168" height="216" rx="8" fill="#f1f5fa"/>
+    <rect x="1079" y="560" width="111" height="216" rx="8" fill="#edf3fa"/>
+    <rect x="1200" y="560" width="160" height="216" rx="8" fill="#f1f5fa"/>
+    <rect x="1370" y="560" width="178" height="216" rx="8" fill="#edf3fa"/>
+  </g>
+  <g text-anchor="middle" class="bold">
+    <text x="800" y="583">Beat 1</text><text x="985" y="583">Beat 2</text>
+    <text x="1134" y="583">Beat 2 + ⅛</text><text x="1280" y="583">Beat 3</text>
+    <text x="1459" y="583">Beat 4</text>
+  </g>
+  <path d="M721 592h159m31 0h148m29 0h93m28 0h142m29 0h158" stroke="#bdcddd"/>
+  <text x="575" y="614" class="muted">Shift unit: 1/16</text>
+  <text x="575" y="639" class="muted">Time bin: 10 ms</text>
+  <text x="575" y="664" class="muted">Position: eighths</text>
+  <text x="575" y="684" class="muted">from downbeat</text>
+  <text x="721" y="614">
+    <tspan x="721">Shift 0</tspan><tspan x="721" dy="21">Time 8.48 s</tspan><tspan x="721" dy="21">Meter 4/4 · pos 0</tspan><tspan x="721" dy="21">Section: chorus</tspan><tspan x="721" dy="21" class="key">Key: F♯ minor</tspan><tspan x="721" dy="21" class="chord">Chord: F♯m</tspan><tspan x="721" dy="21" class="melody">F♯4 (66) · track 0</tspan><tspan x="721" dy="21" class="melody">Duration: ¼</tspan>
+  </text>
+  <text x="912" y="614">
+    <tspan x="912">Shift +4</tspan><tspan x="912" dy="21">Time 8.98 s</tspan><tspan x="912" dy="21">Pos 2</tspan><tspan x="912" dy="21" class="melody">A4 (69) · track 0</tspan><tspan x="912" dy="21" class="melody">Duration: ⅛</tspan>
+  </text>
+  <text x="1089" y="614">
+    <tspan x="1089">Shift +2</tspan><tspan x="1089" dy="21" class="melody">B4 (71)</tspan><tspan x="1089" dy="21" class="melody">Track 0</tspan><tspan x="1089" dy="21" class="melody">Duration: ⅛</tspan>
+  </text>
+  <text x="1211" y="614">
+    <tspan x="1211">Shift +2</tspan><tspan x="1211" dy="21">Time 9.48 s</tspan><tspan x="1211" dy="21">Pos 4</tspan><tspan x="1211" dy="21" class="chord">Chord: Bm</tspan>
+  </text>
+  <text x="1381" y="614">
+    <tspan x="1381">Shift +4</tspan><tspan x="1381" dy="21">Time 9.98 s</tspan><tspan x="1381" dy="21">Pos 6</tspan><tspan x="1381" dy="21" class="melody">E4 (64) · track 0</tspan><tspan x="1381" dy="21" class="melody">Duration: ¼</tspan>
+  </text>
+  <text x="568" y="799" class="muted">Meter, section, and key are emitted at the first beat and again only on change. Chords also repeat at downbeats.</text>
+  <text x="568" y="822" class="muted">Beat timestamps anchor audio time; shifts place groups on a sixteenth-note grid. Rests are implicit.</text>
+  <text x="568" y="844" class="muted">Track 0 = vocal; track 1 = instrumental. No track 1 melody events occur in this excerpt.</text>
+</svg>

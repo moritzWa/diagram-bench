@@ -1,0 +1,75 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Existing phase-based backdoor attacks on speaker identification establish cross-sample trigger consistency through shared absolute phase patterns. Meanwhile, other audio backdoor attacks have explored shared transformations that produce input-dependent triggers. However, whether phase-based trigger consistency can similarly arise from a shared transformation without imposing identical output phase patterns remains unclear. We therefore explore a controllable phase transformation that can establish a consistent trigger cue while largely preserving the acoustic and linguistic characteristics of the original speech. We propose GDBack , a poison-only group-delay backdoor attack that uses cascaded second-order analytic all-pass filters. By applying the same transformation to different utterances, GDBack ideally preserves spectral magnitude while introducing a shared frequency-dependent phase response and group-delay contribution, allowing the output phases to remain dependent on the original speech. Across LibriSpeech and VoxCeleb1 with ECAPA-TDNN, x-vector, and RawNet3, a single trigger configuration achieves an attack success rate (ASR) above 94% in all six settings (mean 97.00%), while maintaining benign accuracy close to that of clean models. Controlled phase and magnitude interventions, inverse compensation, and parameter-sensitivity experiments link backdoor activation to the induced phase transformation and filter configuration. Visual comparisons and speech quality and content assessments indicate that triggered speech largely preserves its structure, quality, and linguistic content. Experiments involving signal and acoustic variations, including real over-the-air playback and recording, show that attack effectiveness varies across conditions and victim architectures. These results show that cross-sample trigger consistency can be established at the transformation level without requiring poisoned utterances to share a common absolute phase pattern.
+
+## Caption of the target figure
+
+Figure 2: Overview of GDBack . The attacker applies the same analytic all-pass transformation to randomly selected training utterances and assigns them the target speaker label. The victim model is then trained using the normal training procedure. At inference time, benign utterances are classified normally, while applying the same transformation to a non-target utterance activates the learned backdoor association.
+
+## S15: IV-A Overview
+
+In this section, we first present the shared-transformation design principle of GDBack , followed by the analytic all-pass trigger construction and the poisoning and backdoor activation procedures. Figure 2 illustrates the overall attack pipeline. The attacker first constructs a deterministic phase transformation using cascaded all-pass filters. The transformation is then applied to a randomly selected subset of training utterances. The transformed samples are assigned the target speaker label and used to construct the poisoned training set. The victim trains the speaker recognition model using the resulting dataset. At the inference stage, applying the same transformation to a non-target utterance activates the learned association and causes the model to predict the target identity.
+
+## S17: IV-C Analytic All-Pass Trigger
+
+To realize the shared phase transformation described above, we construct the trigger using a real second-order all-pass filter. Let f_{s} denote the sampling rate and f_{c} denote the center frequency of the filter. The corresponding angular frequency is
+
+For a pole radius 0<r<1 , the filter is defined as
+
+Its poles are located at re^{\pm j\omega_{c}} , with the corresponding zeros placed reciprocally with respect to the unit circle. This pole-zero structure gives the ideal unit-magnitude response of an all-pass filter, i.e., \left|A(e^{j\omega})\right|=1 [ 17 ] .
+
+For an input spectrum X(e^{j\omega})=\lvert X(e^{j\omega})\rvert e^{j\phi_{x}(\omega)} , the filtered output is Y(e^{j\omega})=A(e^{j\omega})X(e^{j\omega}) . Its phase therefore satisfies
+
+where \phi_{A}(\omega)=\angle A(e^{j\omega}) . As shown in Eq. ( 3 ), the filter contributes the same phase response \phi_{A}(\omega) to every poisoned utterance, while the resulting phase \phi_{y}(\omega) remains dependent on the original phase \phi_{x}(\omega) . This is the key distinction between the proposed transformation-based trigger and direct phase-template replacement.
+
+To control the strength of the transformation, we cascade K identical second-order sections:
+
+The frequency-dependent delay introduced by the cascade is characterized by the group delay [ 17 ] , [ 42 ] ,
+
+Since the same section is repeated K times, the resulting group delay satisfies \tau_{\bm{\eta}}(\omega)=K\tau_{A}(\omega) , where \tau_{A}(\omega) is the group delay of a single section. The three parameters determine complementary properties of the trigger: f_{c} controls the frequency location of the delay structure, r controls its concentration, and K controls the accumulated delay strength. We use the tuple \bm{\eta}=(r,f_{c},K) to specify a GDBack trigger.
+
+## S18: IV-D Poisoning and Backdoor Activation
+
+Let \mathcal{D}=\{(x_{i},y_{i})\}_{i=1}^{N} denote the clean training set, and let y_{t} be the attacker-selected target identity. The attacker randomly selects a subset \mathcal{S}\subset\mathcal{D} of training samples and applies the trigger transformation T_{\bm{\eta}} to each selected waveform. The poisoned subset is defined as
+
+The victim then trains the speaker recognition model on
+
+Although the poisoned utterances contain different speech content and retain their individual phase characteristics, they are all processed by the same transformation T_{\bm{\eta}} and assigned to the same target identity. This shared transformation-label association serves as the backdoor signal learned during training.
+
+At inference time, the attacker applies the same transformation to a non-target utterance x , yielding x^{\mathrm{trig}}=T_{\bm{\eta}}(x) . The backdoored model is then expected to predict f_{\theta}(x^{\mathrm{trig}})=y_{t} .
+
+The same trigger parameters \bm{\eta}=(r,f_{c},K) are used during poisoning and activation.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The selected clean samples are removed from the training set and replaced by their triggered, target-labeled versions; the remaining clean data is kept unchanged.
+- The all-pass filter's group delay peaks sharply at its center frequency, where its phase response also drops steeply, while spectral magnitude stays flat.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 559 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

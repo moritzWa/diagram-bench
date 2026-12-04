@@ -1,0 +1,111 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Video moment retrieval aims to localize a query-relevant temporal segment in an untrimmed video. Existing methods typically perform video-text alignment in Euclidean space, where representations are embedded in a flat geometry. However, accurate moment localization requires organizing query-relevant evidence across multiple grounding states, where target regions, boundary transitions, and contextual distractors exhibit distinct temporal structures and relevance patterns. Such Euclidean representations lack an explicit geometry to jointly capture these relationships, motivating us to explore structured temporal evidence organization from a geometric perspective. Specifically, we propose Hyperbolic Temporal Evidence Organization (HTEO), a geometric framework that organizes query-aware temporal memory in hyperbolic space. HTEO maps temporal representations into a Poincaré ball and organizes temporal evidence through Radial Evidence Organization (REO) and Orthogonal Angular Refinement (OAR). REO adjusts temporal tokens’ radial positions to encode the structural differences among temporal evidence, while OAR enhances query-conditioned semantic alignment through orthogonal rotation. The organized representation is then projected back to the Euclidean tangent space and injected into the decoder through a lightweight residual memory update, enabling hyperbolic geometric cues to be incorporated into standard Transformer decoders while preserving the original cross-modal memory. Furthermore, we introduce radial structure regularization and angular relevance supervision to explicitly guide temporal evidence organization and query-conditioned semantic alignment, respectively. Extensive experiments and analyses across multiple benchmarks demonstrate that HTEO improves temporal localization while providing an interpretable geometric organization of temporal evidence.
+
+## Caption of the target figure
+
+Fig. 2: Overview of the proposed Hyperbolic Temporal Evidence Organization (HTEO) framework. Given a video-query pair, HTEO first constructs query-aware temporal memory through multimodal feature fusion and maps it into a Poincaré ball via the exponential map. In hyperbolic space, temporal evidence is organized through Radial Evidence Organization (REO) and Orthogonal Angular Refinement (OAR), where REO regulates the radial structure to capture different temporal grounding characteristics, and OAR refines angular directions to enhance query-conditioned semantic relevance. The organized memory is then projected back to the Euclidean tangent space via the logarithmic map and incorporated into the decoder through a lightweight residual update for moment localization. The bottom panel illustrates the detailed geometric operations.
+
+## S6: III-A Overview
+
+Given an untrimmed video and a natural language query, video moment retrieval aims to localize the temporal segment that semantically corresponds to the query. Existing DETR-style methods usually encode video and text features, construct a cross-modal temporal memory, and decode temporal spans from this memory. Although such Euclidean memory is effective for video-text interaction, it represents temporal evidence in a flat geometry and lacks an explicit mechanism to organize different grounding characteristics of moment evidence.
+
+We argue that a query-relevant moment is supported by query-relevant temporal evidence at different grounding levels, including target evidence, boundary transitions, and semantically related background distractors. To organize such evidence, we introduce Hyperbolic Temporal Evidence Organization (HTEO) , as illustrated in Fig. 2 . Given video and text features, we first construct query-aware temporal memory through cross-modal interaction. HTEO then maps this Euclidean memory into a Poincaré ball and organizes temporal evidence through Radial Evidence Organization (REO) and Orthogonal Angular Refinement (OAR). The organized representation is mapped back to the Euclidean tangent space and injected into the moment decoder through a lightweight residual update, enabling compatibility with standard decoders while preserving the original cross-modal memory.
+
+## S7: III-B Feature Extraction
+
+Visual Features. Following prior work [ 23 ] , the video is first divided into non-overlapping clips according to a certain time interval. Then the pre-trained video encoder is utilized to extract clip-level visual features \mathbf{F}_{v}=[f_{v}^{1},f_{v}^{2},...,f_{v}^{N_{v}}]\in\mathbb{R}^{N_{v}\times d_{v}} , where N_{v} and d_{v} are the number of clips and the visual feature dimension, respectively. Textual Features. For a natural language query, we use the pre-trained textual encoder to extract textual features \mathbf{F}_{t}\in\mathbb{R}^{N_{t}\times d_{t}} following [ 24 ] , where N_{t} and d_{t} indicate the number of words and the textual feature dimension, respectively.
+
+## S12: Exponential Map
+
+The temporal memory \mathbf{M} resides in the Euclidean tangent space, where semantic evidence is implicitly mixed and difficult to explicitly organize. To introduce an inductive bias for temporal modeling and query-conditioned relevance, we map \mathbf{M} into a Poincaré ball using the exponential map:
+
+where c>0 denotes the curvature magnitude, and the sectional curvature of the Poincaré ball is K=-c . \mathbf{H}=\{\mathbf{h}_{t}\}_{t=1}^{T} denotes the hyperbolic memory. This mapping enables each temporal token to be characterized by radial and angular coordinates in the hyperbolic space.
+
+## S13: Radial Evidence Organization
+
+After mapping the memory into the Poincaré ball, each hyperbolic token is associated with a radial coordinate, measured by its geodesic distance to the origin,
+
+To adapt the radial organization of temporal evidence, we introduce a radius-aware transformation based on Möbius matrix–vector multiplication. Given the hyperbolic temporal tokens \mathbf{H}={\{\mathbf{h}_{t}}\}_{t=1}^{T} , the transformation is applied as follows,
+
+where \mathbf{S} is a learnable block-diagonal transformation defined over the feature dimensions, and \otimes_{c} denotes Möbius matrix–vector multiplication in a hyperbolic space with curvature c. By adjusting the hyperbolic magnitude and orientation of individual temporal tokens while preserving the underlying manifold geometry, this operation reorganizes temporal evidence and provides structured radial cues for temporal grounding.
+
+Since geometric refinement may introduce undesirable perturbations to the original cross-modal memory, we introduce a geometry-consistent residual update that balances radial adaptation with representation preservation. Specifically, for each temporal token \mathbf{h}_{t} , the refined representation is computed as follows,
+
+where \log_{\mathbf{h}_{t}}^{c}(\cdot) maps the geometrically transformed token to the tangent space at \mathbf{h}_{t} , and \exp_{\mathbf{h}_{t}}^{c}(\cdot) maps the scaled displacement back to the Poincaré ball. The coefficient \lambda_{r}\in[0,1] controls the degree of geometric refinement: \lambda_{r}=0 preserves the original memory, whereas \lambda_{r}=1 fully adopts the transformed representation. This update interpolates between the original and refined tokens along the underlying hyperbolic geodesic, thereby mitigating excessive geometric distortion while preserving manifold consistency.
+
+## S14: Orthogonal Angular Refinement
+
+Although radial coordinates capture structural variations among temporal evidence, they cannot distinguish whether a token is semantically aligned with the query. Temporal tokens with similar radial characteristics may still contain different semantic relevance. Therefore, after radial organization, we introduce angular refinement to adjust the semantic orientation of hyperbolic tokens and enhance query-conditioned relevance discrimination.
+
+For each radius-aware hyperbolic token \bar{\mathbf{h}}_{t} , we first map it to the tangent space at the origin,
+
+Let \mathbf{u}_{q}\in\mathbb{R}^{d} denote the global query representation projected into the same tangent space. Since the Poincaré ball is conformal, the angular relation between the temporal token and the query can be measured by their tangent-space cosine similarity,
+
+We then introduce a lightweight query-conditioned angular gate,
+
+where \beta and b are learnable parameters. The gate g_{t} controls the rotation magnitude according to the angular discrepancy between the t -th temporal token and the query. Tokens already aligned with the query require weaker angular adjustment, whereas less relevant tokens receive stronger directional refinement.
+
+Let \mathbf{R}_{t}\in\mathbb{R}^{d\times d} be an orthogonal rotation matrix satisfying \mathbf{R}_{t}^{\top}\mathbf{R}_{t}=\mathbf{I} . For each tangent-space token \mathbf{u}_{t} , we apply the angular refinement and map it back to the Poincaré ball as follows,
+
+and then obtain the hyperbolic memory \widetilde{\mathbf{H}}=\{\widetilde{\mathbf{h}}_{t}\}_{t=1}^{T} .
+
+Since \mathbf{R}_{t} is an orthogonal matrix, it preserves the Euclidean norm in the tangent space,
+
+Under the exponential map, the hyperbolic geodesic distance from the origin is determined by the tangent-space norm, and thus the radial coordinate is preserved. Accordingly, we have,
+
+Thus, this operation adjusts the query-relative angular direction of temporal tokens while preserving their radial structure. This property is crucial for our radius–angle decomposition, as it enables orthogonal angular refinement to refine query-conditioned semantic relevance without disrupting the temporal structure encoded in the radial component.
+
+In implementation, we parameterize \mathbf{R}_{t} using the Cayley transform to guarantee orthogonality during optimization. Given a learnable matrix \Theta\in\mathbb{R}^{d\times d} , we first construct a token-specific skew-symmetric matrix,
+
+The rotation matrix is then obtained as follows,
+
+This parameterization guarantees \mathbf{R}_{t}^{\top}\mathbf{R}_{t}=\mathbf{I} , enabling stable angular semantic refinement while preserving the radial structure. Compared with unconstrained linear transformations, orthogonal rotations avoid arbitrary feature scaling and better preserve the disentangled radius–angle representation in hyperbolic memory.
+
+## S15: Logarithmic Map
+
+After REO and OAR, the refined memory lies in the Poincaré ball. However, the subsequent Transformer decoder and prediction heads operate in Euclidean feature space. To keep the original decoder architecture unchanged, we map the hyperbolic memory back to the Euclidean tangent space through the logarithmic map,
+
+where \widetilde{\mathbf{M}}\in\mathbb{R}^{T\times d} denotes the Euclidean representation obtained after hyperbolic organization. In this design, hyperbolic geometry serves as a memory organization mechanism: temporal tokens are first organized in a non-Euclidean space to introduce radius-angle geometric structures for evidence relevance and temporal organization, and the resulting representations are then projected back to the Euclidean tangent space for standard Transformer decoding.
+
+## S16: III-E Residual Memory Update
+
+To retain the learned cross-modal representation while benefiting from hyperbolic organization, we incorporate the refined memory through a lightweight residual update. This design preserves the integrity of the learned video-text embeddings while injecting structured geometric information for improved temporal reasoning.
+
+We define the hyperbolic organization direction as \Delta\mathbf{M}=\widetilde{\mathbf{M}}-\mathbf{M} . The decoder memory is obtained through a residual update,
+
+where \alpha is a residual scaling coefficient that controls how strongly the hyperbolic refinement direction is injected into the original Euclidean memory.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Query intent sits at the hyperbolic space's center, and token distance reflects grounding: target tokens closest, boundary-transition tokens middle, background distractors farthest.
+- Angular refinement rotates a token around the query center to align it with the query, leaving its distance from the center unchanged.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="969" viewBox="0 0 1600 969">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 969 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="605" viewBox="0 0 1600 605">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: sans-serif; font-size: 16px; fill: #111; }
+    .c { text-anchor: middle; }
+    .b { font-weight: bold; }
+    .lbl { font-size: 20px; font-weight: bold; }
+    .ln { stroke: #333; stroke-width: 1.8; fill: none; marker-end: url(#ah); }
+    .dl { stroke: #333; stroke-width: 1.8; fill: none; stroke-dasharray: 6 4; marker-end: url(#ah); }
+    .box { stroke: #444; stroke-width: 1.5; }
+    .dash { stroke: #444; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .sub { font-size: 12px; }
+  </style>
+
+  <!-- Legend -->
+  <rect x="20" y="18" width="24" height="16" fill="#ffd9a8" stroke="#444"/>
+  <text x="52" y="32">Trainable</text>
+  <rect x="160" y="18" width="24" height="16" fill="#e6e6e6" stroke="#444"/>
+  <text x="192" y="32">Frozen</text>
+  <rect x="280" y="18" width="24" height="16" fill="#fff" stroke="#444" stroke-dasharray="6 4"/>
+  <text x="312" y="32">Training only</text>
+
+  <!-- Panels -->
+  <rect x="230" y="60" width="570" height="430" rx="8" fill="none" stroke="#666" stroke-width="1.5"/>
+  <text class="lbl" x="245" y="86">(Left) FOACoder</text>
+  <rect x="830" y="60" width="750" height="430" rx="8" fill="none" stroke="#666" stroke-width="1.5"/>
+  <text class="lbl" x="845" y="86">(Right) SEA-LM</text>
+
+  <!-- Shared input -->
+  <rect class="box" x="20" y="120" width="180" height="120" rx="6" fill="#e8f1e4"/>
+  <text class="c" x="110" y="160">Smart-glasses</text>
+  <text class="c" x="110" y="182">multichannel</text>
+  <text class="c" x="110" y="204">recording</text>
+  <text class="c" x="110" y="226">(4–9 mics)</text>
+
+  <!-- Spatial pathway: beamforming and STFT -->
+  <rect class="box" x="255" y="135" width="250" height="90" rx="6" fill="#eef3fb"/>
+  <text class="c b" x="380" y="162">ASM beamforming</text>
+  <text class="c" x="380" y="186">→ FOA (4 ch)</text>
+  <text class="c" x="380" y="210">+ 1 raw mic ch. → 5 ch</text>
+
+  <rect class="box" x="545" y="135" width="240" height="90" rx="6" fill="#eef3fb"/>
+  <text class="c b" x="665" y="162">Complex STFT</text>
+  <text class="c" x="665" y="186">F=161, T=3000, C=5</text>
+  <text class="c" x="665" y="210">(5-channel spectrogram)</text>
+
+  <!-- FOACoder -->
+  <rect class="box" x="255" y="250" width="530" height="150" rx="6" fill="#dbe9f7"/>
+  <text class="c b" x="520" y="274">FOACoder: causal transformer encoder</text>
+  <text x="275" y="302">Input [B, F, T, 2C=10] (real/imag interleaved)</text>
+  <text x="275" y="324">1D conv over time, patch P=10 (100 ms)</text>
+  <text x="275" y="346">+ learnable positional embedding</text>
+  <text x="275" y="368">N transformer blocks, causal self-attention</text>
+  <text x="275" y="390">Output H: [B, L=300, D=512]</text>
+
+  <!-- Training-only heads -->
+  <rect class="dash" x="255" y="425" width="255" height="55" rx="6" fill="#fff"/>
+  <text class="c" x="382" y="447">VAD head: wearer speech</text>
+  <text class="c" x="382" y="469">BCE; training only</text>
+  <rect class="dash" x="530" y="425" width="255" height="55" rx="6" fill="#fff"/>
+  <text class="c" x="657" y="447">SELD head: Multi-ACCDOA</text>
+  <text class="c" x="657" y="469">LBT loss; training only</text>
+  <line class="dl" x1="382" y1="400" x2="382" y2="425"/>
+  <line class="dl" x1="657" y1="400" x2="657" y2="425"/>
+
+  <!-- Spatial path arrows -->
+  <line class="ln" x1="200" y1="180" x2="255" y2="180"/>
+  <line class="ln" x1="505" y1="180" x2="545" y2="180"/>
+  <line class="ln" x1="665" y1="225" x2="665" y2="250"/>
+  <line class="ln" x1="785" y1="305" x2="845" y2="305"/>
+
+  <!-- SEA-LM: text query, projector, LLM, output, loss -->
+  <rect class="box" x="1030" y="105" width="250" height="50" rx="6" fill="#fff"/>
+  <text class="c" x="1155" y="127">Text query</text>
+  <text class="c" x="1155" y="147">(task prompt)</text>
+  <line class="ln" x1="1155" y1="155" x2="1155" y2="180"/>
+
+  <rect class="box" x="845" y="270" width="120" height="70" rx="6" fill="#ffd9a8"/>
+  <text class="c" x="905" y="296">Spatial</text>
+  <text class="c" x="905" y="316">projector</text>
+  <text class="c" x="905" y="336">(trainable)</text>
+  <line class="ln" x1="965" y1="305" x2="1030" y2="305"/>
+
+  <rect class="box" x="1030" y="180" width="250" height="260" rx="6" fill="#f7d6e6"/>
+  <text class="c b" x="1155" y="212" style="font-size:22px">LLM</text>
+  <text class="c" x="1155" y="244">Joint spatial and</text>
+  <text class="c" x="1155" y="267">semantic reasoning over</text>
+  <text class="c" x="1155" y="290">FOA audio and text queries</text>
+  <text class="c" x="1155" y="335">Stage 1: projector trained</text>
+  <text class="c" x="1155" y="358">Stage 2: + LoRA adapters</text>
+  <text class="c" x="1155" y="381">Base LLM kept frozen</text>
+
+  <line class="ln" x1="1280" y1="305" x2="1330" y2="305"/>
+
+  <rect class="box" x="1330" y="270" width="240" height="160" rx="6" fill="#fff"/>
+  <text class="c b" x="1450" y="296">Structured JSON response</text>
+  <text class="c" x="1450" y="320">list of sound sources:</text>
+  <text class="c" x="1450" y="346">type, start/end time,</text>
+  <text class="c" x="1450" y="368">azimuth, elevation,</text>
+  <text class="c" x="1450" y="390">distance, transcript</text>
+  <text class="c" x="1450" y="414">Empty when target absent</text>
+
+  <rect class="dash" x="1330" y="95" width="240" height="150" rx="6" fill="#fff8d6"/>
+  <text class="c b" x="1450" y="120">Spatio-temporal</text>
+  <text class="c" x="1450" y="142">weighted cross-entropy</text>
+  <text class="c" x="1450" y="166">L = Σ<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> w</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> ℓ</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> / Σ</tspan><tspan class="sub" dy="4">t</tspan><tspan dy="-4"> w</tspan><tspan class="sub" dy="4">t</tspan></text>
+  <text class="c" x="1450" y="190">w<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = 5 for spatial &amp;</tspan></text>
+  <text class="c" x="1450" y="212">temporal target tokens</text>
+  <text class="c" x="1450" y="234">w<tspan class="sub" dy="4">t</tspan><tspan dy="-4"> = 1 otherwise</tspan></text>
+  <line class="dl" x1="1450" y1="245" x2="1450" y2="270"/>
+
+  <!-- Native audio pathway (lane) -->
+  <rect class="box" x="20" y="515" width="180" height="70" rx="6" fill="#fff"/>
+  <text class="c" x="110" y="556">Mono audio</text>
+  <rect class="box" x="240" y="515" width="170" height="70" rx="6" fill="#fff"/>
+  <text class="c" x="325" y="556">Mel features</text>
+  <rect class="box" x="450" y="515" width="170" height="70" rx="6" fill="#e6e6e6"/>
+  <text class="c" x="535" y="543">Gemma audio</text>
+  <text class="c" x="535" y="566">tower (frozen)</text>
+  <rect class="box" x="660" y="515" width="170" height="70" rx="6" fill="#fff"/>
+  <text class="c" x="745" y="556">Audio projection</text>
+  <rect class="box" x="1030" y="515" width="250" height="70" rx="6" fill="#e6e6e6"/>
+  <text class="c" x="1155" y="543">Native audio embeddings</text>
+  <text class="c" x="1155" y="566">750 (1 per 40 ms)</text>
+
+  <line class="ln" x1="110" y1="240" x2="110" y2="515"/>
+  <text x="125" y="390">mono signal</text>
+  <line class="ln" x1="200" y1="550" x2="240" y2="550"/>
+  <line class="ln" x1="410" y1="550" x2="450" y2="550"/>
+  <line class="ln" x1="620" y1="550" x2="660" y2="550"/>
+  <line class="ln" x1="830" y1="550" x2="1030" y2="550"/>
+  <line class="ln" x1="1155" y1="515" x2="1155" y2="440"/>
+</svg>

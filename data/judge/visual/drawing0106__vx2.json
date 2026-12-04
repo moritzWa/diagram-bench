@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "The two white boxes in the cross-attention block use the same form but swap the buy and sell query roles. The mask examples use 1s and 0s consistently across time rows and product columns.",
+      "gap": "The paired buy/sell structure is not maintained visually through pooling and forecasting. Each is drawn as a single block, so the reader must rely on wording to distinguish separate side-specific operations from a joint operation.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Solid arrows carry the order and calendar inputs into their embedding blocks. An orange dashed connection labeled “sampled mask” leads from sampling toward recomputed attention.",
+      "gap": "The sampler has a direct incoming arrow from cross-attention, but no clear incoming arrow from the concatenated representation that supplies its input. The other orange dashed path on the right has no equally clear meaning.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "yes",
+      "evidence": "Blocks are named in place, including “Calendar embedding,” “Recompute cross-attention,” and “Combine sides + calendar.” Each attention pass names its query and key/value sides, and each example mask has its condition directly above it.",
+      "gap": "",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "partly",
+      "evidence": "The title states the forecasting task, the two inputs provide a starting point at left, and the forecast block is identifiable at right.",
+      "gap": "The large lower panel mixes supporting mask examples with the instruction for reading the entire computation. The crucial aggregate–sample–recompute sequence is clearer in that bottom sentence than in the primary blocks.",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "The calendar branch is kept apart from order fusion until the combine block. The six mask examples share row and column conventions, making their windows and product coverage directly comparable.",
+      "gap": "The only explicit aggregate and combine blocks sit downstream of recomputation. There is no corresponding pre-sampling grouping that shows how the initial pooled sides and calendar embedding come together to drive mask selection.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Pale fills and thin frames group the stages without dominating their names or formulas. The six mask examples share one frame and one orientation caption rather than repeating a legend for every matrix.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "“Training: draw” and “prediction: choose” in the sampling block distinguish operating modes, not levels of confidence in the model description.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The bottom grids depict indexed time and product positions in a mask, while the upper blocks depict computations. Neither implies a physical scene.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Does the sampler consume cross-attention output directly, as the solid arrow suggests, or a vector that already includes the calendar embedding?",
+    "Does “combined with” in the recomputation block mean an elementwise product of the observed and sampled masks?",
+    "Is the Z in the aggregation formula one side’s pooled vector or the combined buy–calendar–sell vector? The combine block does not name its output."
+  ]
+}

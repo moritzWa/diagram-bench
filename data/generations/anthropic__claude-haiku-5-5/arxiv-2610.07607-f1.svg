@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<rect x="0" y="0" width="1600" height="763" fill="#ffffff"/>
+<g font-family="sans-serif" fill="#111111">
+
+<text x="800" y="50" font-size="26" font-weight="bold" text-anchor="middle">Subspace-Guided Evolutionary Search (SGES): overall pipeline</text>
+
+<!-- Subspace discovery (top left) -->
+<rect x="57" y="110" width="400" height="140" rx="8" fill="#e6f4ea" stroke="#2e7d4f" stroke-width="2"/>
+<text x="257" y="136" font-size="18" font-weight="bold" text-anchor="middle">Subspace discovery (PLS)</text>
+<text x="257" y="164" font-size="16" text-anchor="middle">Inputs: site deltas δ(s) of labeled</text>
+<text x="257" y="186" font-size="16" text-anchor="middle">variants (X) and fitness (y)</text>
+<text x="257" y="208" font-size="16" text-anchor="middle">PLS → projection W, k = 8</text>
+<text x="257" y="230" font-size="16" text-anchor="middle">W re-estimated every 50 evaluations</text>
+
+<!-- Frozen PLM features (top middle) -->
+<rect x="500" y="110" width="500" height="140" rx="8" fill="#e6f4ea" stroke="#2e7d4f" stroke-width="2"/>
+<text x="750" y="136" font-size="18" font-weight="bold" text-anchor="middle">Frozen ESM-2 650M (mutation-aware features)</text>
+<text x="750" y="164" font-size="16" text-anchor="middle">pooled embedding · wild-type site embedding</text>
+<text x="750" y="186" font-size="16" text-anchor="middle">site delta δ · zero-shot score</text>
+<text x="750" y="208" font-size="16" text-anchor="middle">Features feed the projection and the surrogate</text>
+
+<!-- Arrows from top band -->
+<line x1="368" y1="250" x2="368" y2="278" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="378" y="270" font-size="16">W</text>
+<line x1="584" y1="250" x2="584" y2="278" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="594" y="270" font-size="16">features</text>
+
+<!-- Main search row -->
+<rect x="57" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="152" y="306" font-size="18" font-weight="bold" text-anchor="middle">Candidates</text>
+<text x="152" y="332" font-size="16" text-anchor="middle">Mutation prior mixes</text>
+<text x="152" y="354" font-size="16" text-anchor="middle">single- and multi-</text>
+<text x="152" y="376" font-size="16" text-anchor="middle">mutation proposals</text>
+
+<rect x="273" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="368" y="306" font-size="18" font-weight="bold" text-anchor="middle">LFS projection</text>
+<text x="368" y="332" font-size="16" text-anchor="middle">Site delta δ<tspan dy="4" font-size="13">i</tspan><tspan dy="-4"> per</tspan></text>
+<text x="368" y="354" font-size="16" text-anchor="middle">mutated site i</text>
+<text x="368" y="376" font-size="16" text-anchor="middle">Project: Wᵀ δ<tspan dy="4" font-size="13">i</tspan></text>
+<text x="368" y="398" font-size="16" text-anchor="middle">Sum: z(s) = Σ<tspan dy="4" font-size="13">i</tspan><tspan dy="-4"> Wᵀδ</tspan><tspan dy="4" font-size="13">i</tspan></text>
+
+<rect x="489" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="584" y="306" font-size="18" font-weight="bold" text-anchor="middle">Surrogate</text>
+<text x="584" y="332" font-size="16" text-anchor="middle">Deep ensemble:</text>
+<text x="584" y="354" font-size="16" text-anchor="middle">5 members predict</text>
+<text x="584" y="376" font-size="16" text-anchor="middle">mean μ in the</text>
+<text x="584" y="398" font-size="16" text-anchor="middle">k = 8 subspace</text>
+
+<rect x="705" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="800" y="306" font-size="18" font-weight="bold" text-anchor="middle">Total uncertainty</text>
+<text x="800" y="330" font-size="16" text-anchor="middle">Epistemic: variance</text>
+<text x="800" y="349" font-size="16" text-anchor="middle">of ensemble means</text>
+<text x="800" y="368" font-size="16" text-anchor="middle">+ Aleatoric:</text>
+<text x="800" y="387" font-size="16" text-anchor="middle">heteroscedastic</text>
+<text x="800" y="406" font-size="16" text-anchor="middle">regression, mean</text>
+<text x="800" y="425" font-size="16" text-anchor="middle">log-variance</text>
+
+<rect x="921" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="1016" y="306" font-size="18" font-weight="bold" text-anchor="middle">UCB acquisition</text>
+<text x="1016" y="332" font-size="16" text-anchor="middle">β controls exploration</text>
+<text x="1016" y="354" font-size="16" text-anchor="middle">Hamming-distance</text>
+<text x="1016" y="376" font-size="16" text-anchor="middle">diversity filter for</text>
+<text x="1016" y="398" font-size="16" text-anchor="middle">multi-mutation batches</text>
+
+<rect x="1137" y="280" width="190" height="160" rx="8" fill="#fdf1dc" stroke="#b26a00" stroke-width="2"/>
+<text x="1232" y="306" font-size="18" font-weight="bold" text-anchor="middle">Oracle evaluation</text>
+<text x="1232" y="332" font-size="16" text-anchor="middle">y = O(s)</text>
+<text x="1232" y="354" font-size="16" text-anchor="middle">consumes budget</text>
+<text x="1232" y="376" font-size="16" text-anchor="middle">B<tspan dy="4" font-size="13">max</tspan><tspan dy="-4"> = 500 total</tspan></text>
+<text x="1232" y="398" font-size="16" text-anchor="middle">(experimental budget)</text>
+
+<rect x="1353" y="280" width="190" height="160" rx="8" fill="#e3eefa" stroke="#2f5f8f" stroke-width="2"/>
+<text x="1448" y="306" font-size="18" font-weight="bold" text-anchor="middle">Population update</text>
+<text x="1448" y="332" font-size="16" text-anchor="middle">keeps highest-fitness</text>
+<text x="1448" y="354" font-size="16" text-anchor="middle">variants</text>
+<text x="1448" y="376" font-size="16" text-anchor="middle">next round generates</text>
+<text x="1448" y="398" font-size="16" text-anchor="middle">new candidates from it</text>
+
+<!-- Main row arrows -->
+<line x1="249" y1="360" x2="271" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="465" y1="360" x2="487" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="681" y1="360" x2="703" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="897" y1="360" x2="919" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1113" y1="360" x2="1135" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="1329" y1="360" x2="1351" y2="360" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Loop back: population update to candidates -->
+<polyline points="1448,440 1448,480 215,480 215,442" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<text x="832" y="468" font-size="16" text-anchor="middle">Next round: new candidates generated from the population</text>
+
+<!-- Initial stage (bottom row) -->
+<rect x="57" y="520" width="190" height="100" rx="8" fill="#fdf1dc" stroke="#b26a00" stroke-width="2"/>
+<text x="152" y="546" font-size="18" font-weight="bold" text-anchor="middle">Initial population</text>
+<text x="152" y="570" font-size="16" text-anchor="middle">Wild type + random</text>
+<text x="152" y="592" font-size="16" text-anchor="middle">single mutants</text>
+
+<rect x="300" y="520" width="200" height="100" rx="8" fill="#fdf1dc" stroke="#b26a00" stroke-width="2"/>
+<text x="400" y="546" font-size="18" font-weight="bold" text-anchor="middle">Initial oracle set</text>
+<text x="400" y="570" font-size="16" text-anchor="middle">N<tspan dy="4" font-size="13">init</tspan><tspan dy="-4"> = 32 labeled</tspan></text>
+<text x="400" y="592" font-size="16" text-anchor="middle">variants (budget)</text>
+
+<rect x="560" y="520" width="200" height="100" rx="8" fill="#fdf1dc" stroke="#b26a00" stroke-width="2"/>
+<text x="660" y="546" font-size="18" font-weight="bold" text-anchor="middle">Wild-type sequence</text>
+<text x="660" y="576" font-size="16" text-anchor="middle">Starting sequence s<tspan dy="4" font-size="13">wt</tspan></text>
+
+<!-- Bottom arrows -->
+<line x1="560" y1="570" x2="502" y2="570" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="300" y1="570" x2="249" y2="570" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="110" y1="520" x2="110" y2="442" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+
+<!-- Note -->
+<rect x="860" y="530" width="683" height="90" rx="8" fill="none" stroke="#999999" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="880" y="558" font-size="16">Budget: B<tspan dy="4" font-size="13">max</tspan><tspan dy="-4"> = 500 oracle evaluations; N</tspan><tspan dy="4" font-size="13">init</tspan><tspan dy="-4"> = 32; k = 8</tspan></text>
+<text x="880" y="582" font-size="16">W re-estimated every 50 oracle evaluations</text>
+<text x="880" y="606" font-size="16">Green: subspace discovery · Orange: oracle and initial stage</text>
+
+</g>
+</svg>

@@ -1,0 +1,108 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Vision-Language Models (VLMs) have continuous deficiency in spatial reasoning tasks that require mental spatial transformation , such as reasoning under hypothetical changes in viewpoint or position, known as perspective-taking tasks. Existing approaches either scale linguistic reasoning or augment VLMs with static geometric representations, but neither directly enables active transformation of the represented scene. World models offer this capability, yet existing systems typically communicate through synthesized RGB images, introducing a latent-to-pixel-to-latent bottleneck. We introduce WorldMind , a framework for test-time scaling of spatial reasoning through latent world simulation. Given a query and observation, the VLM selects useful spatial transformations, while a world model executes them and exposes aligned intermediate latent features directly to the VLM. The resulting latent evidence is incorporated into subsequent reasoning steps, enabling iterative spatial simulation without repeatedly decoding imagined states into pixels. To optimize this interaction, WorldMind further employs process-verifiable reinforcement learning that rewards reasoning progress only when the associated action and latent transition are valid. WorldMind thus scales spatial reasoning by allocating additional inference-time computation to active world simulation rather than generating more language or pixels. Across VSI-Bench, MMSI-Bench, and MindCube-Tiny, WorldMind achieves an average improvement of 16.0% over the base VLM and 8.3% over the strongest RGB-based world simulation.
+
+## Caption of the target figure
+
+Figure 4: Overview of WorldMind design. Given the currently observed RGB frames and a spatial query, WorldMind augments standard VLM visual tokens with the selected latent features from a pre-trained world model, and performs iterative reasoning through camera actions and latent world simulation. To ensure proper latent world simulation, WorldMind first trains an adapter that selects latent features from the world model and aligns them with a frozen VLM. Then, it fine-tunes the VLM in two stages: (1) supervised fine-tuning with simulated reasoning trajectories; and (2) process-verifiable reinforcement learning, which further optimizes action selection and reasoning using intermediate and final rewards.
+
+## S3: 3 Method
+
+As shown in Figure 4 , given a sequence of current RGB observations \{I_{1},\ldots,I_{N}\} and a question Q , WorldMind augments the standard VLM visual representation with latent features extracted from a pre-trained world model. For each frame, the VLM produces H_{i}^{\mathrm{rgb}} that encodes the observed RGB frame I_{i} in the VLM’s native visual representation space, and the corresponding world-model latent Z_{i} is mapped into the VLM feature space through a learnable adapter as H_{i}^{w}=P_{w}(Z_{i}) . The initial context is constructed as X_{0}=[H_{1}^{\mathrm{rgb}},H_{1}^{w},\ldots,H_{N}^{\mathrm{rgb}},H_{N}^{w},Q] .
+
+During reasoning, the VLM iteratively generates a textual reasoning token R_{t} and a camera action A_{t} . This action is executed by the world model, which returns a new latent state \widetilde{H}_{t}^{w} that is appended to the VLM’s reasoning context. The complete inference sequence is X_{0}\rightarrow[R_{1},A_{1},\widetilde{H}_{1}^{w}]\rightarrow\cdots\rightarrow[R_{T},A_{T},\widetilde{H}_{T}^{w}]\rightarrow[J,Y] , where J and Y denote the final justification and answer. In this way, additional test-time computation is used to acquire new latent spatial evidence rather than merely generating more texts.
+
+The key to ensuring proper latent world simulation described above is to select spatially informative world-model representations, align them with the VLM’s feature space, and train the VLM to actively query and utilize these latent states during multi-step reasoning. To achieve this, we first train an adapter for latent feature selection and alignment , to identify a compact set of spatially informative world model representations and align them with a frozen VLM’s representation space. Afterwards, it fine-tunes the VLM being used for spatial reasoning in two stages: (1) simulation-trajectory supervised fine-tuning trains the adapter and VLM’s LoRA modules on synthetic trajectories, to interleave reasoning, camera-action selection, world-model simulation, and latent-state conditioning; and (2) process-verifiable reinforcement learning further optimizes the policy on its own sampled trajectories, rewarding the reasoning progress only when the intended spatial transformation is successfully realized and the resulting latent state is reliable, while retaining terminal answer supervision and penalizing unnecessary world-model calls. Together, these stages progressively teach WorldMind to interpret, reason with, and actively acquire latent spatial evidence.
+
+## S5: Learned latent selection.
+
+We construct a candidate feature bank \mathcal{F}=\{h^{(\ell,\tau)}\} from multiple diffusion layers \ell and denoising timesteps \tau , and train a temporary fusion adapter over the full set. We then estimate the contribution of each layer–timestep pair using attribution or feature ablation and retain the top- K features, forming a fixed subset \mathcal{S}^{*}=\{(\ell_{1},\tau_{1}),\ldots,(\ell_{K},\tau_{K})\} . This selection is performed offline and kept fixed during subsequent training and inference.
+
+Using the selected features, we learn a lightweight adapter \mathcal{P}_{w} that maps world-model representations into a form usable by the pretrained VLM. For frame I_{i} , the resulting latent representation is H_{i}^{w}=\mathcal{P}_{w}(\{h_{i}^{(\ell,\tau)}:(\ell,\tau)\in\mathcal{S}^{*}\}) . During alignment, the world model and VLM backbone remain frozen, while only \mathcal{P}_{w} is optimized. Rather than enforcing token-level matching with RGB features, we perform functional alignment , allowing the projected latents to preserve complementary geometric information such as depth, viewpoint, and 3D structure. Given the target response Y^{\mathrm{align}}=[J,Y] , we optimize the standard autoregressive objective \mathcal{L}_{\mathrm{ans}}=-\sum_{k}\log p_{\theta}(y_{k}\mid X_{\mathrm{align}},y_{<k}) .
+
+## S6: Modality dropout.
+
+Since I_{i} and Z_{i} describe the same scene, the frozen VLM may rely on RGB alone and ignore the world-model tokens. To mitigate this modality dominance [ 30 ], we randomly train with either the joint input X_{\mathrm{joint}}=[H^{\mathrm{rgb}},H^{w},Q] or a latent-only input X_{\mathrm{latent}}=[H^{w},Q] , sampled with probabilities 1-p_{\mathrm{drop}} and p_{\mathrm{drop}} , respectively. The latent-only samples force the latent interface to expose task-relevant information from the world-model representation.
+
+## S7: Weak representation compatibility.
+
+We further introduce an optional global compatibility objective that encourages corresponding RGB and world-model representations to occupy a similar semantic space without enforcing token-level matching. We compute pooled projections c_{i}^{w}=g_{w}(\operatorname{Pool}(H_{i}^{w})) and c_{i}^{\mathrm{rgb}}=\operatorname{sg}(g_{v}(\operatorname{Pool}(H_{i}^{\mathrm{rgb}}))) , normalize them, and apply a contrastive loss \mathcal{L}_{\mathrm{compat}} over matched and mismatched pairs within the batch [ 11 , 41 ]. The overall alignment objective is
+
+where \lambda_{\mathrm{compat}} is kept small so that functional answer supervision remains dominant. The compatibility branch is used only during training and discarded at inference.
+
+## S8: 3.2 Simulation-Trajectory Supervised Fine-Tuning
+
+After latent alignment, the model can interpret world-model features but has not yet learned how to use them within an iterative reasoning process. This stage teaches the VLM to interact with the world model by identifying missing spatial information, selecting useful camera transformations, and incorporating the resulting latent states into its reasoning.
+
+Such training requires step-level supervision over both textual reasoning and camera actions. Given an initial context, we assume a target trajectory of the form [R_{1}^{*},A_{1}^{*},\widetilde{H}_{1}^{w},\ldots,R_{T}^{*},A_{T}^{*},\widetilde{H}_{T}^{w},J^{*},Y^{*}] , where R_{t}^{*} and A_{t}^{*} denote the target reasoning step and camera action, and \widetilde{H}_{t}^{w} is the world-model latent returned after executing A_{t}^{*} . The latent states are treated as observations rather than autoregressive prediction targets; supervision is applied only to the reasoning tokens, camera actions, and final response.
+
+The overall SFT objective is
+
+where
+
+and
+
+Here, C_{t} contains the initial multimodal context together with all preceding reasoning steps, actions, and returned world-model latents. The final-response loss \mathcal{L}_{\mathrm{final}} is the standard autoregressive loss over the final justification and answer. We use separate terms because reasoning, camera actions, and final responses constitute distinct supervised outputs, whereas the returned world-model latents are conditioning observations rather than prediction targets [ 58 , 43 ].
+
+In practice, such interleaved reasoning–action–latent trajectories are not directly available in existing spatial-reasoning datasets. We therefore construct synthetic reasoning trajectories using a teacher model.
+
+During this stage, we jointly optimize the latent adapter \mathcal{P}_{w} and lightweight LoRA modules inserted into the VLM, while keeping the pretrained VLM backbone and world model frozen. Unlike latent alignment, which teaches the model to interpret world-model features, trajectory SFT teaches it how to use those features within an iterative spatial reasoning process.
+
+## S9: 3.3 Process Verifiable RL
+
+While supervised fine-tuning provides a strong initialization for spatial reasoning and action generation, it primarily teaches the model to imitate teacher-provided trajectories rather than directly optimize task performance. We therefore further train WorldMind with reinforcement learning, allowing the model to explore its own reasoning and camera-action trajectories and optimize them according to task-level rewards. This stage encourages the model to discover more effective spatial transformations, improve final-answer accuracy, and avoid unnecessary simulation steps.
+
+At step t , the policy samples (R_{t},A_{t})\sim\pi_{\theta}(\cdot\mid C_{t}) . The action A_{t} is executed by the world model to produce \widetilde{Z}_{t}=\mathcal{W}(S_{t-1},A_{t}) , which is projected as \widetilde{H}_{t}^{w}=\mathcal{P}_{w}(\widetilde{Z}_{t}) and appended to the context for the next reasoning step. This yields an interactive rollout
+
+A central challenge is assigning credit not only to the final answer, but also to the intermediate reasoning and simulation steps that produce it. Conventional outcome rewards, such as answer correctness and format compliance, provide little guidance on whether a camera transformation is useful or whether the resulting world-model state contributes to subsequent reasoning [ 22 , 12 ]. We therefore augment it with a step-wise reward.
+
+Conceptually, we impose three requirements on each reasoning step. First, the newly acquired evidence should improve the model’s ability to answer the question compared with reasoning from the previous context alone. We therefore define the progress reward [ 34 ] as
+
+where V(C_{t}) denotes the estimated probability of reaching the correct answer from context C_{t} . Second, the selected camera action should correctly realize the intended spatial instruction. We capture this with the action validity c_{t}^{\mathrm{action}} , which measures if the generated action A^{j} is consistent with the textual instruction R^{j} in this reasoning step. Third, because the synthesis capability of a world model is inherently bounded (e.g. it may become unreliable when extrapolating far beyond the region covered by the observed views) we introduce the state validity c_{t}^{\mathrm{state}} , which measures whether the resulting latent state remains within the reliable operating range of the world model.
+
+Rather than adding these three terms independently, we use action and state validity as multiplicative gates [ 28 , 29 ] on progress:
+
+This design prevents the policy from earning process reward merely by selecting easy-to-execute actions or producing plausible-looking states. High reward is obtained only when a step simultaneously makes useful progress, correctly executes the intended transformation, and produces a reliable world-model state. It therefore discourages degenerate behaviors such as repeatedly taking safe but uninformative actions or exploiting hallucinated latent states that spuriously increase answer confidence.
+
+The overall trajectory reward is then
+
+where r_{\mathrm{ans}} evaluates final-answer correctness, r_{\mathrm{fmt}} enforces the required output format, and \lambda_{c}T penalizes unnecessary world-model calls.
+
+In practice, we compute c_{t}^{\mathrm{latent}} by measuring the similarity between the world-model latent generated after executing A_{t} and the latent representation of the corresponding ground-truth target view. For synthetic 3D scenes, we render the ground-truth observation O_{t}^{\mathrm{GT}} at the same target camera pose and extract its latent representation H_{t}^{\mathrm{GT}} using the same world-model layer and diffusion timestep as the generated latent H_{t}^{w} . Since the two representations lie in the same latent space and share the same spatial organization, we measure their consistency using the average cosine similarity between spatially corresponding latent tokens. Specifically, let \widetilde{H}_{t}^{w}=\{h_{t,i}^{w}\}_{i=1}^{N} and \widetilde{H}_{t}^{\mathrm{GT}}=\{h_{t,i}^{\mathrm{GT}}\}_{i=1}^{N} . We define
+
+where the cosine similarity is rescaled from [-1,1] to [0,1] . A high c_{t}^{\mathrm{latent}} indicates that the generated latent remains consistent with the ground-truth scene state at the requested viewpoint, whereas a low value suggests that the transformation exceeds the reliable operating range of the world model and may introduce hallucinated or spatially inconsistent content.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Latent alignment trains on direct answering from image tokens and selected world-model features, without iterative reasoning; only the adapter learns, world model and VLM frozen.
+- A frozen teacher VLM calls the world model on training scenes to produce synthetic reasoning trajectories; the student VLM and adapter are then fine-tuned on them.
+- In the reinforcement-learning stage the VLM is the trainable part and the world model is only called during rollouts, never updated.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1292" viewBox="0 0 1600 1292">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1292 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

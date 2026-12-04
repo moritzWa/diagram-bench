@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+<marker id="ad" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1b7a3a"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b85c00"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f4e9c"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.c{text-anchor:middle}
+.e{text-anchor:end}
+.m{font-family:serif;font-style:italic;font-size:18px}
+.box{fill:#f3f3f3;stroke:#333;stroke-width:1.5}
+.kb{fill:#dbe8fb;stroke:#1f4e9c;stroke-width:1.5}
+.pb{fill:#fde6cc;stroke:#b85c00;stroke-width:1.5}
+.gb{fill:#dff3e4;stroke:#1b7a3a;stroke-width:1.5}
+.ld{stroke:#333;stroke-width:2;fill:none}
+.lg{stroke:#1b7a3a;stroke-width:2;fill:none}
+.lo{stroke:#b85c00;stroke-width:2;fill:none}
+.lb{stroke:#1f4e9c;stroke-width:2;fill:none}
+</style>
+</defs>
+
+<text x="800" y="30" class="c b" style="font-size:20px">Energy-Mamba: overall pipeline and Energy-Mamba block</text>
+
+<!-- ===== top pipeline ===== -->
+<rect x="15" y="107" width="100" height="56" rx="5" class="box"/>
+<text x="65" y="141" class="c">Input image</text>
+<path d="M115,135 H140" class="ld" marker-end="url(#ad)"/>
+<rect x="140" y="107" width="150" height="56" rx="5" class="gb"/>
+<text x="215" y="130" class="c b">Patch Embedding</text>
+<text x="215" y="152" class="c">↓ to 28×28</text>
+<path d="M290,135 H400" class="ld" marker-end="url(#ad)"/>
+<circle cx="315" cy="135" r="4" fill="#1b7a3a"/>
+<text x="358" y="127" class="c">Z<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> = Φ</tspan></text>
+<!-- phi bus -->
+<path d="M315,135 V78 H910 V107" class="lg" marker-end="url(#ag)"/>
+<path d="M475,78 V107" class="lg" marker-end="url(#ag)"/>
+<path d="M670,78 V107" class="lg" marker-end="url(#ag)"/>
+<text x="330" y="66" fill="#1b7a3a" style="fill:#14602c">static features Φ = patch embedding — the same Φ is supplied unchanged to every block</text>
+
+<rect x="400" y="107" width="150" height="56" rx="5" class="box"/>
+<text x="475" y="130" class="c b">Energy-Mamba</text><text x="475" y="152" class="c">Block 1</text>
+<path d="M550,135 H595" class="ld" marker-end="url(#ad)"/>
+<text x="572" y="127" class="c">Z</text>
+<rect x="595" y="107" width="150" height="56" rx="5" class="box"/>
+<text x="670" y="130" class="c b">Energy-Mamba</text><text x="670" y="152" class="c">Block 2</text>
+<path d="M745,135 H770" class="ld" marker-end="url(#ad)"/>
+<text x="790" y="141" class="c b">···</text>
+<path d="M810,135 H835" class="ld" marker-end="url(#ad)"/>
+<rect x="835" y="107" width="150" height="56" rx="5" class="box"/>
+<text x="910" y="130" class="c b">Energy-Mamba</text><text x="910" y="152" class="c">Block N</text>
+<path d="M985,135 H1025" class="ld" marker-end="url(#ad)"/>
+<rect x="1025" y="107" width="100" height="56" rx="5" class="box"/>
+<text x="1075" y="141" class="c">LayerNorm</text>
+<path d="M1125,135 H1160" class="ld" marker-end="url(#ad)"/>
+<rect x="1160" y="107" width="130" height="56" rx="5" class="box"/>
+<text x="1225" y="141" class="c">Average Pooling</text>
+<path d="M1290,135 H1325" class="ld" marker-end="url(#ad)"/>
+<rect x="1325" y="107" width="155" height="56" rx="5" class="box"/>
+<text x="1402" y="141" class="c">Classification Head</text>
+<path d="M1480,135 H1515" class="ld" marker-end="url(#ad)"/>
+<text x="1522" y="141" class="b">Logits</text>
+<text x="400" y="188">dynamic state Z: starts as Φ and is passed from block to block (resolution and channels constant)</text>
+
+<!-- ===== block detail panel ===== -->
+<rect x="10" y="205" width="1580" height="674" rx="8" fill="#fcfcfc" stroke="#777" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="25" y="235" class="b" style="font-size:18px">Inside one Energy-Mamba block</text>
+<text x="25" y="258">inputs: dynamic state Z (previous block) and static features Φ</text>
+<text x="1570" y="240" class="e">Z′ = Z + DropPath( SS2D(H<tspan dy="4" font-size="12">norm</tspan><tspan dy="-4">) + F )</tspan></text>
+
+<!-- groups -->
+<rect x="385" y="328" width="290" height="124" rx="8" fill="#f2f7ff" stroke="#1f4e9c" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="398" y="350" class="b" style="fill:#1f4e9c">Kinetic branch (kinetic term T)</text>
+<rect x="280" y="545" width="785" height="245" rx="8" fill="#fff8ef" stroke="#b85c00" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="295" y="570" class="b" style="fill:#8f4700">Potential energy branch (potential term V)</text>
+
+<!-- Z input -->
+<text x="40" y="406" class="c b" style="font-size:20px">Z</text>
+<text x="20" y="448">dynamic state</text>
+<text x="20" y="470">B×H′×W′×C</text>
+<path d="M58,400 H110" class="ld" marker-end="url(#ad)"/>
+<circle cx="85" cy="400" r="4" fill="#333"/>
+<!-- skip Z -->
+<path d="M85,400 V300 H1310 V382" class="ld" stroke-dasharray="none" marker-end="url(#ad)"/>
+<text x="700" y="292" class="c">residual skip connection (block input Z)</text>
+
+<rect x="110" y="375" width="110" height="50" rx="5" class="box"/>
+<text x="165" y="406" class="c">LayerNorm</text>
+<path d="M220,400 H400" class="lb" marker-end="url(#ab)"/>
+<circle cx="250" cy="400" r="4" fill="#333"/>
+<text x="232" y="388">H<tspan dy="4" font-size="12">norm</tspan><tspan dy="-4"> = LayerNorm(Z)</tspan></text>
+
+<rect x="400" y="368" width="260" height="70" rx="5" class="kb"/>
+<text x="530" y="395" class="c b">SS2D</text>
+<text x="530" y="420" class="c">long-range spatial dependencies</text>
+<path d="M660,400 H1072" class="lb" marker-end="url(#ab)"/>
+<text x="870" y="390" class="c">SS2D(H<tspan dy="4" font-size="12">norm</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- adder A -->
+<circle cx="1090" cy="400" r="18" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M1080,400 H1100 M1090,390 V410" class="ld"/>
+<path d="M1108,400 H1125" class="ld" marker-end="url(#ad)"/>
+<rect x="1125" y="370" width="150" height="60" rx="5" class="box"/>
+<text x="1200" y="394" class="c">DropPath</text>
+<text x="1200" y="416" class="c">(stochastic depth)</text>
+<path d="M1275,400 H1292" class="ld" marker-end="url(#ad)"/>
+<!-- adder B -->
+<circle cx="1310" cy="400" r="18" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M1300,400 H1320 M1310,390 V410" class="ld"/>
+<path d="M1328,400 H1470 V450" class="ld" marker-end="url(#ad)"/>
+<circle cx="1355" cy="400" r="4" fill="#333"/>
+<text x="1365" y="388"><tspan class="b">Z′</tspan> intermediate state</text>
+
+<!-- potential branch -->
+<path d="M250,400 V640 H300" class="lo" marker-end="url(#ao)"/>
+<text x="258" y="520" style="fill:#8f4700">H<tspan dy="4" font-size="12">norm</tspan></text>
+<rect x="300" y="608" width="110" height="64" rx="5" class="pb"/>
+<text x="355" y="634" class="c b">Concat</text>
+<text x="355" y="657" class="c">z = [h ; φ]</text>
+
+<text x="40" y="746" class="c b" style="font-size:20px">Φ</text>
+<text x="20" y="772">static features</text>
+<text x="20" y="794">B×H′×W′×C</text>
+<path d="M58,740 H355 V672" class="lg" marker-end="url(#ag)"/>
+
+<path d="M410,640 H450" class="lo" marker-end="url(#ao)"/>
+<rect x="450" y="600" width="200" height="80" rx="5" class="pb"/>
+<text x="550" y="632" class="c b">Energy MLP <tspan class="m">E</tspan></text>
+<text x="550" y="658" class="c">3 Linear, 2 GELU</text>
+<text x="550" y="708" class="c">E<tspan dy="4" font-size="12">i,j</tspan><tspan dy="-4"> = MLP([h</tspan><tspan dy="4" font-size="12">i,j</tspan><tspan dy="-4"> ; φ</tspan><tspan dy="4" font-size="12">i,j</tspan><tspan dy="-4">])</tspan></text>
+
+<path d="M650,640 H770" class="lo" marker-end="url(#ao)"/>
+<text x="708" y="630" class="c">E<tspan dy="4" font-size="12">i,j</tspan></text>
+<text x="708" y="662" class="c">scalar</text>
+
+<rect x="770" y="600" width="170" height="80" rx="5" class="pb"/>
+<text x="855" y="632" class="c b">Gradient ∇<tspan dy="4" font-size="12">h</tspan><tspan dy="-4" class="m">E</tspan></text>
+<text x="855" y="658" class="c">(autograd)</text>
+<text x="855" y="708" class="c">∇<tspan dy="4" font-size="12">h</tspan><tspan dy="-4">E = first C components of ∇</tspan><tspan dy="4" font-size="12">z</tspan><tspan dy="-4">E,</tspan></text>
+<text x="855" y="730" class="c">via automatic differentiation</text>
+
+<path d="M940,640 H975" class="lo" marker-end="url(#ao)"/>
+<rect x="975" y="612" width="80" height="56" rx="5" class="pb"/>
+<text x="1015" y="646" class="c b">× (−η)</text>
+<text x="1000" y="592" class="c">learnable η &gt; 0</text>
+<path d="M1055,640 H1090 V418" class="lo" marker-end="url(#ao)"/>
+<text x="1100" y="520" class="b">F = −η ∇<tspan dy="4" font-size="12">h</tspan><tspan dy="-4">E</tspan></text>
+<text x="1100" y="544">corrective force</text>
+
+<text x="295" y="772">low E: state compatible with static local content; high E: drift</text>
+
+<!-- refinement column -->
+<rect x="1390" y="450" width="160" height="40" rx="5" class="box"/>
+<text x="1470" y="476" class="c">LayerNorm</text>
+<path d="M1470,490 V520" class="ld" marker-end="url(#ad)"/>
+<rect x="1390" y="520" width="160" height="70" rx="5" class="box"/>
+<text x="1470" y="548" class="c b">Channel MLP</text>
+<text x="1470" y="572" class="c">2 Linear, 1 GELU</text>
+<path d="M1470,590 V620" class="ld" marker-end="url(#ad)"/>
+<rect x="1390" y="620" width="160" height="60" rx="5" class="box"/>
+<text x="1470" y="644" class="c">DropPath</text>
+<text x="1470" y="666" class="c">(stochastic depth)</text>
+<path d="M1470,680 V712" class="ld" marker-end="url(#ad)"/>
+<circle cx="1470" cy="730" r="18" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M1460,730 H1480 M1470,720 V740" class="ld"/>
+<path d="M1355,400 V730 H1452" class="ld" marker-end="url(#ad)"/>
+<text x="1347" y="570" class="e">skip (Z′)</text>
+<path d="M1470,748 V790" class="ld" marker-end="url(#ad)"/>
+<text x="1470" y="812" class="c"><tspan class="b">Z</tspan><tspan dy="4" font-size="12" class="b">out</tspan><tspan dy="-4"> (block output)</tspan></text>
+<text x="1570" y="852" class="e">Z<tspan dy="4" font-size="12">out</tspan><tspan dy="-4"> = Z′ + DropPath( MLP( LayerNorm(Z′) ) )</tspan></text>
+</svg>

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1451" viewBox="0 0 1600 1451">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker>
+</defs>
+<style>
+text{font-family:sans-serif;font-size:18px;fill:#111}
+.t{font-size:28px;font-weight:bold}
+.s{font-size:16px}
+.h{font-weight:bold;font-size:20px}
+.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}
+.d{stroke:#999;stroke-width:2.5;fill:none;stroke-dasharray:8 6;marker-end:url(#b)}
+</style>
+<rect width="1600" height="1451" fill="#fff"/>
+<text x="800" y="44" text-anchor="middle" class="t">Prior-Enhanced Axial TransUNet (PEAT): Overall Architecture</text>
+
+<rect x="30" y="560" width="150" height="110" rx="8" fill="#eee" stroke="#333" stroke-width="2"/>
+<text x="105" y="600" text-anchor="middle" class="h">Input X</text>
+<text x="105" y="628" text-anchor="middle">X ∈ ℝ<tspan dy="-7" font-size="12">H×W×C</tspan></text>
+<text x="105" y="655" text-anchor="middle" class="s">axial CT slice</text>
+
+<rect x="230" y="80" width="1340" height="190" rx="10" fill="#f4f4f4" stroke="#999" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="250" y="110" class="h">MedSAM feature-reference branch (frozen; training only, not used at inference)</text>
+<rect x="260" y="135" width="300" height="80" rx="8" fill="#ddd" stroke="#666" stroke-width="2"/>
+<text x="410" y="168" text-anchor="middle" class="h">Frozen MedSAM</text>
+<text x="410" y="195" text-anchor="middle">image encoder (no gradient)</text>
+<rect x="640" y="140" width="190" height="70" rx="8" fill="#fff" stroke="#666" stroke-width="2"/>
+<text x="735" y="182" text-anchor="middle" class="h">E<tspan dy="6" font-size="13">MedSAM</tspan></text>
+<rect x="910" y="125" width="640" height="125" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="2"/>
+<text x="1230" y="155" text-anchor="middle" class="h">BSA: Bottleneck Semantic Alignment (L1)</text>
+<text x="1230" y="188" text-anchor="middle">L<tspan dy="6" font-size="13">align</tspan><tspan dy="-6"> = 1/(h w D</tspan><tspan dy="6" font-size="13">sam</tspan><tspan dy="-6">) ‖ P(F</tspan><tspan dy="6" font-size="13">bottleneck</tspan><tspan dy="-6">) − E</tspan><tspan dy="6" font-size="13">MedSAM</tspan><tspan dy="-6"> ‖</tspan><tspan dy="6" font-size="13">1</tspan></text>
+<text x="1230" y="220" text-anchor="middle" class="s">P(·): linear projection; gradients update PEAT only, not MedSAM</text>
+<path class="d" d="M560,175H636"/><path class="d" d="M830,175H906"/>
+<path class="d" d="M105,560V175H256"/>
+
+<rect x="230" y="300" width="1340" height="40" fill="none"/>
+<text x="250" y="325" class="h">Encoder</text>
+<rect x="260" y="340" width="190" height="60" rx="6" fill="#dbe9f7" stroke="#2b6cb0" stroke-width="2"/>
+<text x="355" y="367" text-anchor="middle" class="h">MaxViT</text><text x="355" y="390" text-anchor="middle" class="s">encoder (θ<tspan dy="5" font-size="12">mv</tspan><tspan dy="-5">)</tspan></text>
+<rect x="260" y="830" width="190" height="60" rx="6" fill="#fde9d0" stroke="#c05621" stroke-width="2"/>
+<text x="355" y="857" text-anchor="middle" class="h">ResNet-50 CNN</text><text x="355" y="880" text-anchor="middle" class="s">ImageNet (θ<tspan dy="5" font-size="12">cnn</tspan><tspan dy="-5">)</tspan></text>
+<path class="l" d="M180,590H220V370H256"/><path class="l" d="M180,640H220V860H256"/>
+
+<g id="lv">
+</g>
+<!-- levels -->
+<rect x="490" y="340" width="130" height="60" rx="6" fill="#dbe9f7" stroke="#2b6cb0"/><text x="555" y="377" text-anchor="middle">f<tspan dy="-7" font-size="12">1</tspan></text>
+<rect x="680" y="340" width="130" height="60" rx="6" fill="#dbe9f7" stroke="#2b6cb0"/><text x="745" y="377" text-anchor="middle">f<tspan dy="-7" font-size="12">2</tspan></text>
+<rect x="870" y="340" width="130" height="60" rx="6" fill="#dbe9f7" stroke="#2b6cb0"/><text x="935" y="377" text-anchor="middle">f<tspan dy="-7" font-size="12">3</tspan></text>
+<path class="l" d="M450,370H486"/><path class="l" d="M620,370H676"/><path class="l" d="M810,370H866"/>
+<rect x="490" y="830" width="130" height="60" rx="6" fill="#fde9d0" stroke="#c05621"/><text x="555" y="867" text-anchor="middle">F<tspan dy="-7" font-size="12">1</tspan><tspan dy="7"> (H/2)</tspan></text>
+<rect x="680" y="830" width="130" height="60" rx="6" fill="#fde9d0" stroke="#c05621"/><text x="745" y="867" text-anchor="middle">F<tspan dy="-7" font-size="12">2</tspan><tspan dy="7"> (H/4)</tspan></text>
+<rect x="870" y="830" width="130" height="60" rx="6" fill="#fde9d0" stroke="#c05621"/><text x="935" y="867" text-anchor="middle">F<tspan dy="-7" font-size="12">3</tspan><tspan dy="7"> (H/8)</tspan></text>
+<rect x="1060" y="830" width="140" height="60" rx="6" fill="#fde9d0" stroke="#c05621"/><text x="1130" y="867" text-anchor="middle">F<tspan dy="-7" font-size="12">4</tspan><tspan dy="7"> (H/16)</tspan></text>
+<path class="l" d="M450,860H486"/><path class="l" d="M620,860H676"/><path class="l" d="M810,860H866"/><path class="l" d="M1000,860H1056"/>
+
+<!-- DAF merges -->
+<g>
+<rect x="480" y="440" width="150" height="100" rx="8" fill="#e6f4ea" stroke="#2f855a" stroke-width="2"/>
+<text x="555" y="470" text-anchor="middle" class="h">DAF Merge</text><text x="555" y="497" text-anchor="middle" class="s">CoordAtt → Conv</text><text x="555" y="520" text-anchor="middle" class="s">→ SENetV2</text>
+<rect x="670" y="440" width="150" height="100" rx="8" fill="#e6f4ea" stroke="#2f855a" stroke-width="2"/>
+<text x="745" y="470" text-anchor="middle" class="h">DAF Merge</text><text x="745" y="497" text-anchor="middle" class="s">CoordAtt → Conv</text><text x="745" y="520" text-anchor="middle" class="s">→ SENetV2</text>
+<rect x="860" y="440" width="150" height="100" rx="8" fill="#e6f4ea" stroke="#2f855a" stroke-width="2"/>
+<text x="935" y="470" text-anchor="middle" class="h">DAF Merge</text><text x="935" y="497" text-anchor="middle" class="s">CoordAtt → Conv</text><text x="935" y="520" text-anchor="middle" class="s">→ SENetV2</text>
+</g>
+<path class="l" d="M555,400V436"/><path class="l" d="M745,400V436"/><path class="l" d="M935,400V436"/>
+<path class="l" d="M555,830V544"/><path class="l" d="M745,830V544"/><path class="l" d="M935,830V544"/>
+<text x="563" y="580" class="s">F<tspan dy="-6" font-size="12">1</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<text x="753" y="580" class="s">F<tspan dy="-6" font-size="12">2</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<text x="943" y="580" class="s">F<tspan dy="-6" font-size="12">3</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<text x="745" y="425" text-anchor="middle" class="s" fill="#2f855a">F<tspan dy="-6" font-size="12">l</tspan><tspan dy="6" font-size="12">enh</tspan><tspan dy="0"> = Merge(F</tspan><tspan dy="-6" font-size="12">l</tspan><tspan dy="6">, f</tspan><tspan dy="-6" font-size="12">l</tspan><tspan dy="6">)</tspan></text>
+
+<!-- BRA -->
+<rect x="1240" y="300" width="330" height="620" rx="10" fill="#f3e8fd" stroke="#6b46c1" stroke-width="2"/>
+<text x="1405" y="330" text-anchor="middle" class="h">BRA bottleneck (× L layers)</text>
+<text x="1255" y="362" class="s">F<tspan dy="5" font-size="12">pos</tspan><tspan dy="-5"> = F + DWConv</tspan><tspan dy="5" font-size="12">pos</tspan><tspan dy="-5">(F)</tspan></text>
+<text x="1255" y="388" class="s">Z = Flatten(LN(F<tspan dy="5" font-size="12">pos</tspan><tspan dy="-5">)); Q,K,V = ZW</tspan><tspan dy="5" font-size="12">Q,K,V</tspan></text>
+<rect x="1255" y="402" width="300" height="140" rx="6" fill="#fff" stroke="#6b46c1"/>
+<text x="1265" y="425" class="s" font-weight="bold">Stage 1: Top-k window routing</text>
+<text x="1265" y="450" class="s">n<tspan dy="5" font-size="12">win</tspan><tspan dy="-5">×n</tspan><tspan dy="5" font-size="12">win</tspan><tspan dy="-5"> regions, M = n</tspan><tspan dy="5" font-size="12">win</tspan><tspan dy="-12" font-size="12">2</tspan></text>
+<text x="1265" y="477" class="s">q<tspan dy="-6" font-size="12">r</tspan><tspan dy="6" font-size="12">i</tspan><tspan dy="0">, k</tspan><tspan dy="-6" font-size="12">r</tspan><tspan dy="6" font-size="12">i</tspan><tspan dy="0">: mean of tokens in W</tspan><tspan dy="5" font-size="12">i</tspan></text>
+<text x="1265" y="504" class="s">S<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = (q</tspan><tspan dy="-6" font-size="12">r</tspan><tspan dy="6" font-size="12">i</tspan><tspan dy="0">)ᵀk</tspan><tspan dy="-6" font-size="12">r</tspan><tspan dy="6" font-size="12">j</tspan><tspan dy="0"> / √d</tspan><tspan dy="5" font-size="12">r</tspan></text>
+<text x="1265" y="530" class="s">keep Top-k windows (incl. self) → N<tspan dy="5" font-size="12">i</tspan></text>
+<rect x="1255" y="555" width="300" height="115" rx="6" fill="#fff" stroke="#6b46c1"/>
+<text x="1265" y="578" class="s" font-weight="bold">Stage 2: patch-level attention</text>
+<text x="1265" y="603" class="s">pool + gather K,V of routed set R<tspan dy="5" font-size="12">i</tspan></text>
+<text x="1265" y="630" class="s">α<tspan dy="5" font-size="12">pq</tspan><tspan dy="-5"> = softmax</tspan><tspan dy="5" font-size="12">q∈R</tspan><tspan dy="-5">(q</tspan><tspan dy="5" font-size="12">p</tspan><tspan dy="-5">ᵀk</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5">/√d</tspan><tspan dy="5" font-size="12">h</tspan><tspan dy="-5">)</tspan></text>
+<text x="1265" y="657" class="s">ẑ<tspan dy="5" font-size="12">p</tspan><tspan dy="-5"> = Σ α</tspan><tspan dy="5" font-size="12">pq</tspan><tspan dy="-5"> v</tspan><tspan dy="5" font-size="12">q</tspan><tspan dy="-5"> → reshape F̂</tspan></text>
+<rect x="1255" y="682" width="300" height="50" rx="6" fill="#fff" stroke="#6b46c1"/>
+<text x="1265" y="713" class="s">LEPE: ΔF = DWConv<tspan dy="5" font-size="12">LEPE</tspan><tspan dy="-5">(F</tspan><tspan dy="5" font-size="12">pos</tspan><tspan dy="-5">)</tspan></text>
+<text x="1255" y="760" class="s">F<tspan dy="5" font-size="12">attn</tspan><tspan dy="-5"> = F</tspan><tspan dy="5" font-size="12">pos</tspan><tspan dy="-5"> + F̂ + ΔF</tspan></text>
+<text x="1255" y="788" class="s">F<tspan dy="5" font-size="12">out</tspan><tspan dy="-5"> = MLP(LN(F</tspan><tspan dy="5" font-size="12">attn</tspan><tspan dy="-5">)) + F</tspan><tspan dy="5" font-size="12">attn</tspan></text>
+<text x="1255" y="812" class="s">MLP: Linear → DWConv → GELU → Linear</text>
+<text x="1255" y="840" class="s">F<tspan dy="5" font-size="12">bottleneck</tspan><tspan dy="-5"> = F</tspan><tspan dy="-6" font-size="12">(L)</tspan><tspan dy="6"> = BRA(F</tspan><tspan dy="5" font-size="12">4</tspan><tspan dy="-5">)</tspan></text>
+<text x="1255" y="866" class="s">input h×w×D, h = H/16, w = W/16</text>
+<text x="1255" y="895" class="s" font-style="italic">no MaxViT merge at deepest level</text>
+<path class="l" d="M1200,860H1236"/>
+<path class="d" d="M1405,300V254"/><text x="1415" y="285" class="s" fill="#666">P(F<tspan dy="5" font-size="12">bottleneck</tspan><tspan dy="-5">)</tspan></text>
+
+<!-- Decoder -->
+<text x="250" y="975" class="h">Decoder (U-Net style; each block: Concat → DoubleConv → UpSample)</text>
+<rect x="1240" y="1000" width="200" height="80" rx="8" fill="#fff4cc" stroke="#b7791f" stroke-width="2"/>
+<text x="1340" y="1035" text-anchor="middle" class="h">Decoder stage 4</text><text x="1340" y="1060" text-anchor="middle" class="s">bottleneck only</text>
+<rect x="860" y="1000" width="200" height="80" rx="8" fill="#fff4cc" stroke="#b7791f" stroke-width="2"/>
+<text x="960" y="1035" text-anchor="middle" class="h">Decoder stage 3</text><text x="960" y="1060" text-anchor="middle" class="s">+ skip F<tspan dy="-6" font-size="12">3</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<rect x="640" y="1000" width="200" height="80" rx="8" fill="#fff4cc" stroke="#b7791f" stroke-width="2"/>
+<text x="740" y="1035" text-anchor="middle" class="h">Decoder stage 2</text><text x="740" y="1060" text-anchor="middle" class="s">+ skip F<tspan dy="-6" font-size="12">2</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<rect x="420" y="1000" width="200" height="80" rx="8" fill="#fff4cc" stroke="#b7791f" stroke-width="2"/>
+<text x="520" y="1035" text-anchor="middle" class="h">Decoder stage 1</text><text x="520" y="1060" text-anchor="middle" class="s">+ skip F<tspan dy="-6" font-size="12">1</tspan><tspan dy="6" font-size="12">enh</tspan></text>
+<path class="l" d="M1340,920V996"/><path class="l" d="M1240,1040H1064"/><path class="l" d="M860,1040H844"/><path class="l" d="M640,1040H624"/>
+<path class="l" d="M1010,500H1030V1000" stroke="#2f855a"/>
+<path class="l" d="M820,520H835V940H800V996"/>
+<path class="l" d="M630,520H645V930H580V996"/>
+<rect x="160" y="1000" width="210" height="80" rx="8" fill="#eee" stroke="#333" stroke-width="2"/>
+<text x="265" y="1035" text-anchor="middle" class="h">Output Ŷ</text><text x="265" y="1060" text-anchor="middle" class="s">kidney–tumor map</text>
+<path class="l" d="M420,1040H374"/>
+
+<!-- Losses -->
+<rect x="160" y="1120" width="900" height="110" rx="8" fill="#fafafa" stroke="#333"/>
+<text x="180" y="1150" class="h">Losses (end-to-end)</text>
+<text x="180" y="1180">L<tspan dy="5" font-size="13">dice</tspan><tspan dy="-5"> = 1 − 2ΣŶ⊙Y / (ΣŶ + ΣY),   L</tspan><tspan dy="5" font-size="13">ce</tspan><tspan dy="-5"> = −Σ Y log(Ŷ)   (output layer)</tspan></text>
+<text x="180" y="1212">L<tspan dy="5" font-size="13">total</tspan><tspan dy="-5"> = L</tspan><tspan dy="5" font-size="13">dice</tspan><tspan dy="-5"> + L</tspan><tspan dy="5" font-size="13">ce</tspan><tspan dy="-5"> + λ L</tspan><tspan dy="5" font-size="13">align</tspan><tspan dy="-5">,  λ = 1</tspan></text>
+<path class="l" d="M265,1080V1116"/>
+
+<rect x="1100" y="1120" width="470" height="200" rx="8" fill="#fff" stroke="#333"/>
+<text x="1120" y="1150" class="h">Legend</text>
+<path class="l" d="M1120,1180H1190"/><text x="1205" y="1186">task pathway (train + inference)</text>
+<path class="d" d="M1120,1215H1190"/><text x="1205" y="1221">training-only (MedSAM / BSA)</text>
+<rect x="1120" y="1240" width="30" height="22" fill="#dbe9f7" stroke="#2b6cb0"/><text x="1160" y="1258">MaxViT</text>
+<rect x="1250" y="1240" width="30" height="22" fill="#fde9d0" stroke="#c05621"/><text x="1290" y="1258">ResNet-50</text>
+<rect x="1120" y="1278" width="30" height="22" fill="#e6f4ea" stroke="#2f855a"/><text x="1160" y="1296">DAF</text>
+<rect x="1250" y="1278" width="30" height="22" fill="#f3e8fd" stroke="#6b46c1"/><text x="1290" y="1296">BRA</text>
+<text x="160" y="1280" class="s">Inference: only the task network (ResNet-50, MaxViT, DAF, BRA, decoder) runs; MedSAM is discarded.</text>
+</svg>

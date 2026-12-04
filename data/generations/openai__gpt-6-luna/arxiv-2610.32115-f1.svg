@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="712" viewBox="0 0 1600 712">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#455568"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#2878b5"/>
+  </marker>
+  <marker id="arrowGold" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#bf8611"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #203044; }
+    .title { font-size: 22px; font-weight: 700; }
+    .head { font-size: 19px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 16px; }
+    .panel { fill: #fbfcfe; stroke: #9eacbb; stroke-width: 1.6; }
+    .box { fill: #fff; stroke: #65778b; stroke-width: 1.5; }
+    .blue { fill: #e8f3fb; stroke: #2878b5; stroke-width: 1.6; }
+    .gold { fill: #fff5dc; stroke: #bf8611; stroke-width: 1.6; }
+    .green { fill: #eaf5ed; stroke: #388653; stroke-width: 1.6; }
+    .line { fill: none; stroke: #455568; stroke-width: 2; marker-end: url(#arrow); }
+    .lineBlue { fill: none; stroke: #2878b5; stroke-width: 2; marker-end: url(#arrowBlue); }
+    .lineGold { fill: none; stroke: #bf8611; stroke-width: 2; marker-end: url(#arrowGold); }
+    .plain { fill: none; stroke: #455568; stroke-width: 2; }
+  </style>
+</defs>
+<rect width="1600" height="712" fill="#ffffff"/>
+<text x="32" y="36" class="title">EDWARD-NMT architecture</text>
+
+<!-- Macro block -->
+<rect x="24" y="58" width="510" height="625" rx="14" class="panel"/>
+<text x="44" y="88" class="head">Transformer encoder–decoder block</text>
+<text x="44" y="115" class="body">Pre-Norm · RMSNorm · QK-norm · RoPE</text>
+<text x="44" y="140" class="body">Lₑₙc = Ldec = 8 · dmodel = 512 · h = 8 · dh = 64</text>
+<rect x="155" y="160" width="245" height="42" rx="8" class="box"/>
+<text x="277" y="187" text-anchor="middle" class="body">Layer input</text>
+<path d="M277 202 V225" class="line"/>
+<rect x="155" y="228" width="245" height="52" rx="8" class="box"/>
+<text x="277" y="260" text-anchor="middle" class="body">Multi-head attention</text>
+<path d="M277 280 V306" class="line"/>
+<rect x="155" y="309" width="245" height="43" rx="8" class="box"/>
+<text x="277" y="337" text-anchor="middle" class="body">RMSNorm</text>
+<path d="M277 352 V376" class="line"/>
+<rect x="70" y="379" width="415" height="238" rx="12" fill="#f2f7fb" stroke="#2878b5" stroke-width="2"/>
+<text x="277" y="408" text-anchor="middle" class="head">Dynamic MoE layer</text>
+<rect x="95" y="427" width="365" height="67" rx="9" class="blue"/>
+<text x="277" y="454" text-anchor="middle" class="body">Adaptive sigmoid router</text>
+<text x="277" y="478" text-anchor="middle" class="body">4 routed Matryoshka experts</text>
+<rect x="95" y="511" width="365" height="76" rx="9" class="green"/>
+<text x="277" y="540" text-anchor="middle" class="body">Direction-Aware Shared Expert</text>
+<text x="277" y="566" text-anchor="middle" class="body">(DASE; dense, parallel path)</text>
+<path d="M277 617 V640" class="line"/>
+<rect x="155" y="643" width="245" height="30" rx="7" class="box"/>
+<text x="277" y="665" text-anchor="middle" class="body">Layer output</text>
+
+<!-- Router panel -->
+<rect x="556" y="58" width="500" height="625" rx="14" class="panel"/>
+<text x="580" y="88" class="head">Adaptive sigmoid router</text>
+<text x="580" y="116" class="body">Token-specific sparse expert allocation</text>
+<rect x="580" y="145" width="118" height="48" rx="8" class="box"/>
+<text x="639" y="175" text-anchor="middle" class="body">Token x</text>
+<rect x="580" y="222" width="118" height="48" rx="8" class="gold"/>
+<text x="639" y="252" text-anchor="middle" class="body">e₍dir₎</text>
+<path d="M698 169 H723 V191 H746" class="line"/>
+<path d="M698 246 H723 V207 H746" class="lineGold"/>
+<rect x="746" y="165" width="132" height="68" rx="9" class="blue"/>
+<text x="812" y="192" text-anchor="middle" class="body">Join</text>
+<text x="812" y="216" text-anchor="middle" class="body">[x ; e₍dir₎]</text>
+<path d="M878 199 H907" class="lineBlue"/>
+<rect x="910" y="145" width="121" height="54" rx="8" class="box"/>
+<text x="970" y="168" text-anchor="middle" class="body">Expert</text>
+<text x="970" y="190" text-anchor="middle" class="body">scores sᵢ</text>
+<rect x="910" y="222" width="121" height="54" rx="8" class="gold"/>
+<text x="970" y="245" text-anchor="middle" class="body">Threshold τ</text>
+<text x="970" y="267" text-anchor="middle" class="body">conditioned</text>
+<path d="M970 199 V286" class="plain"/>
+<path d="M970 276 V286" class="plain"/>
+<rect x="856" y="289" width="175" height="54" rx="9" class="blue"/>
+<text x="943" y="323" text-anchor="middle" class="body">Sigmoid gate</text>
+<text x="580" y="374" class="body">Scores and τ are derived from token + direction.</text>
+<text x="580" y="400" class="body">Gate compares each score with τ to select active experts.</text>
+<path d="M943 343 V426" class="lineBlue"/>
+<rect x="580" y="432" width="451" height="56" rx="9" class="box"/>
+<text x="805" y="467" text-anchor="middle" class="body">Select among 4 routed experts · dynamic count per token</text>
+<path d="M805 488 V520" class="line"/>
+<rect x="580" y="524" width="451" height="58" rx="9" class="blue"/>
+<text x="805" y="550" text-anchor="middle" class="body">Sparse routed paths</text>
+<text x="805" y="573" text-anchor="middle" class="body">elastic inner dimensions D ∈ {256, 512, 1024, 2048}</text>
+<text x="580" y="623" class="body">Router input is joined; expert inputs are plain token x.</text>
+<text x="580" y="651" class="body">Direction embedding dimension: 64</text>
+
+<!-- Expert panel -->
+<rect x="1078" y="58" width="498" height="302" rx="14" class="panel"/>
+<text x="1102" y="88" class="head">Matryoshka routed expert</text>
+<text x="1102" y="116" class="body">Each of 4 experts uses shared parameter tensors</text>
+<rect x="1104" y="139" width="92" height="47" rx="8" class="box"/>
+<text x="1150" y="169" text-anchor="middle" class="body">Plain x</text>
+<path d="M1196 162 H1220" class="line"/>
+<rect x="1224" y="139" width="119" height="47" rx="8" class="blue"/>
+<text x="1283" y="169" text-anchor="middle" class="body">W₁ projection</text>
+<path d="M1343 162 H1363" class="line"/>
+<rect x="1367" y="132" width="179" height="65" rx="8" fill="#f3edfb" stroke="#7855a6" stroke-width="1.6"/>
+<text x="1456" y="158" text-anchor="middle" class="body">Nested hidden slices</text>
+<text x="1456" y="183" text-anchor="middle" class="body">[ : Dₖ ]</text>
+<path d="M1456 197 V218" class="line"/>
+<rect x="1367" y="221" width="179" height="53" rx="8" class="blue"/>
+<text x="1456" y="254" text-anchor="middle" class="body">SwiGLU · W₂</text>
+<path d="M1367 247 H1347" class="line"/>
+<text x="1220" y="229" class="body">Dₖ ∈ {256, 512, 1024, 2048}</text>
+<text x="1220" y="257" class="body">Sample a target width; truncate activations</text>
+<text x="1102" y="310" class="body">One parameter set; nested capacities share its prefixes.</text>
+<text x="1102" y="338" class="body">Plain token x, not the direction-joined router input.</text>
+
+<!-- DASE panel -->
+<rect x="1078" y="378" width="498" height="305" rx="14" class="panel"/>
+<text x="1102" y="408" class="head">Direction-Aware Shared Expert (DASE)</text>
+<text x="1102" y="436" class="body">Dense path active for every token, in parallel</text>
+<rect x="1102" y="460" width="102" height="47" rx="8" class="box"/>
+<text x="1153" y="490" text-anchor="middle" class="body">Plain x</text>
+<path d="M1204 483 H1226" class="line"/>
+<rect x="1230" y="460" width="133" height="47" rx="8" class="green"/>
+<text x="1296" y="490" text-anchor="middle" class="body">Shared expert</text>
+<path d="M1363 483 H1390" class="line"/>
+<rect x="1394" y="453" width="150" height="61" rx="8" class="gold"/>
+<text x="1469" y="479" text-anchor="middle" class="body">Expert output</text>
+<text x="1469" y="502" text-anchor="middle" class="body">hₛₕₐᵣₑd</text>
+<rect x="1102" y="541" width="102" height="47" rx="8" class="gold"/>
+<text x="1153" y="571" text-anchor="middle" class="body">e₍dir₎</text>
+<path d="M1204 564 H1226" class="lineGold"/>
+<rect x="1230" y="531" width="314" height="66" rx="8" class="gold"/>
+<text x="1387" y="558" text-anchor="middle" class="body">Learned γ₍dir₎, β₍dir₎</text>
+<text x="1387" y="583" text-anchor="middle" class="body">FiLM scale-and-shift modulation</text>
+<path d="M1469 514 V620 H1387 V599" class="lineGold"/>
+<text x="1102" y="630" class="body">Applied to shared expert output:</text>
+<text x="1102" y="659" class="body">DASE = α · (γ₍dir₎ ⊙ hₛₕₐᵣₑd + β₍dir₎),  0 &lt; α &lt; 1</text>
+</svg>

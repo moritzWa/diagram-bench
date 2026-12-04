@@ -1,0 +1,205 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Predicting the thermodynamic properties of an alloy requires sampling its configurations across many chemical conditions and recovering free energies on a common absolute scale. Markov chain Monte Carlo (MCMC) is the standard tool, but it requires separate simulations at different conditions, and auxiliary free-energy methods such as thermodynamic integration are used to place results on a common absolute scale. Modern discrete neural samplers typically use reverse KL divergence as the objective and can be mode-seeking or biased. We present Free energy Offering Generative Sampler (FrOGS), a hybrid discrete neural sampler that couples an autoregressive model to a continuous-time Markov chain (CTMC) to be trained jointly under a single shared loss. FrOGS draws i.i.d. configurations, returns an unbiased estimate of the partition function, and gives consistent estimates of thermodynamic observables. We train a single model across a wide range of chemical conditions to produce estimates on a common absolute free-energy scale. FrOGS matches exact finite-size results on the 2D Ising model and reference phase diagrams for AgPd and CuAu, without mode collapse. We additionally compare to SEGAL, a published autoregressive baseline, and find that only FrOGS recovers the stability range of the CuAu 3 phase.
+
+## Caption of the target figure
+
+Figure 1 : (a) FrOGS model architecture. FrOGS couples the continuous-time Markov chain (CTMC) transport (blue), which is based on the LEAPS algorithm, to an autoregressive network (purple) to flexibly model the prior. The cells with a red circle on the upper right side mark the neural-network-parametrized parts of the framework. (b) Architecture of the rate matrix network for the CTMC transport. The encoder and decoder blocks are described in the main text (§ 4.3 ).
+
+## S3: 3 Background
+
+We build on LEAPS ( Holderrieth et al., 2025 ) , introduced in § 2 within the context of learned transport. Let \sigma=(\sigma_{1},\dots,\sigma_{N}) denote a configuration on a lattice of N sites, where \sigma_{i} is the species occupying site i (§ A.1 ). In the framework, a CTMC (X_{t})_{t\in[0,1]} with learnable parameters \theta evolves a configuration X_{t} under a rate matrix Q^{\theta}_{t} , transporting mass along the annealing path \rho_{t}=\tfrac{1}{Z_{t}}e^{-U_{t}} from a tractable prior \rho_{0} (with X_{0}\sim\rho_{0} ) to the target \rho_{1}=p_{c} , the Boltzmann distribution at a chemical condition c=(\Delta\mu,T) . Z_{t} is the normalization constant at each t , also known as the partition function. The rate matrix is restricted to single-site moves: Q^{\theta}_{t}(\tau,i\mid\sigma)\geq 0 is the rate of the move \sigma\mapsto\sigma^{\prime}=\mathrm{Swap}(\sigma,i,\tau) that replaces the species at site i by \tau\neq\sigma_{i} . Additionally, LEAPS employs importance sampling: at each t , each of the M samples is reweighted by a log-weight A_{t}\in\mathbb{R} . The ESS (effective sample size) is defined with the log-weights as
+
+which equals 1 when all weights are equal (perfect transport) and approaches 1/M when one sample dominates. An estimator built from M\cdot\mathrm{ESS} independent samples from \rho_{t} would have about the same variance as one built from the M weighted samples ( Kong et al., 1994 ) . We provide further detail of this framework in Appendix A.2 .
+
+LEAPS offers two main benefits: (a) a direct unbiased estimate of Z_{1} with the equation
+
+and (b) a consistent estimate of any observable through reweighting the samples, as
+
+LEAPS, however, faces challenges when directly applied to the alloy sampling task. Firstly, as Du et al. (2026b) point out, the original LEAPS model is not conditionable. For example, the LEAPS model in the original paper was trained and evaluated just at the critical temperature ( Holderrieth et al., 2025 ) . Secondly, LEAPS starting from a uniform prior fails to transport efficiently across first-order phase boundaries, as shown in the next section. Finally, LEAPS has only been applied to 2D systems on a square grid. The alloy systems we aim to model are 3D, exchange-symmetry-broken, and non-simple-cubic (e.g. fcc). We extend the framework to overcome the stated limitations.
+
+## S5: 4.1 Learned prior
+
+We first outline how the learned prior allows FrOGS to sample across first-order phase boundaries. As shown in § 3 , the LEAPS estimator is unbiased for any rate matrix Q^{\theta}_{t} . Thus, when sampling fails at a first-order phase boundary, it is a result of the variance of the log-weights A_{t} .
+
+Consider the case where the target \rho_{1} is ordered but \rho_{0} is disordered. For example, in ordered Cu 3 Au (L1 2 ), Au atoms sit at the corners of the cubic unit cell and Cu atoms at the face centers, whereas in disordered Cu 3 Au the atoms occupy the lattice sites randomly. The annealing path crosses a first-order phase transition at some t^{*}\in(0,1) . Let the set of disordered configurations be \mathcal{D} and ordered configurations \mathcal{O} , and let \rho_{t}(\mathcal{O})=\sum_{\sigma\in\mathcal{O}}\rho_{t}(\sigma) . In a first-order phase transition near t^{*} , the probability mass will jump from approximately 0 to approximately 1 over a narrow range of t . As LEAPS only updates one site at a time, the transport must pass through energetically unstable configurations \mathcal{B} between \mathcal{D} and \mathcal{O} . As these configurations are unstable, \rho_{t}(\mathcal{B}) will be exponentially suppressed. Consequently, the transported distribution does not match \rho_{t}(\mathcal{O}) near t^{*} , resulting in high variance of the log-weights. The resulting heavy-tailed weights cause the ESS to collapse, as seen in Eq. ( 1 ).
+
+We observe the ESS collapse in the ordered-disordered system of CuAu with the uniform prior, and we confirm this is not the result of mode collapse (§ A.10 ). To resolve this issue, we replace the fixed prior with a conditioned autoregressive network \rho_{0}(\sigma\mid c)=\prod_{i}p(\sigma_{i}\mid\sigma_{<i},c) that places mass in the target basin for each c=(\Delta\mu,T) , so the local transport does not have to carry the probability mass across first-order boundaries.
+
+We use a PixelCNN-style ( van den Oord et al., 2016 ) causal-masked autoregressive 3D-convolutional network (Fig. 8 ) re-indexed onto the FCC lattice (§ A.9 ). Because the equations ( 2 ) and ( 3 ) hold regardless of the prior setting, we can use any prior as long as Z_{0} is tractable. The tractability is necessary for calculating the target Z_{1} with Eq. ( 2 ). Since it is autoregressive, Z_{0}=1 is satisfied.
+
+## S6: 4.2 Coupling and conditioning the autoregressive and transport networks
+
+The learned prior allows us to jointly train the prior and the transport networks, so that one coupled model can generate samples in the entire c=(\Delta\mu,T) region. We show in § A.10 that the performance degrades substantially after removing the trained prior (initializing from a uniform distribution as is done in LEAPS), and after removing the transport (training the prior only with Q_{t}^{\theta}=0 ).
+
+The autoregressive and transport networks are coupled by a shared loss when training. A single backward pass through the objective therefore returns gradients for both networks at once (§ A.5 ). Importantly, the advantage of FrOGS is that its loss function is not mode-seeking since the training objective for the autoregressive prior is a generalized form of VarGrad ( Richter et al., 2020 ) (§ A.6 ).
+
+We want the prior to propose all the degenerate modes of the distribution at a given chemical condition because the downstream transport cannot move probability masses across degenerate basins, similar to the phenomenon described in § 4.1 for the first-order phase transition. To achieve this, we add a term \lambda\,\mathcal{L}_{\mathrm{sym}} to the loss that explicitly penalizes the prior for dropping a degenerate mode, with \lambda=0.1 and
+
+where \mathcal{S} is the symmetry group of the Hamiltonian. The term equals zero at \rho^{\psi}_{0}=p_{c} , and it cannot bias Eqs. ( 2 ) and ( 3 ) because it only influences the prior (§ A.6 ).
+
+Both the transport network and the prior network are conditioned on c=(\Delta\mu,T) through FiLM ( Perez et al., 2018 ) . We explain our detailed setup in § A.8 . FiLM is a general-purpose conditioning method, originally demonstrated on conditioning an image classifier on natural language for visual reasoning. It is per-channel and spatially uniform, the output at a given site still depends only on the sites preceding it. Moreover, FiLM retains the local equivariance of the transport network, as we show in detail in § A.7 .
+
+## S7: 4.3 Extending the transport network
+
+We extend the LEAPS framework in two novel directions. LEAPS models Q^{\theta}_{t} , the learned rate matrix, as
+
+for computational efficiency. Eq. ( 6 ) is referred to as the local equivariance property. The motivation behind this parametrization can be found in § A.2 or the LEAPS paper ( Holderrieth et al., 2025 , §8) .
+
+As in LEAPS, we fulfill the local equivariance condition by factoring the probability flux as
+
+into a token projector P^{\theta}_{t} and a locally invariant head H^{\theta}_{t} whose output at site i does not depend on the current token \sigma_{i} . Swapping \sigma_{i}\leftrightarrow\tau leaves H^{\theta}_{t} untouched and only flips the sign of the projector difference, satisfying Eq. ( 6 ).
+
+First, we introduce a U-net-style locally equivariant architecture (Fig. 1 ) for H_{t}^{\theta} that consists of a pyramid of encoders and decoders. Encoder blocks follow the locally equivariant convolutional network construction of LEAPS, with FiLM inserted after each convolution. Decoder (refine) blocks are identical to encoder blocks except at the input: instead of a single lattice-derived feature, they take the concatenation of the upsampled coarse feature and the encoder feature through the skip connection, mixed back to 16 channels by a 1\times 1\times 1 convolution before the first FiLM.
+
+This architecture allows for a larger receptive field than stacking locally equivariant convolution layers and shows better performance at an equal scale (§ A.11 ). This is an example of a more scalable locally equivariant architecture that the original LEAPS paper anticipated ( Holderrieth et al., 2025 , §12) . We prove that it is locally equivariant in § A.7 .
+
+Second, we reparametrize the rate matrix for the alloy systems. The objective of LEAPS requires the computation of the ratio \rho_{t}(\sigma^{\prime})/\rho_{t}(\sigma)=e^{-\Delta_{i\tau}U_{t}} between neighboring configurations (i.e. differing by one site). This ratio is then multiplied by [-G^{\theta}_{t}]_{+} before entering the loss function. The challenge is that a large energy difference (e.g. for alloy systems at low temperatures) between the neighboring configurations ( \Delta_{i\tau}U_{t}\ll 0 ) makes this ratio diverge.
+
+We address this issue by the reparametrization below with the equilibrium Metropolis acceptance factor M_{t} .
+
+After substituting Eq. ( 8 ) into the loss function of LEAPS and using the elementary identity [a]_{+}-[-a]_{+}=a together with the detailed balance relation, we get a bounded, single-pass expression in which the density ratio e^{-\Delta_{i\tau}U_{t}} does not appear (full derivation in § A.3 ).
+
+As M_{t}>0 is a \theta -independent rescaling of each move, the reparametrized rates ( 8 ) span the same family of CTMCs as [G^{\theta}_{t}]_{+} , so the universal-representation property ( Holderrieth et al., 2025 , Prop. 8.1) is preserved.
+
+## S17: A.1 Sampling from the SGC ensemble
+
+Our goal is to sample from the semi-grand canonical ensemble. Consider a fixed lattice of N sites indexed by i\in\{1,\dots,N\} . For a K -component alloy, each site carries an occupation variable \sigma_{i}\in\{1,\dots,K\} labeling the chemical species on it. A configuration is \sigma=(\sigma_{1},\dots,\sigma_{N}) drawn from the configuration space \Omega=\{1,\dots,K\}^{N} with |\Omega|=K^{N} . The species counts and concentrations are
+
+where \delta is the Kronecker delta. The configurational energy is supplied by a cluster expansion fit to first-principles data,
+
+with effective cluster interactions J_{\omega} and cluster correlation functions \Phi_{\omega} . For our purposes, E:\Omega\to\mathbb{R} is simply a scalar function of the configuration that is cheap to evaluate.
+
+In the SGC ensemble, the number of sites N and the temperature T are held fixed while the composition fluctuates through exchange with a reservoir set by chemical potentials \mu_{\alpha} . Because \sum_{\alpha}N_{\alpha}=N is constrained, only the chemical potential differences are thermodynamically meaningful. Taking species K as the reference, we define \Delta\mu_{\alpha}=\mu_{\alpha}-\mu_{K} for \alpha=1,\dots,K-1 and collect them as \Delta\mu=(\Delta\mu_{1},\dots,\Delta\mu_{K-1}) . A thermodynamic condition is then the pair c=(\Delta\mu,T) , and with \beta=1/(k_{\mathrm{B}}T) the semi-grand canonical partition function is
+
+where an additive constant \beta\mu_{K}N common to every configuration has been absorbed into the free-energy reference. Introducing the effective Hamiltonian
+
+the equilibrium distribution we wish to sample is the Boltzmann distribution
+
+For a binary alloy ( K=2 ; we use \sigma_{i}\in\{-1,1\} instead of \{1,2\} ), this reduces to \mathcal{H}_{c}(\sigma)=E(\sigma)-\Delta\mu\sum_{i}\frac{\sigma_{i}+1}{2} , with \Delta\mu as a scalar.
+
+The thermodynamic potential, which we refer to as the free energy, is
+
+A general observable follows from \langle O\rangle_{c}=\sum_{\sigma}O(\sigma)\,p_{c}(\sigma) .
+
+Z_{\mathrm{SG}}(c) is a sum over K^{N} configurations and is intractable to evaluate directly. A sampler that both draws from p_{c} and yields an unbiased estimate of Z_{\mathrm{SG}}(c) across a range of conditions from a single trained model would be beneficial, which is what we aim to provide.
+
+## S18: A.2 LEAPS
+
+The following is a brief summary of the theory of LEAPS [ Holderrieth et al., 2025 ] concerning our research.
+
+The rate matrix Q^{\theta}_{t} (§ 3 ) transports \rho_{0} exactly along the path iff it solves the Kolmogorov forward equation (KFE):
+
+which an arbitrary network will not. LEAPS records the mismatch within the operator \mathcal{K}^{\theta}_{t} :
+
+\mathcal{K}^{\theta}_{t} is the KFE mismatch minus the change in free energy, since (\text{LHS}-\text{RHS of KFE})/\rho_{t}=\partial_{t}\log\rho_{t}-Q_{t}^{\theta}\rho_{t}/\rho_{t}=\partial_{t}F_{t}-\partial_{t}U_{t}-Q_{t}^{\theta}\rho_{t}/\rho_{t}=\partial_{t}F_{t}+\mathcal{K}^{\theta}_{t}\rho_{t} , with Q_{t}^{\theta}\rho_{t} shorthand for the right-hand side of the KFE.
+
+Each sample integrates this residual along its own trajectory into a log-weight
+
+analogous to the accumulated work in the Jarzynski equality, given \mathcal{K}^{\theta}_{t}\rho_{t}(\sigma)=-\partial_{t}F_{t} at perfect transport. Crucially, the discrete-state Jarzynski equality holds for any Q^{\theta}_{t} [ Holderrieth et al., 2025 , Thm. 5.2] ,
+
+and any observable is recovered by reweighting, \langle O\rangle_{\rho_{t}}=\mathbb{E}[e^{A_{t}}O(X_{t})]/\mathbb{E}[e^{A_{t}}] . This gives us the two properties FrOGS is built on: a direct estimate of Z_{\mathrm{SG}}=Z_{1} and consistent observables.
+
+Since \mathrm{Var}[A_{t}]=0 exactly when X_{t}\sim\rho_{t} , the transport is trained by minimizing the weight variance. LEAPS minimizes the residual of the KFE with a physics-informed neural network (PINN),
+
+where \mathcal{L}^{\text{log-var}}(\theta;t)=\text{Var}[A_{t}] . (\theta^{*},\phi^{*}) , the unique minimizer of \mathcal{L} , has Q_{t}^{\theta^{*}} satisfying the KFE and F_{t}^{\phi^{*}}=F_{t} [ Holderrieth et al., 2025 , Prop. 6.1] . Here F^{\phi}_{t}:\mathbb{R}\to\mathbb{R} ( \mathbb{R}^{3}\to\mathbb{R} in our case, with \Delta\mu and T additionally as inputs) is a free-energy network, a scalar function of time that tracks the \partial_{t}F_{t} part of -\mathcal{K}_{t}^{\theta} ; it is a training-time device and enters neither A_{t} nor the free-energy readout. The reference measure \mathcal{R} is arbitrary provided its support covers the path, so states may be drawn from a replay buffer rather than fresh simulations.
+
+The remaining obstacle is computational. Evaluating Eq. ( 16 ) requires the reverse rates at all N(K-1) single-site neighbors of \sigma . LEAPS solves this issue with a locally equivariant parametrization of Q^{\theta}_{t} (§ 4.3 ) that yields the whole sum in a single forward pass.
+
+## S23: A.5 Joint optimization of the autoregressive network
+
+The annealing path is the linear interpolation
+
+where \psi stands for the weights of the autoregressive network. Both ingredients of the corrector ( 16 ) then carry an explicit \psi -dependence:
+
+constant in t at fixed \sigma , and every single-move difference entering the Metropolis factor M_{t} is
+
+with \sigma^{\prime}=\mathrm{Swap}(\sigma,i,\tau) . A single backward pass through Eq. ( 19 ) therefore returns gradients for (\theta,\phi,\psi) at once.
+
+## S27: A.7 Proof of the local equivariance of the U-net pyramid
+
+For the probability flux factorization ( 7 ), local equivariance follows if the head is unchanged by the proposed single-site move:
+
+We prove this by tracking the physical sites that each feature can depend on through pooling, convolution, and decoding.
+
+Let \Lambda denote the index set of the original lattice sites. For each resolution level \ell of the U-net pyramid, let \Lambda_{\ell} denote the grid’s index set. Level zero is the original grid, so \Lambda_{0}=\Lambda , and each subsequent grid is obtained by pooling the previous one. A feature field on \Lambda_{\ell} is a collection f=(f_{p})_{p\in\Lambda_{\ell}} of scalar or vector features, with f_{p}=f_{p}(\sigma,t,c) at each index p .
+
+Starting from x^{(0)}=\sigma , non-overlapping average pooling with per-axis strides s^{(\ell)}\in\{1,2\}^{d} gives
+
+where \pi_{\ell}:\Lambda_{\ell}\to\Lambda_{\ell+1} maps each index to its parent in the pooled grid, and a=1,\dots,d indexes the coordinate axes. Here d=2 for Ising and d=3 for the alloys. We include anisotropic strides in the proof because the FrOGS sampler for CuAu contains a (1,1,2) stride for its 4\times 4\times 8 site system. Let B_{\ell}(p)\subseteq\Lambda be the block of original sites represented by index p\in\Lambda_{\ell} :
+
+A level- \ell field f is cell-blind if f_{p}\text{ depends only on }\sigma_{\Lambda\setminus B_{\ell}(p)},\ t,\ c. At level zero, this means that the feature at site i does not depend on that site’s occupation \sigma_{i} .
+
+For the binary systems, the projector (which we inherit from LEAPS) P_{t}^{\theta}(\tau)=-\tfrac{1}{2}(1+t)\tau w gives
+
+where w\in\mathbb{R}^{C} is learned and f^{(0)} is the finest-scale decoder output. If f^{(0)} is cell-blind, flipping \sigma_{i} leaves f_{i}^{(0)} unchanged and negates g_{t}(i\mid\sigma) , as required. For K\geq 2 , the readout (w_{\tau}-w_{\sigma_{i}})^{\top}f_{i}^{(0)} has the same property. The cell-blind property of f^{(0)} is the desired local invariance, so proving the property is our goal.
+
+The cells B_{\ell}(p) partition \Lambda and satisfy B_{\ell}(p)\subseteq B_{\ell+1}(\pi_{\ell}(p)) . Nearest-neighbor upsampling to the original axis length returns each index’s own parent: for an axis of length L , stride s\in\{1,2\} , and pooled length m=\lceil L/s\rceil ,
+
+The nonempty sets \pi^{-1}(k)=[ks,(k+1)s)\cap\{0,\dots,L-1\} partition each axis. Their products partition the grid, and the recursive definition of B_{\ell} gives nesting. For s=1 , Eq. ( 42 ) is immediate. For s=2 , write e=2m-L\in\{0,1\} and n=2\lfloor n/2\rfloor+r , where r\in\{0,1\} . Then
+
+which proves the identity, including for odd L . ∎
+
+Let h be cell-blind at level \ell , and suppose every axis at that level has length at least two. Under circular indexing, the center-masked convolution
+
+is cell-blind.
+
+The coefficients depend only on sites outside B_{\ell}(p) . With axis lengths at least two, no nonzero offset wraps to p , so every retained x_{p\oplus\delta}^{(\ell)} also depends on a cell disjoint from B_{\ell}(p) . Products and sums preserve this exclusion. ∎
+
+The axis-length condition is critical. On a length-one axis, a noncentral offset can wrap back to the excluded cell.
+
+Cell-blind fields remain cell-blind under pointwise activations, channel mixing, concatenation, and FiLM modulation \gamma(c)\odot h_{p}+\beta(c) . The leave-one-out context
+
+is also cell-blind and may be concatenated with these fields.
+
+Pointwise operations use only the input fields, while FiLM adds dependence on c alone. The sum defining \Gamma_{p} excludes B_{\ell}(p) because all remaining cells are disjoint from it. ∎
+
+Thus, local invariance permits global context as long as that context excludes the site’s own cell.
+
+If every axis at the coarsest level has length at least two, all encoder, upsampled, and decoder features are cell-blind. In particular, f^{(0)} satisfies Eq. ( 39 ).
+
+At each level, the first encoder layer is a fixed center-masked convolution, a special case of Lemma 2 with constant coefficients. Subsequent state-dependent convolutions, FiLM layers, activations, and optional leave-one-out concatenations preserve cell-blindness by Lemmas 2 and 3 . Hence every encoder output u^{(\ell)} is cell-blind.
+
+For the decoder, proceed from the coarsest level to the finest. If f^{(\ell+1)} is cell-blind, its value upsampled to p comes from \pi_{\ell}(p) and excludes the entire parent cell B_{\ell+1}(\pi_{\ell}(p)) by Lemma 1 . It therefore excludes B_{\ell}(p) . Concatenation with the encoder skip, 1\times 1 channel mixing, FiLM, and the refinement convolutions preserve this property. Induction yields cell-blindness of f^{(0)} , and B_{0}(i)=\{i\} gives Eq. ( 39 ). ∎
+
+## S32: A.11 Model and training details
+
+We first optimize the autoregressive part of our network by comparing the training-time statistics (training loss and corrected standard deviation of the log-weights) over the final 10k optimizer steps on the 4\times 4\times 8 CuAu system, which has a long-range ordering that the autoregressive part should model (Table 3 ). The transport part is fixed at n_{\ell}=2 (the number of decoder blocks), n_{\text{enc}}=1 (the number of convolutional layers in a block), and Q-net width 16. Both the training loss and the corrected importance weight standard deviation ( \mathrm{std}[A_{\mathrm{corr}}] , defined subsequently) are logged once per optimizer step, so each entry summarizes \sim 10^{4} samples. A_{\mathrm{corr}}=A_{1}+F^{\phi}_{1}(c)-F^{\phi}_{0}(c) to be comparable across different (\Delta\mu,T) . train_loss is a squared residual with a heavy right tail, so we report the median and the 99th percentile. \mathrm{std}[A_{\mathrm{corr}}] is the per-step spread of the corrected work and is the quantity ESS responds to.
+
+We choose the pyramid architecture with 3 encoders plus 2 decoders ( n_{\ell}=2 ) and the autoregressive model width of 64 based on these experiments. We select n_{\text{mcmc}}=40 for training because n_{\text{mcmc}}=200 lowers the median \mathrm{std}[A_{\mathrm{corr}}] by a further 0.05, less than the spread between training seeds (0.35–0.43 over four seeds), at five times the MCMC cost. All models are trained with the symmetry penalty, with \lambda=0.1 . The train_loss entries of Tables 3 and 4 exclude it. The autoregressive network is registered as a second Adam parameter group with a slower step size ( 3\times 10^{-4} for the transport and free-energy networks, 1\times 10^{-4} for the prior, in every experiment reported here). We use k=125 discretization steps from t=0 to 1 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The autoregressive network's output is the starting distribution of the CTMC transport; its normalization is exactly 1, which is what makes the target's partition function estimable.
+- One loss (the physics-informed residual between the transport and the free-energy network) sends gradients back in a single coupled pass to all three networks: autoregressive, transport and free-energy.
+- The rate network average-pools the lattice twice into coarser copies, each with an encoder; decoders run coarsest to finest, each with a same-level skip connection.
+- Condition c enters every block through FiLM, while anneal time t enters every block through state-dependent convolutions; the output head turns finest-level features into a per-site flux.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1561" viewBox="0 0 1600 1561">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1561 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

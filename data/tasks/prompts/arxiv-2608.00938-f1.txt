@@ -1,0 +1,55 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Productionizing generative recommenders for high-volume, real-time ads retrieval creates two serving challenges: eligibility , ensuring that each generated ad is eligible for the request under the advertiser’s audience targeting rules, and compute , which requires meeting strict latency and GPU cost requirements while remaining capable of generating thousands of ads per request with wide-beam decoding. This paper presents GRACE , a serving system for ads generative retrieval that addresses both challenges. For eligibility, GRACE introduces Generative Target Matching (GTM), which extends catalog-valid constrained decoding with personalized filtering over Semantic ID (SID) prefixes using bitmask and Bloom filter matchers derived from targeting rules. SID-level GTM improves final ad-level target matching pass rate from 23.55% to 40.42% over constrained decoding alone. For compute-cost and latency, GRACE targets encoder-decoder Transformers, which are more lightweight than LLMs. It redesigns the decoder around the wide-beam, short-sequence regime, covering attention kernels, KV cache, and beam search optimizations. On NVIDIA GH200, compared with the faster of FlashAttention-2 and FlashAttention-3 baselines, GRACE improves cross-attention latency by 68.0 \times and self-attention latency by 23.4–25.8 \times across decode steps. Together, these changes reduce decoder latency by 11.1 \times , keeping ads generative retrieval within latency and compute requirements.
+
+## Caption of the target figure
+
+Figure 1: GRACE serving path. Offline, ads source data is used to asynchronously build the GTM SID trie, the SID-to-ad index, and the ad-level target matching index. Online serving converts user features into encoder context tokens and runs four-step beam search decoding. At each SID position, GTM constrained top- k k enforces both valid SID transitions and personalized target matching against user-side targeting attributes. Post-processing expands generated SIDs to ads and applies exact ad-level target filtering.
+
+## S8: 3.1 Inference Flow
+
+GRACE provides a serving framework for placing generative retrieval within a multi-stage real-time ads serving stack. Figure 1 summarizes the inference flow. First, an encoder converts request-side user features into context tokens. Second, GRACE runs an autoregressive beam search loop over SID positions. At each position, the decoder produces next-token logits for the current beams; a fused constraint kernel applies both CD and GTM filtering to remove invalid or ineligible next tokens. For each surviving next token, the beam score is updated by adding the new token’s log-probability to the accumulated log-probability of the prefix; beam top- k then selects the highest-scoring prefixes and rearranges beam state for the next decode step. Third, the completed SIDs are expanded to ads through a SID-to-ad index. Fourth, the expanded ads pass through the ad-level exact target matcher. The remaining ads then continue to the downstream retrieval and ranking stack.
+
+The flow uses three physical indexes, built periodically and asynchronously from the real-time online flow, as shown in Figure 1 .
+
+GTM SID trie. A trie-based constrained decoding index on GPU, following STATIC Su et al. (2026) , augmented with targeting matchers for SID prefixes and full SIDs. Low-cardinality targeting attributes, such as country, age, and gender, use bitmask matchers; high-cardinality targeting attributes, such as fine-grained locations, use Bloom filter matchers. This is the only index read by the GTM kernel inside the decoding loop.
+
+SID-to-ad index. A CPU-resident map from completed SIDs to ad ids. CD ensures that all generated SIDs are catalog-valid, so each generated SID expands to at least one generated ad.
+
+Ads targeting index. A CPU-resident ad-level target matcher, which enforces the same bitmask and Bloom filter targeting semantics as GTM but at exact ad granularity.
+
+This CPU-side post-matching remains necessary because GTM operates at SID granularity, while each SID is a cluster of ads. An eligible SID only guarantees that at least one ad in the cluster is eligible for the request; the other ads expanded from the same SID may still be ineligible and must be removed by exact ad-level filtering. With GTM, however, this post-matching stage receives SIDs that have already passed personalized eligibility checks during decoding, so its pass rate is much higher than with ad-level target matching alone (Section 6.2 ).
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The encoder's context tokens and the user's targeting attributes are supplied afresh at every one of the four decoding positions, not only the first.
+- The decoded SID output is labeled with three named components, B, M and L, even though decoding runs over four positions.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1005" viewBox="0 0 1600 1005">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1005 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="889" viewBox="0 0 1600 889">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#34465e"/></marker>
+  <marker id="staticArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 10 5 0 10Z" fill="#00766d"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172940;font-size:18px}
+    .title{font-size:36px;font-weight:700}
+    .section{font-size:21px;font-weight:700}
+    .small{font-size:16px}
+    .bold{font-weight:700}
+    .center{text-anchor:middle}
+    .muted{fill:#465a71}
+    .teal{fill:#006a62}
+    .blue{fill:#234d92}
+    .plum{fill:#703e78}
+    .box{fill:#fff;stroke:#a7b7c8;stroke-width:1.4}
+    .wire,.line,.fixed,.bus{fill:none;stroke:#34465e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .wire{marker-end:url(#arrow)}
+    .fixed,.bus{stroke:#00766d;stroke-dasharray:7 5}
+    .fixed{marker-end:url(#staticArrow)}
+    .sum{fill:#fff;stroke:#34465e;stroke-width:1.8}
+    .math{font-family:serif;font-size:23px}
+  </style>
+</defs>
+<rect width="1600" height="889" fill="#fff"/>
+
+<text x="48" y="54" class="title">Energy-Mamba</text>
+<text x="49" y="85" class="muted">Network data flow and anatomy of one block</text>
+
+<!-- Network overview -->
+<rect x="48" y="108" width="1504" height="235" rx="17" fill="#f6f8fc" stroke="#d8e1ec"/>
+<text x="72" y="142" class="section">Network overview</text>
+<text x="404" y="175" class="small teal bold">Φ · same patch features supplied unchanged to every block</text>
+
+<path class="bus" d="M233 210V186H969"/>
+<path class="fixed" d="M487 186V212"/>
+<path class="fixed" d="M722 186V212"/>
+<path class="fixed" d="M969 186V212"/>
+<circle cx="487" cy="186" r="3.5" fill="#00766d"/>
+<circle cx="722" cy="186" r="3.5" fill="#00766d"/>
+
+<path class="wire" d="M146 241H165"/>
+<path class="wire" d="M301 241H402"/>
+<path class="wire" d="M572 241H637"/>
+<path class="wire" d="M807 241H834"/>
+<path class="wire" d="M866 241H884"/>
+<path class="wire" d="M1054 241H1076"/>
+<path class="wire" d="M1171 241H1189"/>
+<path class="wire" d="M1301 241H1319"/>
+<path class="wire" d="M1443 241H1460"/>
+
+<rect x="70" y="215" width="76" height="52" rx="8" class="box"/>
+<rect x="165" y="211" width="136" height="60" rx="8" fill="#eaf6f3" stroke="#87b7ae"/>
+<rect x="402" y="212" width="170" height="58" rx="8" fill="#e8effc" stroke="#7296ce" stroke-width="1.7"/>
+<rect x="637" y="212" width="170" height="58" rx="8" class="box"/>
+<rect x="884" y="212" width="170" height="58" rx="8" class="box"/>
+<rect x="1076" y="215" width="95" height="52" rx="8" class="box"/>
+<rect x="1189" y="215" width="112" height="52" rx="8" class="box"/>
+<rect x="1319" y="215" width="124" height="52" rx="8" class="box"/>
+<rect x="1460" y="215" width="70" height="52" rx="8" fill="#e8effc" stroke="#a7b7c8"/>
+
+<g class="center small">
+  <text x="108" y="247" class="small">Image</text>
+  <text x="233" y="237" class="small bold">Patch embedding</text>
+  <text x="233" y="258" class="small teal">Φ · 28 × 28</text>
+  <text x="352" y="229" class="small">Z<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> = Φ</tspan></text>
+  <text x="487" y="237" class="small bold">Energy-Mamba</text><text x="487" y="258" class="small blue">First block</text>
+  <text x="722" y="237" class="small bold">Energy-Mamba</text><text x="722" y="258" class="small">Next block</text>
+  <text x="850" y="246">⋯</text>
+  <text x="969" y="237" class="small bold">Energy-Mamba</text><text x="969" y="258" class="small">Last block</text>
+  <text x="1123" y="247" class="small">Layer norm</text>
+  <text x="1245" y="237" class="small">Average</text><text x="1245" y="256" class="small">pooling</text>
+  <text x="1381" y="237" class="small">Classification</text><text x="1381" y="256" class="small">head</text>
+  <text x="1495" y="247" class="small bold">Logits</text>
+</g>
+<path d="M73 307h32" class="wire"/>
+<text x="115" y="313" class="small">Evolving state</text>
+<path d="M259 307h32" class="fixed"/>
+<text x="302" y="313" class="small teal">Fixed reference</text>
+<text x="524" y="313" class="small muted">All blocks preserve spatial resolution (28 × 28) and channel count C.</text>
+
+<!-- Block detail -->
+<rect x="48" y="365" width="1504" height="485" rx="17" fill="#fbfcfe" stroke="#d8e1ec"/>
+<text x="72" y="401" class="section">Inside an Energy-Mamba block</text>
+<text x="1528" y="400" text-anchor="end" class="small muted">Both inputs: B × H′ × W′ × C</text>
+
+<rect x="442" y="427" width="761" height="120" rx="13" fill="#eaf2ff" stroke="#a9c2e7"/>
+<rect x="442" y="568" width="761" height="243" rx="13" fill="#f7eff8" stroke="#d6b9dc"/>
+
+<!-- Dynamic and residual paths -->
+<path class="wire" d="M230 513H270"/>
+<path class="line" d="M407 513H423"/>
+<path class="wire" d="M423 513V499H468"/>
+<path class="wire" d="M423 513V680H468"/>
+<circle cx="423" cy="513" r="4" fill="#34465e"/>
+<path class="wire" d="M213 479V416H1449V553"/>
+<path class="fixed" d="M230 757H526V717"/>
+<path class="wire" d="M589 680H613"/>
+<path class="wire" d="M855 680H879"/>
+<path class="wire" d="M1027 680H1050"/>
+<path class="wire" d="M1175 499H1217V567H1232"/>
+<path class="wire" d="M1175 680H1217V579H1232"/>
+<path class="wire" d="M1272 573H1288"/>
+<path class="wire" d="M1409 573H1429"/>
+<path class="wire" d="M1449 593V608"/>
+<path class="wire" d="M1449 638V649H1332V658"/>
+<path class="wire" d="M1449 638V770H1466"/>
+<circle cx="1449" cy="649" r="4" fill="#34465e"/>
+<path class="wire" d="M1332 696V704"/>
+<path class="wire" d="M1332 754V762"/>
+<path class="wire" d="M1428 781H1469"/>
+<path class="wire" d="M1486 799V811"/>
+
+<!-- Inputs and normalization -->
+<rect x="72" y="479" width="158" height="68" rx="9" class="box"/>
+<text x="151" y="506" class="center bold">Dynamic state</text>
+<text x="151" y="531" class="center math">Z</text>
+<rect x="270" y="479" width="137" height="68" rx="9" class="box"/>
+<text x="338.5" y="506" class="center bold">Layer norm</text>
+<text x="338.5" y="532" class="center math">H<tspan dy="5" font-size="14">norm</tspan></text>
+<rect x="72" y="723" width="158" height="68" rx="9" fill="#eaf6f3" stroke="#87b7ae"/>
+<text x="151" y="750" class="center bold teal">Static features</text>
+<text x="151" y="775" class="center math teal">Φ</text>
+<rect x="686" y="405" width="224" height="22" rx="7" fill="#fbfcfe"/>
+<text x="798" y="422" class="center small muted">Skip: block input Z</text>
+
+<!-- Kinetic -->
+<text x="467" y="455" class="bold blue">Kinetic branch · T</text>
+<rect x="468" y="474" width="136" height="50" rx="8" fill="#fff" stroke="#94b3e0"/>
+<text x="536" y="506" class="center bold blue">SS2D</text>
+<path class="wire" d="M604 499H632"/>
+<rect x="632" y="474" width="543" height="50" rx="8" fill="#fff" stroke="#94b3e0"/>
+<text x="654" y="506" class="math">K = SS2D(H<tspan dy="5" font-size="14">norm</tspan><tspan dy="-5">)</tspan></text>
+<text x="1149" y="505" text-anchor="end" class="small blue">Long-range spatial dependencies</text>
+
+<!-- Potential -->
+<text x="467" y="598" class="bold plum">Potential energy branch · V</text>
+<text x="467" y="626" class="small muted">At each location (i, j): h and φ are the local vectors of H<tspan dy="4" font-size="12">norm</tspan><tspan dy="-4"> and Φ.</tspan></text>
+
+<rect x="468" y="645" width="121" height="72" rx="8" fill="#fff" stroke="#c6a1d0"/>
+<text x="528.5" y="673" class="center small bold">Concatenate</text>
+<text x="528.5" y="700" class="center math">[h; φ]</text>
+
+<rect x="613" y="640" width="242" height="107" rx="8" fill="#fff" stroke="#c6a1d0"/>
+<text x="734" y="662" class="center small bold plum">Learned energy MLP</text>
+<text x="734" y="689" class="center math">E<tspan dy="5" font-size="14">i,j</tspan><tspan dy="-5"> = ℰ(h, φ)</tspan></text>
+<text x="734" y="714" class="center small">Linear → GeLU → Linear</text>
+<text x="734" y="735" class="center small">→ GeLU → Linear</text>
+
+<rect x="879" y="640" width="148" height="107" rx="8" fill="#fff" stroke="#c6a1d0"/>
+<text x="953" y="662" class="center small bold plum">Autodiff</text>
+<text x="953" y="690" class="center math">∇<tspan dy="5" font-size="14">h</tspan><tspan dy="-5">ℰ</tspan></text>
+<text x="953" y="714" class="center small">First C entries</text>
+<text x="953" y="735" class="center small">of ∇<tspan dy="4" font-size="12">[h; φ]</tspan><tspan dy="-4">ℰ</tspan></text>
+
+<rect x="1050" y="640" width="125" height="107" rx="8" fill="#fff" stroke="#c6a1d0"/>
+<text x="1112.5" y="662" class="center small bold plum">Force map F</text>
+<text x="1112.5" y="689" class="center math" style="font-size:20px">F<tspan dy="5" font-size="13">i,j</tspan><tspan dy="-5"> = −η∇</tspan><tspan dy="5" font-size="13">h</tspan><tspan dy="-5">ℰ</tspan></text>
+<text x="1112.5" y="714" class="center small">η &gt; 0</text>
+<text x="1112.5" y="735" class="center small">learnable</text>
+
+<text x="467" y="784" class="small plum">Lower energy means better local compatibility; the force points toward lower energy.</text>
+
+<!-- Fusion and channel refinement -->
+<text x="1328" y="520" class="center small bold muted">Residual fusion</text>
+<circle cx="1252" cy="573" r="20" class="sum"/>
+<text x="1252" y="581" class="center" style="font-size:25px">+</text>
+<rect x="1288" y="546" width="121" height="54" rx="8" class="box"/>
+<text x="1348.5" y="569" class="center small">Stochastic</text>
+<text x="1348.5" y="589" class="center small">depth</text>
+<circle cx="1449" cy="573" r="20" class="sum"/>
+<text x="1449" y="581" class="center" style="font-size:25px">+</text>
+<rect x="1371" y="608" width="156" height="30" rx="7" fill="#edf2fa" stroke="#a7b7c8"/>
+<text x="1449" y="629" class="center small bold">Intermediate U</text>
+
+<rect x="1236" y="658" width="192" height="38" rx="8" class="box"/>
+<text x="1332" y="683" class="center small">Layer norm</text>
+<rect x="1236" y="704" width="192" height="50" rx="8" class="box"/>
+<text x="1332" y="725" class="center small bold">Channel-wise MLP</text>
+<text x="1332" y="745" class="center small">Linear → GeLU → Linear</text>
+<rect x="1236" y="762" width="192" height="38" rx="8" class="box"/>
+<text x="1332" y="786" class="center small">Stochastic depth</text>
+<text x="1489" y="734" class="center small muted">Skip U</text>
+<circle cx="1486" cy="781" r="18" class="sum"/>
+<text x="1486" y="789" class="center" style="font-size:25px">+</text>
+<rect x="1374" y="811" width="154" height="29" rx="7" fill="#e8effc" stroke="#a7b7c8"/>
+<text x="1451" y="831" class="center small bold">Block output Z′</text>
+
+<text x="72" y="827" class="small muted">Hamiltonian analogy: ℋ = T + V</text>
+</svg>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="881" viewBox="0 0 1600 881">
+<defs>
+<style>
+text{font:16px sans-serif;fill:#182e40}.title{font-size:32px;font-weight:bold}.section{font-size:22px;font-weight:bold}.head{font-size:18px;font-weight:bold}.tag{font-weight:bold;letter-spacing:1px;fill:#426078}.box{fill:white;stroke:#9cb6c5;stroke-width:1.5}.wire{fill:none;stroke:#425e72;stroke-width:2;marker-end:url(#a)}.sem{fill:none;stroke:#7354a0;stroke-width:2;marker-end:url(#p)}.mag{fill:none;stroke:#007d78;stroke-width:2.5;marker-end:url(#g)}
+</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10" fill="#425e72"/></marker>
+<marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10" fill="#7354a0"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10" fill="#007d78"/></marker>
+</defs>
+<rect width="1600" height="881" fill="white"/>
+<text x="26" y="42" class="title">SelectTSL</text><text x="204" y="41" class="section">Prompt-guided selective target sound localization</text>
+<rect x="24" y="65" width="1552" height="85" rx="10" fill="#f1f5f7"/>
+<text x="42" y="98" class="tag">SCENE</text><text x="42" y="128">Cat · piano · dog</text>
+<path class="wire" d="M190 109h47"/>
+<text x="253" y="98" class="tag">TARGET PROMPT</text><text x="253" y="128">Cat audio + “Locate the cat”</text>
+<path class="wire" d="M477 109h46"/>
+<text x="542" y="98" class="tag">DIRECTION TRACKS</text>
+<path d="M545 119l28 -5 24 6 34 -4 28 1" fill="none" stroke="#007d78" stroke-width="3"/><text x="674" y="127">Cat kept</text>
+<path d="M808 122l29 -7 24 2 32 -6" fill="none" stroke="#738695" stroke-width="2" stroke-dasharray="5 4"/><text x="907" y="127">× Piano rejected</text>
+<path d="M1092 113l30 4 23 -2 32 9" fill="none" stroke="#738695" stroke-width="2" stroke-dasharray="5 4"/><text x="1190" y="127">× Dog rejected</text>
+<rect x="24" y="166" width="630" height="691" rx="12" fill="#f4f3fa" stroke="#bdb2cf"/>
+<rect x="676" y="166" width="900" height="691" rx="12" fill="#f0f7f7" stroke="#a4c5c4"/>
+<text x="42" y="199" class="section">01   Prompt-Guided Selective Attention</text>
+<text x="695" y="199" class="section">02   DoA estimator</text>
+<rect class="box" x="42" y="221" width="283" height="153" rx="7"/>
+<text x="55" y="247" class="head">Dual-channel mixture</text>
+<text x="55" y="274">x<tspan dy="4" font-size="12">m</tspan><tspan dy="-4">(t), m ∈ {1, 2}</tspan></text>
+<text x="55" y="300">Hann-window STFT → S<tspan dy="4" font-size="12">m</tspan></text>
+<text x="55" y="327">A<tspan dy="4" font-size="12">m</tspan><tspan dy="-4"> = |S</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4">| → Conv1D → ReLU</tspan></text>
+<text x="55" y="354">Encoded magnitude features</text>
+<rect class="box" x="345" y="221" width="290" height="153" rx="7"/>
+<text x="358" y="247" class="head">Prompt encoders</text>
+<text x="358" y="274">Audio cue → frozen CLAP → MLP</text>
+<text x="358" y="300">Text → frozen CLAP → MLP</text>
+<text x="358" y="327">c<tspan dy="4" font-size="12">fused</tspan><tspan dy="-4"> = [c</tspan><tspan dy="4" font-size="12">audio</tspan><tspan dy="-4">; c</tspan><tspan dy="4" font-size="12">text</tspan><tspan dy="-4">] ∈ ℝ</tspan><tspan dy="-6" font-size="12">512</tspan></text>
+<text x="358" y="354">First 1 s: cue; next 5 s: target</text>
+<path class="wire" d="M181 374v26"/><path class="sem" d="M470 374v26"/>
+<rect class="box" x="62" y="401" width="535" height="72" rx="7"/>
+<text x="78" y="428" class="head">Two-stage FiLM fusion</text>
+<text x="78" y="455">Full guidance: scale + shift → project → downsampled FiLM</text>
+<path class="wire" d="M300 473v29"/>
+<path class="sem" d="M615 374v189h-25"/>
+<rect x="62" y="503" width="528" height="114" rx="7" fill="#ebe7f5" stroke="#a396b7"/>
+<text x="78" y="529" class="head">Extraction network</text>
+<text x="78" y="554">Chunk fused features (50% overlap) → DPRNN stack</text>
+<text x="78" y="579">Intra- / inter-chunk RNNs + periodic residual cross-attention</text>
+<text x="78" y="602">Query: broadcast guidance   ·   Keys / values: audio features</text>
+<path class="wire" d="M167 617v29"/><path class="sem" d="M488 617v29"/>
+<rect class="box" x="42" y="647" width="285" height="176" rx="7"/>
+<text x="56" y="675" class="head">Magnitude decoder</text>
+<text x="56" y="705">Project stack output to soft mask</text>
+<text x="56" y="731">Filter encoder features → decode</text>
+<text x="56" y="763" class="head" style="fill:#007d78">Target magnitude Â<tspan dy="4" font-size="12">1</tspan></text>
+<text x="56" y="793">Channel 1 · F × T spectrogram</text>
+<rect class="box" x="342" y="647" width="293" height="176" rx="7"/>
+<text x="356" y="675" class="head">Embedding taps</text>
+<text x="356" y="705">Last K<tspan dy="4" font-size="12">EIE</tspan><tspan dy="-4"> blocks, before overlap-add</tspan></text>
+<text x="356" y="731">Linear TF projection per block</text>
+<text x="356" y="757">Average channels → stack maps</text>
+<text x="356" y="788" class="head" style="fill:#7354a0">EIE stack H<tspan dy="-7" font-size="12">(eie)</tspan></text>
+<text x="356" y="812">K<tspan dy="4" font-size="12">EIE</tspan><tspan dy="-4"> × F × T</tspan><tspan dy="4" font-size="12">in</tspan></text>
+<!-- Named signal ports repeat inputs to avoid crossing long buses. -->
+<rect x="696" y="221" width="465" height="414" rx="8" fill="#fff" stroke="#9cb6c5"/>
+<text x="713" y="249" class="head">IPD enhancer</text>
+<rect x="711" y="267" width="220" height="132" rx="6" fill="#e5f4f2"/>
+<rect x="941" y="267" width="205" height="132" rx="6" fill="#eeeaf6"/>
+<text x="723" y="292" class="head">Acoustic branch</text>
+<text x="723" y="319">Â<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> + mixture spatial cues</tspan></text>
+<text x="723" y="343">cos(IPD), sin(IPD), ILD</text>
+<text x="723" y="367">4-channel concatenation</text>
+<text x="723" y="390">→ DWS Conv2D head</text>
+<text x="953" y="292" class="head">Semantic branch</text>
+<text x="953" y="319">H<tspan dy="-6" font-size="12">(eie)</tspan><tspan dy="6"> → semantic head</tspan></text>
+<text x="953" y="343">Global pool → scale, shift</text>
+<text x="953" y="367">Parallel spatial gate</text>
+<path class="wire" d="M818 399v26"/><path class="sem" d="M1043 399v26"/>
+<rect class="box" x="715" y="426" width="428" height="65" rx="6"/>
+<text x="729" y="452" class="head">Semantic modulation</text>
+<text x="729" y="477">FiLM on acoustic features → multiply by spatial gate</text>
+<path class="wire" d="M927 491v22"/>
+<rect class="box" x="715" y="514" width="428" height="98" rx="6"/>
+<text x="729" y="539" class="head">Residual phase prediction</text>
+<text x="729" y="566">Fuse head → cosine and sine residuals ΔC, ΔS</text>
+<text x="729" y="593">Enhanced IPD = atan2(sin(IPD) + ΔS, cos(IPD) + ΔC)</text>
+<path class="wire" d="M1143 563h30V332h18"/>
+<rect class="box" x="1193" y="221" width="363" height="414" rx="8"/>
+<text x="1209" y="249" class="head">Progressive refinement &amp;</text>
+<text x="1209" y="273" class="head">temporal modeling (PRTM)</text>
+<rect x="1207" y="294" width="334" height="75" rx="5" fill="#e5f4f2"/>
+<text x="1219" y="320" class="head">Frame-wise concatenation</text>
+<text x="1219" y="349">Â<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> (direct)  +  enhanced IPD  +  ILD</tspan></text>
+<path class="wire" d="M1372 369v23"/>
+<text x="1210" y="416" class="head">Project → feature refinement blocks</text>
+<text x="1210" y="443">DWS Conv1D · squeeze-and-excitation</text>
+<text x="1210" y="466">Residual connections</text>
+<path class="wire" d="M1372 475v22"/>
+<text x="1210" y="521" class="head">Dilated TCN → BiGRU</text>
+<path class="wire" d="M1372 530v22"/>
+<text x="1210" y="577" class="head">Temporal alignment</text>
+<text x="1210" y="604">Compress to T<tspan dy="4" font-size="12">out</tspan><tspan dy="-4"> label frames</tspan></text>
+<path class="wire" d="M1372 635v22"/>
+<rect class="box" x="696" y="658" width="860" height="177" rx="8"/>
+<text x="712" y="685" class="head">Angle refiner   /   parallel frame-wise affine heads on aligned features</text>
+<rect x="713" y="701" width="284" height="50" rx="5" fill="#e7f0f6"/>
+<rect x="713" y="762" width="284" height="53" rx="5" fill="#e7f0f6"/>
+<text x="726" y="732">DoA head → Θ angle logits</text>
+<text x="726" y="795">Cardinality head → |𝒩| count logits</text>
+<path class="wire" d="M997 726h32"/><path class="wire" d="M997 788h32"/>
+<text x="1040" y="724" class="head">Coupled inference per frame</text>
+<text x="1040" y="749">Circular Gaussian smoothing (0°–180° wrap)</text>
+<text x="1040" y="773">Strict maxima above max(μ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> + σ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">, 0.3)</tspan></text>
+<text x="1040" y="797">Count n̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = argmax of cardinality probabilities</tspan></text>
+<text x="1040" y="821" style="font-weight:bold;fill:#007d78">Keep the top n̂<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> peaks → target directions</tspan></text>
+</svg>

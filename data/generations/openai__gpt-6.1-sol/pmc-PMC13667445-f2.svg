@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#334155"/></marker>
+  <style>
+    text { font-family: sans-serif; fill: #18283b; font-size: 20px; }
+    .title { font-size: 30px; font-weight: 700; }
+    .heading { font-size: 23px; font-weight: 700; }
+    .small { font-size: 17px; }
+    .box { fill: #ffffff; stroke: #64748b; stroke-width: 1.8; }
+    .blue { fill: #edf5fc; stroke: #3774a5; stroke-width: 1.8; }
+    .teal { fill: #edf8f5; stroke: #278575; stroke-width: 1.8; }
+    .amber { fill: #fff5df; stroke: #b98021; stroke-width: 1.8; }
+    .line { fill: none; stroke: #334155; stroke-width: 2; marker-end: url(#arrow); }
+    .wire { fill: none; stroke: #334155; stroke-width: 2; }
+  </style>
+</defs>
+<rect width="1600" height="952" fill="white"/>
+<text x="60" y="53" class="title">Self-weighted one-dimensional convolutional network</text>
+
+<!-- Network overview -->
+<text x="60" y="94" class="small">NETWORK</text>
+<rect x="60" y="115" width="230" height="78" rx="9" class="box"/>
+<text x="175" y="146" text-anchor="middle">IQ sequence</text>
+<text x="175" y="176" text-anchor="middle">(B, 2, L)</text>
+<path d="M290 154 H350" class="line"/>
+<rect x="350" y="115" width="330" height="78" rx="9" class="blue"/>
+<text x="515" y="146" text-anchor="middle">Self-weighted block × N</text>
+<text x="515" y="176" text-anchor="middle" class="small">Three paths → ReLU → SE</text>
+<path d="M680 154 H740" class="line"/>
+<rect x="740" y="115" width="155" height="78" rx="9" class="box"/>
+<text x="817" y="160" text-anchor="middle">GAP</text>
+<path d="M895 154 H955" class="line"/>
+<rect x="955" y="115" width="220" height="78" rx="9" class="box"/>
+<text x="1065" y="146" text-anchor="middle">Fully connected</text>
+<text x="1065" y="176" text-anchor="middle">layers</text>
+<path d="M1175 154 H1235" class="line"/>
+<rect x="1235" y="115" width="300" height="78" rx="9" class="box"/>
+<text x="1385" y="146" text-anchor="middle">Softmax decision</text>
+<text x="1385" y="176" text-anchor="middle" class="small">At inference time</text>
+<text x="60" y="222" class="small">B: batch size    ·    L: sequence length    ·    GAP: global average pooling    ·    SE: squeeze-and-excitation</text>
+
+<!-- Expanded repeated block -->
+<rect x="60" y="250" width="1475" height="405" rx="14" fill="#f8fafc" stroke="#b6c5d4" stroke-width="1.6"/>
+<text x="85" y="285" class="heading">Self-weighted block l</text>
+<text x="1510" y="283" text-anchor="end" class="small">C<tspan dy="4" font-size="12">l</tspan><tspan dy="-4"> output channels</tspan></text>
+
+<!-- common input -->
+<text x="91" y="449">x<tspan dy="5" font-size="13">l</tspan></text>
+<path d="M130 443 H205" class="wire"/>
+<path d="M205 345 V543" class="wire"/>
+<circle cx="205" cy="443" r="4" fill="#334155"/>
+<path d="M205 345 H280" class="line"/>
+<path d="M205 443 H280" class="line"/>
+<path d="M205 543 H280" class="line"/>
+
+<!-- kernel 3 -->
+<rect x="280" y="316" width="235" height="58" rx="7" class="blue"/>
+<text x="397" y="351" text-anchor="middle">Conv1D, kernel 3</text>
+<path d="M515 345 H565" class="line"/>
+<rect x="565" y="316" width="115" height="58" rx="7" class="box"/>
+<text x="622" y="351" text-anchor="middle">BN</text>
+<path d="M680 345 H740" class="line"/>
+<rect x="740" y="316" width="210" height="58" rx="7" class="amber"/>
+<text x="845" y="351" text-anchor="middle">λ<tspan dy="5" font-size="13">l</tspan><tspan dy="-5"> ⊙ BN output</tspan></text>
+<path d="M950 345 H1035 V420" class="line"/>
+
+<!-- kernel 1 -->
+<rect x="280" y="414" width="235" height="58" rx="7" class="blue"/>
+<text x="397" y="449" text-anchor="middle">Conv1D, kernel 1</text>
+<path d="M515 443 H565" class="line"/>
+<rect x="565" y="414" width="115" height="58" rx="7" class="box"/>
+<text x="622" y="449" text-anchor="middle">BN</text>
+<path d="M680 443 H1012" class="line"/>
+
+<!-- skip -->
+<rect x="280" y="514" width="235" height="58" rx="7" class="box"/>
+<text x="397" y="550" text-anchor="middle">Skip / projection P<tspan dy="5" font-size="13">l</tspan></text>
+<path d="M515 543 H565" class="line"/>
+<rect x="565" y="514" width="115" height="58" rx="7" class="box"/>
+<text x="622" y="550" text-anchor="middle">BN</text>
+<path d="M680 543 H1035 V466" class="line"/>
+<text x="280" y="597" class="small">P<tspan dy="4" font-size="12">l</tspan><tspan dy="-4">: identity if channels match;</tspan></text>
+<text x="280" y="622" class="small">otherwise, 1 × 1 projection</text>
+
+<!-- aggregation and end -->
+<circle cx="1035" cy="443" r="23" fill="white" stroke="#334155" stroke-width="2"/>
+<text x="1035" y="451" text-anchor="middle" font-size="28">+</text>
+<text x="1035" y="496" text-anchor="middle" class="small">Sum</text>
+<path d="M1058 443 H1100" class="line"/>
+<rect x="1100" y="414" width="110" height="58" rx="7" class="box"/>
+<text x="1155" y="449" text-anchor="middle">ReLU</text>
+<path d="M1210 443 H1250" class="line"/>
+<rect x="1250" y="414" width="110" height="58" rx="7" class="teal"/>
+<text x="1305" y="449" text-anchor="middle">SE</text>
+<path d="M1360 443 H1435" class="line"/>
+<text x="1453" y="450">x<tspan dy="5" font-size="13">l+1</tspan></text>
+<text x="1135" y="541" class="small">SE ends the block;</text>
+<text x="1135" y="567" class="small">repeat N times.</text>
+
+<!-- Scaling and BN settings -->
+<text x="740" y="388" class="small" fill="#8c6119">Only this branch is scaled</text>
+<text x="740" y="592" class="small">λ<tspan dy="4" font-size="12">l</tspan><tspan dy="-4">: static, trainable C</tspan><tspan dy="4" font-size="12">l</tspan><tspan dy="-4">-vector; initialized to 1</tspan></text>
+<text x="740" y="619" class="small">Channel-wise ⊙ broadcasts over time; zero weight decay</text>
+<text x="85" y="682" class="small">All three BN layers use running statistics and no trainable affine parameters.</text>
+
+<!-- SE expanded -->
+<rect x="60" y="706" width="1475" height="211" rx="14" fill="#f5fbf9" stroke="#95bdb3" stroke-width="1.6"/>
+<text x="85" y="739" class="heading">Inside SE: input-dependent channel recalibration</text>
+<text x="85" y="828">u</text>
+<path d="M110 822 H175" class="wire"/>
+<circle cx="145" cy="822" r="4" fill="#334155"/>
+<path d="M145 822 V767 H1415 V799" class="line"/>
+<rect x="175" y="791" width="200" height="62" rx="7" class="teal"/>
+<text x="275" y="817" text-anchor="middle">Pool over time</text>
+<text x="275" y="841" text-anchor="middle" class="small">(squeeze)</text>
+<path d="M375 822 H420" class="line"/>
+<rect x="420" y="791" width="180" height="62" rx="7" class="teal"/>
+<text x="510" y="828" text-anchor="middle">Conv1D, kernel 1</text>
+<path d="M600 822 H645" class="line"/>
+<rect x="645" y="791" width="105" height="62" rx="7" class="box"/>
+<text x="697" y="828" text-anchor="middle">ReLU</text>
+<path d="M750 822 H795" class="line"/>
+<rect x="795" y="791" width="180" height="62" rx="7" class="teal"/>
+<text x="885" y="828" text-anchor="middle">Conv1D, kernel 1</text>
+<path d="M975 822 H1020" class="line"/>
+<rect x="1020" y="791" width="275" height="62" rx="7" class="teal"/>
+<text x="1157" y="817" text-anchor="middle">Reshape</text>
+<text x="1157" y="841" text-anchor="middle" class="small">One value per channel</text>
+<path d="M1295 822 H1392" class="line"/>
+<circle cx="1415" cy="822" r="23" fill="white" stroke="#278575" stroke-width="2"/>
+<text x="1415" y="829" text-anchor="middle">⊙</text>
+<path d="M1438 822 H1500" class="line"/>
+<text x="1415" y="884" text-anchor="middle" class="small">SE(u)</text>
+<text x="175" y="887" class="small">Channel weights multiply the SE input, with broadcasting over the temporal dimension.</text>
+</svg>

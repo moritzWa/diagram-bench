@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#222}.t{font-size:22px;font-weight:bold}.b{fill:#eef4ff;stroke:#456;stroke-width:2}.g{fill:#eaf7ea;stroke:#463;stroke-width:2}.o{fill:#fff3e0;stroke:#a60;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<text x="20" y="32" class="t">RACE-Triage: Region-Aware Calibrated Error Triage (segmentation mask never modified)</text>
+
+<rect x="15" y="50" width="1570" height="240" rx="10" fill="none" stroke="#888" stroke-dasharray="6"/>
+<text x="30" y="78" class="t">1. Out-of-fold error learning (backbone-independent inputs)</text>
+<rect class="b" x="30" y="95" width="230" height="90"/><text x="45" y="125">Development pool D_fit</text><text x="45" y="152">K=5 group-preserving folds</text>
+<rect class="b" x="320" y="95" width="300" height="90"/><text x="335" y="125">Backbone f_k trained without</text><text x="335" y="152">fold k; predicts p, ŷ on fold k</text>
+<rect class="b" x="680" y="95" width="290" height="90"/><text x="695" y="125">Reference mask y gives error</text><text x="695" y="152">e; records (x, p, ŷ, d, e) pooled</text>
+<rect class="o" x="1030" y="95" width="260" height="90"/><text x="1045" y="125">Risk network h</text><text x="1045" y="152">risk r ∈ [0,1], BCE loss</text>
+<rect class="b" x="1340" y="95" width="230" height="90"/><text x="1355" y="125">Final segmenter</text><text x="1355" y="152">f_final on all D_fit</text>
+<path class="l" d="M260 140H320"/><path class="l" d="M620 140H680"/><path class="l" d="M970 140H1030"/>
+<text x="30" y="225">Inputs of h: image x, probability p, mask ŷ, clipped distance d (no hidden activations,</text>
+<text x="30" y="252">no raw logits, nothing derived from y). h and f_final are deployed together.</text>
+<path class="l" d="M1460 185V300"/>
+
+<rect x="15" y="305" width="1570" height="270" rx="10" fill="none" stroke="#888" stroke-dasharray="6"/>
+<text x="30" y="333" class="t">2. Deployment (uses only the image)</text>
+<rect class="b" x="30" y="355" width="170" height="70"/><text x="50" y="395">Image x</text>
+<rect class="b" x="260" y="355" width="260" height="70"/><text x="275" y="385">Frozen segmenter f_final</text><text x="275" y="410">p, mask ŷ (unchanged)</text>
+<rect class="o" x="260" y="470" width="260" height="70"/><text x="275" y="500">Risk network h</text><text x="275" y="525">risk map r</text>
+<rect class="b" x="590" y="355" width="330" height="90"/><text x="605" y="383">Predicted contour splits image:</text><text x="605" y="410">G_B boundary band (d ≤ b)</text><text x="605" y="435">G_N non-boundary (rest)</text>
+<rect class="g" x="990" y="355" width="250" height="70"/><text x="1005" y="385">Rule on G_B: W_B(λ̂_B)</text>
+<rect class="g" x="990" y="470" width="250" height="70"/><text x="1005" y="500">Rule on G_N: W_N(λ̂_N)</text>
+<rect class="b" x="1310" y="400" width="260" height="90"/><text x="1325" y="430">Output: unchanged mask ŷ</text><text x="1325" y="457">+ warned set W = W_B ∪ W_N</text><text x="1325" y="480">(review overlay)</text>
+<path class="l" d="M200 390H260"/><path class="l" d="M520 390H590"/><path class="l" d="M390 425V470"/><path class="l" d="M520 505H990"/>
+<path class="l" d="M920 390H990"/><path class="l" d="M920 440L990 490"/><path class="l" d="M1240 390L1310 425"/><path class="l" d="M1240 505L1310 465"/>
+<text x="560" y="565">Families: fixed threshold or error-load-adaptive budget (nested in λ)</text>
+
+<rect x="15" y="590" width="1570" height="250" rx="10" fill="none" stroke="#888" stroke-dasharray="6"/>
+<text x="30" y="618" class="t">3. Per-group conformal risk control on error-positive calibration cases</text>
+<rect class="b" x="30" y="640" width="330" height="90"/><text x="45" y="670">Independent calibration cases</text><text x="45" y="697">keep E_jg &gt; 0 (n_g cases)</text>
+<rect class="g" x="430" y="640" width="440" height="90"/><text x="445" y="670">Loss L_jg(λ): missed-error fraction</text><text x="445" y="697">in group g; non-increasing in λ</text>
+<rect class="g" x="940" y="640" width="330" height="90"/><text x="955" y="670">CRC on grid Λ → λ̂_g</text><text x="955" y="697">separately for g = B and g = N</text>
+<rect class="o" x="1330" y="640" width="240" height="90"/><text x="1345" y="670">Target δ_g; if empty</text><text x="1345" y="697">or n_g=0, warn all</text>
+<path class="l" d="M360 685H430"/><path class="l" d="M870 685H940"/><path class="l" d="M1330 685H1270"/>
+<text x="30" y="775">Guarantee: E[missed fraction in g | error-positive] ≤ δ_g + 1/(n_g+1) for each group</text>
+<text x="30" y="805">Pooled baseline: one group of all pixels. λ̂_B, λ̂_N feed the rules in stage 2. Map panels are schematic.</text>
+<path class="l" d="M1100 640Q1100 600 1115 545" stroke-dasharray="6"/>
+</svg>

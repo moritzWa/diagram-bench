@@ -1,0 +1,158 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Light-emitting diode (LED) luminaires degrade gradually during operation, reducing working plane (WP) illuminance and increasing the risk of inadequate indoor lighting. Because individual luminaire degradation states are difficult to measure directly after installation, this paper estimates latent luminaire degradation states from sparse in situ WP illuminance measurements. A two-stage monitoring design and budgeted condition-based maintenance (CBM) optimization framework is proposed. At the design stage, Radiance simulations are used to construct a linear-Gaussian observation model that maps latent luminaire degradation states to WP illuminance measurements. An identifiability-constrained D-optimal design then selects an informative reference layout of WP measurement points for inverse state estimation at a single epoch. At the runtime stage, the measurement design determines the visit schedule and the active reference measurement points for each visit, while an ensemble Kalman filter (EnKF) combines these sparse measurements with nonhomogeneous gamma process degradation predictions to update latent luminaire degradation state estimates. Posterior predictive failure probabilities are used as the risk metric for preventive replacement. Under a monitoring budget, the resulting runtime monitoring and CBM policy jointly selects the visit schedule, active reference measurement points, and risk threshold to minimize expected total downtime and replacement cost. A case study on an office lighting zone demonstrates design-stage measurement layout selection, runtime-stage measurement design, and budgeted CBM policy optimization.
+
+## Caption of the target figure
+
+Figure 1 : Overview of the proposed two-stage monitoring design and budgeted condition-based maintenance framework.
+
+## S1: 1 Introduction
+
+An overview of the proposed two-stage monitoring design and budgeted CBM framework is shown in Fig. 1 .
+
+## S5: 2.3 Fisher information and D-optimal measurement point selection for inverse luminaire degradation state estimation
+
+The globally coupled observation model also creates an opportunity for measurement optimization: informative estimates of the latent luminaire degradation states may be obtained without measuring all WP grid points. At the design stage, the measurement design task has two coupled parts. The first is to determine how many WP measurements are required for single-epoch inverse identifiability. The second is to determine which WP grid points should be selected so that the measurements provide the most information for estimating the latent luminaire degradation states. To define this objective, consider a single observation epoch and suppress the time argument for clarity. Let m be the number of selected measurement points and \mathbf{S} denote the corresponding selection matrix. Equation ( 6 ) then gives
+
+where \mathbf{H}=\mathbf{S}\mathbf{C}\in\mathbb{R}^{m\times J} , \mathbf{d}=\mathbf{S}\mathbf{b}\in\mathbb{R}^{m} , and \boldsymbol{\Omega}=\mathbf{S}\boldsymbol{\Sigma}\mathbf{S}^{\top}+\mathbf{R}\in\mathbb{S}^{m}_{++} . For a fixed selected WP grid point set, this distribution defines a linear-Gaussian inverse estimation problem for the latent state vector \mathbf{x} . The likelihood of \mathbf{x} given the measured illuminance vector \mathbf{y} is
+
+The maximum likelihood estimator (MLE) is
+
+provided that \mathbf{H}^{\top}\boldsymbol{\Omega}^{-1}\mathbf{H} is invertible. Substituting \mathbf{y}=\mathbf{H}\mathbf{x}+\mathbf{d}+\boldsymbol{\nu} into the estimator above gives
+
+Hence the estimator is unbiased and Gaussian:
+
+The matrix
+
+is the Fisher information matrix for \mathbf{x} under this linear-Gaussian observation model. The Fisher information does not depend on the value of \mathbf{x} , and when it is nonsingular, \mathbf{P}=\mathcal{I}(\mathbf{x})^{-1} is the inverse Fisher information.
+
+The Fisher information matrix in Eq. ( 8 ) provides a matrix-valued measure of how informative a selected WP grid point set is for estimating latent luminaire degradation states. To compare different point sets, this matrix must be converted into a scalar design criterion. Because the objective is to reduce the overall uncertainty region of the inverse estimate, this uncertainty is expressed through the confidence ellipsoid induced by the estimator covariance matrix \mathbf{P} . For a confidence level (1-\alpha_{\mathrm{CE}}) , the confidence ellipsoid of \mathbf{x} induced by Eq. ( 7 ) is
+
+This ellipsoid describes the set of state values that are statistically consistent with the inverse estimate at the prescribed confidence level. More generally, the ellipsoid \{\mathbf{x}:(\mathbf{x}-\hat{\mathbf{x}})^{\top}\mathbf{P}^{-1}(\mathbf{x}-\hat{\mathbf{x}})\leq\omega\} has volume
+
+Thus, for a fixed confidence level, reducing the ellipsoid volume is equivalent to reducing \det(\mathbf{P}) . Because \mathbf{P}=\mathcal{I}^{-1} when the information matrix is nonsingular, reducing \det(\mathbf{P}) is equivalent to maximizing \det(\mathcal{I}) . Therefore, the D-optimal criterion [ 22 ] is adopted, and design-stage measurement layout selection is posed as selecting m WP grid points (encoded by \mathbf{S} ) that maximize
+
+where (\mathbf{H},\boldsymbol{\Omega}) are induced by the selection matrix \mathbf{S} through the definitions above.
+
+## S6: Remark (minimum measurement constraint for inverse identifiability).
+
+A fundamental distinction from many measurement selection formulations for field reconstruction is that here the goal is inverse estimation of the J -dimensional degradation state \mathbf{x} (one state per luminaire). For the MLE and its covariance to be well defined, \mathcal{I}(\mathbf{x})=\mathbf{H}^{\top}\boldsymbol{\Omega}^{-1}\mathbf{H} must be nonsingular. Because \boldsymbol{\Omega} is positive definite, this requires \operatorname{rank}(\mathbf{H})=J . Since \mathbf{H}\in\mathbb{R}^{m\times J} , \operatorname{rank}(\mathbf{H})\leq\min\{m,J\} , implying the necessary condition
+
+If m<J , then \det(\mathcal{I})=0 and the confidence ellipsoid volume in Eq. ( 9 ) is infinite (unidentifiable directions). Accordingly, the D-optimal criterion in Eq. ( 10 ) is meaningful only when the selected WP grid points yield full column rank. This result shows that standalone inverse estimation at a single epoch requires at least as many WP measurements as the number of luminaires in the lighting system. In the following reference layout optimization, the reference layout is constructed with m=J as the minimum identifiable configuration. Because measuring this many WP grid points at every monitoring epoch may still be costly in practice, this minimum configuration later serves as the reference layout on which runtime-stage measurement design is built.
+
+## S7: 2.4 Design-stage reference measurement layout optimization
+
+With the design-stage measurement count set to the minimum value required by the identifiability condition in Eq. ( 11 ), namely m=J , the remaining task is to determine which WP grid points to select. The measurement point selection problem therefore reduces to selecting a subset containing exactly m WP grid points under the D-optimal objective. Let \mathcal{S}\subset\{1,\dots,N\} denote the index set of selected points with |\mathcal{S}|=m , where N is the total number of candidate WP grid points, and let \mathbf{S} denote the corresponding selection matrix. For any feasible \mathcal{S} , the D-optimal objective in Eq. ( 10 ) is evaluated as
+
+This fixed-size combinatorial optimization problem is generally nonconvex and nondeterministic polynomial-time hard (NP-hard), so heuristic layout optimization strategies are adopted. Four candidate layouts are considered: the Nadir-point layout, hybrid greedy search (HG) layout, random-initialized genetic algorithm (GA) layout, and nadir-seeded GA layout.
+
+## S11: Reference layout.
+
+Among the four candidate layouts, the configuration with the largest objective value in Eq. ( 12 ) is denoted as the reference layout \mathcal{S}_{\mathrm{ref}}\subset\{1,\dots,N\} with |\mathcal{S}_{\mathrm{ref}}|=m=J . This layout provides a high-quality set of WP measurement points defined by design-stage measurement layout optimization and serves as the candidate pool for runtime-stage measurement design in section 3 .
+
+## S20: 3.3 Degradation tracking using an EnKF
+
+The runtime estimator is required to track the joint degradation state of all luminaires from sparse, noisy WP measurements. A standard Kalman filter [ 23 , 33 ] is not directly suitable because the degradation dynamics follow a gamma process, which produces non-Gaussian, non-negative degradation increments. Particle filters provide a more general sequential Monte Carlo alternative for non-Gaussian state-space models, but they can suffer from severe weight degeneracy in high-dimensional systems [ 2 , 3 ] . In particular, Bengtsson et al. [2] show that avoiding degeneracy generally requires the particle population to increase essentially exponentially with the state dimension. This exponential scaling would make a standard particle filter computationally prohibitive for repeated policy evaluation in large-scale LED lighting systems. The EnKF provides a scalable alternative by propagating an ensemble of degradation trajectories and applying corrections based on the Kalman gain rather than importance reweighting [ 6 , 7 , 16 ] . Although derived under Gaussian assumptions, the EnKF can remain effective for gamma-process degradation tracking because the ensemble represents degradation uncertainty through sampled trajectories [ 16 ] .
+
+Let \{\mathbf{x}^{a,(i)}_{k-1}\}_{i=1}^{N_{e}} denote the analysis ensemble available at time t_{k-1} . At each runtime grid step, the EnKF first propagates this ensemble through the gamma process degradation model. If a site visit is executed ( v_{k}=1 ), the forecast ensemble is then corrected using the sparse WP measurement vector \mathbf{y}_{k} defined in Eq. ( 20 ); otherwise, no measurement update is performed, and the forecast ensemble is used as the analysis ensemble.
+
+## S25: Risk-based preventive replacement rule.
+
+Let p_{\mathrm{th}}\in(0,1) denote the risk threshold applied to the posterior predictive failure probability. The probability \hat{p}_{j,k} is evaluated at visit epochs with a subsequent scheduled visit; at terminal visit epochs with no subsequent scheduled visit, no lookahead risk is computed and \hat{p}_{j,k} is set to zero for notational convenience. For luminaire j , the replacement decision made at visit time t_{k} is
+
+Thus, replacement can occur only when a site visit is scheduled ( v_{k}=1 ), and only for luminaires whose predicted probability of exceeding the failure threshold before the next visit is larger than p_{\mathrm{th}} .
+
+When d_{j,k}=1 , luminaire j is replaced at time t_{k} . Operationally, this replacement restores the luminaire to an “as-good-as-new” condition. In the Monte Carlo rollout, this is represented by resetting both the filtering ensemble and the simulated true state:
+
+## S26: Total downtime and replacement cost.
+
+Preventive maintenance (PM) actions are implemented as replacements and counted through the indicator
+
+which is identical to the decision variable in Eq. ( 27 ). The runtime grid in Eq. ( 13 ) is used consistently for state propagation, WP measurement opportunities, filtering updates, preventive replacement decisions, and downtime accounting. Downtime is accumulated over the simulation intervals rather than on a separate grid. Because consecutive simulation epochs are spaced by \delta , downtime is expressed in units of one simulation step. Let \mathrm{DT}_{j,k} denote the failed-luminaire downtime accrued by luminaire j over the interval (t_{k-1},t_{k}] , expressed in units of \delta :
+
+Thus, 0\leq\mathrm{DT}_{j,k}\leq 1 : \mathrm{DT}_{j,k}=0 if luminaire j is not failed during (t_{k-1},t_{k}] , \mathrm{DT}_{j,k}=1 if it is failed throughout the interval, and intermediate values are used when the simulated failure crossing occurs within the interval. If preventive replacement is performed at t_{k} , the reset in Eq. ( 28 ) is then applied for subsequent propagation of the true state. Therefore, \mathrm{PM}_{j,k} represents PM actions implemented as replacements and triggered by applying the risk threshold to posterior predictive failure probabilities at visit epochs, whereas \mathrm{DT}_{j,k} represents interval downtime counted on the common runtime grid.
+
+For diagnostic reporting, PM events are further classified using the simulated true degradation trajectory. A PM event is classified as true positive PM (TP-PM) if the replaced luminaire would have crossed the failure threshold before the next visit under the counterfactual case without replacement at t_{k} ; otherwise, it is classified as false positive PM (FP-PM). This decomposition is used only for simulation-based reporting and is not available to the monitoring and CBM policy.
+
+The total downtime and replacement cost function, denoted by C_{\mathrm{DR}} , is defined by aggregating failed-luminaire downtime and preventive replacements with their corresponding unit costs:
+
+Here, c_{\mathrm{DT}} is the normalized downtime cost per failed luminaire per simulation interval of length \delta , and c_{\mathrm{PM}} is the unit cost per preventive replacement.
+
+## S31: Periodic visit–measurement policy parameterization.
+
+To obtain a tractable parameterization of runtime-stage measurement design and CBM decisions, we restrict the general decision space in Eq. ( 33 ) to periodic visit–measurement policies indexed by
+
+where t_{\mathrm{first}} is the first visit time, \Delta_{\mathrm{visit}} is the periodic visit interval, n_{\mathrm{zone}} is the zone-count parameter for the runtime reference layout partition, and p_{\mathrm{th}} is the risk threshold. Under the zone cyclic rule introduced below, n_{\mathrm{zone}} also determines the active reference measurement count per executed visit.
+
+Let \{t^{\mathrm{cand}}_{q}\}_{q=1}^{Q} denote the ordered candidate visit epochs induced by \mathcal{K}_{\mathrm{cand}} , where Q=|\mathcal{K}_{\mathrm{cand}}| . Write t_{\mathrm{first}}=t^{\mathrm{cand}}_{q_{0}} and \Delta_{\mathrm{visit}}=h\Delta with integer q_{0}\in\{1,\ldots,Q\} and h\in\mathbb{N}_{+} . The visit indicator on the candidate grid is then
+
+This policy parameterization substantially reduces search dimensionality while retaining explicit control of when to visit through (t_{\mathrm{first}},\Delta_{\mathrm{visit}}) , how to partition the reference layout through n_{\mathrm{zone}} , and which active reference measurement points are selected through the zone cyclic selection rule.
+
+## S32: Reference layout partition for zone cyclic measurements.
+
+Given the visit sequence in Eq. ( 35 ), the remaining task is to specify the measurement matrix \mathbf{U} , i.e., which active reference measurement points are selected at each executed visit. For runtime scheduling, let \mathcal{R}_{\mathrm{ref}}:=\{1,\ldots,J\} denote the index set of the J reference points in the design-stage reference layout. These reference point indices are partitioned into n_{\mathrm{zone}} nonempty disjoint zones, where n_{\mathrm{zone}} denotes the number of zones in the runtime partition:
+
+Each zone \mathcal{G}_{g} contains n_{g}:=|\mathcal{G}_{g}| reference points. A fixed cyclic ordering \mathcal{G}_{g}=(r_{g,1},r_{g,2},\ldots,r_{g,n_{g}}) , g=1,\ldots,n_{\mathrm{zone}} , is assigned within each zone, where r_{g,\ell} denotes the \ell -th reference point in zone g .
+
+## S33: Zone cyclic measurement rule.
+
+At each executed visit, exactly one reference point is measured from each zone; therefore, the active reference measurement count per executed visit is n_{\mathrm{zone}} . Let V_{q}^{\mathrm{cum}}:=\sum_{\ell=1}^{q}v_{\ell}(\boldsymbol{\theta}) denote the cumulative number of executed visits up to candidate epoch q . If v_{q}(\boldsymbol{\theta})=1 , the selected position in zone g follows the cyclic rule
+
+The set of active reference measurement points selected at epoch t^{\mathrm{cand}}_{q} is therefore
+
+and \mathcal{S}_{q}=\varnothing when no visit is executed.
+
+## S36: Sequential grid search with paired screening.
+
+With the above restriction, periodic visit–measurement and CBM policy optimization is performed over the low-dimensional parameter vector \boldsymbol{\theta} using sequential grid search with paired screening (SGS-PS). The reduced problem is
+
+where p_{\mathrm{th}} is the risk threshold component of \boldsymbol{\theta} , and \Theta_{\mathrm{feas}} is defined by the periodic structure in Eq. ( 35 ), the zone cyclic measurement rule, and the budget feasibility condition in Eq. ( 39 ). In implementation, SGS-PS enumerates candidate parameter tuples, decodes them into periodic schedules \mathbf{Z}(\boldsymbol{\theta}) , and evaluates them using the Monte Carlo estimator in Eq. ( 34 ).
+
+Because each evaluation of C_{\mathrm{DR}} requires simulating stochastic degradation paths, noisy WP measurements, EnKF updates, and threshold-triggered maintenance actions over the full planning horizon, a sufficiently large Monte Carlo replication budget is needed to obtain statistically reliable estimates. Even under the periodic policy parameterization, the parameter search grid can still generate many feasible candidates. Applying the full replication budget to every feasible candidate would therefore be computationally expensive. Accordingly, SGS-PS combines exhaustive enumeration over the low-dimensional parameter grid with sequential paired screening. Candidates are first evaluated with a small number of paired replications, the current incumbent is identified from the estimated mean total downtime and replacement cost, and pairwise cost differences relative to the incumbent are used to eliminate candidates that are statistically inferior. Surviving candidates receive additional replications in later stages, so simulation effort is concentrated on policies that remain competitive. The final survivor set is reported as the retained set of near-optimal periodic policies. Full pseudocode is given in Algorithm 3 in Appendix A.4 , and the instance-specific grids, parameter enumeration strategy, and replication settings are provided in the case study section.
+
+## S54: A.1 Details of surrogate model parameter estimation
+
+A Sobol sequence is used to generate quasi-random samples over the luminaire degradation state space, with each component in [0,1] , providing more space-filling coverage than standard pseudo-random sampling [ 28 ] .
+
+Let \mathcal{D}_{\mathrm{train}}=\{(\mathbf{x}_{i},\mathbf{E}_{i})\}_{i=1}^{N_{s}} denote the training dataset generated by Radiance, where \mathbf{x}_{i}\in\mathbb{R}^{J} is a sampled state vector and \mathbf{E}_{i}\in\mathbb{R}^{N} is the corresponding WP illuminance field vector. Stacking samples yields
+
+Using an augmented design matrix \tilde{\mathbf{X}}=[\mathbf{X}\ \ \mathbf{1}_{N_{s}}]\in\mathbb{R}^{N_{s}\times(J+1)} and an augmented parameter matrix \tilde{\mathbf{C}}=[\mathbf{C}\ \ \mathbf{b}]\in\mathbb{R}^{N\times(J+1)} , the surrogate model in Eq. ( 5 ) can be written compactly as
+
+where \mathbf{E}_{\mathrm{res}}\in\mathbb{R}^{N_{s}\times N} denotes residuals. OLS is used to estimate \tilde{\mathbf{C}} :
+
+The residual covariance is estimated by the sample covariance of OLS residuals:
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The downtime and replacement cost is computed only in simulated rollouts used to choose the policy; the chosen policy then drives the runtime loop, which does not compute it.
+- Both the monitoring budget and the simulated cost feed the policy search, which keeps only the best budget-feasible policy to supply the visit schedule, active points and risk threshold.
+- Without a scheduled visit the forecast carries on unchanged. At a visit, the update, failure prediction and replacement or continuation decision lead into the next epoch's forecast.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="914" viewBox="0 0 1600 914">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 914 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

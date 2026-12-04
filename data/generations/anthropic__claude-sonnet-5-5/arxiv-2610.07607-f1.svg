@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:20px;font-weight:bold}.b{fill:#eef3fb;stroke:#4a6fa5;stroke-width:2}.g{fill:#eef8ee;stroke:#4a8a4a;stroke-width:2}.o{fill:#fff3e0;stroke:#d08a20;stroke-width:2}.p{fill:#f6eefa;stroke:#8a4aa5;stroke-width:2}.l{stroke:#333;stroke-width:2.5;fill:none;marker-end:url(#a)}</style>
+<text x="800" y="32" text-anchor="middle" class="t" style="font-size:24px">Subspace-Guided Evolutionary Search (SGES) pipeline</text>
+
+<rect class="b" x="20" y="60" width="270" height="170" rx="10"/>
+<text x="155" y="86" text-anchor="middle" class="t">Initialization</text>
+<text x="155" y="116" text-anchor="middle">Wild-type sequence s_wt</text>
+<text x="155" y="142" text-anchor="middle">Small initial oracle budget:</text>
+<text x="155" y="166" text-anchor="middle">wild-type fitness + random</text>
+<text x="155" y="190" text-anchor="middle">single mutants</text>
+<text x="155" y="214" text-anchor="middle">→ starting population</text>
+
+<rect class="g" x="330" y="60" width="290" height="170" rx="10"/>
+<text x="475" y="86" text-anchor="middle" class="t">Candidate generation</text>
+<text x="475" y="116" text-anchor="middle">Mutation prior mixes:</text>
+<text x="475" y="142" text-anchor="middle">single-mutation proposals</text>
+<text x="475" y="166" text-anchor="middle">multi-mutation proposals</text>
+<text x="475" y="198" text-anchor="middle">Multi-mutation batches only:</text>
+<text x="475" y="220" text-anchor="middle">Hamming-distance diversity selection</text>
+
+<rect class="p" x="660" y="60" width="440" height="260" rx="10"/>
+<text x="880" y="86" text-anchor="middle" class="t">Mutation-aware features (frozen ESM-2 650M)</text>
+<text x="880" y="118" text-anchor="middle">• pooled embedding</text>
+<text x="880" y="144" text-anchor="middle">• site delta δ (mutation-induced change)</text>
+<text x="880" y="170" text-anchor="middle">• wild-type site embedding</text>
+<text x="880" y="196" text-anchor="middle">• zero-shot score</text>
+<text x="880" y="232" text-anchor="middle">Multi-mutant: δ(s)=Σ over mutated sites</text>
+<text x="880" y="258" text-anchor="middle">LFS projection W (PLS, k=8), re-estimated</text>
+<text x="880" y="282" text-anchor="middle">every 50 oracle evaluations</text>
+<text x="880" y="306" text-anchor="middle">Initial set N_init=32, B_max=500</text>
+
+<rect class="o" x="1140" y="60" width="440" height="260" rx="10"/>
+<text x="1360" y="86" text-anchor="middle" class="t">Surrogate prediction</text>
+<text x="1360" y="118" text-anchor="middle">Deep ensemble, 5 members → predicted mean</text>
+<text x="1360" y="152" text-anchor="middle" class="t">Total uncertainty =</text>
+<text x="1360" y="180" text-anchor="middle">epistemic: variance of ensemble means</text>
+<text x="1360" y="206" text-anchor="middle">+ aleatoric: heteroscedastic regression,</text>
+<text x="1360" y="230" text-anchor="middle">mean log-variance</text>
+<text x="1360" y="270" text-anchor="middle">Operates in k-dim LFS (projected site delta)</text>
+
+<rect class="b" x="1140" y="400" width="440" height="110" rx="10"/>
+<text x="1360" y="428" text-anchor="middle" class="t">Uncertainty-aware acquisition</text>
+<text x="1360" y="458" text-anchor="middle">UCB = mean + β · uncertainty</text>
+<text x="1360" y="484" text-anchor="middle">β controls exploration</text>
+
+<rect class="g" x="660" y="410" width="440" height="100" rx="10"/>
+<text x="880" y="438" text-anchor="middle" class="t">Oracle evaluation</text>
+<text x="880" y="466" text-anchor="middle">y = O(s); consumes experimental budget</text>
+<text x="880" y="490" text-anchor="middle">Queried variants added to active data</text>
+
+<rect class="p" x="250" y="400" width="340" height="130" rx="10"/>
+<text x="420" y="428" text-anchor="middle" class="t">Population update</text>
+<text x="420" y="458" text-anchor="middle">Keep highest-fitness variants</text>
+<text x="420" y="484" text-anchor="middle">Next round generates new</text>
+<text x="420" y="508" text-anchor="middle">candidates from population</text>
+
+<path class="l" d="M290 145H328"/><path class="l" d="M620 145H658"/><path class="l" d="M1100 190H1138"/>
+<path class="l" d="M1360 320V398"/><path class="l" d="M1140 455H1102"/><path class="l" d="M660 460H592"/>
+<path class="l" d="M420 398V300Q420 250 440 232"/>
+<text x="300" y="360" style="font-size:16px">iterative loop</text>
+<rect x="20" y="580" width="1560" height="150" rx="10" fill="#fafafa" stroke="#999"/>
+<text x="40" y="612" class="t">Key idea</text>
+<text x="40" y="644">Fitness prediction is not generic high-dimensional embedding regression: it is guided by mutation-induced</text>
+<text x="40" y="670">representation changes (site delta) that expose a compact, assay-specific fitness-relevant subspace (LFS).</text>
+<text x="40" y="702">Phase 1: subspace discovery from initial labeled variants. Phase 2: surrogate, acquisition in the subspace.</text>
+</svg>

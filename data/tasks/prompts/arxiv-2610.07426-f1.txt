@@ -1,0 +1,69 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Accent classifiers are typically trained with a fixed label inventory and cannot accommodate new accent categories as new data becomes available. Moreover, accented speech corpora often exhibit substantial class imbalance and/or domain shift due to differences in recording conditions across corpora. We present AccentCL, a class-incremental learning framework for English accent classification that is robust to class imbalance and cross-corpus domain shift. AccentCL extracts multi-layer representations from a frozen Whisper-Large-v3 encoder, optimized with an imbalance-aware cross-entropy loss to reduce bias toward the majority accent classes and a domain mean alignment loss that minimizes distributional mean shift across training corpora. The label space is then expanded via replay-based continual learning, using the frozen base model for knowledge retention and an old-to-new margin loss to reduce overprediction on newly added classes. On a five-class accent classification task, AccentCL achieves 77.1% balanced accuracy and a 76.9% macro-averaged F1 score. We further evaluate the model’s ability to incrementally incorporate two new accent categories: Spanish-accented and Chinese-accented English. When adding Spanish-accented English to the pretrained model, AccentCL attains an F1 of 83.3% on the new class while retaining 77.3% balanced accuracy on the base classes. When subsequently adding Chinese-accented English, it achieves 61.8% F1 on the new class while preserving 77.6% balanced accuracy on the previously learned classes. These results show that AccentCL enables robust regional accent classification while allowing new accent categories to be added without full retraining.
+
+## Caption of the target figure
+
+Fig. 1: Model architecture of AccentCL. A frozen Whisper-Large-v3 encoder produces multi-layer features that are fused into an accent embedding. Phase 1 trains the regional classifier with domain mean alignment, and Phase 2 expands it with replay, retention, and an old-to-new margin loss.
+
+## S9: Training objective
+
+For each training example (x_{i},y_{i},d_{i}) , the model produces logits a_{i} and an accent embedding z_{i} . To account for class imbalance, we use logit-adjusted cross-entropy [ 18 ] . Let \pi\in\mathbb{R}^{|\mathcal{Y}_{\mathrm{base}}|} be the empirical class-prior vector in the training set. The classification loss is:
+
+where \tau controls the strength of the logit adjustment. Setting \tau=0 recovers standard cross-entropy.
+
+We also regularize the learned accent embedding space with a domain mean alignment (DMA) loss. Since the same regional accent may appear in multiple datasets with different recording conditions, speaker pools, or corpus collection protocols, this term encourages embeddings to remain consistent across sources while preserving accent-class separation. For accent class y and domain d , let \mu_{y,d} denote the mean embedding of samples, and let \mu_{y} denote the mean embedding of all samples with label y in the mini-batch. The alignment loss is computed over active class-domain groups:
+
+where \mathcal{G} is the set of active class-domain groups in the mini-batch, defined as groups with at least m samples whose accent class is represented in at least two domains. We set m=2 in our experiments. The final base-training objective is \mathcal{L}_{\mathrm{base}}=\mathcal{L}_{\mathrm{cls}}+\beta_{\mathrm{align}}\mathcal{L}_{\mathrm{align}} , where \beta_{\mathrm{align}} controls the strength of the alignment term.
+
+## S10: IV-B Phase 2: Continual expansion
+
+To add a new accent class, we expand the classifier head of the base model f_{\mathrm{base}} from |\mathcal{Y}_{\mathrm{old}}| outputs to |\mathcal{Y}_{\mathrm{old}}|+1 outputs. The classifier’s weights for the old classes are copied from f_{\mathrm{base}} , while the new-class weights are randomly initialized. The expanded model, denoted by f_{\theta} , is then trained on the union of the new-class data and the replay memory, i.e. \mathcal{D}_{\mathrm{train}}=\mathcal{D}_{\mathrm{new}}\cup\mathcal{D}_{\mathrm{mem}} .
+
+## S12: Retention-aware continual training
+
+Let \mathcal{Y}=\mathcal{Y}_{\mathrm{old}}\cup\{y_{\mathrm{new}}\} denote the expanded label space, where y_{\mathrm{new}} is the newly added accent class. Given utterance x_{i} , the expanded model produces logits a_{i}=f_{\theta}(x_{i})\in\mathbb{R}^{|\mathcal{Y}|}. The primary objective is cross-entropy \mathcal{L}_{\mathrm{CE}} over the expanded label space.
+
+To reduce forgetting on old accents, we keep a frozen copy of the base model f_{\mathrm{base}} and use it as a teacher on replay memory samples. Let \mathcal{B}_{\mathrm{mem}}\subseteq\mathcal{B} denote the old-class replay samples in the mini-batch, and let C_{\mathrm{old}}=|\mathcal{Y}_{\mathrm{old}}| . Since the expanded classifier contains an additional new-class output, we restrict its logits to the old label space when computing the retention loss. For replay sample i , let a_{i}^{\mathrm{old}}=a_{i}[\mathcal{Y}_{\mathrm{old}}] and a^{\mathrm{base}}_{i}=f_{\mathrm{base}}(x_{i})\in\mathbb{R}^{C_{\mathrm{old}}} denote the old-class logits of the expanded model and the logits produced by the frozen base model, respectively. We use temperature-scaled knowledge distillation [ 19 ] to preserve the base model’s old-class prediction distribution:
+
+where \tau is the distillation temperature. The retention loss is defined as:
+
+This loss encourages the expanded model to preserve the frozen base model’s old-accent decision structure on replay samples, while the supervised cross-entropy loss allows the model to learn the newly added accent.
+
+Because \mathcal{L}_{\mathrm{ret}} ignores the newly added class logit, an old replay sample can still receive a high new-class score even when its old-class logits are preserved. Complementary to retention, we add an old-to-new margin loss that directly suppresses new-class overprediction on replay memory samples. For each replay sample, the loss encourages the true old-class logit to exceed the new-class logit by a margin m :
+
+The final continual-training objective is: \mathcal{L}_{\mathrm{CL}}=\mathcal{L}_{\mathrm{CE}}+\beta_{\mathrm{align}}\mathcal{L}_{\mathrm{align}}+\beta_{\mathrm{ret}}\mathcal{L}_{\mathrm{ret}}+\beta_{\mathrm{old,new}}\mathcal{L}_{\mathrm{old,new}} . Here, \beta_{\mathrm{align}} , \beta_{\mathrm{ret}} , and \beta_{\mathrm{old,new}} control the strengths of domain alignment, retention, and old-to-new margin regularization, respectively.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Features are tapped from several intermediate encoder layers, fused by layer-wise projection and concatenation, then reduced by attentive statistics pooling and an MLP into the accent embedding.
+- The encoder stays frozen throughout; the same accent embedding feeds the classifier in both phases and is the space where domain mean alignment acts.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="903" viewBox="0 0 1600 903">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 903 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

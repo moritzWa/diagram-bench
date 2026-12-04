@@ -1,0 +1,64 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Mainstream robotic policies often adopt a Markovian formulation, but many complex real-world manipulation tasks are inherently non-Markovian, requiring long-horizon memory beyond the current observation. Existing memory mechanisms often rely on language summaries, growing visual windows, or their combinations, and may therefore lose fine-grained visual evidence or face a trade-off between history coverage and execution efficiency. We introduce MaP-WAM , a Memory-as-Plans framework that decomposes memory-dependent world-action modeling into memory-grounded planning and plan-conditioned execution, and uses long-term multimodal episodic context as planning-time evidence rather than repeatedly conditioning the executor on the full history. MaP-WAM represents memory as completed segment records containing language instructions and sparse visual context, and converts this episodic memory into compact plans comprising the next segment-level language plan and corresponding visual guidance. A World-Action-Progress (WAP) model executes each plan over an unknown duration by jointly predicting action chunks and corresponding execution progress at inference time, calibrating predicted progress through plan-observation alignment for adaptive segment transitions and closed-loop context updates. MaP-WAM keeps the executor context length fixed, while structured attention further enables key-value caching in both planning and execution. MaP-WAM achieves state-of-the-art performance on RMBench with an 83.3% success rate and attains 78.0% success on real-robot tasks, while maintaining approximately constant executor inference latency as task history grows.
+
+## Caption of the target figure
+
+Figure 2 : Overview of MaP-WAM. Memory-grounded planning first predicts the next segment-level language plan l ^ k \hat{\text{l}}_{k} from the multimodal context, and then generates a visual plan G ^ k \hat{\text{G}}_{k} from the long-term visual context using a causal world model (CWM) as execution guidance. Conditioned on G ^ k \hat{\text{G}}_{k} and the progress condition p ^ t \hat{\text{p}}_{t} , the World-Action-Progress (WAP) model jointly models future visual dynamics, actions, and task progress. During deployment, the fixed plan prefix is cached and reused across action chunks until the predicted progress triggers the next planning stage. Plan-observation alignment further retrieves visual-plan frames near the predicted progress, matches them to the current observation, and uses the best-matching plan state to calibrate progress, mitigating error accumulation from recursive prediction over long executions. Upon segment transition, real execution observations are resampled into sparse visual evidence and appended to the episodic context.
+
+## S8: 3.3 World-Action-Progress Modeling
+
+Given the generated memory-grounded plan, the remaining challenge is to realize it over a variable and initially unknown number of control steps, owing to task complexity and stochastic execution dynamics. To this end, we introduce the WAP model as a plan-conditioned executor and address the temporal misalignment through progress modeling, which provides an explicit alignment signal between the fixed plan and the evolving execution state, and enables adaptive planning-execution transitions. Unlike prior work that employs progress as a post-hoc verifier or reward signal ( Zhang et al., 2025 ; Zhao et al., 2026 ) , WAP treats progress as a first-class modality that is jointly generated with actions and fed back as a conditioning signal.
+
+World-Action-Progress Model. We annotate each training segment \text{f}_{i:j} with normalized progress \text{p}_{t}=\frac{t-i}{j-i} , where t\in[i,j] ( Zhang et al., 2025 ; Zhao et al., 2026 ) . The progress value provides a continuous coordinate for aligning execution states with the visual plan \text{G}_{k} . As shown in Fig. 2 , we construct WAP by extending a pretrained video DiT with action and progress experts in a Mixture-of-Transformers architecture to jointly model visual dynamics, robot actions, and progress. Given a segment plan \text{C}_{k}=\{\text{l}_{k},\text{G}_{k}\} , the current observation \text{f}_{t} , proprioceptive state \text{s}_{t} , and current progress \text{p}_{t} , WAP jointly predicts the future visual latent, the action chunk, and the corresponding progress sequence. WAP encodes the visual plan as a static clean prefix and the current observation as clean state tokens, while appending noisy prediction targets for visual dynamics, actions, and progress. Its structured attention mask allows dynamic tokens to attend to the plan and current state, while keeping the plan prefix independent of dynamic tokens and cacheable throughout segment execution. Following FastWAM ( Yuan et al., 2026 ) , we prevent action and progress tokens from attending to future visual tokens, and vice versa. Future visual prediction therefore serves as an auxiliary world-modeling objective during training and can be omitted at inference. In cross-attention layers, all tokens attend to the language plan \text{l}_{k} , while dynamic tokens are additionally conditioned on the proprioceptive state \text{s}_{t} and current progress \text{p}_{t} . The progress condition \text{p}_{t} provides an explicit temporal anchor that disambiguates visually similar states with different semantic stages, without expanding the observation window.
+
+Training Objective. We train WAP by applying the conditional flow-matching objective \mathcal{L}_{\mathrm{FM}} to future visual states y_{v}=\text{f}_{t+1:t+h} , an action chunk y_{a}=\text{a}_{t+1:t+h} , and a progress sequence y_{p}=\text{p}_{t+1:t+h} :
+
+where the shared condition is c=(\text{G}_{k},\text{l}_{k},\text{f}_{t},\text{s}_{t},\text{p}_{t}) . The final training objective is
+
+where \lambda_{v} , \lambda_{a} , and \lambda_{p} are loss weights.
+
+## S9: 3.4 Closed-Loop Planning and Execution
+
+Plan-Observation Alignment for Progress Calibration. WAP conditions the prediction on the current progress \text{p}_{t} , while ground-truth progress is unavailable at deployment. Therefore, the progress condition is recursively updated from WAP’s predicted progress sequence, causing error accumulation over long-horizon tasks. The visual plan, however, provides a temporally indexed visual reference, enabling progress calibration through plan-observation alignment. As illustrated in Fig. 2 , each plan frame is indexed by normalized progress. Given the current estimate, we retrieve nearby plan frames and select the one that is visually most similar to the observation obtained after executing the current action chunk. The progress condition is updated toward the selected frame’s progress index, anchoring execution to the planned visual evolution and improving the robustness of progress estimation. See the Appendix for further details.
+
+Progress-Gated Segment Transition. Progress prediction provides a direct criterion that enables closed-loop planning and execution. MaP-WAM averages the predicted progress over the latest actions and detects completion of the current segment once the resulting score exceeds a predefined threshold \tau , terminating execution of the current plan, updating the episodic context, and invoking memory-grounded planning for the next segment. Specifically, the real execution observations are uniformly resampled into sparse visual context \text{G}_{k} , which replaces the generated visual plan in the appended record \{\text{l}_{k},\text{G}_{k}\} , keeping the context grounded in real observations rather than generated predictions.
+
+## S19: Appendix D Plan-Observation Alignment Details
+
+At the beginning of each segment, the reference sequence comprises the initial observation of this segment and N=8 generated visual plan frames, with progress increasing linearly from 0 to 1 across the resulting 9 frames. Before inferring each action chunk, we calibrate the current progress estimate \text{p}_{t} using the current observation \text{f}_{t} and the reference sequence. The two reference frames with progress values nearest to \text{p}_{t} are compared with \text{f}_{t} using mean absolute pixel difference in RGB space. The progress condition for the upcoming WAP inference is set to the average of \text{p}_{t} and the progress value assigned to the reference frame that is visually closer to \text{f}_{t} . Although not necessarily optimal for visual similarity, this metric is simple and training-free. The ablation results indicate that this lightweight calibration improves robustness to accumulated drift in recursive progress prediction over long execution horizons.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Execution chains action chunks: each chunk's new frame, proprioception, instruction and progress feed the next, until progress reaches 100% and control returns to planning.
+- The progress predicted for the next chunk is passed through plan-observation alignment, which shifts it toward the nearer plan frame before the progress model uses it again.
+- The language plan is produced by the vision-language model from key frames and the overall instruction, and the same language plan conditions the executor as its instruction.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 856 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

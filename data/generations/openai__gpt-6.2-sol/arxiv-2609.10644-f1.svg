@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="485" viewBox="0 0 1600 485">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#43566d"/></marker>
+    <style>
+      text{font-family:sans-serif;fill:#182b42;font-size:16px}
+      .title{font-size:30px;font-weight:700}
+      .head{font-size:18px;font-weight:700}
+      .tag{font-size:16px;font-weight:700;letter-spacing:1px}
+      .sub{font-size:11px}
+      .line{fill:none;stroke:#43566d;stroke-width:1.8;marker-end:url(#arrow)}
+      .box{stroke-width:1.3}
+      .geo{fill:#edf5fd;stroke:#a0bdd8}
+      .seq{fill:#f5f0fc;stroke:#bda9db}
+      .ipa{fill:#eaf7f3;stroke:#8bbfb0}
+      .res{fill:#fff5e8;stroke:#d8b182}
+      .out{fill:#f0f4f8;stroke:#a7b9ca}
+      .center{text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1600" height="485" fill="#fff"/>
+  <text x="20" y="40" class="title">SIRGE</text>
+  <text x="130" y="39" class="head">Sequence-Informed RNA Geometric Evaluator</text>
+
+  <text x="20" y="99" class="tag" fill="#684693">SEQUENCE</text>
+  <text x="20" y="121">CONDITIONING</text>
+  <rect x="190" y="74" width="132" height="66" rx="9" class="box seq"/>
+  <text x="256" y="113" class="head center">RNA sequence</text>
+  <path d="M322 107H348" class="line"/>
+  <rect x="348" y="74" width="220" height="66" rx="9" class="box seq"/>
+  <text x="458" y="100" class="head center">Frozen RiNALMo</text>
+  <text x="458" y="123" class="center">Final layer · 1280 per nt</text>
+  <path d="M568 107H594" class="line"/>
+  <rect x="594" y="74" width="292" height="66" rx="9" class="box seq"/>
+  <text x="740" y="100" class="head center">Layer norm → linear projection</text>
+  <text x="740" y="123" class="center">1280 → 64 · zero-initialised</text>
+  <path d="M740 140V242" class="line"/>
+  <text x="752" y="162">Add at matching nucleotide</text>
+
+  <rect x="20" y="174" width="184" height="184" rx="10" class="box geo"/>
+  <text x="32" y="201" class="head">Candidate structure</text>
+  <text x="32" y="226">3D heavy-atom graph</text>
+  <text x="32" y="249">Elements: C, N, O, P, S</text>
+  <text x="32" y="272">32 nearest neighbours</text>
+  <g stroke="#779ab8" stroke-width="1.6" fill="none">
+    <path d="M58 327L82 295L114 306L146 289L172 313L142 334L114 306L82 333L58 327M82 295L82 333M114 306L172 313"/>
+  </g>
+  <g fill="#4175a1" stroke="#fff" stroke-width="1.5">
+    <circle cx="58" cy="327" r="5"/><circle cx="82" cy="295" r="5"/><circle cx="114" cy="306" r="6"/><circle cx="146" cy="289" r="5"/><circle cx="172" cy="313" r="5"/><circle cx="142" cy="334" r="5"/><circle cx="82" cy="333" r="5"/>
+  </g>
+  <path d="M204 258H226" class="line"/>
+
+  <rect x="226" y="174" width="224" height="184" rx="10" class="box geo"/>
+  <text x="238" y="200" class="head">Atom transformer</text>
+  <text x="238" y="223">SE(3)-equivariant</text>
+  <text x="238" y="245">3 Equiformer blocks · 4 heads</text>
+  <text x="238" y="267">Spherical harmonics: ℓ<tspan class="sub" dy="4">max</tspan><tspan dy="-4"> = 2</tspan></text>
+  <text x="238" y="289">32 scalar / 8 vector /</text>
+  <text x="238" y="311">4 second-order channels</text>
+  <text x="238" y="333">16 radial bases · 30 Å range</text>
+  <path d="M450 258H472" class="line"/>
+
+  <rect x="472" y="174" width="244" height="184" rx="10" class="box geo"/>
+  <text x="484" y="200" class="head">Nucleotide projection</text>
+  <text x="484" y="223">Origin: C4′; axes from P, C4′</text>
+  <text x="484" y="245">and N9 (purine) / N1 (pyrimidine)</text>
+  <text x="484" y="267">Scalars, vectors rotated into</text>
+  <text x="484" y="289">frame, and local coordinates</text>
+  <text x="484" y="311">4-head attention pool</text>
+  <text x="484" y="333">→ 64 features per nucleotide</text>
+  <path d="M716 258H725" class="line"/>
+  <circle cx="740" cy="258" r="15" class="box seq"/>
+  <text x="740" y="265" class="head center">+</text>
+  <path d="M755 258H774" class="line"/>
+
+  <rect x="774" y="174" width="389" height="216" rx="10" class="box ipa"/>
+  <text x="787" y="199" class="head">Dense invariant point attention × 4</text>
+  <text x="787" y="221">All nucleotide pairs within candidate · SE(3) invariant</text>
+  <text x="787" y="242">4 heads · D = 16 scalar channels · P = 4 points/head</text>
+  <text x="787" y="263">Scale coordinates ×0.1 (Å → nm)</text>
+  <path d="M787 272H1150" stroke="#a3cfc2"/>
+  <text x="787" y="292">Local → global: 𝒯<tspan class="sub" dy="4">m,i</tspan><tspan dy="-4">(z) = R</tspan><tspan class="sub" dy="4">m,i</tspan><tspan dy="-4">z + o</tspan><tspan class="sub" dy="4">m,i</tspan></text>
+  <text x="787" y="315">Logit: q<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> · k</tspan><tspan class="sub" dy="4">j</tspan><tspan dy="-4"> / √D − γ</tspan><tspan class="sub" dy="4">b,r</tspan><tspan dy="-4"> Σ</tspan><tspan class="sub" dy="4">p</tspan><tspan dy="-4"> ‖𝒯</tspan><tspan class="sub" dy="4">m,i</tspan><tspan dy="-4">(q̂</tspan><tspan class="sub" dy="4">i,p</tspan><tspan dy="-4">) − 𝒯</tspan><tspan class="sub" dy="4">m,j</tspan><tspan dy="-4">(k̂</tspan><tspan class="sub" dy="4">j,p</tspan><tspan dy="-4">)‖</tspan><tspan class="sub" dy="-6">2</tspan></text>
+  <text x="787" y="338">Scalar q, k and learned 3D q̂, k̂ from nucleotide features</text>
+  <text x="787" y="359">γ<tspan class="sub" dy="4">b,r</tspan><tspan dy="-4"> &gt; 0: trainable weight per block b and head r</tspan></text>
+  <text x="787" y="380">Softmax weights learned value projections</text>
+  <path d="M651 358V379H774" class="line"/>
+  <text x="660" y="374">Local frames</text>
+
+  <path d="M1163 258H1185" class="line"/>
+  <rect x="1185" y="174" width="216" height="75" rx="9" class="box ipa"/>
+  <text x="1293" y="202" class="head center">Learned-query pool</text>
+  <text x="1293" y="226" class="center">Attention → g<tspan class="sub" dy="4">m</tspan><tspan dy="-4"> (64 features)</tspan></text>
+  <path d="M1185 258H1175V211H1185" fill="none" stroke="#43566d" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M1293 249V270" class="line"/>
+  <rect x="1185" y="270" width="216" height="76" rx="9" class="box ipa"/>
+  <text x="1293" y="298" class="head center">Nucleotide score head</text>
+  <text x="1293" y="324" class="center">64 → 256 → 1 MLP · ELU</text>
+
+  <path d="M338 358V440H483" class="line"/>
+  <rect x="483" y="407" width="918" height="65" rx="10" class="box res"/>
+  <text x="498" y="433" class="head">Atom residual</text>
+  <text x="498" y="455">Preserves fine-grained invariant geometry</text>
+  <path d="M814 419V460" stroke="#ddbc95"/>
+  <text x="829" y="433">Scalar atom features → learned projection η<tspan class="sub" dy="4">0</tspan><tspan dy="-4"> → mean pool</tspan></text>
+  <text x="829" y="455">→ 64 → 256 → 1 MLP (ELU; final layer zero-initialised)</text>
+  <path d="M1401 308H1430V344" class="line"/>
+  <path d="M1401 440H1430V376" class="line"/>
+  <circle cx="1430" cy="360" r="16" class="box out"/>
+  <text x="1430" y="367" class="head center">+</text>
+  <path d="M1446 360H1462" class="line"/>
+  <rect x="1462" y="324" width="119" height="72" rx="10" class="box out"/>
+  <text x="1521.5" y="354" class="head center">Candidate</text>
+  <text x="1521.5" y="377" class="head center">score</text>
+</svg>

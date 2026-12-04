@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="848" viewBox="0 0 1600 848">
+<defs>
+  <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#303943"/></marker>
+  <marker id="blueArr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#2878b8"/></marker>
+  <marker id="greenArr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#32945b"/></marker>
+  <marker id="orangeArr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#db8129"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#202832}
+    .box{fill:#fff;stroke:#53616f;stroke-width:2}
+    .soft{fill:#f4f7fa;stroke:#53616f;stroke-width:2}
+    .title{font-size:22px;font-weight:700}
+    .body{font-size:18px}
+    .small{font-size:16px}
+    .math{font-family:serif;font-size:19px}
+    .flow{fill:none;stroke:#303943;stroke-width:2.5;marker-end:url(#arr)}
+    .blue{fill:none;stroke:#2878b8;stroke-width:3;marker-end:url(#blueArr)}
+    .green{fill:none;stroke:#32945b;stroke-width:3;marker-end:url(#greenArr)}
+    .orange{fill:none;stroke:#db8129;stroke-width:3;marker-end:url(#orangeArr)}
+  </style>
+</defs>
+<rect width="1600" height="848" fill="#fff"/>
+<text x="800" y="38" text-anchor="middle" class="title">Contact-reliability-aware neural residual Kalman filtering</text>
+
+<!-- proprioceptive sequence -->
+<rect x="36" y="88" width="330" height="318" rx="14" class="soft"/>
+<text x="201" y="120" text-anchor="middle" class="title">Proprioceptive sequence</text>
+<text x="58" y="159" class="body">At each t:  oₜ =</text>
+<text x="58" y="190" class="math">[aₘ,ₜᴮ, ωₘ,ₜᴮ, qₜ, q̇ₜ,</text>
+<text x="58" y="217" class="math">uₜᶜᵐᵈ, ϕₜ]</text>
+<text x="58" y="255" class="small">IMU specific force and angular velocity;</text>
+<text x="58" y="279" class="small">joint positions and velocities;</text>
+<text x="58" y="303" class="small">command [vₓᶜᵐᵈ, vᵧᶜᵐᵈ, ωzᶜᵐᵈ];</text>
+<text x="58" y="327" class="small">nominal left/right gait phases ϕₜ.</text>
+<rect x="57" y="347" width="288" height="43" rx="8" fill="#fff" stroke="#9aa6b2"/>
+<text x="201" y="375" text-anchor="middle" class="math">history Ōₜ₋T+1:ₜ</text>
+
+<!-- estimator -->
+<path d="M366 247 H408" class="flow"/>
+<rect x="410" y="88" width="420" height="318" rx="14" class="soft"/>
+<text x="620" y="120" text-anchor="middle" class="title">Multi-task temporal estimator fθ</text>
+<rect x="438" y="145" width="364" height="70" rx="9" class="box"/>
+<text x="620" y="174" text-anchor="middle" class="body">Normalize + auxiliary Fourier descriptors</text>
+<text x="620" y="199" text-anchor="middle" class="math">[Ōₜ₋T+1:ₜ, Mₜ, ψₜ]  (FFT over time)</text>
+<path d="M620 215 V233" class="flow"/>
+<rect x="438" y="235" width="364" height="74" rx="9" class="box"/>
+<text x="620" y="264" text-anchor="middle" class="body">Transformer encoder blocks</text>
+<text x="620" y="290" text-anchor="middle" class="small">self-attention · feed-forward · residuals · layer norm</text>
+<path d="M620 309 V326" class="flow"/>
+<rect x="438" y="328" width="364" height="57" rx="9" class="box"/>
+<text x="620" y="353" text-anchor="middle" class="body">Temporal mean pool → three MLP heads</text>
+<text x="620" y="376" text-anchor="middle" class="math">zₜᶜ ∈ ℝ⁸ · rₜdyn ∈ ℝ³ · rₜobs ∈ ℝ¹⁴</text>
+
+<!-- reliability -->
+<path d="M802 351 H856" class="orange"/>
+<rect x="858" y="88" width="318" height="318" rx="14" fill="#fff8ef" stroke="#db8129" stroke-width="2"/>
+<text x="1017" y="120" text-anchor="middle" class="title">Contact reliability</text>
+<text x="882" y="158" class="small">For each foot i ∈ {L,R}:</text>
+<text x="882" y="190" class="math">zᶜᵢ,ₜ + nominal phase ϕᵢ,ₜ</text>
+<path d="M1017 201 V220" class="orange"/>
+<text x="882" y="247" class="math">phase correction + corrected phase</text>
+<text x="882" y="276" class="math">swing ratio αᵢ,ₜ; stance ρᵢ,ₜ = 1−αᵢ,ₜ</text>
+<text x="882" y="305" class="math">transition widths εᵢ,ₜᵘ, εᵢ,ₜᵈ</text>
+<text x="882" y="337" class="math">cᵢ,ₜ = sᵢ,ₜᵘ sᵢ,ₜᵈ</text>
+<text x="882" y="365" class="small">clip to [cmin,cmax]; cₜ=[cL,ₜ,cR,ₜ]ᵀ</text>
+<text x="882" y="390" class="small">continuous constraint reliability</text>
+
+<!-- filter -->
+<rect x="342" y="472" width="918" height="303" rx="16" fill="#f8fafc" stroke="#3f4d5b" stroke-width="2.5"/>
+<text x="801" y="507" text-anchor="middle" class="title">Contact-reliability-aware neural residual Kalman filter</text>
+
+<!-- prediction -->
+<rect x="370" y="542" width="390" height="191" rx="12" class="box"/>
+<text x="565" y="574" text-anchor="middle" class="title">Prediction</text>
+<text x="390" y="609" class="body">Physics-based state propagation</text>
+<text x="390" y="639" class="math">x̂ₜ⁻,₀ = A x̂ₜ₋₁⁺ + B aₜ₋₁</text>
+<text x="390" y="671" class="math">x̂ₜ⁻ = x̂ₜ⁻,₀ + Sₓ rₜdyn</text>
+<text x="390" y="705" class="math">Pₜ⁻ = A Pₜ₋₁⁺ Aᵀ + Qₜ₋₁ + Qₜres</text>
+
+<!-- update -->
+<rect x="822" y="542" width="410" height="191" rx="12" class="box"/>
+<text x="1027" y="574" text-anchor="middle" class="title">Measurement update</text>
+<text x="846" y="609" class="body">Kinematic pseudo-measurements yₜ</text>
+<text x="846" y="639" class="math">mₜ = yₜ − C x̂ₜ⁻ + rₜobs</text>
+<text x="846" y="671" class="math">Kₜ = Pₜ⁻ Cᵀ(CPₜ⁻Cᵀ + Rₜ)⁻¹</text>
+<text x="846" y="705" class="math">x̂ₜ⁺ = x̂ₜ⁻ + Kₜmₜ  (Joseph covariance)</text>
+<path d="M760 636 H819" class="flow"/>
+
+<!-- residual paths -->
+<path d="M802 356 C825 430 645 445 565 539" class="blue"/>
+<text x="675" y="446" class="small" fill="#2878b8">dynamic residual rₜdyn</text>
+<path d="M802 369 C930 423 1030 456 1027 539" class="green"/>
+<text x="943" y="449" class="small" fill="#32945b">observation residual rₜobs</text>
+
+<!-- covariance regulation -->
+<path d="M1017 406 V457 H1310 V618 H1235" class="orange"/>
+<path d="M1017 457 H565 V539" class="orange"/>
+<text x="1274" y="490" class="small" fill="#db8129">reliability regulates</text>
+<text x="1274" y="514" class="small" fill="#db8129">Qₜ₋₁ and Rₜ</text>
+<text x="1274" y="546" class="math" fill="#db8129">Qᵢ,ₜ₋₁ᶠ = Qᵢ,₀ᶠ</text>
+<text x="1274" y="571" class="math" fill="#db8129">[1+ (Tᴿ−1)(1−cᵢ,ₜ₋₁)]</text>
+<text x="1274" y="603" class="math" fill="#db8129">Rₜ = clip(ΓₜR₀, Rmin, Rmax)</text>
+
+<!-- recursion and covariance -->
+<path d="M1027 733 V808 H565 V736" class="flow"/>
+<text x="796" y="802" text-anchor="middle" class="small">updated estimate x̂ₜ⁺ feeds next-step prediction; reliability-set Qₜ also enters next prediction</text>
+<path d="M1017 406 V432 H1323 V653 H1234" class="orange"/>
+<text x="1340" y="654" class="small" transform="rotate(-90 1340 654)">reliability-regulated measurement covariance Rₜ</text>
+
+<!-- outputs -->
+<path d="M1232 687 H1374" class="flow"/>
+<rect x="1376" y="548" width="194" height="185" rx="12" fill="#eef3f7" stroke="#53616f" stroke-width="2"/>
+<text x="1473" y="580" text-anchor="middle" class="title">Filter outputs</text>
+<text x="1393" y="616" class="math">pᵇ,ₜᵂ  base position</text>
+<text x="1393" y="648" class="math">vᵇ,ₜᵂ  base velocity</text>
+<text x="1393" y="680" class="math">pL,ₜᵂ  left foot position</text>
+<text x="1393" y="712" class="math">pR,ₜᵂ  right foot position</text>
+<text x="1473" y="757" text-anchor="middle" class="small">all in world frame {W}</text>
+
+<!-- legend -->
+<line x1="42" y1="810" x2="82" y2="810" class="flow"/><text x="91" y="816" class="small">main information</text>
+<line x1="245" y1="810" x2="285" y2="810" class="blue"/><text x="294" y="816" class="small">dynamic residual</text>
+<line x1="453" y1="810" x2="493" y2="810" class="green"/><text x="502" y="816" class="small">observation residual</text>
+<line x1="698" y1="810" x2="738" y2="810" class="orange"/><text x="747" y="816" class="small">reliability-driven covariance regulation</text>
+</svg>

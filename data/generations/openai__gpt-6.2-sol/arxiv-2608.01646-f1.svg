@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="921" viewBox="0 0 1600 921">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4L0 8Z" fill="#425773"/></marker>
+  <path id="ink" d="M0 22 Q8 20 13 9 Q19 -4 15 12 Q12 22 18 22 Q24 22 28 14 Q34 8 35 15 Q32 23 27 22 Q24 20 29 15 Q35 10 39 17 Q41 22 49 18 M48 19 Q55 11 58 13 Q62 18 58 22 Q54 25 56 19 Q63 16 68 17 Q75 19 82 14"/>
+  <style>
+    text{font-family:sans-serif;fill:#172b43;font-size:17px}
+    .title{font-size:34px;font-weight:bold}.section{font-size:20px;font-weight:bold}
+    .bold{font-weight:bold}.small{font-size:16px}.muted{fill:#435b73}
+    .panel{fill:#f8fafc;stroke:#c3d0df;stroke-width:1.3}
+    .teal{fill:#e8f7f4;stroke:#80bab1;stroke-width:1.3}
+    .blue{fill:#eaf1fc;stroke:#9cb6dd;stroke-width:1.3}
+    .purple{fill:#f1edfb;stroke:#b4a8d8;stroke-width:1.3}
+    .white{fill:white;stroke:#bac8da;stroke-width:1.2}
+    .a{fill:none;stroke:#425773;stroke-width:1.8;marker-end:url(#arrow)}
+    .line{fill:none;stroke:#425773;stroke-width:1.8}
+    .dash{fill:none;stroke:#79649d;stroke-width:1.5;stroke-dasharray:5 4}
+  </style>
+</defs>
+<rect width="1600" height="921" fill="white"/>
+<text class="title" x="40" y="49">Spike-HTR</text>
+<text x="242" y="47" class="muted">Hybrid spiking architecture for handwritten text recognition</text>
+
+<!-- Input and shared drive -->
+<rect class="panel" x="30" y="73" width="1540" height="200" rx="14"/>
+<text class="section" x="50" y="102">1 · Static image to spiking drive</text>
+<rect class="white" x="51" y="134" width="162" height="93" rx="9"/>
+<text class="bold" x="132" y="158" text-anchor="middle">Line image X</text>
+<use href="#ink" transform="translate(72 177) scale(1.43 1.17)" fill="none" stroke="#24374e" stroke-width="2" stroke-linecap="round"/>
+<path class="line" d="M213 180H239V153 M239 180V220"/>
+<path class="a" d="M239 153H265"/>
+<path class="a" d="M239 220H265"/>
+<rect class="teal" x="265" y="122" width="535" height="62" rx="8"/>
+<text class="bold" x="282" y="147">Lightweight non-spiking stem</text>
+<text x="282" y="170">Shared spatial feature map S</text>
+<rect class="teal" x="265" y="195" width="535" height="65" rx="8"/>
+<text class="bold" x="282" y="220">InkCoder</text>
+<text class="small" x="282" y="243">Spatial gates · T steps</text>
+<use href="#ink" transform="translate(481 202) scale(.85 .61)" fill="none" stroke="#69aea3" stroke-width="9" stroke-linecap="round"/>
+<use href="#ink" transform="translate(675 202) scale(.85 .61)" fill="none" stroke="#246f68" stroke-width="2.7" stroke-linecap="round"/>
+<path class="a" d="M573 216H648"/>
+<text class="small" x="515" y="246" text-anchor="middle">Early: broad strokes</text>
+<text class="small" x="709" y="246" text-anchor="middle">Late: sharp detail</text>
+<path class="a" d="M800 153H842"/>
+<path class="a" d="M800 227H842"/>
+<rect class="teal" x="842" y="122" width="681" height="128" rx="9"/>
+<text class="bold" x="865" y="151">Inject shared features at each spiking step</text>
+<text x="865" y="183" style="font-size:22px">X<tspan dy="5" font-size="14">t</tspan><tspan dy="-5"> = S ⊙ [β + (1 − β) g</tspan><tspan dy="5" font-size="14">t</tspan><tspan dy="-5">],   t = 1, …, T</tspan></text>
+<text x="865" y="218">β ∈ (0, 1): learned stage-wise baseline</text>
+<path class="a" d="M1475 250V283H141V343"/>
+
+<!-- Spatial encoding -->
+<rect class="panel" x="30" y="296" width="1540" height="253" rx="14"/>
+<text class="section" x="50" y="324">2 · Multi-step spiking 2D encoder</text>
+<g text-anchor="middle">
+<rect class="blue" x="50" y="343" width="182" height="69" rx="8"/>
+<text class="bold" x="141" y="369">Stage 1</text>
+<text class="small" x="141" y="394">H × W · c channels</text>
+<rect class="white" x="256" y="343" width="114" height="69" rx="8"/>
+<text class="small bold" x="313" y="369">Transition</text><text class="small" x="313" y="393">stride 2</text>
+<rect class="blue" x="394" y="343" width="205" height="69" rx="8"/>
+<text class="bold" x="496" y="369">Stage 2</text>
+<text class="small" x="496" y="394">H/2 × W/2 · 2c channels</text>
+<rect class="white" x="623" y="343" width="114" height="69" rx="8"/>
+<text class="small bold" x="680" y="369">Transition</text><text class="small" x="680" y="393">stride 2</text>
+<rect class="blue" x="761" y="343" width="209" height="69" rx="8"/>
+<text class="bold" x="865" y="369">Stage 3</text>
+<text class="small" x="865" y="394">H/4 × W/4 · 4c channels</text>
+<rect class="blue" x="994" y="343" width="308" height="69" rx="8"/>
+<text class="bold" x="1148" y="369">Height pooling</text>
+<text class="small" x="1148" y="394">Height attention + channel gate</text>
+<rect class="blue" x="1326" y="343" width="224" height="69" rx="8"/>
+<text class="bold" x="1438" y="369">Positional encoding</text>
+<text class="small" x="1438" y="394">Width-axis token stream</text>
+</g>
+<path class="a" d="M232 377H256 M370 377H394 M599 377H623 M737 377H761 M970 377H994 M1302 377H1326"/>
+<path class="a" d="M496 412V432H865V412"/>
+<text class="small" x="680" y="452" text-anchor="middle">Dual-resolution fusion: DownMix → 1×1 projection → gated injection</text>
+<rect class="white" x="50" y="466" width="850" height="69" rx="8"/>
+<text class="small bold" x="66" y="487">Repeated in each stage · spiking convolution block</text>
+<text class="small" x="66" y="510">Depthwise conv → GroupNorm → LIF → Pointwise conv → GroupNorm → LIF</text>
+<text class="small" x="66" y="530">→ Pointwise conv → GroupNorm → LIF   ·   Learned α scales membrane shortcuts</text>
+<rect class="white" x="916" y="466" width="634" height="69" rx="8"/>
+<text class="small" x="932" y="487">DownMix(z) = Avg(z) + ρ[Max(z) − Avg(z)],   ρ ∈ (0, 1)</text>
+<text class="small" x="932" y="508">Height weights: Softmax(Score(height slice))</text>
+<text class="small" x="932" y="529">Width sequence per step: L<tspan dy="4" font-size="12">0</tspan><tspan dy="-4"> ≈ W/4</tspan></text>
+<path class="a" d="M1438 412V447H1560V557H155V608"/>
+
+<!-- Mixer -->
+<rect class="panel" x="30" y="570" width="1540" height="247" rx="14"/>
+<text class="section" x="50" y="597">3 · Deep 1D mixer</text>
+<text class="small muted" x="246" y="597">Applied at each timestep · pre-norm, residual connections and spiking MLP</text>
+<rect class="purple" x="50" y="608" width="210" height="46" rx="8"/>
+<rect class="purple" x="285" y="608" width="440" height="46" rx="8"/>
+<rect class="purple" x="750" y="608" width="550" height="46" rx="8"/>
+<rect class="purple" x="1325" y="608" width="225" height="46" rx="8"/>
+<g class="bold" text-anchor="middle">
+<text x="155" y="637">Linear attention</text>
+<text x="505" y="637">QK attention + channel gating ×2</text>
+<text x="1025" y="637">Spiking large-kernel stage ×2</text>
+<text x="1437" y="637">Linear attention</text>
+</g>
+<path class="a" d="M260 631H285 M725 631H750 M1300 631H1325"/>
+<path class="dash" d="M505 654V669 M1025 654V669"/>
+<rect class="white" x="285" y="669" width="440" height="132" rx="8"/>
+<text class="small bold" x="301" y="694">QK attention</text>
+<text class="small" x="301" y="719">Spiking Q ⊙ spiking K → sum → scale</text>
+<text class="small" x="301" y="744">→ width softmax → weight V</text>
+<text class="small" x="301" y="769">→ collapse width to one vector → projection</text>
+
+<rect class="white" x="750" y="669" width="550" height="132" rx="8"/>
+<text class="small bold" x="765" y="694">Large-kernel block</text>
+<text class="small" x="767" y="747">Input</text>
+<path class="line" d="M810 742H829V720 M829 742V774"/>
+<path class="a" d="M829 720H849 M829 774H849"/>
+<rect class="purple" x="849" y="705" width="199" height="30" rx="5"/>
+<text class="small" x="948" y="726" text-anchor="middle">Depthwise conv → SiLU</text>
+<rect class="purple" x="849" y="759" width="199" height="30" rx="5"/>
+<text class="small" x="948" y="780" text-anchor="middle">Sigmoid of input</text>
+<path class="a" d="M1048 720H1068V735 M1048 774H1068V753"/>
+<text x="1068" y="750" text-anchor="middle">⊙</text>
+<path class="a" d="M1079 744H1102"/>
+<rect class="purple" x="1102" y="721" width="181" height="46" rx="5"/>
+<text class="small" x="1192" y="741" text-anchor="middle">Final conv →</text>
+<text class="small" x="1192" y="759" text-anchor="middle">spiking neuron</text>
+
+<!-- Output -->
+<rect class="panel" x="30" y="831" width="1540" height="72" rx="14"/>
+<text class="section" x="50" y="872">4 · Fuse and decode</text>
+<path class="a" d="M1437 654V822H552V840"/>
+<rect class="teal" x="250" y="840" width="604" height="55" rx="8"/>
+<text class="small bold" x="552" y="861" text-anchor="middle">Learned convex temporal fusion</text>
+<text x="552" y="883" text-anchor="middle" class="small">∑<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> λ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> Z</tspan><tspan dy="-7" font-size="12">deep</tspan><tspan dy="11" font-size="12">t</tspan><tspan dy="-4">   (λ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> ≥ 0, ∑</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> λ</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = 1) · identity for T = 1</tspan></text>
+<path class="a" d="M854 867H882 M1139 867H1167 M1325 867H1353"/>
+<rect class="teal" x="882" y="840" width="257" height="55" rx="8"/>
+<text class="small bold" x="1010" y="861" text-anchor="middle">LayerNorm → linear classifier</text>
+<text class="small" x="1010" y="883" text-anchor="middle">Framewise logits</text>
+<rect class="teal" x="1167" y="840" width="158" height="55" rx="8"/>
+<text class="bold" x="1246" y="873" text-anchor="middle">CTC decode</text>
+<rect class="white" x="1353" y="840" width="197" height="55" rx="8"/>
+<text class="bold" x="1451" y="873" text-anchor="middle">Transcription</text>
+</svg>

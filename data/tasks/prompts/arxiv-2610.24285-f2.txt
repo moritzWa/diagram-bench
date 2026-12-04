@@ -1,0 +1,76 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Action-conditioned world models for contact-rich manipulation require data that captures how contact forms, slides, and releases under varying force. Such data are slow to collect through robot teleoperation, which often lacks force feedback and is constrained by gripper geometry. We ask whether these dynamics can instead be learned from human physical interaction and transferred to a robot. We present ACTS, a visuo-tactile world model trained only on human interaction data. Operators manipulate handheld GelSight sensors while we record third-person and wrist video, tactile images, 6-DoF sensor motion, and tactile-derived normal force, yielding React, a 4.9-hour bimanual dataset across three objects. We represent actions at the tactile sensor as motion augmented by force change, providing a shared action space for human collection and robot execution. ACTS jointly predicts future scene, wrist, and tactile observations. On held-out human data, ACTS improves scene-view prediction by 0.7–2.0 dB PSNR over the stronger of two visuo-tactile world models trained from scratch on React. Without fine-tuning, in the robot teleoperation rollouts we inspected, predicted tactile imprints still appear and disappear with recorded contact. Visual transfer is less robust: camera predictions exceed frame copying on PushT, are mixed on Rope, and fall below it on Motherboard, while wrist views can blur or hallucinate structure. These results suggest that contact dynamics transfer more reliably than visual appearance from human to robot. Project website and supplementary videos: https://acts-anon.github.io/ .
+
+## Caption of the target figure
+
+Figure 2: Overview of ACTS. Frozen encoders produce observation latents, whose spatial patches are mapped to tokens by input projectors P in P^{\mathrm{in}} . A generator initialized from pretrained Cosmos3 weights jointly processes noisy future tokens conditioned on clean history, force-aware sensor actions, and view-aligned actions. Output projectors P out P^{\mathrm{out}} map target-token features to latent velocity predictions. The scene and two wrist streams share the RGB projector pair ( P V in , P V out ) (P_{V}^{\mathrm{in}},P_{V}^{\mathrm{out}}) , while both tactile streams share ( P T in , P T out ) (P_{T}^{\mathrm{in}},P_{T}^{\mathrm{out}}) . Sampling updates only future latents, which frozen decoders reconstruct into synchronized multimodal predictions.
+
+## S4: 4 Method
+
+We propose ACTS (Fig. 2 ), an action-conditioned world model jointly predicting future scene video, wrist views, and tactile observations from observation histories and actions for bimanual manipulation. We describe observation encoding and tokenization (Sec. 4.1 ), then force-aware sensor actions and view-aligned actions encoding contact-related motion and scene-view sensor geometry (Sec. 4.2 ). We detail unified sequence construction with spatiotemporal alignment and full-window action conditioning (Sec. 4.3 ), alongside the training objective and inference protocol (Sec. 4.4 ).
+
+## S5: 4.1 Multimodal Observation Representation
+
+To capture manipulation from complementary perspectives, we jointly model scene video, wrist views, and tactile observations in a shared latent prediction framework. We define the observation streams as \mathcal{M}=\{V,W^{L},W^{R},T^{L},T^{R}\} , where V denotes the top-down scene RGB view, W^{L} and W^{R} denote the left and right wrist-camera RGB views, and T^{L} and T^{R} denote the corresponding GelSight observations. For each stream m\in\mathcal{M} , let X_{H}^{m} and X_{F}^{m} denote its observed history and future sequence, respectively. Given synchronized histories and action conditions \mathcal{A} , our goal is to model
+
+where \theta denotes the model’s trainable parameters.
+
+To obtain compact representations while preserving temporal causality, we encode each observation stream as
+
+where X^{m} concatenates history X_{H}^{m} and future X_{F}^{m} in temporal order. The scene and two wrist-camera streams share the pretrained Wan2.2 causal VAE encoder ( Wan et al., 2025 ) , while both GelSight streams share a variant adapted to our visuo-tactile dataset. 2 2 2 Details of tactile VAE adaptation are provided in Appendix D . All encoders are frozen, and observations are encoded offline. We partition Z^{m} into history latents Z_{H}^{m} and future latent blocks Z_{F}^{m}=(z_{1}^{m},\ldots,z_{Q}^{m}) . We spatially patchify each latent block and linearly project the patches into a common d -dimensional token space, adding learned stream embeddings to distinguish their sources. Let \mathbf{e}_{q,p}^{m}\in\mathbb{R}^{d} denote the token for patch p of future block q in stream m ; history blocks are tokenized identically. The scene and two wrist-camera streams share one input projection and one output projection, while the two GelSight streams share a separate pair. The output projections map hidden states back to the corresponding latent patch spaces.
+
+## S7: 4.3 Multimodal Sequence Construction
+
+Sequence construction. To jointly predict future observations from history and actions, we pack clean history tokens, action tokens, and noisy future target tokens from all streams into a single sequence. We initialize the generator from pretrained Cosmos3 ( NVIDIA, 2026 ) weights to adapt its spatiotemporal representations to visuo-tactile prediction. To preserve conditioning information, we corrupt only future target latents and apply noise-level embeddings only to their tokens.
+
+Temporal alignment. To align observations and actions by physical time, we adopt Cosmos3’s multimodal rotary position embedding (MRoPE) ( NVIDIA, 2026 ) , which encodes time, height, and width in separate rotary dimensions. Each token is assigned a timestamp \tau_{i} , where observation tokens use latent-block endpoints, sensor-action tokens use transition endpoints, and view-aligned action tokens use their corresponding frames. We map these timestamps to a shared temporal axis using Cosmos3’s pretrained time scale, aligning streams in time while preserving spatial structure within observations.
+
+Attention mask. To predict observation dynamics under a known action trajectory, we allow all tokens to access the complete action window while restricting attention to observation keys at the same or earlier timestamps. We implement this through an additive attention mask:
+
+where i,j index query and key tokens within a sample, \tau_{i} denotes token time, and \mathcal{I}_{A} contains sensor-action and view-action token indices. Applied in every layer, this mask preserves temporal ordering in direct observation attention while allowing same-time tokens to exchange information across streams for joint prediction. To prevent ground-truth leakage, we additionally construct each prediction prefix without later observation blocks or clean copies of the current target in Sec. 4.4 .
+
+## S32: F.2 Model Initialization and Adaptation
+
+Backbone. We initialize the generator branch of Cosmos3-Nano ( NVIDIA, 2026 ) from the official checkpoint. It contains 36 transformer layers with hidden dimension 4,096. The understanding branch is not used. We retain the pretrained generator, RGB input and output projections, final normalization layers, and noise-level embedder. The native action projection is replaced by our action interfaces, initialized from its pretrained weights. Each task starts independently from the same checkpoint with fresh adapters and interfaces, without warm-starting from another task’s trained model.
+
+LoRA adapters. The base generator remains frozen. We apply LoRA ( Hu et al., 2022 ) with rank 16 and scaling parameter \alpha=32 to the query, key, value, output, gate, up, and down projections in every transformer layer. These 36\times 7=252 linear layers introduce 43.6M trainable parameters. The LoRA matrices A and B are initialized with Kaiming-uniform values and zeros, respectively, yielding zero initial adapter updates.
+
+Modality interfaces. The scene and wrist streams share the frozen RGB input and output projections. Both tactile streams share a trainable projection pair initialized from the corresponding RGB projections. Sensor and view actions use separate nine-dimensional input projections, each shared by both hands. These projections are initialized from the first nine input channels of the UMI-domain slice of the pretrained action-conditioning projection. All input projections map to the same hidden dimension.
+
+Stream embeddings and parameter count. A learned 9\times 4096 embedding distinguishes five observation streams and four action streams. The embeddings are initialized from a truncated normal distribution, with action-stream rows additionally offset by the pretrained action-modality embedding. Together, the LoRA ( Hu et al., 2022 ) adapters, tactile and action projections, and stream embeddings contain 45.3M trainable parameters, approximately 0.30% of the 15.2B backbone. The RGB projections and noise-level embedder remain frozen.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Trainable parts are the generator's LoRA adapters, the tactile input projector and the two action projections; encoders, decoders and the RGB projectors stay frozen.
+- Decoders are used only at sampling to turn predicted latents into images; during training the model's outputs are compared with latents, with no decoding.
+- Each stream's future tokens are noisy while its history tokens are clean; actions are inputs only and are never predicted.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1154" viewBox="0 0 1600 1154">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1154 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

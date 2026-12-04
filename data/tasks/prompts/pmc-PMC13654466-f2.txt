@@ -1,0 +1,82 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Graphical abstract Keywords: Low-cost medical devices, Blood pressure monitoring, Semi-automatic systems, Arduino microcontroller, Preventive healthcare
+
+## Caption of the target figure
+
+Block diagram of the proposed BP measurement device.
+
+## S3: Hardware description
+
+The concept behind the proposed device is to replace relatively expensive components with more cost-effective alternatives, while maintaining ease of use, accurate measurements, and essential features. Specifically, the proposed design eliminates the use of an air pump and a solenoid valve, simplifying the system without compromising functionality. Fig. 1 presents the fundamental block diagram of the proposed system, outlining the primary components and their interconnections for a clear overview of the system’s structure and workflow. This diagram offers a comprehensive visual representation of the design, operational logic, and Arduino MCU pin mapping. The system is organized into five main subsystems: the pneumatic system, signal conditioning, signal processing, the user interface, and the power supply.
+
+## S4: Pneumatic system design and pressure regulation mechanism
+
+In the proposed system, the cuff is inflated manually using a hand-operated inflator, which serves as the primary pressure source for the device. A single-tube cuff system provides a pathway for inflation, with a T-connector at the end of the tube to facilitate controlled deflation, ensuring regulated airflow. Pressure release is managed through a controlled leakage (deflation) mechanism designed to release air at a constant rate, slower than the typical inflation rate, maintaining cuff pressure stability during deflation. The leakage system regulator, shown in Fig. 2 , controls this release. Finally, a pressure sensor measures the cuff pressure, generating an electrical signal that is then processed and recorded for analysis.
+
+Since oscillometric accuracy is strongly dependent on the deflation speed, the cuff deflation rate was calibrated by monitoring the pressure-sensor output during controlled leakage. The calibration measured the time required for the pressure signal to decrease from an ADC value of 500 to 400, corresponding to a pressure drop of approximately 22.2 mmHg. The calibration was accepted when this pressure drop occurred within 9–10 s, corresponding to a deflation rate of approximately 2.22–2.47 mmHg/s. Based on repeated measurements during device operation, the overall average deflation rate was 2.53 ± 0.53 mmHg/s.
+
+## S6: Signal processing and user interface design
+
+The blood pressure monitoring system is controlled by an ATmega328P microcontroller, which processes signals to extract pulse data and measure pressure. The chip is preloaded with the Arduino bootloader, allowing for easy programming via the Arduino Integrated Development Environment (IDE). The Bootloader_connector, shown in Fig. 3 , is used for bootloader uploading. The microcontroller (MCU) separately processes the AC and DC signal components to compute key blood pressure metrics. An interrupt signal (INT) is connected to the MCU to enhance synchronization, improve accuracy by reducing processing time, and aid in detecting and eliminating artifact pulses. The system is powered by four AA batteries and features a buzzer, LEDs, and a 1.77-inch TFT display for real-time feedback. User interaction is facilitated by two tact switches: one for powering on the system, and the other reserved for future developments, such as software upgrades or additional functionality. A “JUMPER” connector can be used to connect the D1 pin to logic 1, enabling the processor to enter calibration mode, which will be described in Section 5.
+
+After the vital signs are computed, they are displayed on a 1.77-inch SPI TFT display (128 × 160 pixels) for user observation. A buzzer, connected to the MCU’s D8 digital pin, provides audible signals to guide the user: indicating when to stop the inflation phase, beeping with each heartbeat pulse during measurement, and signaling the end of the measurement phase. To conserve battery power, a 4 N35 optocoupler is connected to the D7 digital pin of the MCU. It automatically deactivates the device during inactivity, thus ensuring efficient power management and extending battery life.
+
+## S26: Validation and characterization
+
+Prior to validation, the system was tested at individual test points on the PCB, focusing on the signal flow within the signal conditioning section, as illustrated in the block diagram in Fig. 1 . The AC component signal, synchronized with the comparator output, is displayed in Fig. 19 . Similarly, the synchronized AC and DC components are shown in Fig. 20 . Analysis of the comparator output indicates that the heart rate (HR) can be directly measured by counting the pulses generated by this signal. Additionally, both the AC and DC signals exhibit a high signal-to-noise ratio (SNR), ensuring clear and consistent readings. The physical prototype displaying a sample reading and the fully assembled PCB (top and bottom views) are shown in Fig. 21 .
+
+The study cohort consisted of 88 adult volunteers with a mean age of 39.4 ± 11.5 years (range: 18–66 years), comprising 47 males (53.4%) and 41 females (46.6%), see Table 3 . Blood pressure values spanned a broad clinical range, with systolic pressure ranging from 90.5 to 159.5 mmHg and diastolic pressure ranging from 58.0 to 105.0 mmHg, based on the reference device measurements. Using standard clinical thresholds (SBP ≥ 140 mmHg or DBP ≥ 90 mmHg), 30 participants (34.1%) were classified as hypertensive, while the remaining 58 participants (65.9%) were normotensive. This distribution provided a heterogeneous validation sample encompassing both healthy and elevated blood pressure profiles, supporting a robust assessment of the prototype device’s performance across a clinically representative range of conditions.
+
+The performance of the prototype blood pressure monitoring device was evaluated through a comparative analysis against two commercially available and clinically validated devices: the Riester and the Microlife. For each of the 88 participants, the prototype recorded three repeated measurements of systolic pressure (SYS), diastolic pressure (DIA), and heart rate (HR), the average of which was compared against a single reference measurement taken with each of the Riester and Microlife devices. The prototype demonstrated strong agreement in systolic pressure and heart rate measurements while showing greater variability in diastolic pressure. The mean differences (± standard deviation) between the prototype and the Riester device were − 1.85 ± 6.74 mmHg for systolic pressure, +4.12 ± 8.13 mmHg for diastolic pressure, and + 3.44 ± 4.23 bpm for heart rate. When compared to the Microlife device, the mean differences were − 3.66 ± 9.90 mmHg for systolic pressure, +3.98 ± 9.82 mmHg for diastolic pressure, and + 5.14 ± 6.38 bpm for heart rate.
+
+Table 4 presents the validation results for a representative sample of the study participants, selected from the full cohort of 88 individuals to illustrate a range of blood pressure cases, including both hypertensive patients and healthy individuals. For brevity, only 12 representative measurements are presented in the main manuscript, while the complete set of measurements for all 88 volunteers is provided in Appendix A .
+
+Across the sample, systolic pressure readings from the prototype fell within ±5 mmHg of both reference devices in only 16 of 88 cases (18%), with the largest single deviations reaching −25 mmHg against the Riester device and −28 mmHg against the Micro-life device, likely attributable to signal noise during rapid cuff deflation in individual measurements. Diastolic pressure measurements exhibited greater variability, with deviations reaching up to +23 mmHg against the Riester device and +27 mmHg against the Micro-life device in the most discrepant cases, suggesting the need for potential refinements in the algorithm’s diastolic detection threshold.
+
+Heart rate measurements showed a stronger overall correlation, with differences of ≤5 bpm observed in 32 of 88 cases (36%), though larger discrepancies (up to +16 bpm vs. Riester and +21 bpm vs. Micro-life) were attributed to motion artifacts or irregular pulse waveforms.
+
+Bland-Altman analysis revealed 95% limits of agreement (LOA) for systolic pressure ranging from −12.68 to +8.34 mmHg (Riester, mean bias −2.17 ± 5.36 mmHg) and −21.92 to +15.08 mmHg (Micro-life, mean bias −3.42 ± 9.44 mmHg), and for diastolic pressure ranging from −11.20 to +18.86 mmHg (Riester, mean bias +3.83 ± 7.67 mmHg) and −13.78 to +22.12 mmHg (Micro-life, mean bias +4.17 ± 9.16 mmHg). For reference, the ANSI/AAMI SP10 criteria require a mean difference within ±5 mmHg and a standard deviation no greater than 8 mmHg. The obtained errors are comparable with values reported in the literature; however, the present study should not be interpreted as formal ANSI/AAMI or ISO validation.
+
+Table 5 presents the measurement error comparison between the proposed device and the reference devices. The prototype’s performance is particularly promising given its ultra-low-cost design, though the observed variability in diastolic pressure, and, to a lesser extent, systolic pressure against the Micro-life device, highlights clear opportunities for further refinement. Overall, the prototype demonstrates clinically acceptable accuracy for heart rate and, against the Riester device, systolic pressure measurements, positioning it as a viable solution for low-resource settings, pending minor algorithmic adjustments to improve overall measurement consistency.
+
+The cost of each component is detailed in Table 2 , which shows that the total cost remains under $8. This cost can be significantly reduced through mass production. In large-scale manufacturing, the integration of a customized LCD display specifically designed for blood pressure monitoring could further lower expenses, along with a more cost-effective plastic casing. With these optimizations, the total production cost could be reduced to less than $5 per unit.
+
+To evaluate the clinical impact of the artifact rejection algorithm on blood pressure accuracy, absolute errors for the 12 representative measurements were analyzed. As Table 6 illustrates, disabling the artifact rejection feature significantly compromises accuracy, increasing the Mean Absolute Error (MAE) from 4.50 to 7.33 mmHg for systolic pressure, and almost doubling the error from 6.50 to 12.92 mmHg for diastolic pressure. These findings strongly confirm that the AR algorithm is essential for mitigating motion artifacts and maintaining measurement precision within clinically acceptable limits.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The cuff pressure signal passes in order through a differential amplifier, active low-pass filter, active high-pass filter, passive low-pass filter, and a comparator.
+- The microcontroller receives three separate taps from that chain: the low-pass stage gives the DC component, the high-pass stage gives the AC component, and the comparator gives the interrupt signal.
+- The deflation regulator is a side branch off the cuff, releasing air; the inflation bulb feeds the cuff and the cuff feeds the pressure sensor.
+- The battery pack feeds a 5V regulator, a 3.3V regulator that serves as the reference voltage, and a battery-level circuit whose reading returns to the microcontroller.
+- The tact switch is an input to the microcontroller, while the buzzer and the TFT display are outputs driven by it.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="911" viewBox="0 0 1600 911">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 911 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

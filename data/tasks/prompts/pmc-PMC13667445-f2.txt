@@ -1,0 +1,54 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract RF signal classification provides modulation information that can support wireless spectrum awareness after signal acquisition and segmentation. This paper presents a self-weighted convolutional neural network for classifying communication-signal modulation formats from in-phase/quadrature (IQ) sequences. In the proposed multi-branch block, the normalized output channels of one convolutional branch are multiplied by learnable scaling coefficients before aggregation. Stacked blocks are followed by squeeze-and-excitation recalibration and a fully connected classification head. The network is evaluated on a MATLAB-generated 12-class IQ dataset under variations in network depth, symbol rate, carrier-frequency offset, and transfer settings, and is compared with Inception, ResNet50, CaiT, and ViT for Small-Size Datasets. An institute-provided IQ dataset with the same modulation categories provides an additional within-dataset evaluation. On the synthetic dataset, the proposed network achieves an average test accuracy of 91.91%, 0.52 percentage points above Inception. Fine-tuning on a small target-domain subset achieves 91.81% average accuracy while reducing the observed convergence requirement from 21 to 5 epochs compared with training from scratch on the target dataset. On the institute-provided dataset, the proposed, transfer, and Inception networks achieve 93.61%, 92.75%, and 92.32%, respectively. These results support the proposed method as a modulation-aware RF signal-classification component for wireless spectrum-awareness workflows under the evaluated synthetic and institute-provided data settings. Keywords: automatic modulation recognition, convolutional neural network, channel scaling, deep learning, transfer learning
+
+## Caption of the target figure
+
+Architecture of the self-weighted one-dimensional convolutional network. The learnable scaling vector is applied only to the normalized output of the one-dimensional kernel-size-3 branch before aggregation.
+
+## S6: 2.4. Self-Weighted Convolutional Block
+
+Figure 2 shows the proposed architecture. The input is a two-channel one-dimensional array with shape ( B , 2 , L ) , where B is the batch size and L is the sequence length. The backbone stacks N self-weighted blocks, followed by GAP, fully connected layers, and a softmax decision at inference time. The implementation settings used for the final classifier are summarized in Table 5 .
+
+For block l , let C l be the number of output channels in the first branch. The trainable scaling vector is
+
+The three branch outputs are written as
+
+where P l is the identity mapping when the input and output channels match and a 1 × 1 projection otherwise. Aggregation is
+
+where ⊙ denotes channel-wise multiplication with broadcasting over the temporal dimension. In the implementation, the batch-normalization layers in the three branches use running statistics but do not use trainable affine parameters; consequently, the learnable vector λ l is not absorbed by a branch-wise BN scale parameter. The vector is initialized as λ l = 1 so that the initial block behaves like an unweighted multi-branch aggregation, and it is placed in a separate optimizer parameter group with zero weight decay. The SE block then produces x l + 1 = SE l ( z l ) . The formulation distinguishes the static trainable scaling vector from the input-dependent SE response.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each block has three parallel paths from the same input: a kernel-3 convolution, a kernel-1 convolution, and a direct skip, each followed by batch normalization, then summed.
+- The summed paths pass through a ReLU before the squeeze-and-excitation step, and that step ends each block before the block repeats N times.
+- Squeeze-and-excitation pools over time, applies two kernel-1 convolutions with a ReLU between, reshapes to one value per channel, and multiplies that back onto its own input.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 952 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

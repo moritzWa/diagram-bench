@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="763" viewBox="0 0 1600 763">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#40566a"/></marker>
+  <marker id="adapt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#08796f"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#172e43;font-size:17px}
+    .title{font-weight:700;font-size:33px}
+    .sub{fill:#445e73;font-size:18px}
+    .phase{font-size:20px;font-weight:700}
+    .head{font-size:18px;font-weight:700}
+    .small{font-size:16px}
+    .tag{font-size:16px;font-weight:700;fill:#086b61}
+    .math{font-family:serif;font-size:19px}
+    .card{fill:#fff;stroke:#b6c9d7;stroke-width:1.4}
+    .learn{fill:#eaf8f4;stroke:#63a99f;stroke-width:1.5}
+    .line{fill:none;stroke:#40566a;stroke-width:2;marker-end:url(#arrow)}
+    .dash{fill:none;stroke:#08796f;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#adapt)}
+  </style>
+</defs>
+<rect width="1600" height="763" fill="#fff"/>
+<text x="35" y="47" class="title">Subspace-Guided Evolutionary Search (SGES)</text>
+<text x="36" y="77" class="sub">Learn a compact, assay-specific fitness coordinate from mutation-induced PLM changes, then search in that coordinate.</text>
+
+<rect x="26" y="104" width="1548" height="220" rx="17" fill="#eff8f6"/>
+<text x="45" y="135" class="phase">1  ·  Discover the linear fitness subspace</text>
+
+<rect x="45" y="154" width="260" height="146" rx="10" class="card"/>
+<text x="61" y="181" class="head">Seed variants</text>
+<text x="61" y="211">Wild-type sequence <tspan class="math">s<tspan dy="5" font-size="12">wt</tspan></tspan></text>
+<text x="61" y="239">+ randomly sampled</text>
+<text x="61" y="264">single mutants</text>
+
+<rect x="333" y="154" width="294" height="146" rx="10" class="card"/>
+<text x="349" y="181" class="head">Initial oracle queries</text>
+<text x="349" y="208">Measure wild type and mutants</text>
+<text x="349" y="233" class="math">y<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> = O(s</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="349" y="261" class="small">Initial budget: <tspan class="math">N<tspan dy="5" font-size="12">init</tspan><tspan dy="-5"> = 32</tspan></tspan></text>
+<text x="349" y="285" class="small">Labeled set D<tspan dy="4" font-size="11">0</tspan><tspan dy="-4"> seeds the population</tspan></text>
+
+<rect x="655" y="154" width="381" height="146" rx="10" class="card"/>
+<text x="671" y="181" class="head">Extract labeled site deltas</text>
+<text x="671" y="208">Frozen ESM-2 650M · residue representations</text>
+<text x="671" y="239" class="math">δ<tspan dy="5" font-size="12">j</tspan><tspan dy="-5">(s) = h</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">(s) − h</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">(s</tspan><tspan dy="5" font-size="12">wt</tspan><tspan dy="-5">),  j ∈ ℳ(s)</tspan></text>
+<text x="671" y="267" class="small">Stack labeled mutant deltas in X;</text>
+<text x="671" y="288" class="small">collect their oracle fitness values in y.</text>
+
+<rect x="1064" y="154" width="491" height="146" rx="10" class="learn"/>
+<text x="1081" y="181" class="head">Fit W by partial least squares (PLS)</text>
+<text x="1081" y="208">Use X and y to find directions that covary with fitness,</text>
+<text x="1081" y="232">rather than directions of high embedding variance.</text>
+<text x="1081" y="262" class="tag">Linear fitness subspace (LFS) · k = 8 in main runs</text>
+<text x="1081" y="286" class="small">Assay-specific and local to the sampled variants</text>
+
+<path d="M305 225H331M627 225H653M1036 225H1062" class="line"/>
+
+<rect x="26" y="373" width="1548" height="365" rx="17" fill="#eff4fa"/>
+<text x="45" y="405" class="phase">2  ·  Iterate within the oracle budget</text>
+<text x="1538" y="405" text-anchor="end" class="tag">Total budget: B<tspan dy="4" font-size="11">max</tspan><tspan dy="-4"> = 500 oracle evaluations</tspan></text>
+
+<path d="M478 300V344H151V429" class="line"/>
+<text x="163" y="367" class="small">Starting population</text>
+<path d="M1167 300V344H439V429" class="dash"/>
+<text x="693" y="337" class="tag">Learned projection W</text>
+<path d="M1475 430V300" class="dash"/>
+<rect x="1216" y="331" width="246" height="32" rx="8" fill="#fff" stroke="#add1c9"/>
+<text x="1227" y="352" class="tag">Refit W every 50 oracle queries</text>
+
+<rect x="45" y="430" width="214" height="230" rx="10" class="card"/>
+<text x="60" y="459" class="head">Propose candidates</text>
+<text x="60" y="490">From current population</text>
+<text x="60" y="522" class="tag">Mixed mutation prior</text>
+<text x="60" y="550">• Single-mutation</text>
+<text x="60" y="578">• Multi-mutation</text>
+
+<rect x="281" y="430" width="316" height="230" rx="10" class="card"/>
+<text x="296" y="459" class="head">Encode candidates</text>
+<text x="296" y="485" class="small">Four inputs from frozen ESM-2 650M:</text>
+<text x="296" y="512" class="small">• Pooled embedding</text>
+<rect x="292" y="521" width="294" height="59" rx="7" fill="#eaf8f4"/>
+<text x="301" y="543" class="small">• Site delta projected into the LFS</text>
+<text x="317" y="567" class="math">z(s) = ∑<tspan dy="5" font-size="12">j ∈ ℳ(s)</tspan><tspan dy="-5"> W</tspan><tspan dy="-7" font-size="12">⊤</tspan><tspan dy="7">δ</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">(s)</tspan></text>
+<text x="296" y="605" class="small">• Wild-type site embedding</text>
+<text x="296" y="632" class="small">• Zero-shot score</text>
+
+<rect x="619" y="430" width="387" height="230" rx="10" class="card"/>
+<text x="635" y="459" class="head">Predict fitness and uncertainty</text>
+<text x="635" y="485" class="small">Deep ensemble · five surrogate members</text>
+<text x="635" y="515" class="math">Mean:  μ(s) = (1/5) ∑<tspan dy="5" font-size="12">m</tspan><tspan dy="-5"> μ</tspan><tspan dy="5" font-size="12">m</tspan><tspan dy="-5">(s)</tspan></text>
+<path d="M635 530H989" stroke="#d5e1e9"/>
+<text x="635" y="554" class="small" font-weight="700">Total uncertainty: epistemic + aleatoric</text>
+<text x="635" y="580" class="small">Epistemic: variance of the member means</text>
+<text x="635" y="606" class="small">Aleatoric: mean predicted log-variance</text>
+<text x="635" y="631" class="small">from heteroscedastic regression</text>
+
+<rect x="1028" y="430" width="243" height="230" rx="10" class="card"/>
+<text x="1043" y="459" class="head">Acquire a batch</text>
+<text x="1043" y="486" class="small">Upper confidence bound</text>
+<text x="1043" y="513" class="math">UCB(s) = μ(s) + βσ(s)</text>
+<text x="1043" y="537" class="small">β controls exploration</text>
+<path d="M1043 550H1256" stroke="#d5e1e9"/>
+<text x="1043" y="575" class="small" font-weight="700">Multi-mutation batches only</text>
+<text x="1043" y="601" class="small">Hamming-distance filter</text>
+<text x="1043" y="625" class="small">avoids near-duplicates</text>
+
+<rect x="1293" y="430" width="262" height="230" rx="10" class="card"/>
+<text x="1308" y="459" class="head">Evaluate and update</text>
+<text x="1308" y="486" class="small">Oracle measures selected variants</text>
+<text x="1308" y="512" class="math">y = O(s)</text>
+<text x="1308" y="537" class="small">Each query spends budget.</text>
+<path d="M1308 551H1539" stroke="#d5e1e9"/>
+<text x="1308" y="578" class="small">Add labels to the active dataset.</text>
+<text x="1308" y="605" class="small">Keep the highest-fitness variants</text>
+<text x="1308" y="629" class="small">in the population.</text>
+
+<path d="M259 548H279M597 548H617M1006 548H1026M1271 548H1291" class="line"/>
+<path d="M1423 660V706H151V662" class="line"/>
+<rect x="558" y="690" width="482" height="32" rx="8" fill="#eff4fa"/>
+<text x="799" y="712" text-anchor="middle" class="small" font-weight="700">Updated population generates the next round of candidates</text>
+</svg>

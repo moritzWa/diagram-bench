@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1214" viewBox="0 0 1600 1214">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:17px;fill:#111}
+.t{font-size:22px;font-weight:bold}
+.h{font-size:19px;font-weight:bold}
+.m{font-family:serif;font-size:18px}
+.s{font-size:16px;fill:#333}
+.ln{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="1214" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">E(3)-equivariant model architecture and operator-specific output heads</text>
+
+<!-- Input -->
+<rect x="30" y="70" width="330" height="250" rx="10" fill="#eef4fb" stroke="#4a78b0" stroke-width="2"/>
+<text x="195" y="98" text-anchor="middle" class="h">Input: periodic graph</text>
+<text x="45" y="130" class="s">Nodes = atoms (species z<tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="45" y="156" class="s">Edges = self + neighbors within cutoff</text>
+<text x="45" y="182" class="s">shift vector L per edge</text>
+<text x="45" y="214" class="m">r<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = r</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> − r</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> + Σ</tspan><tspan dy="5" font-size="12">α</tspan><tspan dy="-5"> L</tspan><tspan dy="5" font-size="12">α</tspan><tspan dy="-5"> a</tspan><tspan dy="5" font-size="12">α</tspan></text>
+<rect x="45" y="236" width="140" height="66" rx="6" fill="#fff" stroke="#4a78b0"/>
+<text x="115" y="262" text-anchor="middle" class="s">Radial</text>
+<text x="115" y="288" text-anchor="middle" class="m">φ(r<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<rect x="200" y="236" width="145" height="66" rx="6" fill="#fff" stroke="#4a78b0"/>
+<text x="272" y="262" text-anchor="middle" class="s">Sph. harmonics</text>
+<text x="272" y="288" text-anchor="middle" class="m">Y(r̂<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+
+<!-- Encoders -->
+<rect x="400" y="70" width="560" height="250" rx="10" fill="#f1f8ee" stroke="#4f9a4a" stroke-width="2"/>
+<text x="680" y="98" text-anchor="middle" class="h">Encoders (initialize irrep-valued latents)</text>
+<rect x="415" y="112" width="180" height="190" rx="6" fill="#fff" stroke="#4f9a4a"/>
+<text x="505" y="138" text-anchor="middle" class="h">Node encoder</text>
+<text x="505" y="180" text-anchor="middle" class="m">h<tspan dy="-7" font-size="12">(0)</tspan><tspan dy="12" font-size="12">i</tspan><tspan dy="-5"> = Emb</tspan><tspan dy="5" font-size="12">node</tspan><tspan dy="-5">(z</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">)</tspan></text>
+<text x="505" y="215" text-anchor="middle" class="s">scalar chemical</text>
+<text x="505" y="237" text-anchor="middle" class="s">features</text>
+<rect x="610" y="112" width="335" height="190" rx="6" fill="#fff" stroke="#4f9a4a"/>
+<text x="777" y="138" text-anchor="middle" class="h">Edge encoder (two variants)</text>
+<text x="622" y="168" class="s">(a) edge-type embedding + TP:</text>
+<text x="622" y="194" class="m">u<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = Emb</tspan><tspan dy="5" font-size="12">edge</tspan><tspan dy="-5">(t</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">),  g</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = φ(r</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">) ⊕ Y(r̂</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="622" y="222" class="m">e<tspan dy="-7" font-size="12">(0)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> = TP(u</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">, g</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="622" y="256" class="s">(b) linear map of radial features:</text>
+<text x="622" y="284" class="m">e<tspan dy="-7" font-size="12">(0)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> = Linear(φ(r</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">))</tspan></text>
+<path class="ln" d="M360,180 L413,180"/>
+<path class="ln" d="M345,269 L608,269"/>
+
+<!-- Message passing -->
+<rect x="30" y="360" width="930" height="440" rx="10" fill="#fdf5ea" stroke="#c8862c" stroke-width="2"/>
+<text x="495" y="390" text-anchor="middle" class="h">Message-passing block t (repeated × T layers)</text>
+<path class="ln" d="M680,320 L680,358"/>
+<rect x="50" y="410" width="290" height="250" rx="6" fill="#fff" stroke="#c8862c"/>
+<text x="195" y="436" text-anchor="middle" class="h">1. Edge message</text>
+<text x="62" y="470" class="m">x<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = h</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ⊕ h</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> ⊕ e</tspan><tspan dy="5" font-size="12">ij</tspan></text>
+<text x="62" y="502" class="m">z<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = TP(x</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">, Y(r̂</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">))</tspan></text>
+<text x="62" y="534" class="m">z̃<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = σ(z</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)  (optional)</tspan></text>
+<text x="62" y="566" class="m">w<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = MLP</tspan><tspan dy="5" font-size="12">rad</tspan><tspan dy="-5">(φ(r</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">))</tspan></text>
+<text x="62" y="598" class="m">m<tspan dy="-7" font-size="12">(t,a)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> = w</tspan><tspan dy="-7" font-size="12">a</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> z̃</tspan><tspan dy="-7" font-size="12">(t,a)</tspan><tspan dy="12" font-size="12">ij</tspan></text>
+<text x="62" y="632" class="s">one scalar per output irrep</text>
+<rect x="380" y="410" width="260" height="250" rx="6" fill="#fff" stroke="#c8862c"/>
+<text x="510" y="436" text-anchor="middle" class="h">2. Node update</text>
+<text x="392" y="480" class="m">h<tspan dy="-7" font-size="12">(t+1)</tspan><tspan dy="12" font-size="12">i</tspan><tspan dy="-5"> = Φ</tspan><tspan dy="-7" font-size="12">(t)</tspan><tspan dy="12" font-size="12">node</tspan><tspan dy="-5">(h</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">,</tspan></text>
+<text x="410" y="512" class="m">Agg<tspan dy="5" font-size="12">j∈N(i)</tspan><tspan dy="-5"> m</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="392" y="552" class="s">Agg: summation or attention</text>
+<text x="392" y="580" class="s">+ self-connection /</text>
+<text x="392" y="602" class="s">residual (optional)</text>
+<rect x="680" y="410" width="260" height="250" rx="6" fill="#fff" stroke="#c8862c"/>
+<text x="810" y="436" text-anchor="middle" class="h">3. Edge update</text>
+<text x="692" y="480" class="m">e<tspan dy="-7" font-size="12">(t+1)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> = Φ</tspan><tspan dy="-7" font-size="12">(t)</tspan><tspan dy="12" font-size="12">edge</tspan><tspan dy="-5">(</tspan></text>
+<text x="710" y="512" class="m">h<tspan dy="-7" font-size="12">(t+1)</tspan><tspan dy="12" font-size="12">i</tspan><tspan dy="-5">, h</tspan><tspan dy="-7" font-size="12">(t+1)</tspan><tspan dy="12" font-size="12">j</tspan><tspan dy="-5">, e</tspan><tspan dy="-7" font-size="12">(t)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="692" y="552" class="s">uses new node state</text>
+<text x="692" y="580" class="s">+ self-connection /</text>
+<text x="692" y="602" class="s">residual (optional)</text>
+<path class="ln" d="M340,535 L378,535"/>
+<path class="ln" d="M640,535 L678,535"/>
+<path class="ln" d="M810,660 L810,690 L195,690 L195,662"/>
+<text x="500" y="712" text-anchor="middle" class="s">next layer t → t+1</text>
+<text x="50" y="746" class="s">Configurable: tensor products, equivariant linear layers, radial MLPs, parity-aware nonlinearities,</text>
+<text x="50" y="772" class="s">residual paths. Sequential block: nodes updated from current edges first, then edges.</text>
+
+<!-- Readout -->
+<rect x="1000" y="70" width="570" height="730" rx="10" fill="#f5effb" stroke="#8a5bb5" stroke-width="2"/>
+<text x="1285" y="98" text-anchor="middle" class="h">Readout: shared processing &amp; head options</text>
+<path class="ln" d="M960,580 L998,580"/>
+<text x="1015" y="134" class="s">Final latents h<tspan dy="-7" font-size="12">(T)</tspan><tspan dy="7">, e</tspan><tspan dy="-7" font-size="12">(T)</tspan><tspan dy="7"> (shared by all heads)</tspan></text>
+<rect x="1015" y="150" width="540" height="96" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1027" y="176" class="s">Optional tensor-square of edge (richer variants):</text>
+<text x="1027" y="206" class="m">ẽ<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = TS(e</tspan><tspan dy="-7" font-size="12">(T)</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="1027" y="234" class="m">head input: q<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = h</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ⊕ h</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5"> ⊕ ẽ</tspan><tspan dy="5" font-size="12">ij</tspan></text>
+<rect x="1015" y="262" width="540" height="220" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1027" y="288" class="h">Branching options</text>
+<text x="1027" y="318" class="s">• by target operator X ∈ {H, S, D}</text>
+<text x="1027" y="346" class="s">• shared head or per-atom-pair (a<tspan dy="5" font-size="12">i</tspan><tspan dy="-5">, a</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">) heads</tspan></text>
+<text x="1027" y="374" class="s">• per-edge-class maps, e.g. on-site vs off-site:</text>
+<text x="1047" y="402" class="m">x̂<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = f</tspan><tspan dy="5" font-size="12">c(ij)</tspan><tspan dy="-5">(q</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="1027" y="432" class="s">• final-block irreps chosen per species pair</text>
+<text x="1027" y="460" class="s">• split scalar / non-scalar output channels</text>
+<rect x="1015" y="498" width="540" height="110" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1027" y="524" class="s">Optional factorization (direction × magnitude):</text>
+<text x="1027" y="556" class="m">predict n̂<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> (normalized, equivariant), s</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> &gt; 0</tspan></text>
+<text x="1027" y="588" class="m">x̂<tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> = s</tspan><tspan dy="5" font-size="12">ij</tspan><tspan dy="-5"> n̂</tspan><tspan dy="5" font-size="12">ij</tspan></text>
+<rect x="1015" y="624" width="540" height="160" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1027" y="650" class="h">Operator heads → irrep coefficients</text>
+<rect x="1035" y="668" width="150" height="50" rx="6" fill="#fde3e3" stroke="#b33"/><text x="1110" y="699" text-anchor="middle" class="h">H head</text>
+<rect x="1210" y="668" width="150" height="50" rx="6" fill="#e3effd" stroke="#36b"/><text x="1285" y="699" text-anchor="middle" class="h">S head</text>
+<rect x="1385" y="668" width="150" height="50" rx="6" fill="#e3f7e3" stroke="#383"/><text x="1460" y="699" text-anchor="middle" class="h">D head</text>
+<text x="1027" y="758" class="m">x̂<tspan dy="-7" font-size="12">X</tspan><tspan dy="12" font-size="12">ij,L</tspan><tspan dy="-5">  : symmetry-adapted irrep vectors</tspan></text>
+
+<!-- Mapper -->
+<rect x="30" y="850" width="1540" height="330" rx="10" fill="#f4f4f4" stroke="#555" stroke-width="2"/>
+<text x="800" y="880" text-anchor="middle" class="h">BlockIrrepMapper: irrep coefficients → sparse orbital blocks (shared with data pipeline &amp; evaluation)</text>
+<path class="ln" d="M1285,784 L1285,848"/>
+<rect x="60" y="905" width="560" height="150" rx="6" fill="#fff" stroke="#555"/>
+<text x="75" y="935" class="s">Block → irrep (fixed change of basis):</text>
+<text x="75" y="970" class="m">x<tspan dy="5" font-size="12">ij,L</tspan><tspan dy="-5"> = Q</tspan><tspan dy="5" font-size="12">aᵢaⱼ</tspan><tspan dy="-5"> vec(X</tspan><tspan dy="-7" font-size="12">L</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5">)</tspan></text>
+<text x="75" y="1005" class="s">Inverse (orthonormal: transpose):</text>
+<text x="75" y="1040" class="m">X̂<tspan dy="-7" font-size="12">L</tspan><tspan dy="12" font-size="12">ij</tspan><tspan dy="-5"> = mat(Q</tspan><tspan dy="-7" font-size="12">T</tspan><tspan dy="12" font-size="12">aᵢaⱼ</tspan><tspan dy="-5"> x̂</tspan><tspan dy="5" font-size="12">ij,L</tspan><tspan dy="-5">; B</tspan><tspan dy="5" font-size="12">i</tspan><tspan dy="-5">, B</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">)</tspan></text>
+<rect x="660" y="905" width="400" height="150" rx="6" fill="#fff" stroke="#555"/>
+<text x="675" y="935" class="h">Optional radial envelope</text>
+<text x="675" y="968" class="s">applied during readout</text>
+<text x="675" y="1000" class="s">B<tspan dy="5" font-size="12">i</tspan><tspan dy="-5">, B</tspan><tspan dy="5" font-size="12">j</tspan><tspan dy="-5">: species-specific orbital /</tspan></text>
+<text x="675" y="1026" class="s">shell metadata (basis variants)</text>
+<path class="ln" d="M620,980 L658,980"/>
+<path class="ln" d="M1060,980 L1098,980"/>
+<rect x="1100" y="905" width="440" height="250" rx="6" fill="#fff" stroke="#555"/>
+<text x="1320" y="935" text-anchor="middle" class="h">Output: sparse blocks X̂<tspan dy="-7" font-size="12">L</tspan><tspan dy="12" font-size="12">ij</tspan></text>
+<g stroke="#999" fill="none">
+<rect x="1130" y="955" width="180" height="180"/>
+</g>
+<rect x="1130" y="955" width="45" height="45" fill="#b33" opacity="0.7"/>
+<rect x="1175" y="1000" width="45" height="45" fill="#b33" opacity="0.7"/>
+<rect x="1220" y="955" width="45" height="45" fill="#b33" opacity="0.4"/>
+<rect x="1220" y="1045" width="45" height="45" fill="#b33" opacity="0.7"/>
+<rect x="1265" y="1090" width="45" height="45" fill="#b33" opacity="0.7"/>
+<rect x="1130" y="1090" width="45" height="45" fill="#b33" opacity="0.4"/>
+<text x="1330" y="990" class="s">X ∈ {H, S, D}</text>
+<text x="1330" y="1020" class="s">atom-pair blocks</text>
+<text x="1330" y="1046" class="s">i, j atoms,</text>
+<text x="1330" y="1072" class="s">L periodic image</text>
+<text x="1330" y="1104" class="s">dark: on-site</text>
+<text x="1330" y="1128" class="s">light: off-site</text>
+</svg>

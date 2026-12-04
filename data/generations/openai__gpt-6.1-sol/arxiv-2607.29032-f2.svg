@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="995" viewBox="0 0 1600 995">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#405267"/></marker>
+  <marker id="teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#167e80"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#243448;font-size:18px}
+    .title{font-size:27px;font-weight:700}
+    .heading{font-size:22px;font-weight:700}
+    .small{font-size:16px}
+    .math{font-family:serif;font-size:21px}
+    .box{fill:#f1f4f8;stroke:#98a8ba;stroke-width:1.5}
+    .learn{fill:#e4f4f1;stroke:#167e80;stroke-width:1.7}
+    .line{fill:none;stroke:#405267;stroke-width:2;marker-end:url(#arrow)}
+    .memline{fill:none;stroke:#167e80;stroke-width:2.2;marker-end:url(#teal)}
+  </style>
+</defs>
+<rect width="1600" height="995" fill="white"/>
+<text x="35" y="39" class="title">TransMem: sparse latent memory for a frozen LLM</text>
+<rect x="35" y="59" width="17" height="17" class="box"/>
+<text x="61" y="73" class="small">Frozen backbone / LM head</text>
+<rect x="318" y="59" width="17" height="17" class="learn"/>
+<text x="344" y="73" class="small">Trainable TransMem</text>
+
+<rect x="25" y="94" width="925" height="716" rx="13" fill="#fcfdff" stroke="#ccd5df"/>
+<text x="46" y="128" class="heading">(a) Inference with TransMem</text>
+<text x="46" y="157" class="small">Read existing states; intervene only during answer generation (t ≥ L + 1).</text>
+
+<rect x="60" y="180" width="365" height="48" rx="7" fill="#fff" stroke="#98a8ba"/>
+<text x="242" y="210" text-anchor="middle">Long context C + answer prefix A≤t</text>
+<path d="M242 228V252" class="line"/>
+<rect x="60" y="254" width="365" height="57" rx="7" class="box"/>
+<text x="242" y="278" text-anchor="middle">Frozen LLM backbone</text>
+<text x="242" y="300" text-anchor="middle" class="small">Standard forward pass through layer K</text>
+<path d="M242 311V344" class="line"/>
+
+<rect x="55" y="345" width="855" height="109" rx="7" fill="#fff" stroke="#98a8ba"/>
+<text x="73" y="371" class="small">Already computed layer-K hidden states</text>
+<text x="73" y="403" class="math">H<tspan dy="5" font-size="14">C</tspan><tspan dy="-5">:</tspan></text>
+<g stroke="#9cabbc" fill="#eef2f7">
+<rect x="124" y="382" width="36" height="33"/><rect x="169" y="382" width="36" height="33"/>
+<rect x="214" y="382" width="36" height="33" fill="#bce5dd" stroke="#167e80"/>
+<rect x="284" y="382" width="36" height="33"/><rect x="329" y="382" width="36" height="33"/>
+<rect x="374" y="382" width="36" height="33" fill="#bce5dd" stroke="#167e80"/>
+<rect x="454" y="382" width="36" height="33"/><rect x="499" y="382" width="36" height="33"/>
+<rect x="544" y="382" width="36" height="33" fill="#bce5dd" stroke="#167e80"/>
+</g>
+<text x="260" y="405">…</text><text x="426" y="405">…</text>
+<text x="142" y="440" text-anchor="middle" class="small">1</text>
+<text x="232" y="440" text-anchor="middle" class="small">n</text>
+<text x="392" y="440" text-anchor="middle" class="small">2n</text>
+<text x="562" y="440" text-anchor="middle" class="small">L</text>
+<path d="M608 378V440" stroke="#c4ccd5" stroke-dasharray="4 4"/>
+<text x="632" y="404" class="math">H<tspan dy="5" font-size="14">A</tspan><tspan dy="-5">: … h</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">t</tspan></text>
+<text x="632" y="438" class="small">Current answer states</text>
+
+<path d="M232 454V479H630V495" class="memline"/>
+<path d="M392 454V479" fill="none" stroke="#167e80" stroke-width="2"/>
+<path d="M562 454V479" fill="none" stroke="#167e80" stroke-width="2"/>
+<path d="M823 454V495" class="memline"/>
+<path d="M128 454V661" class="line"/>
+<text x="70" y="513" class="math">h<tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">t</tspan></text>
+
+<rect x="450" y="495" width="460" height="157" rx="9" class="learn"/>
+<text x="467" y="519" font-weight="700">TransMem at layer K</text>
+<text x="680" y="546" text-anchor="middle" class="math">H<tspan dy="5" font-size="14">M</tspan><tspan dy="-5"> = {h</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">n</tspan><tspan dy="-5">, h</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">2n</tspan><tspan dy="-5">, …, h</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">L</tspan><tspan dy="-5">} + H</tspan><tspan dy="5" font-size="14">A</tspan></text>
+<text x="680" y="577" text-anchor="middle">Transformer block f<tspan dy="-7" font-size="12">K</tspan><tspan dy="12" font-size="12">m</tspan><tspan dy="-5"> • autoregressive attention → h</tspan><tspan dy="5" font-size="12">m</tspan></text>
+<text x="680" y="607" text-anchor="middle" class="math">Projection: Δh<tspan dy="5" font-size="14">m</tspan><tspan dy="-5"> = W</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">Δ</tspan><tspan dy="-5"> h</tspan><tspan dy="5" font-size="14">m</tspan></text>
+<text x="680" y="637" text-anchor="middle" class="small">Learnable gate f<tspan dy="-6" font-size="11">K</tspan><tspan dy="11" font-size="11">g</tspan><tspan dy="-5"> scales the shift → g ⊙ Δh</tspan><tspan dy="4" font-size="11">m</tspan></text>
+<path d="M450 624H355V679H148" class="memline"/>
+<circle cx="128" cy="679" r="19" fill="white" stroke="#405267" stroke-width="2"/>
+<text x="128" y="686" text-anchor="middle" font-size="26">+</text>
+<text x="175" y="705" class="math">h̃<tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">t</tspan><tspan dy="-5"> = h</tspan><tspan dy="-8" font-size="14">K</tspan><tspan dy="13" font-size="14">t</tspan><tspan dy="-5"> + g ⊙ Δh</tspan><tspan dy="5" font-size="14">m</tspan></text>
+<path d="M128 698V733" class="line"/>
+<rect x="60" y="735" width="365" height="53" rx="7" class="box"/>
+<text x="242" y="757" text-anchor="middle">Remaining frozen layers + LM head</text>
+<text x="242" y="779" text-anchor="middle" class="small">→ Next-token prediction</text>
+<text x="465" y="694" class="small">Gate: sigmoid σ(x) = 1 / (1 + e<tspan dy="-6" font-size="11">−x</tspan><tspan dy="6">)</tspan></text>
+<text x="465" y="721" class="small">α = 2; temperature τ; learnable Wg ∈ ℝ<tspan dy="-6" font-size="11">d×d</tspan></text>
+<text x="465" y="756" class="small">No context re-encoding or extra stored facts.</text>
+<text x="465" y="781" class="small">Memory comes from existing prefix representations.</text>
+
+<rect x="970" y="94" width="605" height="716" rx="13" fill="#fcfdff" stroke="#ccd5df"/>
+<text x="990" y="128" class="heading">(b) Evidence-conditioned self-distillation</text>
+<text x="990" y="157" class="small">One shared frozen backbone; no separate teacher parameters.</text>
+
+<text x="1120" y="198" text-anchor="middle" font-weight="700">Teacher</text>
+<text x="1420" y="198" text-anchor="middle" font-weight="700">Student</text>
+<rect x="1000" y="216" width="240" height="64" rx="7" fill="#fff" stroke="#98a8ba"/>
+<text x="1120" y="242" text-anchor="middle">Gold evidence E</text>
+<text x="1120" y="266" text-anchor="middle">+ question Q</text>
+<rect x="1300" y="216" width="240" height="64" rx="7" fill="#fff" stroke="#98a8ba"/>
+<text x="1420" y="242" text-anchor="middle">Full long context C</text>
+<text x="1420" y="266" text-anchor="middle" class="small">Evidence + contextual noise</text>
+<path d="M1120 280V319" class="line"/><path d="M1420 280V319" class="line"/>
+<rect x="1000" y="320" width="240" height="105" rx="8" class="box"/>
+<text x="1120" y="360" text-anchor="middle">Frozen LLM</text>
+<text x="1120" y="388" text-anchor="middle">backbone</text>
+<rect x="1300" y="320" width="240" height="105" rx="8" class="box"/>
+<text x="1420" y="346" text-anchor="middle">Frozen LLM backbone</text>
+<rect x="1320" y="363" width="200" height="44" rx="6" class="learn"/>
+<text x="1420" y="391" text-anchor="middle">+ TransMem</text>
+<path d="M1240 339H1300" fill="none" stroke="#8493a6" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M1120 425V463" class="line"/><path d="M1420 425V463" class="line"/>
+<rect x="1000" y="465" width="240" height="48" rx="7" class="box"/>
+<text x="1120" y="495" text-anchor="middle">Frozen LM head</text>
+<rect x="1300" y="465" width="240" height="48" rx="7" class="box"/>
+<text x="1420" y="495" text-anchor="middle">Frozen LM head</text>
+<path d="M1120 513V549" class="line"/><path d="M1420 513V549" class="line"/>
+<text x="1120" y="574" text-anchor="middle" class="math">p<tspan dy="5" font-size="14">T</tspan><tspan dy="-5">(· | A</tspan><tspan dy="5" font-size="14">&lt;i</tspan><tspan dy="-5">, E, Q)</tspan></text>
+<text x="1420" y="574" text-anchor="middle" class="math">p<tspan dy="5" font-size="14">S</tspan><tspan dy="-5">(· | A</tspan><tspan dy="5" font-size="14">&lt;i</tspan><tspan dy="-5">, C)</tspan></text>
+<path d="M1120 588V611H1210" class="line"/>
+<path d="M1420 588V611H1340" class="line"/>
+<rect x="1209" y="593" width="132" height="38" rx="6" fill="#fff0dc" stroke="#bb8b45"/>
+<text x="1275" y="618" text-anchor="middle">Forward KL</text>
+<text x="1272" y="666" text-anchor="middle" class="math">min Σ<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> D</tspan><tspan dy="5" font-size="14">KL</tspan><tspan dy="-5">(p</tspan><tspan dy="5" font-size="14">T</tspan><tspan dy="-5"> ∥ p</tspan><tspan dy="5" font-size="14">S</tspan><tspan dy="-5">)</tspan></text>
+<text x="993" y="706" class="small">Teacher generates A; student uses A&lt;i by teacher forcing.</text>
+<text x="993" y="736" class="small">Soft teacher targets; update only TransMem.</text>
+<text x="993" y="766" class="small">Gradients traverse frozen upper layers to all memory modules.</text>
+<text x="993" y="791" class="small">Joint in-loop training retains lower-layer corrections.</text>
+
+<rect x="25" y="828" width="1550" height="145" rx="10" fill="#f6f8fa" stroke="#ccd5df"/>
+<text x="46" y="858" font-weight="700">Sparse placement and memory extraction</text>
+<text x="46" y="891">Insert modules only in the last four layers.</text>
+<text x="46" y="921">Partition C into B segments: n = L / B.</text>
+<text x="46" y="951">Take each segment’s final state; optimal memory size: 5.</text>
+<path d="M655 850V953" stroke="#c8d2dc"/>
+<text x="681" y="859" font-weight="700">Beyond the backbone context window</text>
+<text x="681" y="891">Split C into S window-sized chunks C₁, …, C<tspan dy="5" font-size="12">S</tspan><tspan dy="-5">; extract each chunk independently.</tspan></text>
+<text x="681" y="925" class="math">H<tspan dy="5" font-size="14">M</tspan><tspan dy="-5"> = aggregate(H</tspan><tspan dy="-8" font-size="14">1</tspan><tspan dy="13" font-size="14">M</tspan><tspan dy="-5">, …, H</tspan><tspan dy="-8" font-size="14">S</tspan><tspan dy="13" font-size="14">M</tspan><tspan dy="-5">)</tspan></text>
+<text x="681" y="953" class="small">Use the aggregated sparse states during answer generation.</text>
+</svg>

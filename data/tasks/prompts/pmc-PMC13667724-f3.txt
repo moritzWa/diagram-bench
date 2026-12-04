@@ -1,0 +1,95 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Multivariate sensor time-series forecasting is important for reliable decision-making in industrial environments. However, sensor observations can be affected by degradation patterns, including spikes, noise, shifts, stuck values, and missing observations, which may reduce forecasting accuracy. To address this problem, this paper proposes SeTFiN, a Self-Data Generation and Temporal-Frequency Fusion Network for multivariate sensor time-series forecasting. SeTFiN integrates degradation-oriented Self-Data Generation (SDG) with temporal-frequency fusion. During training, SDG applies domain-specific perturbations at corresponding temporal and frequency patch indices without requiring additional labeled degraded data. The architecture performs frequency-guided Cross-Domain Feature Rectification (CDFR) before expert encoding and adaptively fuses temporal and frequency features after expert modeling. Experiments were conducted on five public forecasting benchmarks and the real-world industrial Semiconductor Fabrication Dataset (SFD). SeTFiN achieved competitive performance on the public benchmarks. In the three-seed clean-SFD evaluation, it achieved the lowest overall average errors among the compared models, with an MSE of 11.628 and an MAE of 0.870. Under five controlled synthetic degradation conditions applied to the SFD test inputs, SDG reduced MSE across all degradation types, while its effect on MAE varied. SeTFiN also remained competitive in several long-lookback settings, although its relative performance depended on the dataset and input length. These results support the effectiveness of coordinated SDG and temporal-frequency fusion under the evaluated clean and controlled synthetic degradation conditions.
+
+## Caption of the target figure
+
+Overall architecture of the proposed SeTFiN framework. SeTFiN integrates self-data generation with temporal-frequency fusion for multivariate sensor time-series forecasting under industrial signal degradation.
+
+## S7: 3. Proposed Method
+
+Figure 2 illustrates the overall architecture of SeTFiN. Given an input multivariate sensor time series X ∈ R L × C , where L denotes the lookback length and C denotes the number of sensor variables, SeTFiN forecasts future sensor values Y ^ ∈ R H × C over the forecasting horizon H . The overall pipeline consists of temporal-frequency representation, self-data generation, and a forecasting network.
+
+The temporal-frequency representation stage constructs complementary temporal and frequency-domain representations, where the frequency-domain representation is obtained using CWT. Self-data generation exposes the model to representative industrial signal degradation during training. The forecasting network processes the temporal and frequency-domain representations through the Front Network, Mamba temporal expert, Mamba frequency expert, Rear Network, and output module. Algorithm 1 summarizes the overall training procedure of SeTFiN. Algorithm 1: Training Procedure of SeTFiN
+
+## S9: 3.1.1. Temporal-Frequency Representation
+
+SeTFiN constructs complementary temporal and frequency-domain representations from the input multivariate sensor time series. Given an input X ∈ R L × C , where L denotes the lookback length and C denotes the number of sensor variables, the temporal representation is defined as (1) X T = X .
+
+To obtain the frequency-domain representation, SeTFiN applies the continuous wavelet transform (CWT) to the input sequence: (2) X F = W CWT ( X ) , where W CWT ( · ) denotes the CWT operation. CWT analyzes a signal using scaled and shifted wavelet functions and provides multiscale temporal and frequency localization. In this study, the Morlet wavelet is used as the mother wavelet for CWT to capture localized temporal and frequency variations in non-stationary sensor signals [ 21 ].
+
+As illustrated in Figure 2 , both X T and X F are partitioned into patch-level inputs. Temporal patches preserve local sequential patterns, while frequency-domain patches preserve localized spectral patterns. This patch partitioning retains local temporal and frequency-domain information before self-data generation is applied. After self-data generation, the degraded temporal and frequency-domain representations are denoted as X ˜ T and X ˜ F , respectively. These representations are used as inputs to the subsequent temporal-frequency network.
+
+Figure 3 shows an example of temporal and frequency-domain representations with patch partitioning constructed from the ETTh2 dataset. The frequency-domain representation reveals localized spectral patterns that are less apparent in the temporal-domain observation.
+
+## S11: 3.2. Forecasting Network
+
+SeTFiN performs temporal–frequency interaction in two stages: frequency-guided temporal rectification in the Front Network and patch-wise adaptive fusion in the Rear Network. The forecasting network receives the temporal and frequency-domain representations, denoted by X ˜ T and X ˜ F , from the preprocessing stage. During training, these representations may be either clean or synthetically perturbed depending on whether SDG is applied. As shown in Figure 2 , the network consists of the Front Network, Mamba temporal expert, Mamba frequency expert, Rear Network, and output module. Algorithm 2 summarizes the forward procedure of the temporal–frequency network. Algorithm 2: Forward Procedure of the Temporal-Frequency Network Input : Temporal representation X ˜ T and degraded frequency-domain representation X ˜ F Output : Fused forecasting representation F D Obtain rectified representations X R and X R F using the Front Network; Extract temporal features using the Mamba temporal expert: F T = M T ( X R ) ; Extract frequency-domain features using the Mamba frequency expert: F F = M F ( X R F ) ; Fuse F T and F F using the Rear Network with an adaptive fusion mechanism; Output the fused forecasting representation F D ; return F D ;
+
+Temporal representation X ˜ T and degraded frequency-domain representation X ˜ F
+
+Fused forecasting representation F D
+
+Obtain rectified representations X R and X R F using the Front Network;
+
+Extract temporal features using the Mamba temporal expert: F T = M T ( X R ) ;
+
+Extract frequency-domain features using the Mamba frequency expert: F F = M F ( X R F ) ;
+
+Fuse F T and F F using the Rear Network with an adaptive fusion mechanism;
+
+Output the fused forecasting representation F D ;
+
+return F D ;
+
+The Front Network first refines the input representations and produces the rectified representations X R and X R F . The Mamba temporal expert extracts temporal features F T from X R , while the Mamba frequency expert extracts frequency-domain features from X R F through convolutional and Mamba-based processing. The Rear Network then integrates the temporal and frequency-domain features using an adaptive fusion mechanism. Through this process, SeTFiN learns generalized and degradation-invariant representations for robust forecasting under industrial signal degradation.
+
+## S13: 3.2.2. Mamba Temporal Expert
+
+After Cross-Domain Feature Rectification, the rectified temporal representation X R is forwarded to the Mamba-temporal expert. As illustrated in Figure 7 , this module uses the Mamba block to extract temporal features from the refined temporal representation.
+
+Mamba is based on a selective state space model (SSM), which enables linear-time sequence modeling for long input sequences [ 15 ]. Previous studies have also shown the applicability of Mamba-based architectures to time-series forecasting [ 14 , 16 ]. In SeTFiN, the Mamba-temporal expert adopts the original Mamba block without modifying its internal architecture. Given the rectified temporal representation X R , the temporal feature representation is obtained as (9) F T = M T ( X R ) , where M T ( · ) denotes the Mamba-temporal expert.
+
+The extracted temporal feature F T captures sequential dependencies from X R and is delivered to the Rear Network. It is then integrated with the frequency-domain feature through the adaptive fusion mechanism.
+
+## S14: 3.2.3. Mamba Frequency Expert
+
+Complementary to the Mamba temporal expert, the Mamba frequency expert extracts frequency-domain features from the rectified frequency-domain representation X R F . As shown in Figure 8 , this expert consists of a 2D CNN block and a Mamba block. The 2D CNN block captures localized spectral patterns from X R F , while the Mamba block encodes dependencies in the extracted frequency-domain features.
+
+Given X R F , the intermediate frequency-domain feature is defined as (10) F C = C ( X R F ) , where C ( · ) denotes the convolutional feature extraction operator in the Mamba frequency expert. The resulting F C contains localized spectral information derived from the frequency-domain representation.
+
+The intermediate feature is then encoded by the Mamba block as (11) F F = M F ( F C ) , where M F ( · ) denotes the frequency encoding operator in the Mamba frequency expert. This design is consistent with recent studies that combine Mamba-based sequence modeling with frequency-aware representations for forecasting [ 15 , 22 , 23 ]. The resulting frequency-domain feature F F is forwarded to the Rear Network and integrated with the temporal feature F T through the adaptive fusion mechanism. Through this process, SeTFiN constructs fused temporal–frequency representations for forecasting under clean and controlled synthetic degradation conditions.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The same patch positions are corrupted in the temporal and frequency representations, with the same degradation types (spike, noise, shift, stuck, masking), before both go to the forecasting network.
+- Every sensor channel, including the noisy and spiky ones, is forecast jointly: the output continues each input series past the end of the lookback window.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="566" viewBox="0 0 1600 566">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 566 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

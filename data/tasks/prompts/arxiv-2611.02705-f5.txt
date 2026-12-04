@@ -1,0 +1,78 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract. Embodied reinforcement learning (RL) coordinates policy inference, simulation, and model training with highly heterogeneous resource demands. Although individual components frequently underutilize GPU compute during execution, existing systems only overlap work at coarse component boundaries (e.g., pipelining inference and simulation across simulator groups), leaving substantial low-activity GPU windows within subcomponent phases and nested loops. Exploiting these fine-grained windows manually requires tedious dependency analysis and workload-specific coordination. Furthermore, even when independent work is scheduled concurrently, cross-process GPU time slicing and streaming multiprocessor (SM) contention can negate the benefits of overlap. We present Rose, a runtime-aware system that automates fine-grained overlap and GPU resource management for embodied RL while preserving synchronous training semantics. Through a lightweight programmable interface that exposes execution hierarchy and state accesses, Rose tracks runtime data readiness and GPU activity to perform a two-stage optimization. First, a window-guided graph optimizer identifies low-activity windows and applies graph transformations to overlap complementary work across components and loop levels. Second, leveraging NVIDIA Multi-Process Service (MPS) for cross-process GPU concurrency, a slack-aware resource manager tunes process-level SM quotas by exploiting branch synchronization slack to mitigate interference on the critical path. Both stages combine local profiling with end-to-end iteration validation to guarantee throughput gains with minimal tuning overhead. Across diverse policies, simulators, RL algorithms, and GPU platforms, Rose achieves 1.20–1.92 \times training throughput improvement and increases average SM activity by 23.8–39.3% compared with the state-of-the-art systems.
+
+## Caption of the target figure
+
+Figure 5. Overview of Rose. \scriptsize1⃝ Code wrapping to expose hierarchy. \scriptsize2⃝ The original graph registration. \scriptsize3⃝ Graph execution dispatch and measurement. \scriptsize4⃝ Collects dependencies and metrics for optimization. \scriptsize5⃝ The graph optimizer retrieves graphs, transforms them, and registers back. Validated graphs are retained and this may run for multiple rounds. \scriptsize6⃝ The resource manager retrieves the best graph, tuning the selected process SM quota, and stores the best quota back. \scriptsize7⃝ The buffer outputs final plan for subsequent RL training.
+
+## S12: 4.1. Overview
+
+As illustrated in Figure 5 , Rose exposes execution hierarchy and forms execution graphs at runtime (§ 4.2 ). With the metrics of the execution graph, Rose performs a two-stage optimization: graph-based overlap and slack-aware resource management . The graph optimizer identifies low-activity nodes, searches for complementary work, and transforms the execution graphs to enable overlap (§ 4.3 ). With the execution graph fixed, the resource manager tunes the quota of a GPU process with slack to reduce interference between overlapping processes (§ 4.4 ).
+
+## S15: 4.2.2. Execution Graph Construction
+
+Rose constructs execution graphs by combining the exposed hierarchy with invocation-level bindings.
+
+Invocation recording. Figure 7 shows invocation recording through ExecutionTrace , using the hooks called in Figure 6 (a). Each record identifies the structural node, parent invocation, and current iteration. The before hook binds inputs to data references and records state accesses, while after binds outputs. These records link invocations to the hierarchy and state dependency analysis.
+
+Data dependencies. Rose uses data references to identify which invocation produces each input, establishing producer-consumer dependencies. For loops, it records outputs at the end of each iteration, allowing consumers to proceed once their required data are ready without waiting for the entire loop to finish. For example, trajectory data from each rollout epoch can become available before the rollout returns the full collection.
+
+State dependencies. Beyond explicit inputs and outputs, nodes may access shared objects such as model weights and simulator state. Rose provides three annotations to describe such accesses: read existing state, update new state from its previous value, and refresh new state without inheriting its previous value. Each annotation applies to a specific state object. The system binds these annotations to invocation records to derive state dependencies.
+
+Loop independence. Rose analyzes data and state dependencies across iterations to determine loop independence. For a LoopNode , the classification is assigned by dependency analysis, as indicated by its kind field in Figure 6 .
+
+A simulator reset annotated as refresh indicates that the new epoch’s episode state does not inherit the previous epoch’s state value. If the remaining data and state constraints also permit independent execution, the system identifies the loop as a free loop . A loop with dependencies across iterations is classified as a dependent loop . Loops with conditional termination, such as while loops, are classified as dependent loops without an iteration count.
+
+The resulting execution graphs and loop independence information provide the graph optimizer with the execution structure and constraints for reorganization.
+
+## S27: Appendix A Runtime
+
+Runtime characteristics. The data plane records host-call duration for every invocation and additionally records device time when available. Separately, it maintains a device-wide SM activity ( ( NVIDIA Corporation, 2026a ) ) trace throughout the iteration for the GPU associated with each rank. For an invocation with device activity, the duration extends from the host start to the later of host return and device completion. Parent and child nodes provide alternative observation scopes but their measurements are not added as independent work.
+
+Replacement of callable graph. The runtime implements a node’s transformed internal graph as an alternative callable. A transformed graph must execute the node’s complete effective work while preserving its output interface and state effects. A hook at the node’s invocation entry selects this callable when registered. Each invocation executes either the native graph or its replacement, never both.
+
+Dependency-driven execution. An invocation is submitted only when its input, state, and scheduling requirements are satisfied. Output readiness accounts for required device computation and communication. A host return alone does not establish GPU output readiness. Intermediate buffers remain live until their required consumers complete.
+
+Local validation. Local validation compares the reference and transformed graphs over the same workload with comparable input and mutable state prepared. Preparation is excluded from regional timing but included in optimization overhead. Local trials do not commit their mutations to the ongoing training state.
+
+## S28: Appendix B Implementation
+
+Execution integration and bindings. Rose adds an invocation hook to the common ExecutionNode wrapper for synchronous and asynchronous execution. At each invocation, the hook selects the alternative callable registered for the node or its native entry if no alternative is registered. The driver installs these callables and their scheduling metadata on participating workers and launches invocations through RLinf’s distributed execution interface.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The data plane's dependencies and execution metrics feed both the graph optimizer and the resource manager, not only the optimizer.
+- The runtime keeps several versions of the execution graph in a graph table, and the invocation hook dispatches from that table.
+- The original three-stage sequence becomes a nested hierarchy of graphs, with each stage expanded into sub-steps.
+- Validated graphs and validated quotas are kept together in one buffer, which supplies both final outputs, the best graph and the best SM quota.
+- In the resource manager, one selected process gets a reduced SM quota (example: 50% against 100%) while processes share the GPU's SMs.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1416" viewBox="0 0 1600 1416">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1416 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

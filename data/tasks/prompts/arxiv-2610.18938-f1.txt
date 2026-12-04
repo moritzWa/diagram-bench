@@ -1,0 +1,92 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Most symbolic regression methods optimize candidate equations, but improving an equation’s fit does not establish whether its underlying scientific conjecture should be retained, revised, or rejected. A conjecture may admit multiple mathematical realizations, and similarly accurate equations may imply different explanations. This motivates a shift from refining individual expressions to developing and testing the conjectures that guide them. We introduce SCOPE , a framework that sustains multiple conjecture-driven research trajectories. Multiple scientist agents independently pursue conjectures through equation modeling, question formulation, and active experimentation, then exchange evidence to revise their conjectures and research directions. Their findings are consolidated into a scientific report linking models, conclusions, and evidence. Existing equation-discovery benchmarks primarily assess recovered expressions, leaving the evidence and scientific conclusions established through the investigation underexamined. We therefore introduce ClosureBench , an interactive benchmark of 60 closure-discovery tasks across five scientific domains. ClosureBench focuses on closure-discovery tasks to give equation discovery a concrete scientific purpose. Each task embeds an unknown algebraic relation in a known PDE system, where agents control experimental conditions in OpenFOAM to acquire new data for equation discovery. Beyond equation accuracy, ClosureBench proposes three metrics to evaluate the discovery process: evidence faithfulness, mechanism insight, and experimental effectiveness. Compared with diverse baselines, SCOPE achieves higher equation accuracy on both ClosureBench and a real-world scientific discovery case, while producing more accurate, reliable, and effective scientific discoveries.
+
+## Caption of the target figure
+
+Figure 1: Overview of SCOPE. SCOPE organizes scientific discovery around parallel, conjecture-driven investigations. Scientists use equation modeling and active experiments to test and revise conjectures, while roundtable discussions exchange evidence and guide further exploration. The final report connects quantitative models with supported scientific findings and open questions.
+
+## S1: 1 Introduction
+
+To this end, we introduce SCOPE ( S cientific C onjecture- O riented P arallel E xploration), a framework for parallel scientific agent investigation guided by structured conjectures. Each scientist agent pursues a complete research trajectory rather than merely optimizing candidate equations. After initial data analysis and literature review, each scientist formulates a structured conjecture containing a natural-language explanation, variable relationships, testable predictions, and candidate equation space. This conjecture guides symbolic regression toward accurate equations. Each scientist then uses elite equations and existing evidence to identify an unresolved question, conduct targeted analysis, and design executable experimental conditions. New observations from experiments inform conjecture revision and the next round of modeling and investigation. Every two rounds, the scientists hold a roundtable discussion to exchange conjecture, elite equations, experimental evidence, and open questions. They then independently adjust their research directions. SCOPE stops when the budget is exhausted or the scientists reach consensus during a roundtable discussion. In the loop of SCOPE, accurate equations serve as both valuable outcomes and quantitative tools for testing conjectures. The final scientific report integrates models, supported conclusions, and open questions, documenting what has been learned and the evidence supporting it.
+
+## S3: 3 SCOPE: Scientific Conjecture-Oriented Parallel Exploration
+
+SCOPE maintains M scientist agents and takes initial observations \mathcal{D}_{0} , variable descriptions, and scientific context \mathcal{C} , with access to literature retrieval, data analysis, symbolic regression, and experimental tools. After round r , all scientists share the cumulative observations \mathcal{D}_{r} , while scientist i maintains its own research state:
+
+where H_{i}^{r} is its current conjecture, \mathcal{V}_{i}^{r} contains accessible candidate equations, \mathcal{Q}_{i}^{r} tracks research questions and their status, \mathcal{L}_{i}^{r} records analyses, experiments, and discussions. The initial state is S_{i}^{0}=\left(H_{i}^{0},\varnothing,\varnothing,\mathcal{L}_{i}^{0}\right) . \mathcal{L}_{i}^{0} records the initial data analysis and literature findings used to form H_{i}^{0} .
+
+## S6: Research question formulation.
+
+Scientist i reviews the current conjecture H_{i}^{r} , elite equations \mathcal{E}_{i}^{r} , research records \mathcal{L}_{i}^{r} , and open questions in \mathcal{Q}_{i}^{r} , including those raised during previous roundtables. SCOPE constructs a question context, which contains three diagnostics: predictive disagreements among elite equations on \mathcal{D}_{r} , recurring residual patterns across elite equations, and predictions or variable ranges not yet supported by evidence. The LLM selects an existing question or proposes a new one whose resolution could inform conjecture revision through data analysis or a feasible experiment. The new proposed question and its supporting references are recorded in \mathcal{Q}_{i}^{r} to guide subsequent investigation.
+
+Targeted analysis and experimentation. Within a fixed tool budget, each scientist investigates the selected question through three tools: (1) data analyzer : diagnosing residuals and input coverage; (2) existing-row contrast : examining response or residual trends within experimental conditions and aggregating them across conditions; (3) equation-property check : checking candidate dependencies, interactions, local behavior, parameter stability, and identifiability. The scientist then designs an experiment to address the remaining gap or to test the conclusion drawn from existing evidence.
+
+In physical experiments, scientists often control experimental conditions rather than directly select the observed states. Each scientist agent therefore identifies informative observations by the three tools above, then translates these requirements into executable conditions. An experimental request specifies conditions a , required measurements, expected outcomes, and falsification criteria, with feasibility checked before execution. The latter two guide assessment of the returned observations.
+
+Evidence assessment and conjecture revision. Let \mathcal{A}_{r} denote the experiments completed in round r , with \mathcal{O}(a) returning observations under conditions a . The shared dataset is updated as
+
+Each scientist analyzes the new observations, reassesses model residuals, and tests the predictions against the expected outcomes and falsification criteria specified before execution. The program applies these criteria to classify each prediction as supported, refuted, or inconclusive. Failure to obtain the required observations yields an inconclusive result. Let \mathcal{Z}_{i}^{r} collect scientist i ’s analysis and experimental assessment results. The conjecture is updated as
+
+The LLM compares this evidence with the current conjecture and elite equations, identifies supported, challenged, and unresolved claims, and revises the mechanistic explanation m_{i}^{r} , relevant variables \mathbf{v}_{i}^{r} , qualitative relationships \mathcal{R}_{i}^{r} , predictions \mathcal{P}_{i}^{r} , or candidate equation families \mathcal{F}_{i}^{r} accordingly. Each revision cites its supporting evidence, and the evidence summary is updated accordingly. \mathcal{Q}_{i}^{r+1} retains question histories, including the new question, updated statuses, and evidence references, while \mathcal{L}_{i}^{r+1} records analyses, experimental assessments, and conjecture revisions. Unresolved questions guide further investigation. The updated conjecture H_{i}^{r+1} and observations \mathcal{D}_{r+1} jointly guide the next modeling round.
+
+## S7: 3.3 Roundtable Discussion and Scientific Reporting
+
+Roundtable discussion and voting. SCOPE holds a roundtable every two rounds, after experimental assessment and conjecture revision. Each scientist shares its revised conjecture H_{i}^{r+1} , elite equations \mathcal{E}_{i}^{r} , question and evidence records. Scientists assess all trajectories, including their own, by comparing scientific explanations, supporting evidence, and prediction errors of elite equations \mathcal{E}_{i}^{r} on \mathcal{D}_{r+1} . Each then independently votes for the most convincing trajectory and provides a rationale. Unanimous selection triggers early termination; otherwise, exploration continues for up to ten rounds, comprising five roundtables.
+
+Research after exchange. When consensus is not reached and rounds remain, each scientist formulates a new question from other trajectories’ conjectures, models, and evidence. The question specifies the claim to be tested, its relation to the scientist’s own conjecture, the observations needed, and how different outcomes would affect that conjecture. The question enters \mathcal{Q}_{i}^{r+1} for consideration alongside questions arising within the trajectory, while discussion and voting records enter \mathcal{L}_{i}^{r+1} . Cross-trajectory findings thus inform subsequent analysis and experimentation, allowing new evidence to drive conjecture revision. These additions complete the S_{i}^{r+1} used in the next round.
+
+Final conclusions and scientific reporting. Upon unanimous agreement, SCOPE selects the consensus trajectory. Otherwise, it selects the trajectory receiving the most votes at the fifth roundtable, breaking ties by lower mean prediction error. Within the selected trajectory, the elite equation with the lowest prediction error on \mathcal{D}_{\mathrm{final}} is returned as the final equation. Other trajectories are retained as alternative explanations.
+
+SCOPE provides the LLM with the task description, selected research trajectory and final equation, and an evidence summary compiled during the investigation to generate a scientific report. We additionally provide a reference report for in-context guidance ( Yang et al., 2026 ) , together with writing guidelines for organizing findings, connecting evidence with interpretations, and constructing a coherent scientific narrative. The report’s scientific statements are grounded in evidence from the current investigation.
+
+## S20: The Use of Large Language Models (LLMs)
+
+LLMs serve several explicitly defined roles in this work. Within SCOPE, they act as the reasoning and decision-making components of the scientist agents, formulating and revising conjectures, guiding equation modeling, proposing research questions and experiments, interpreting evidence, and participating in roundtable discussions and voting, as described in Section 3 .
+
+For ClosureBench construction, inspired by LLM-SRBench ( Shojaee et al., 2025b ) , we use LLMs to generate and structurally modify algebraic closure expressions embedded in known PDE systems. The resulting candidates undergo human review for dimensional consistency, physical constraints, and limiting behavior, together with numerical checks, as detailed in Section 4 .
+
+For scientific reporting, an LLM synthesizes the task description, selected research trajectory, final equation, and accumulated evidence summary into a report. A reference report and writing guidelines provide organizational guidance, while scientific claims are required to be grounded in the current investigation, as described in Section 3.3 .
+
+For evaluation, a fixed, method-blind LLM assesses the evidential support and scientific correctness of report claims for Evidence Faithfulness (EF) and Mechanism Insight (MI), respectively; the final scores are computed programmatically. Human validation involves two authors independently annotating 200 EF claims and 150 MI claim–fact pairs, with agreement reported in Appendix. Equation-accuracy metrics and Experimental Effectiveness (EE) do not rely on LLM judgments.
+
+Beyond the use of LLMs in the method described above, LLMs served solely as auxiliary tools for generating some of the cartoon scientist characters in Figure 1 and for polishing and refining the manuscript’s language. Their contributions to research conception, experimental design, or manuscript preparation do not warrant authorship or contributor status. All substantive research ideas, methods, and results presented in this work were independently developed or produced by the authors.
+
+## S69: Appendix E Detailed Algorithm of SCOPE
+
+Table specifies the conjecture-centered loop used by SCOPE. SCOPE uses M=3 scientists, T=10 discovery rounds, and a roundtable after every two rounds. Each scientist maintains its own conjecture, candidate-equation collection, question record, and research log, while all scientists use the shared observation set.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each scientist cycles through five stages: conjecture, equation modeling, question and experiment design, running the experiment, then evidence and revision, which feeds back into the conjecture.
+- All three scientists start from the same initial observations, scientific context and literature review, and each keeps its own research state while sharing observations with the others.
+- Roundtable discussion exchanges each scientist's research state with the others and returns cross-conjecture questions to each scientist; its output is a consensus or budget-limit stop that produces the report.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="736" viewBox="0 0 1600 736">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 736 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

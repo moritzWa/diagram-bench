@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="697" viewBox="0 0 1600 697">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.s{font-size:12px}
+.t{font-size:11px}
+.l{stroke:#222;stroke-width:1.8;fill:none}
+.dn{fill:#d6e6f8;stroke:#2c5d94;stroke-width:1.5}
+.fs{fill:#fde2bd;stroke:#b3660a;stroke-width:1.5}
+.up{fill:#d9efd6;stroke:#3a7a33;stroke-width:1.5}
+.hd{fill:#e8dcf5;stroke:#6a419a;stroke-width:1.5}
+.io{fill:#f2f2f2;stroke:#444;stroke-width:1.5}
+.w{fill:#fff;stroke:#b3660a;stroke-width:1.5}
+</style>
+</defs>
+<rect width="1600" height="697" fill="#fff"/>
+<text x="20" y="30" class="b" font-size="20" style="font-size:20px">TFINet architecture</text>
+
+<!-- U-Net frame -->
+<rect x="12" y="138" width="718" height="540" rx="8" fill="#fafafa" stroke="#888" stroke-dasharray="6 4"/>
+<text x="225" y="158" fill="#444">U-Net based on a 2-D CNN</text>
+
+<!-- Input -->
+<rect x="25" y="60" width="180" height="60" rx="8" class="io"/>
+<text x="115" y="84" text-anchor="middle"><tspan>Input </tspan><tspan class="b">TFI</tspan><tspan class="s" dy="5">MLTS</tspan></text>
+<text x="115" y="110" text-anchor="middle">∈ ℝ<tspan class="s" dy="-7">N × ⌊N/c</tspan><tspan class="t" dy="3">f</tspan><tspan class="s" dy="-3">⌋</tspan></text>
+<path class="l" d="M115,120 V170" marker-end="url(#a)"/>
+
+<!-- bypass -->
+<path class="l" d="M205,90 H330" marker-end="url(#a)"/>
+<rect x="330" y="65" width="200" height="50" rx="6" class="hd"/>
+<text x="430" y="96" text-anchor="middle">Time-axis projection</text>
+<path class="l" d="M530,90 H1025 V520 H906" marker-end="url(#a)"/>
+<text x="700" y="80" text-anchor="middle"><tspan class="b">FR</tspan><tspan class="s" dy="5">MLTS</tspan><tspan dy="-5"> (unprocessed FR)</tspan></text>
+
+<!-- Down blocks -->
+<g>
+<rect x="25" y="170" width="180" height="60" rx="6" class="dn"/>
+<text x="115" y="194" text-anchor="middle" class="b">Downsampling 1</text>
+<text x="115" y="218" text-anchor="middle">Conv2D → BN → ReLU</text>
+<rect x="25" y="290" width="180" height="60" rx="6" class="dn"/>
+<text x="115" y="314" text-anchor="middle" class="b">Downsampling 2</text>
+<text x="115" y="338" text-anchor="middle">Conv2D → BN → ReLU</text>
+<rect x="25" y="410" width="180" height="60" rx="6" class="dn"/>
+<text x="115" y="434" text-anchor="middle" class="b">Downsampling 3</text>
+<text x="115" y="458" text-anchor="middle">Conv2D → BN → ReLU</text>
+<rect x="25" y="530" width="180" height="60" rx="6" class="dn"/>
+<text x="115" y="554" text-anchor="middle" class="b">Downsampling 4</text>
+<text x="115" y="578" text-anchor="middle">Conv2D → BN → ReLU</text>
+</g>
+<path class="l" d="M115,230 V290" marker-end="url(#a)"/>
+<path class="l" d="M115,350 V410" marker-end="url(#a)"/>
+<path class="l" d="M115,470 V530" marker-end="url(#a)"/>
+
+<!-- Down -> FSA -->
+<path class="l" d="M205,200 H310" marker-end="url(#a)"/>
+<path class="l" d="M205,320 H310" marker-end="url(#a)"/>
+<path class="l" d="M205,440 H310" marker-end="url(#a)"/>
+<path class="l" d="M205,560 H310" marker-end="url(#a)"/>
+<text x="255" y="190" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(1)</tspan></text>
+<text x="255" y="310" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(2)</tspan></text>
+<text x="255" y="430" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(3)</tspan></text>
+<text x="255" y="550" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(4)</tspan></text>
+
+<!-- FSA blocks -->
+<g text-anchor="middle">
+<rect x="310" y="170" width="110" height="60" rx="6" class="fs"/><text x="365" y="206" class="b">FSA</text>
+<rect x="310" y="290" width="110" height="60" rx="6" class="fs"/><text x="365" y="326" class="b">FSA</text>
+<rect x="310" y="410" width="110" height="60" rx="6" class="fs"/><text x="365" y="446" class="b">FSA</text>
+<rect x="310" y="530" width="110" height="60" rx="6" class="fs"/><text x="365" y="566" class="b">FSA</text>
+</g>
+
+<!-- FSA -> Up -->
+<path class="l" d="M420,200 H530" marker-end="url(#a)"/>
+<path class="l" d="M420,320 H530" marker-end="url(#a)"/>
+<path class="l" d="M420,440 H530" marker-end="url(#a)"/>
+<path class="l" d="M420,560 H530" marker-end="url(#a)"/>
+<text x="473" y="190" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">FSA</tspan><tspan class="s" dy="-13">(1)</tspan></text>
+<text x="473" y="310" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">FSA</tspan><tspan class="s" dy="-13">(2)</tspan></text>
+<text x="473" y="430" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">FSA</tspan><tspan class="s" dy="-13">(3)</tspan></text>
+<text x="473" y="550" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">FSA</tspan><tspan class="s" dy="-13">(4)</tspan></text>
+
+<!-- Up blocks -->
+<g text-anchor="middle">
+<rect x="530" y="170" width="180" height="60" rx="6" class="up"/>
+<text x="620" y="194" class="b">Upsampling 1</text><text x="620" y="218">Concat → TConv2D</text>
+<rect x="530" y="290" width="180" height="60" rx="6" class="up"/>
+<text x="620" y="314" class="b">Upsampling 2</text><text x="620" y="338">Concat → TConv2D</text>
+<rect x="530" y="410" width="180" height="60" rx="6" class="up"/>
+<text x="620" y="434" class="b">Upsampling 3</text><text x="620" y="458">Concat → TConv2D</text>
+<rect x="530" y="530" width="180" height="60" rx="6" class="up"/>
+<text x="620" y="554" class="b">Upsampling 4</text><text x="620" y="578">Concat → TConv2D</text>
+</g>
+<path class="l" d="M620,530 V470" marker-end="url(#a)"/>
+<path class="l" d="M620,410 V350" marker-end="url(#a)"/>
+<path class="l" d="M620,290 V230" marker-end="url(#a)"/>
+<text x="630" y="505"><tspan class="b">FM</tspan><tspan class="s" dy="5">up</tspan><tspan class="s" dy="-13">(3)</tspan></text>
+<text x="630" y="385"><tspan class="b">FM</tspan><tspan class="s" dy="5">up</tspan><tspan class="s" dy="-13">(2)</tspan></text>
+<text x="630" y="265"><tspan class="b">FM</tspan><tspan class="s" dy="5">up</tspan><tspan class="s" dy="-13">(1)</tspan></text>
+
+<!-- deepest direct -->
+<path class="l" d="M115,590 V640 H620 V590" marker-end="url(#a)"/>
+<text x="367" y="664" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">up</tspan><tspan class="s" dy="-13">(4)</tspan><tspan dy="8"> = </tspan><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(4)</tspan><tspan dy="8">  (deepest layer, passed directly)</tspan></text>
+
+<!-- Up1 -> FRH -->
+<path class="l" d="M710,200 H805" marker-end="url(#a)"/>
+<text x="757" y="190" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">up</tspan><tspan class="s" dy="-13">(0)</tspan></text>
+
+<!-- FRH -->
+<rect x="790" y="128" width="200" height="267" rx="8" fill="#f7f2fc" stroke="#6a419a" stroke-dasharray="6 4"/>
+<text x="890" y="147" text-anchor="middle" class="b">Frequency-representation</text>
+<text x="890" y="166" text-anchor="middle" class="b">head (FRH)</text>
+<rect x="805" y="178" width="170" height="44" rx="6" class="hd"/>
+<text x="890" y="206" text-anchor="middle">Time-axis projection</text>
+<path class="l" d="M890,222 V268" marker-end="url(#a)"/>
+<text x="900" y="250"><tspan class="b">FR</tspan><tspan class="s" dy="5">proj</tspan></text>
+<rect x="805" y="268" width="170" height="40" rx="6" class="hd"/>
+<text x="890" y="294" text-anchor="middle">1-D CNN layer</text>
+<path class="l" d="M890,308 V340" marker-end="url(#a)"/>
+<rect x="805" y="340" width="170" height="40" rx="6" class="hd"/>
+<text x="890" y="366" text-anchor="middle">Softmax</text>
+<path class="l" d="M890,380 V410" marker-end="url(#a)"/>
+<rect x="795" y="410" width="190" height="40" rx="20" class="io"/>
+<text x="890" y="435" text-anchor="middle"><tspan class="b">FR</tspan><tspan class="s" dy="5">NET</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan class="s" dy="-7">2 × ⌊N/c</tspan><tspan class="t" dy="3">f</tspan><tspan class="s" dy="-3">⌋</tspan></text>
+<path class="l" d="M890,450 V504" marker-end="url(#a)"/>
+<text x="880" y="474" text-anchor="end"><tspan class="b">FR</tspan><tspan class="s" dy="5">NET</tspan><tspan dy="-5">[0, :]</tspan></text>
+<text x="880" y="496" text-anchor="end">(tone channel)</text>
+<circle cx="890" cy="520" r="16" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<path class="l" d="M879,509 L901,531 M901,509 L879,531"/>
+<path class="l" d="M890,536 V590" marker-end="url(#a)"/>
+<text x="904" y="558">element-wise</text>
+<text x="904" y="578">multiplication</text>
+<rect x="790" y="590" width="200" height="62" rx="8" class="io"/>
+<text x="890" y="614" text-anchor="middle">Output <tspan class="b">FR</tspan><tspan class="s" dy="5">MUL</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan class="s" dy="-7">⌊N/c</tspan><tspan class="t" dy="3">f</tspan><tspan class="s" dy="-3">⌋</tspan></text>
+<text x="890" y="640" text-anchor="middle">noise-suppressed FR</text>
+
+<!-- FSA panel -->
+<rect x="1050" y="45" width="540" height="643" rx="10" fill="#fff8ee" stroke="#b3660a" stroke-width="1.5"/>
+<text x="1320" y="70" text-anchor="middle" class="b">Frequency self-attention (FSA), applied at each layer l</text>
+
+<rect x="1130" y="85" width="440" height="36" rx="18" class="io"/>
+<text x="1350" y="108" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(l)</tspan><tspan dy="8"> ∈ ℝ</tspan><tspan class="s" dy="-7">C</tspan><tspan class="t" dy="3">l</tspan><tspan class="s" dy="-3"> × H</tspan><tspan class="t" dy="3">l</tspan><tspan class="s" dy="-3"> × W</tspan><tspan class="t" dy="3">l</tspan></text>
+<path class="l" d="M1350,121 V145" marker-end="url(#a)"/>
+
+<rect x="1130" y="145" width="440" height="36" rx="6" class="w"/>
+<text x="1350" y="169" text-anchor="middle">Reshape <tspan font-style="italic" font-family="serif">R</tspan>(·) → <tspan class="b">X</tspan><tspan class="s" dy="-7">(l)</tspan><tspan dy="7">   (H</tspan><tspan class="s" dy="5">l</tspan><tspan dy="-5">: time axis, W</tspan><tspan class="s" dy="5">l</tspan><tspan dy="-5">: frequency axis)</tspan></text>
+<path class="l" d="M1350,181 V205" marker-end="url(#a)"/>
+
+<rect x="1130" y="205" width="440" height="60" rx="6" class="w"/>
+<text x="1350" y="229" text-anchor="middle">Each frequency bin w = one token (per channel c)</text>
+<text x="1350" y="253" text-anchor="middle">embedding = feature vector along the time axis</text>
+<path class="l" d="M1350,265 V289" marker-end="url(#a)"/>
+
+<rect x="1130" y="289" width="440" height="60" rx="6" class="w"/>
+<text x="1350" y="313" text-anchor="middle">Token matrix: embeddings of all frequency bins stacked</text>
+<text x="1350" y="337" text-anchor="middle">same matrix used as query <tspan class="b">Q</tspan>, key <tspan class="b">K</tspan> and value <tspan class="b">V</tspan></text>
+<path class="l" d="M1350,349 V373" marker-end="url(#a)"/>
+
+<rect x="1130" y="373" width="440" height="60" rx="6" class="fs"/>
+<text x="1350" y="397" text-anchor="middle" class="b">Scaled dot-product attention + Softmax</text>
+<text x="1350" y="421" text-anchor="middle">attention scores between frequency bins</text>
+<path class="l" d="M1350,433 V457" marker-end="url(#a)"/>
+
+<rect x="1130" y="457" width="440" height="60" rx="6" class="w"/>
+<text x="1350" y="481" text-anchor="middle">Apply attention scores to <tspan class="b">X</tspan><tspan class="s" dy="-7">(l)</tspan><tspan dy="7">,</tspan></text>
+<text x="1350" y="505" text-anchor="middle">concatenate [ · ; · ] over all channels</text>
+<path class="l" d="M1350,517 V541" marker-end="url(#a)"/>
+
+<rect x="1130" y="541" width="440" height="36" rx="6" class="w"/>
+<text x="1350" y="565" text-anchor="middle">× γ<tspan class="s" dy="-7">(l)</tspan><tspan dy="7">   (learnable scalar)</tspan></text>
+<path class="l" d="M1350,577 V596" marker-end="url(#a)"/>
+
+<circle cx="1350" cy="610" r="14" fill="#fff" stroke="#222" stroke-width="1.8"/>
+<path class="l" d="M1340,610 H1360 M1350,600 V620"/>
+<path class="l" d="M1130,103 H1090 V610 H1336" marker-end="url(#a)"/>
+<text transform="translate(1078,360) rotate(-90)" text-anchor="middle">skip connection (original feature map)</text>
+<path class="l" d="M1350,624 V640" marker-end="url(#a)"/>
+
+<rect x="1130" y="640" width="440" height="38" rx="19" class="io"/>
+<text x="1350" y="664" text-anchor="middle"><tspan class="b">FM</tspan><tspan class="s" dy="5">FSA</tspan><tspan class="s" dy="-13">(l)</tspan><tspan dy="8"> = </tspan><tspan class="b">FM</tspan><tspan class="s" dy="5">down</tspan><tspan class="s" dy="-13">(l)</tspan><tspan dy="8"> + γ</tspan><tspan class="s" dy="-7">(l)</tspan><tspan dy="7"> · (attention feature)</tspan></text>
+</svg>

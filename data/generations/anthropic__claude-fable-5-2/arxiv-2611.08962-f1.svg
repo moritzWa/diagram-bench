@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="856" viewBox="0 0 1600 856">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.b{font-weight:bold}
+.s{font-size:12px}
+.bx{fill:#fff;stroke:#445;stroke-width:1.5}
+.ar{fill:none;stroke:#333;stroke-width:1.8;marker-end:url(#ah)}
+.t{fill:#fff;font-weight:bold;font-size:17px}
+</style>
+</defs>
+
+<!-- bands -->
+<rect x="8" y="8" width="1586" height="262" fill="#eef4fb" stroke="#9db4d0"/>
+<rect x="8" y="278" width="1586" height="302" fill="#f1f8ee" stroke="#a3c29a"/>
+<rect x="8" y="588" width="1586" height="260" fill="#fcf5ea" stroke="#d2b98d"/>
+<rect x="8" y="8" width="38" height="262" fill="#2f5d8f"/>
+<rect x="8" y="278" width="38" height="302" fill="#3d7a36"/>
+<rect x="8" y="588" width="38" height="260" fill="#a36a14"/>
+<text class="t" transform="translate(33,139) rotate(-90)" text-anchor="middle">Out-of-fold error learning</text>
+<text class="t" transform="translate(33,429) rotate(-90)" text-anchor="middle">Deployment (image only)</text>
+<text class="t" transform="translate(33,718) rotate(-90)" text-anchor="middle">Per-group CRC calibration</text>
+
+<!-- ============ TOP ============ -->
+<rect class="bx" x="56" y="20" width="194" height="160" rx="6"/>
+<text x="153" y="60" text-anchor="middle" class="b">Development pool</text>
+<text x="153" y="84" text-anchor="middle">D<tspan dy="4" class="s">fit</tspan></text>
+<text x="153" y="116" text-anchor="middle">split into K = 5</text>
+<text x="153" y="139" text-anchor="middle">group-preserving folds</text>
+
+<rect class="bx" x="280" y="20" width="280" height="160" rx="6"/>
+<text x="420" y="50" text-anchor="middle" class="b">For each fold k</text>
+<text x="420" y="78" text-anchor="middle">train backbone f<tspan dy="4" class="s">k</tspan></text>
+<text x="420" y="101" text-anchor="middle">without fold k</text>
+<text x="420" y="130" text-anchor="middle">fixed epoch budget,</text>
+<text x="420" y="153" text-anchor="middle">no checkpoint selection</text>
+
+<rect class="bx" x="590" y="20" width="310" height="160" rx="6"/>
+<text x="745" y="46" text-anchor="middle" class="b">f<tspan dy="4" class="s">k</tspan><tspan dy="-4"> predicts on held-out fold k</tspan></text>
+<text x="745" y="72" text-anchor="middle">foreground probability p</text>
+<text x="745" y="96" text-anchor="middle">mask ŷ<tspan dy="4" class="s">i</tspan><tspan dy="-4"> = 1[p</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> ≥ 0.5]</tspan></text>
+<text x="745" y="120" text-anchor="middle">distance d to contour of ŷ</text>
+<text x="745" y="144" text-anchor="middle">error target e: where ŷ differs</text>
+<text x="745" y="166" text-anchor="middle">from reference y (FP and FN)</text>
+
+<rect class="bx" x="930" y="20" width="200" height="160" rx="6"/>
+<text x="1030" y="52" text-anchor="middle" class="b">Pool records</text>
+<text x="1030" y="78" text-anchor="middle">(x, p, ŷ, d, e)</text>
+<text x="1030" y="101" text-anchor="middle">from all folds</text>
+<text x="1030" y="132" text-anchor="middle">no fold-specific</text>
+<text x="1030" y="155" text-anchor="middle">activations stored</text>
+
+<rect class="bx" x="1160" y="20" width="432" height="160" rx="6" style="stroke:#2f5d8f;stroke-width:2.5"/>
+<text x="1376" y="44" text-anchor="middle" class="b">Train one risk network h</text>
+<text x="1376" y="68" text-anchor="middle">multiscale encoder–decoder</text>
+<text x="1376" y="91" text-anchor="middle">inputs: x, p, ŷ, clipped distance d</text>
+<text x="1376" y="114" text-anchor="middle">loss: unweighted binary cross-entropy, mean over</text>
+<text x="1376" y="137" text-anchor="middle">the N<tspan dy="4" class="s">j</tspan><tspan dy="-4"> pixels of a case, then over cases</tspan></text>
+<text x="1376" y="162" text-anchor="middle">output: pixel risk r<tspan dy="4" class="s">i</tspan><tspan dy="-4"> ∈ [0,1] ≈ Pr(e</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> = 1)</tspan></text>
+
+<path class="ar" d="M250,100 H280"/>
+<path class="ar" d="M560,100 H590"/>
+<path class="ar" d="M900,100 H930"/>
+<path class="ar" d="M1130,100 H1160"/>
+
+<rect class="bx" x="190" y="204" width="430" height="56" rx="6" style="stroke:#2f5d8f;stroke-width:2.5"/>
+<text x="405" y="227" text-anchor="middle" class="b">Train final segmenter f<tspan dy="4" class="s">final</tspan><tspan dy="-4"> on all of D</tspan><tspan dy="4" class="s">fit</tspan></text>
+<text x="405" y="250" text-anchor="middle">same recipe; deployed with h</text>
+<path class="ar" d="M100,180 V232 H190"/>
+
+<rect x="800" y="204" width="792" height="56" rx="6" fill="#fff" stroke="#888" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1196" y="227" text-anchor="middle" class="b">Backbone-independent inputs only</text>
+<text x="1196" y="250" text-anchor="middle">excluded: hidden activations of the segmenter, raw logits, anything derived from y</text>
+
+<!-- arrows top -> middle -->
+<path class="ar" d="M275,260 V373"/>
+<text x="285" y="306">f<tspan dy="4" class="s">final</tspan></text>
+<path class="ar" d="M1200,180 V192 H755 V373"/>
+<text x="765" y="306">h</text>
+
+<!-- ============ MIDDLE ============ -->
+<!-- A image -->
+<text x="115" y="338" text-anchor="middle">image x</text>
+<g transform="translate(60,348)">
+<rect width="110" height="110" fill="#ecd3b4" stroke="#445" stroke-width="1.5"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="#8a5a3c"/>
+<ellipse cx="84" cy="44" rx="12" ry="9" fill="#b58a66"/>
+</g>
+<path class="ar" d="M170,403 H200"/>
+<rect class="bx" x="200" y="373" width="150" height="60" rx="6"/>
+<text x="275" y="398" text-anchor="middle">frozen</text>
+<text x="275" y="420" text-anchor="middle">segmenter f<tspan dy="4" class="s">final</tspan></text>
+<path class="ar" d="M350,403 H385"/>
+<!-- C mask -->
+<text x="440" y="338" text-anchor="middle">p, mask ŷ</text>
+<g transform="translate(385,348)">
+<rect width="110" height="110" fill="#e4e7ec" stroke="#445" stroke-width="1.5"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="#3b6fb5"/>
+</g>
+<path class="ar" d="M495,403 H535"/>
+<!-- D groups -->
+<text x="590" y="338" text-anchor="middle">band G<tspan dy="4" class="s">B</tspan><tspan dy="-4">, rest G</tspan><tspan dy="4" class="s">N</tspan></text>
+<g transform="translate(535,348)">
+<rect width="110" height="110" fill="#d6ecd2" stroke="#445" stroke-width="1.5"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="#d6ecd2" stroke="#f0a23a" stroke-width="16"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="none" stroke="#333" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="6" y="20" class="b">G<tspan dy="4" class="s">N</tspan></text>
+<text x="55" y="64" text-anchor="middle" class="b">G<tspan dy="4" class="s">N</tspan></text>
+<text x="80" y="104" class="b" style="fill:#8a4b00">G<tspan dy="4" class="s">B</tspan></text>
+</g>
+<path class="ar" d="M645,403 H680"/>
+<rect class="bx" x="680" y="373" width="150" height="60" rx="6"/>
+<text x="755" y="398" text-anchor="middle">risk network h</text>
+<text x="755" y="420" text-anchor="middle">inputs x, p, ŷ, d</text>
+<path class="ar" d="M830,403 H865"/>
+<!-- F risk -->
+<text x="920" y="338" text-anchor="middle">risk map r</text>
+<g transform="translate(865,348)">
+<rect width="110" height="110" fill="#fff6e6" stroke="#445" stroke-width="1.5"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="none" stroke="#f3a08a" stroke-width="12"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="none" stroke="#d6402b" stroke-width="4"/>
+<ellipse cx="86" cy="42" rx="13" ry="10" fill="#e9785f"/>
+<ellipse cx="86" cy="42" rx="6" ry="5" fill="#c22a17"/>
+</g>
+<path class="ar" d="M975,403 H1010"/>
+<!-- G rules -->
+<rect x="1010" y="344" width="250" height="118" rx="6" fill="#e3f0df" stroke="#3d7a36" stroke-width="2"/>
+<rect class="bx" x="1018" y="351" width="234" height="48" rx="5"/>
+<text x="1135" y="381" text-anchor="middle">W<tspan dy="4" class="s">B</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" class="s">B</tspan><tspan dy="-4">) on boundary band G</tspan><tspan dy="4" class="s">B</tspan></text>
+<rect class="bx" x="1018" y="407" width="234" height="48" rx="5"/>
+<text x="1135" y="437" text-anchor="middle">W<tspan dy="4" class="s">N</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" class="s">N</tspan><tspan dy="-4">) on non-boundary G</tspan><tspan dy="4" class="s">N</tspan></text>
+<path class="ar" d="M1260,403 H1300"/>
+<!-- H overlay -->
+<g transform="translate(1300,348)">
+<rect width="110" height="110" fill="#ecd3b4" stroke="#445" stroke-width="1.5"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="#8a5a3c"/>
+<ellipse cx="84" cy="44" rx="12" ry="9" fill="#b58a66"/>
+<ellipse cx="55" cy="58" rx="30" ry="24" fill="none" stroke="#1d4fd0" stroke-width="2"/>
+<path d="M27,50 A30,24 0 0 1 60,34" fill="none" stroke="#ffd400" stroke-width="9" opacity="0.85"/>
+<path d="M40,79 A30,24 0 0 0 70,79" fill="none" stroke="#ffd400" stroke-width="9" opacity="0.85"/>
+<ellipse cx="86" cy="42" rx="13" ry="10" fill="#ffd400" opacity="0.8" stroke="#a07800"/>
+</g>
+<text x="1420" y="366" class="b">Output</text>
+<text x="1420" y="389">unchanged mask ŷ</text>
+<text x="1420" y="411">+ warned pixels W</text>
+<text x="1420" y="436">W = W<tspan dy="4" class="s">B</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" class="s">B</tspan><tspan dy="-4">) ∪</tspan></text>
+<text x="1420" y="458">       W<tspan dy="4" class="s">N</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" class="s">N</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- groups line -->
+<path class="ar" d="M590,458 V478 H1070 V462"/>
+<text x="700" y="472">groups G<tspan dy="4" class="s">B</tspan><tspan dy="-4">, G</tspan><tspan dy="4" class="s">N</tspan></text>
+<!-- mask line -->
+<path class="ar" d="M440,458 V502 H1355 V458"/>
+<text x="1100" y="496">mask ŷ never modified</text>
+
+<!-- lambda line from bottom -->
+<path class="ar" d="M1586,600 V320 H1135 V344"/>
+<text x="1150" y="312">calibrated thresholds λ̂<tspan dy="4" class="s">B</tspan><tspan dy="-4">, λ̂</tspan><tspan dy="4" class="s">N</tspan></text>
+
+<text x="60" y="528">G<tspan dy="4" class="s">B</tspan><tspan dy="-4">: boundary band, pixels whose distance d</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> to the predicted contour is within half-width b.   G</tspan><tspan dy="4" class="s">N</tspan><tspan dy="-4">: non-boundary, remaining far foreground and background.</tspan></text>
+<text x="60" y="550">Empty or full ŷ: no contour, every pixel in G<tspan dy="4" class="s">N</tspan><tspan dy="-4">.   Groups depend only on the prediction; reference boundaries never define groups.</tspan></text>
+<text x="60" y="572">Nested families W<tspan dy="4" class="s">g</tspan><tspan dy="-4">(λ): fixed threshold { i ∈ G</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4"> : r</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> ≥ 1 − λ }, or error-load-adaptive budget ∝ a</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">(x) = max(1, Σ r</tspan><tspan dy="4" class="s">i</tspan><tspan dy="-4"> over G</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">), highest risk first.</tspan></text>
+
+<!-- ============ BOTTOM ============ -->
+<rect class="bx" x="56" y="600" width="244" height="172" rx="6"/>
+<text x="178" y="630" text-anchor="middle" class="b">Independent calibration</text>
+<text x="178" y="653" text-anchor="middle" class="b">cases (x<tspan dy="4" class="s">j</tspan><tspan dy="-4">, y</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4">)</tspan></text>
+<text x="178" y="684" text-anchor="middle">run frozen f<tspan dy="4" class="s">final</tspan><tspan dy="-4"> and h,</tspan></text>
+<text x="178" y="708" text-anchor="middle">form G<tspan dy="4" class="s">B</tspan><tspan dy="-4">, G</tspan><tspan dy="4" class="s">N</tspan><tspan dy="-4"> from ŷ</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4">,</tspan></text>
+<text x="178" y="732" text-anchor="middle">errors e<tspan dy="4" class="s">j</tspan><tspan dy="-4"> from reference y</tspan><tspan dy="4" class="s">j</tspan></text>
+
+<rect class="bx" x="330" y="600" width="290" height="172" rx="6"/>
+<text x="475" y="630" text-anchor="middle" class="b">For each group g ∈ {B, N}</text>
+<text x="475" y="660" text-anchor="middle">keep error-positive cases</text>
+<text x="475" y="686" text-anchor="middle">E<tspan dy="4" class="s">jg</tspan><tspan dy="-4"> = Σ</tspan><tspan dy="4" class="s">i∈G(g)</tspan><tspan dy="-4"> e</tspan><tspan dy="4" class="s">ji</tspan><tspan dy="-4"> &gt; 0</tspan></text>
+<text x="475" y="716" text-anchor="middle">n<tspan dy="4" class="s">g</tspan><tspan dy="-4"> = number of such cases</tspan></text>
+<text x="475" y="742" text-anchor="middle">(zero-error cases left out)</text>
+
+<rect class="bx" x="650" y="600" width="360" height="172" rx="6"/>
+<text x="830" y="630" text-anchor="middle" class="b">Calibration loss</text>
+<text x="830" y="658" text-anchor="middle">L<tspan dy="4" class="s">jg</tspan><tspan dy="-4">(λ) = M</tspan><tspan dy="4" class="s">jg</tspan><tspan dy="-4">(W</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">(λ))</tspan></text>
+<text x="830" y="686" text-anchor="middle">M<tspan dy="4" class="s">jg</tspan><tspan dy="-4">(W): missed-error fraction =</tspan></text>
+<text x="830" y="710" text-anchor="middle">errors of G<tspan dy="4" class="s">g</tspan><tspan dy="-4"> outside W ÷ E</tspan><tspan dy="4" class="s">jg</tspan></text>
+<text x="830" y="742" text-anchor="middle">in [0,1], non-increasing in λ</text>
+
+<rect class="bx" x="1040" y="600" width="552" height="172" rx="6" style="stroke:#a36a14;stroke-width:2.5"/>
+<text x="1310" y="630" text-anchor="middle" class="b">Conformal risk control, separately per group</text>
+<text x="1310" y="664" text-anchor="middle">λ̂<tspan dy="4" class="s">g</tspan><tspan dy="-4"> = min { λ ∈ Λ : ( Σ</tspan><tspan dy="4" class="s">j</tspan><tspan dy="-4"> L</tspan><tspan dy="4" class="s">jg</tspan><tspan dy="-4">(λ) + 1 ) / ( n</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4"> + 1 ) ≤ δ</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4"> }</tspan></text>
+<text x="1310" y="698" text-anchor="middle">Λ: finite grid containing the all-warning endpoint</text>
+<text x="1310" y="724" text-anchor="middle">if no such λ or n<tspan dy="4" class="s">g</tspan><tspan dy="-4"> = 0: warn the entire group</tspan></text>
+<text x="1310" y="752" text-anchor="middle">result: λ̂<tspan dy="4" class="s">B</tspan><tspan dy="-4"> and λ̂</tspan><tspan dy="4" class="s">N</tspan></text>
+
+<path class="ar" d="M300,686 H330"/>
+<path class="ar" d="M620,686 H650"/>
+<path class="ar" d="M1010,686 H1040"/>
+<path class="ar" d="M1300,772 V786"/>
+
+<rect class="bx" x="650" y="786" width="942" height="54" rx="6"/>
+<text x="1121" y="818" text-anchor="middle"><tspan class="b">Guarantee for each group:</tspan>  E[ M<tspan dy="4" class="s">g</tspan><tspan dy="-4">(W</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">(λ̂</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">)) | E</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4"> &gt; 0 ] ≤ δ</tspan><tspan dy="4" class="s">g</tspan><tspan dy="-4">   (average-case, not per-image)</tspan></text>
+
+<text x="60" y="806">Map panels are schematic.</text>
+<rect x="60" y="818" width="18" height="14" fill="#f0a23a"/><text x="84" y="831">G<tspan dy="4" class="s">B</tspan></text>
+<rect x="124" y="818" width="18" height="14" fill="#d6ecd2" stroke="#666"/><text x="148" y="831">G<tspan dy="4" class="s">N</tspan></text>
+<rect x="190" y="818" width="18" height="14" fill="#ffd400" stroke="#a07800"/><text x="214" y="831">warned W</text>
+<rect x="300" y="818" width="18" height="14" fill="#d6402b"/><text x="324" y="831">high risk r</text>
+</svg>

@@ -1,0 +1,66 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Despite recent advances in neural speech codecs, achieving high-fidelity speech reconstruction at low bitrates remains a formidable challenge. To address this limitation, we propose ESDCodec, a speech codec that integrates a thoroughly enhanced semantic quantizer and a conditioned decoder network. Specifically, we employ a randomly initialized and frozen codebook, followed by a lightweight projector, to encode semantic details entirely within a linear space while enhancing codebook utilization. To further improve perceptual quality, we design a condition network that explicitly injects prior subband knowledge into the upsampling decoder. Taking the de-quantized feature as input, this network predicts subband signals, thereby providing fine-grained guidance for waveform reconstruction. Extensive experimental results show that ESDCodec achieves superior reconstruction performance at an ultra-low bitrate of 0.85kbps. For LLM-based speech generation tasks, ESDCodec also consistently outperforms existing codec models.
+
+## Caption of the target figure
+
+Figure 1: The overall architecture of the proposed ESDCodec. In the subfigure (a), the enhanced semantic quantizer is shown and generates the single semantic code q 0 q_{0} . The remaining acoustic codes are encoded by RVQ layers. The dashed line refers to the SSL distillation loss and corresponding modules only involve during the training process. In the subfigure (b), the detailed framework of the subband-aware decoding network is shown. The de-quantized features are used as inputs for upsampling and condition networks, respectively.
+
+## S3: 2.1 Overall framework
+
+The overall architecture of ESDCodec is illustrated in Figure 1 (a), which adopts a dual-stream quantization paradigm with distinct semantic and acoustic pathways. In the encoding stage, the raw waveform is mapped to a latent space Z\in\mathbb{R}^{T\times D} via a convolutional encoder. This encoder performs a 960-fold temporal compression, reducing the original 24 kHz sampling rate to a 25 Hz frame-level representation. Built upon stacked downsampling convolutional layers with snake activations [ 27 ] , the encoder outputs features that are then routed to an enhanced semantic quantizer. This quantizer yields merely a single token q_{0} , thereby substantially reducing the overall bitrate. To enhance the discriminative power of the semantic branch, we introduce an SSL distillation objective, drawing on the feature representations from both w2v-BERT-2.0 [ 1 ] and ConvNeXt [ 15 ] . Concurrently, the supplementary acoustic information is progressively encoded via residual vector quantization layers, consistent with the design principles of DAC [ 11 ] .
+
+## S4: 2.2 Enhanced semantic quantizer
+
+The codebook collapse is a typical issue and plagues the traditional vector quantization [ 26 ] . To efficiently quantize the semantic information, we introduce the SimVQ [ 26 ] technique to enhance the single-layer semantic quantizer. By leveraging full codebook utilization and global space updates, the enhanced semantic quantizer generates compact and informative semantic codes. Specifically, the codebook is reparameterized as a combination of a randomly initialized and frozen basis matrix S\in\mathbb{R}^{N\times F} and a learnable linear projection matrix W\in\mathbb{R}^{F\times D} , which can be written as follows,
+
+Instead of learning individual code vectors, the entire codebook C\in\mathbb{R}^{N\times D} is jointly optimized during training and only W is updated. This design prevents representation collapse and encourages full codebook utilization. We can obtain the quantized embedding through nearest-neighbor lookup in the codebook C . Specifically for each frame z_{t} , we have
+
+where c_{n}\in C . To capture richer semantic structures, we place ConvNeXt [ 15 ] modules immediately after the quantization operation, drawing on the design of [ 13 ] . Simultaneously, we introduce an extra L2 self-supervised distillation loss to preserve the informational integrity of the semantic embeddings throughout training.
+
+## S5: 2.3 Subband-aware decoding
+
+The decoder constitutes a critical module in neural audio codecs, responsible for the conversion of compressed embeddings into audible signals of high perceptual quality. In standard implementations, this conversion is realized through a stack of upsampling convolutional layers. However, the direct mapping from low-dimensional quantized features to time-domain waveforms is inherently ill-posed, as previously underscored in the vocoder literature [ 20 , 19 , 21 ] .
+
+To overcome this limitation, we propose the enhanced codec decoder equipped with a subband-aware condition network. As illustrated in Figure 1 (b), the de-quantized continuous features are passed through four convolutional upsampling blocks and ResidualUnit [ 24 ] modules to reconstruct the waveform. Simultaneously, the condition network employs ConvNeXt blocks to predict the magnitude and phase of subband signals. The inverse STFT is then applied to generate subband waveforms. Furthermore, this subband prior information is integrated into the codec decoder via subsequent downsampling layers, where outputs from each upsampling block are combined with corresponding downsampling features. The subband-aware condition network is lightweight, adding only 9.6M parameters.
+
+## S8: 3.1 Datasets and training setups
+
+Implementation. In ESDCodec, we use the encoder module in DAC [ 11 ] , containing 4 convolution blocks with strides (4, 5, 6, 8). Therefore for 24kHz waveform input, we can generate 25Hz frame-rate tokens. The decoder without the condition network mirrors the encoder and is composed of stacked temporal upsampling convolution layers. For acoustic RVQ module, we use 11 codebook layers. The codebook size is 1024 and codebook dim is 8. For semantic quantization module, the frozen codebook size is set as 16384 and codebook dim is set as 1024. The input and output channels of the lightweight projector layer are both set as 1024. Additionally, the ConvNeXt network following the semantic quantization module contains 4 blocks with the input dim 512 and the intermediate dim 1536. In the enhanced codec decoder, the condition network utilizes 6 ConvNeXt blocks to predict the waveform of a quarter subband. The FFT size, window size and hop size are 960, 960 and 240, respectively. The input dim and intermediate dim in each ConvNeXt block are set as 256 and 1024, respectively. Additionally, the strides of three downsampling convolution layers are set as 1, 5 and 4.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The acoustic quantizer codes the residual: the semantic branch output is subtracted from the encoder latent, and only that difference is quantized.
+- The decoder's input sums the semantic branch output with the acoustic quantizer codes, so one de-quantized feature carries both semantic and acoustic content.
+- The self-supervised model that provides the distillation target takes the raw input waveform, not the encoder latent; its output is pooled and compared with the semantic branch output.
+- The self-supervised model, the pooling and the distillation loss are used only in training; the self-supervised model is frozen, as is the random codebook.
+- The subband condition network's intermediate features are added into the decoder after the first three upsampling stages, not after the last one.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="922" viewBox="0 0 1600 922">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 922 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

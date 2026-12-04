@@ -1,0 +1,51 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Real-time score following from sheet images remains challenging because the model must process streaming audio while resolving highly repetitive visual patterns under strict latency constraints. Recent image-based methods have attempted to use multi-resolution prediction by simultaneously predicting the positions of the active system, bar, and note. However, their predictions across these different levels of notation are independent, which makes the predictions unstable and introduces unnecessary extra search space for bar- and note-level predictions. Most existing methods also lack mechanisms to recover from score discontinuities, such as repeats, da capo (D.C.), or coda jumps. This paper proposes CODA, to the best of our knowledge, the first real-time score following system that addresses both gaps. CODA explicitly exploits the cascaded structure of music scores: it first selects the active system, then the active bar within it, and finally the active note within the selected bar. This enforces prediction consistency across resolutions. A silence-driven break mode enables recovery from arbitrary score discontinuities without requiring knowledge of the repeat structure. Evaluated on the Multimodal Sheet Music Dataset (MSMD) piano benchmarks, CODA achieves state-of-the-art tracking accuracy and discontinuity-recovery performance under real-time throughput. Code is available at https://github.com/ValleyC/CODA .
+
+## Caption of the target figure
+
+Figure 1 : Overview of the CODA architecture. A causal Mamba audio encoder and a shared CNN visual backbone feed into three cascaded stages: system selection, bar selection, and note localization. Beam search with learned temporal priors decodes the cascade over time.
+
+## S8: 3.2 Model Architecture
+
+Figure 1 illustrates CODA’s overall architecture. CODA has two input streams: audio and visual. The audio stream is converted into a 78-dimensional log-filterbank at 20 frames per second. A two-layer causal Mamba encoder [ 19 ] processes each frame. Its recurrent state compactly accumulates the entire audio history up to frame t , yielding a conditioning vector z_{t} . In parallel, a sliding window H_{t} of the most recent L per-frame outputs is maintained. z_{t} provides conditioning for the visual feature map via FiLM, while H_{t} serves as the key and value source for cross-attention between candidate visual regions and the recent audio history (Section 3.3 ).
+
+The visual stream takes the score page image as input. The score page image is processed by a CNN backbone with FiLM conditioning driven by z_{t} at deeper stages. The output of the CNN backbone is further processed by a Feature Pyramid Network (FPN) that produces a stride-8 feature map F (i.e., at one-eighth the spatial resolution of the input). This feature map is shared across all three cascade stages (Section 3.3 ).
+
+## S18: 4.1.4 Implementation details.
+
+Audio is processed at 22,050 Hz with a 2048-sample short-time Fourier transform (STFT) (hop size 1 102, {\approx}\, 20 frames per second) and a 78-bin log-filterbank spanning 60 Hz–6 kHz. Score pages are converted to grayscale and scaled to a fixed width of 416 pixels. The Mamba audio encoder has two layers with hidden dimension 64, state dimension 16, convolution width 4, expansion factor 2, and projects to a 128-dimensional conditioning vector z_{t} . Both the system and bar selection heads use cross-attention with four heads over an audio buffer of 64 frames. The beam search retains k{=}3 system and m{=}3 bar candidates per frame. Break mode applies normalized-energy onset and release thresholds of 0.1 and 0.25. The gap provides hysteresis against rapid toggling. Requiring 3 low-energy frames ( {\approx}\, 150 ms) filters transient dips, while an 8-frame ( {\approx}\, 400 ms) grace window provides post-resumption evidence. During break, priors are zeroed and the beam covers all systems, with m{=}3 bars per system.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- System and bar selection both use the global audio vector and the recent audio buffer; note localization uses only the global audio vector, with no buffer.
+- Beam search ranks system and bar scores together, with learned temporal priors; the note coordinates come from the winning bar and give the predicted position.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="622" viewBox="0 0 1600 622">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 622 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

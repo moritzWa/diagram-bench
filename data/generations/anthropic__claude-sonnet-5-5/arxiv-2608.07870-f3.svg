@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="901" viewBox="0 0 1600 901">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.b{fill:#e8f0fb;stroke:#345;stroke-width:1.5}.n{fill:#fff3d6;stroke:#a70;stroke-width:1.5}.p{fill:#e4f5e4;stroke:#383;stroke-width:1.5}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.g{fill:none;stroke:#888;stroke-dasharray:6 4;stroke-width:1.5}.t{font-size:20px;font-weight:bold}</style>
+</defs>
+<rect width="1600" height="901" fill="white"/>
+<text x="20" y="30" class="t">V-Simba architecture</text>
+
+<text x="20" y="70" class="t">Image preprocessing</text>
+<rect x="20" y="85" width="170" height="60" class="b"/><text x="30" y="110">Input o: 84×84×9</text><text x="30" y="132">(3 stacked RGB)</text>
+<rect x="20" y="175" width="170" height="40" class="n"/><text x="40" y="201">LayerNorm</text>
+<rect x="20" y="245" width="170" height="40" class="b"/><text x="30" y="271">3×3 conv, stride 2</text>
+<rect x="20" y="315" width="170" height="40" class="n"/><text x="40" y="341">LayerNorm</text>
+<rect x="20" y="385" width="170" height="40" class="b"/><text x="30" y="411">2×2 maxpool, s 2</text>
+<rect x="20" y="455" width="170" height="40" class="p"/><text x="30" y="481">f₀: 21×21×32</text>
+<path class="l" d="M105 145V175M105 215V245M105 285V315M105 355V385M105 425V455"/>
+
+<text x="260" y="70" class="t">Encoder (Block₁ → Block₂)</text>
+<rect x="250" y="85" width="560" height="330" class="g"/>
+<text x="260" y="110">Block₁: f₀ → f₁ (10×10×32)</text>
+<rect x="260" y="130" width="110" height="50" class="b"/><text x="270" y="160">3×3 conv</text>
+<rect x="395" y="130" width="100" height="50" class="n"/><text x="405" y="160">LayerNorm</text>
+<rect x="520" y="130" width="130" height="50" class="b"/><text x="528" y="152">1×1 conv ×2</text><text x="528" y="172">4× expand</text>
+<circle cx="690" cy="155" r="16" fill="#fff" stroke="#333" stroke-width="2"/><text x="683" y="161">+</text>
+<path class="l" d="M370 155H395M495 155H520M650 155H674"/>
+<path class="l" d="M240 155H260" />
+<path d="M240 155V105H690V139" class="l"/>
+<text x="560" y="100">residual</text>
+<rect x="720" y="130" width="80" height="50" class="b"/><text x="725" y="150">maxpool</text><text x="725" y="170">2×2, s2</text>
+<path class="l" d="M706 155H720"/>
+<rect x="720" y="205" width="80" height="40" class="n"/><text x="727" y="231">LayerNorm</text>
+<path class="l" d="M760 180V205"/>
+
+<text x="260" y="280">Block₂: f₁ → f₂ (5×5×32), same structure</text>
+<rect x="260" y="300" width="110" height="50" class="b"/><text x="270" y="330">3×3 conv</text>
+<rect x="395" y="300" width="100" height="50" class="n"/><text x="405" y="330">LayerNorm</text>
+<rect x="520" y="300" width="130" height="50" class="b"/><text x="528" y="322">1×1 conv ×2</text><text x="528" y="342">4× expand</text>
+<circle cx="690" cy="325" r="16" fill="#fff" stroke="#333" stroke-width="2"/><text x="683" y="331">+</text>
+<path class="l" d="M370 325H395M495 325H520M650 325H674M706 325H720"/>
+<rect x="720" y="300" width="80" height="50" class="b"/><text x="725" y="320">maxpool</text><text x="725" y="340">2×2, s2</text>
+<rect x="720" y="365" width="80" height="40" class="n"/><text x="727" y="391">LayerNorm</text>
+<path class="l" d="M760 350V365"/>
+<path class="l" d="M760 245V262H240V325H260"/>
+<path class="l" d="M190 475H225V155H260"/>
+<rect x="850" y="330" width="130" height="60" class="p"/><text x="858" y="355">f₂ flattened:</text><text x="858" y="377">z ∈ ℝ⁸⁰⁰</text>
+<path class="l" d="M800 385H850"/>
+
+<text x="1010" y="70" class="t">Predictor</text>
+<rect x="1000" y="85" width="590" height="800" class="g"/>
+<text x="1020" y="115" class="t" style="font-size:18px">Actor</text>
+<rect x="1020" y="125" width="130" height="40" class="b"/><text x="1030" y="151">Linear</text>
+<rect x="1170" y="125" width="130" height="40" class="n"/><text x="1180" y="151">LayerNorm</text>
+<rect x="1320" y="125" width="250" height="40" class="p"/><text x="1330" y="151">z_π ∈ ℝ¹²⁸</text>
+<path class="l" d="M1150 145H1170M1300 145H1320"/>
+<rect x="1020" y="195" width="550" height="80" class="g"/><text x="1030" y="215">Actor residual block ×1</text>
+<rect x="1030" y="225" width="100" height="38" class="n"/><text x="1038" y="250">LayerNorm</text>
+<rect x="1150" y="225" width="80" height="38" class="b"/><text x="1160" y="250">Linear</text>
+<rect x="1250" y="225" width="80" height="38" class="b"/><text x="1265" y="250">ReLU</text>
+<rect x="1350" y="225" width="80" height="38" class="b"/><text x="1360" y="250">Linear</text>
+<text x="1450" y="250">+ skip</text>
+<path class="l" d="M1130 244H1150M1230 244H1250M1330 244H1350"/>
+<rect x="1020" y="305" width="110" height="40" class="n"/><text x="1028" y="331">LayerNorm</text>
+<rect x="1150" y="305" width="80" height="40" class="b"/><text x="1160" y="331">Linear</text>
+<rect x="1250" y="305" width="80" height="40" class="b"/><text x="1265" y="331">tanh</text>
+<text x="1350" y="331">→ action</text>
+<path class="l" d="M1130 325H1150M1230 325H1250M1330 325H1350"/>
+<path class="l" d="M1445 165V180H1045V195M1045 275V305"/>
+
+<text x="1020" y="400" class="t" style="font-size:18px">Critic</text>
+<rect x="1020" y="415" width="130" height="40" class="b"/><text x="1030" y="441">Linear</text>
+<rect x="1170" y="415" width="130" height="40" class="n"/><text x="1180" y="441">LayerNorm</text>
+<path class="l" d="M1150 435H1170"/>
+<rect x="1020" y="480" width="130" height="50" class="b"/><text x="1030" y="502">Action a</text><text x="1030" y="522">ℓ₂-norm</text>
+<rect x="1170" y="480" width="110" height="40" class="b"/><text x="1178" y="506">Linear</text>
+<rect x="1300" y="480" width="110" height="40" class="n"/><text x="1304" y="506">LayerNorm</text>
+<path class="l" d="M1150 505H1170M1280 500H1300"/>
+<rect x="1330" y="415" width="240" height="40" class="p"/><text x="1340" y="441">concat → z_Q ∈ ℝ⁵¹²</text>
+<path class="l" d="M1300 435H1330M1355 480V455"/>
+<rect x="1020" y="560" width="550" height="170" class="g"/><text x="1030" y="582">Critic residual block ×2</text>
+<rect x="1030" y="600" width="100" height="38" class="n"/><text x="1038" y="625">LayerNorm</text>
+<rect x="1150" y="600" width="80" height="38" class="b"/><text x="1160" y="625">Linear</text>
+<rect x="1250" y="600" width="80" height="38" class="b"/><text x="1265" y="625">ReLU</text>
+<rect x="1350" y="600" width="80" height="38" class="b"/><text x="1360" y="625">Linear</text>
+<text x="1450" y="625">+ skip</text>
+<path class="l" d="M1130 619H1150M1230 619H1250M1330 619H1350"/>
+<text x="1030" y="680">(second block identical)</text>
+<path class="l" d="M1450 455V545H1045V600"/>
+<rect x="1020" y="760" width="110" height="40" class="n"/><text x="1028" y="786">LayerNorm</text>
+<rect x="1150" y="760" width="80" height="40" class="b"/><text x="1160" y="786">Linear</text>
+<text x="1250" y="786">→ Q-value distribution</text>
+<path class="l" d="M1130 780H1150M1045 730V760"/>
+<path class="l" d="M915 390V145H1020M915 390V435H1020" style="marker-end:url(#a)"/>
+<text x="860" y="430">latent z feeds</text><text x="860" y="450">actor and critic</text>
+</svg>

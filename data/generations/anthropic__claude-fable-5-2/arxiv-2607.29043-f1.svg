@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;fill:#1a1a1a;font-size:17px}
+.c{text-anchor:middle}
+.b{font-weight:bold}
+.t{font-size:22px;font-weight:bold}
+.s{font-size:16px}
+.ln{stroke:#333;stroke-width:2;fill:none}
+.data{fill:#f3f3f3;stroke:#555;stroke-width:1.5}
+.fz{fill:#dce8f5;stroke:#3f6ea8;stroke-width:2}
+.tr{fill:#fde0c2;stroke:#d07a1f;stroke-width:2}
+.sb{fill:#ffe9a0;stroke:#b08900;stroke-width:1.5}
+.g{fill:#d9f0dc;stroke:#3b8a48;stroke-width:2}
+.sub{font-size:12px}
+</style>
+</defs>
+<rect width="1600" height="2040" fill="#fff"/>
+<text x="800" y="38" class="c b" style="font-size:24px">SB-CFG overview: training with standard CFG, sampling with sparsity-biased CFG</text>
+
+<!-- TRAINING -->
+<rect x="20" y="60" width="1560" height="365" rx="12" fill="#fbfbfb" stroke="#888" stroke-width="1.5"/>
+<text x="45" y="95" class="t">TRAINING: standard scDiffusion with CFG (no architectural modification)</text>
+
+<rect x="50" y="155" width="160" height="120" rx="8" class="data"/>
+<text x="130" y="208" class="c">scRNA-seq</text>
+<text x="130" y="231" class="c">expression data</text>
+
+<rect x="250" y="155" width="160" height="120" rx="8" class="fz"/>
+<text x="330" y="185" class="c b">VAE encoder</text>
+<text x="330" y="208" class="c s">pretrained</text>
+<text x="330" y="231" class="c s">(SCimilarity)</text>
+<text x="330" y="256" class="c s" style="fill:#2c5687;font-weight:bold">frozen</text>
+
+<rect x="450" y="155" width="160" height="120" rx="8" class="data"/>
+<text x="530" y="221" class="c">latent z<tspan dy="5" class="sub">0</tspan></text>
+
+<rect x="650" y="155" width="160" height="120" rx="8" class="data"/>
+<text x="730" y="198" class="c b">Add noise</text>
+<text x="730" y="221" class="c s">(forward</text>
+<text x="730" y="244" class="c s">diffusion)</text>
+
+<rect x="850" y="155" width="160" height="120" rx="8" class="data"/>
+<text x="930" y="221" class="c">noised latent z<tspan dy="5" class="sub">t</tspan></text>
+
+<path class="ln" marker-end="url(#a)" d="M210,215 H250"/>
+<path class="ln" marker-end="url(#a)" d="M410,215 H450"/>
+<path class="ln" marker-end="url(#a)" d="M610,215 H650"/>
+<path class="ln" marker-end="url(#a)" d="M810,215 H850"/>
+
+<text x="1185" y="113" class="c s" style="font-style:italic">random choice for each noised latent</text>
+<rect x="1060" y="122" width="250" height="70" rx="8" class="data"/>
+<text x="1185" y="151" class="c b">with class label c</text>
+<text x="1185" y="175" class="c">probability P</text>
+<rect x="1060" y="238" width="250" height="70" rx="8" class="data"/>
+<text x="1185" y="267" class="c b">without class label</text>
+<text x="1185" y="291" class="c">probability 1 − P</text>
+<path class="ln" marker-end="url(#a)" d="M1010,205 L1060,160"/>
+<path class="ln" marker-end="url(#a)" d="M1010,225 L1060,270"/>
+
+<rect x="1370" y="165" width="190" height="100" rx="8" class="tr"/>
+<text x="1465" y="208" class="c b">Diffusion model</text>
+<text x="1465" y="234" class="c s" style="fill:#9a5200;font-weight:bold">trained</text>
+<path class="ln" marker-end="url(#a)" d="M1310,157 L1370,195"/>
+<path class="ln" marker-end="url(#a)" d="M1310,273 L1370,237"/>
+<path class="ln" marker-end="url(#a)" d="M1465,265 V325"/>
+<rect x="1370" y="325" width="190" height="60" rx="8" class="data"/>
+<text x="1465" y="361" class="c">noise prediction ε</text>
+
+<text x="50" y="325" class="s">Each noised latent is randomly used with its class label (probability P) or without it (probability 1 − P).</text>
+<text x="50" y="350" class="s">Only the diffusion model is trained.</text>
+<rect x="50" y="375" width="34" height="24" rx="4" class="tr"/>
+<text x="94" y="393" class="s">trained</text>
+<rect x="190" y="375" width="34" height="24" rx="4" class="fz"/>
+<text x="234" y="393" class="s">frozen (not updated)</text>
+<rect x="430" y="375" width="34" height="24" rx="4" class="sb"/>
+<text x="474" y="393" class="s">sparsity-biased module (sampling only)</text>
+
+<!-- SAMPLING -->
+<rect x="20" y="455" width="1560" height="1560" rx="12" fill="#fbfbfb" stroke="#888" stroke-width="1.5"/>
+<text x="45" y="495" class="t">SAMPLING: sparsity-biased classifier-free guidance (SB-CFG), training-free</text>
+<text x="45" y="522" class="s">Diffusion model and decoder are frozen; only the unconditional prediction is altered.</text>
+
+<rect x="660" y="570" width="280" height="80" rx="8" class="data"/>
+<text x="800" y="617" class="c b">noisy latent z<tspan dy="5" class="sub">t</tspan></text>
+<rect x="1040" y="570" width="250" height="80" rx="8" class="data"/>
+<text x="1165" y="605" class="c">Gaussian noise z<tspan dy="5" class="sub">T</tspan></text>
+<text x="1165" y="632" class="c s">(start of sampling)</text>
+<path class="ln" marker-end="url(#a)" d="M1040,610 H940"/>
+
+<path class="ln" marker-end="url(#a)" d="M800,650 V695 H400 V740"/>
+<path class="ln" marker-end="url(#a)" d="M800,695 H1170 V740"/>
+<text x="780" y="685" style="text-anchor:end" class="s">same z<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> goes through both passes</tspan></text>
+
+<rect x="230" y="740" width="340" height="100" rx="8" class="fz"/>
+<text x="400" y="772" class="c b">Diffusion model (frozen)</text>
+<text x="400" y="798" class="c">conditional pass</text>
+<text x="400" y="823" class="c s">input: z<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> + class label c</tspan></text>
+<rect x="70" y="760" width="120" height="60" rx="8" class="data"/>
+<text x="130" y="786" class="c s">class</text>
+<text x="130" y="808" class="c s">label c</text>
+<path class="ln" marker-end="url(#a)" d="M190,790 H230"/>
+
+<rect x="1000" y="740" width="340" height="100" rx="8" class="fz"/>
+<text x="1170" y="772" class="c b">Diffusion model (frozen)</text>
+<text x="1170" y="798" class="c">unconditional pass</text>
+<text x="1170" y="823" class="c s">input: z<tspan dy="5" class="sub">t</tspan><tspan dy="-5">, no class label</tspan></text>
+
+<path class="ln" marker-end="url(#a)" d="M400,840 V900"/>
+<path class="ln" marker-end="url(#a)" d="M1170,840 V900"/>
+<rect x="290" y="900" width="220" height="60" rx="8" class="data"/>
+<text x="400" y="936" class="c b">ε<tspan dy="5" class="sub">cond</tspan></text>
+<rect x="1060" y="900" width="220" height="60" rx="8" class="data"/>
+<text x="1170" y="936" class="c b">ε<tspan dy="5" class="sub">uncond</tspan></text>
+
+<!-- cond straight down -->
+<path class="ln" marker-end="url(#a)" d="M400,960 V1570"/>
+<text x="415" y="1230" class="s">conditional prediction</text>
+<text x="415" y="1253" class="s">used unchanged</text>
+
+<!-- SB module -->
+<rect x="700" y="990" width="860" height="490" rx="12" fill="#fff8dc" stroke="#b08900" stroke-width="2.5" stroke-dasharray="10 6"/>
+<text x="720" y="1024" class="b" style="font-size:19px">Sparsity-biased module</text>
+<text x="720" y="1047" class="s">(remove it → standard CFG)</text>
+
+<rect x="725" y="1065" width="320" height="100" rx="8" class="sb"/>
+<text x="885" y="1093" class="c b">Random binary mask m</text>
+<text x="885" y="1119" class="c s">m<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = 0 with probability π</tspan><tspan dy="5" class="sub">i</tspan></text>
+<text x="885" y="1145" class="c s">m<tspan dy="5" class="sub">i</tspan><tspan dy="-5"> = 1 with probability 1 − π</tspan><tspan dy="5" class="sub">i</tspan></text>
+<text x="725" y="1193" class="s">π<tspan dy="5" class="sub">i</tspan><tspan dy="-5">: empirical probability that gene i</tspan></text>
+<text x="725" y="1216" class="s">has zero expression in the dataset</text>
+
+<path class="ln" marker-end="url(#a)" d="M1170,960 V1091"/>
+<path class="ln" marker-end="url(#a)" d="M1045,1115 H1146"/>
+<circle cx="1170" cy="1115" r="23" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1170" y="1124" class="c b" style="font-size:26px">×</text>
+<text x="1205" y="1121" class="s">multiply</text>
+<path class="ln" marker-end="url(#a)" d="M1170,1138 V1250"/>
+
+<rect x="1010" y="1250" width="320" height="75" rx="8" class="sb"/>
+<text x="1170" y="1279" class="c b">sparse reference</text>
+<text x="1170" y="1306" class="c">ε<tspan dy="5" class="sub">sparse</tspan><tspan dy="-5"> = m ⊙ ε</tspan><tspan dy="5" class="sub">uncond</tspan></text>
+<path class="ln" marker-end="url(#a)" d="M1170,1325 V1375"/>
+
+<text x="725" y="1275" class="s">β = 0 → reduces to standard CFG</text>
+<text x="725" y="1300" class="s">β = 1 → ε<tspan dy="5" class="sub">uncond</tspan><tspan dy="-5"> fully replaced</tspan></text>
+<text x="725" y="1325" class="s">by ε<tspan dy="5" class="sub">sparse</tspan></text>
+
+<rect x="900" y="1375" width="510" height="85" rx="8" class="sb"/>
+<text x="1155" y="1407" class="c"><tspan class="b">Blend: </tspan>ε<tspan dy="5" class="sub">uncond_bias</tspan><tspan dy="-5"> = (1 − β)·ε</tspan><tspan dy="5" class="sub">uncond</tspan><tspan dy="-5"> + β·ε</tspan><tspan dy="5" class="sub">sparse</tspan></text>
+<text x="1155" y="1440" class="c s">mixing coefficient β ∈ [0, 1]</text>
+
+<path class="ln" marker-end="url(#a)" d="M1280,930 H1500 V1418 H1410"/>
+<text x="1488" y="1190" style="text-anchor:end" class="s">original ε<tspan dy="5" class="sub">uncond</tspan></text>
+
+<path class="ln" marker-end="url(#a)" d="M1170,1460 V1570"/>
+<text x="1185" y="1530" class="s">biased unconditional prediction ε<tspan dy="5" class="sub">uncond_bias</tspan></text>
+
+<!-- guidance -->
+<rect x="300" y="1570" width="1000" height="100" rx="8" class="g"/>
+<text x="800" y="1605" class="c b">CFG-style guidance with guidance weight w</text>
+<text x="800" y="1643" class="c" style="font-size:19px">ε<tspan dy="5" class="sub">guided</tspan><tspan dy="-5"> = ε</tspan><tspan dy="5" class="sub">uncond_bias</tspan><tspan dy="-5"> + w · ( ε</tspan><tspan dy="5" class="sub">cond</tspan><tspan dy="-5"> − ε</tspan><tspan dy="5" class="sub">uncond_bias</tspan><tspan dy="-5"> )</tspan></text>
+
+<path class="ln" marker-end="url(#a)" d="M800,1670 V1730"/>
+<rect x="620" y="1730" width="360" height="70" rx="8" class="data"/>
+<text x="800" y="1760" class="c b">Denoising step</text>
+<text x="800" y="1785" class="c s">z<tspan dy="5" class="sub">t</tspan><tspan dy="-5"> → z</tspan><tspan dy="5" class="sub">t−1</tspan><tspan dy="-5"> using ε</tspan><tspan dy="5" class="sub">guided</tspan></text>
+
+<!-- loop -->
+<path class="ln" marker-end="url(#a)" d="M620,1765 H42 V610 H660"/>
+<text x="330" y="1752" class="c s">repeat: z<tspan dy="5" class="sub">t−1</tspan><tspan dy="-5"> becomes the next noisy latent</tspan></text>
+<text x="350" y="598" class="c s">next denoising step</text>
+
+<path class="ln" marker-end="url(#a)" d="M800,1800 V1870"/>
+<text x="815" y="1842" class="s">after the last step</text>
+<rect x="690" y="1870" width="220" height="80" rx="8" class="data"/>
+<text x="800" y="1917" class="c b">final latent z<tspan dy="5" class="sub">0</tspan></text>
+<path class="ln" marker-end="url(#a)" d="M910,1910 H1000"/>
+<rect x="1000" y="1870" width="240" height="80" rx="8" class="fz"/>
+<text x="1120" y="1903" class="c b">VAE decoder</text>
+<text x="1120" y="1930" class="c s" style="fill:#2c5687;font-weight:bold">frozen</text>
+<path class="ln" marker-end="url(#a)" d="M1240,1910 H1310"/>
+<rect x="1310" y="1870" width="250" height="80" rx="8" class="data"/>
+<text x="1435" y="1903" class="c b">Output: generated</text>
+<text x="1435" y="1930" class="c">scRNA-seq expression</text>
+</svg>

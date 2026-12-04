@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="559" viewBox="0 0 1600 559">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#34465a"/></marker>
+  <style>
+    text{font-family:sans-serif;font-size:16px;fill:#17283c}
+    .title{font-size:27px;font-weight:bold}
+    .head{font-size:18px;font-weight:bold}
+    .mid{text-anchor:middle}
+    .panel{fill:#f7f9fc;stroke:#b6c5d5;stroke-width:1.4}
+    .box{fill:#fff;stroke:#879bb1;stroke-width:1.5}
+    .both{fill:#d9f3ee;stroke:#167468;stroke-width:1.8}
+    .second{fill:#fff0cc;stroke:#a46915;stroke-width:1.8}
+    .a,.wire{fill:none;stroke:#34465a;stroke-width:1.65;stroke-linejoin:round}
+    .a{marker-end:url(#arrow)}
+    .sum{fill:#fff;stroke:#34465a;stroke-width:1.6}
+    .plus{font-size:21px;text-anchor:middle}
+    .muted{fill:#465b71}
+  </style>
+</defs>
+<rect width="1600" height="559" fill="#fff"/>
+<text class="title" x="24" y="38">SwinIR fine-tuning for Landsat → Sentinel-2-like super-resolution (×3)</text>
+<text class="muted" x="1576" y="36" text-anchor="end">Adapted from [16]</text>
+
+<!-- End-to-end architecture -->
+<rect class="panel" x="187" y="122" width="173" height="129" rx="9"/>
+<rect class="panel" x="393" y="122" width="747" height="129" rx="9"/>
+<rect class="both" x="1215" y="122" width="205" height="129" rx="9"/>
+<text class="head mid" x="273.5" y="148">Shallow Feature</text>
+<text class="head mid" x="273.5" y="169">Extraction</text>
+<text class="head mid" x="766.5" y="149">Deep Feature Extraction</text>
+<text class="head mid" x="1317.5" y="148">High-Quality Image</text>
+<text class="head mid" x="1317.5" y="169">Reconstruction</text>
+<text class="mid" x="1317.5" y="200">Sub-pixel convolution</text>
+<text class="mid" x="1317.5" y="221">upsampling ×3</text>
+
+<rect class="box" x="23" y="156" width="144" height="91" rx="8"/>
+<text class="head mid" x="95" y="180">Landsat</text>
+<text class="mid" x="95" y="201">Low resolution</text>
+<text class="mid" x="95" y="226">I<tspan dy="4" font-size="11">LR</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-8" font-size="11">H × W × C</tspan></text>
+<rect class="box" x="1440" y="156" width="137" height="91" rx="8"/>
+<text class="mid" x="1508.5" y="180" font-weight="bold">Sentinel-2-like</text>
+<text class="mid" x="1508.5" y="201">High resolution</text>
+<text class="mid" x="1508.5" y="226">I<tspan dy="4" font-size="11">HR</tspan></text>
+
+<g class="box">
+  <rect x="405" y="177" width="77" height="50" rx="6"/>
+  <rect x="500" y="177" width="77" height="50" rx="6"/>
+  <rect x="595" y="177" width="77" height="50" rx="6"/>
+  <rect x="690" y="177" width="77" height="50" rx="6"/>
+  <rect x="785" y="177" width="77" height="50" rx="6"/>
+</g>
+<rect class="second" x="880" y="177" width="77" height="50" rx="6"/>
+<rect class="both" x="975" y="177" width="144" height="50" rx="6"/>
+<g class="mid">
+  <text x="443.5" y="208">RSTB 1</text><text x="538.5" y="208">RSTB 2</text>
+  <text x="633.5" y="208">RSTB 3</text><text x="728.5" y="208">RSTB 4</text>
+  <text x="823.5" y="208">RSTB 5</text><text x="918.5" y="208">RSTB 6</text>
+  <text x="1047" y="197">Output</text><text x="1047" y="217">convolution</text>
+</g>
+<circle class="sum" cx="1181" cy="202" r="12"/>
+<text class="plus" x="1181" y="209">+</text>
+<g class="a">
+  <path d="M167 202H187"/><path d="M360 202H405"/>
+  <path d="M482 202H500"/><path d="M577 202H595"/><path d="M672 202H690"/>
+  <path d="M767 202H785"/><path d="M862 202H880"/><path d="M957 202H975"/>
+  <path d="M1119 202H1169"/><path d="M1193 202H1215"/><path d="M1420 202H1440"/>
+  <path d="M377 202V91H1181V190"/>
+</g>
+<circle cx="377" cy="202" r="3.1" fill="#34465a"/>
+<text class="mid" x="779" y="80">Shallow feature bypass: F<tspan dy="4" font-size="11">0</tspan></text>
+<text class="mid" x="1152" y="187">F<tspan dy="4" font-size="11">DF</tspan></text>
+<text class="mid" x="1318" y="275">I<tspan dy="4" font-size="11">HR</tspan><tspan dy="-4"> = H</tspan><tspan dy="4" font-size="11">REC</tspan><tspan dy="-4">(F</tspan><tspan dy="4" font-size="11">DF</tspan><tspan dy="-4"> + F</tspan><tspan dy="4" font-size="11">0</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- Fine-tuning key -->
+<text class="head" x="24" y="303">Fine-tuning key</text>
+<rect class="both" x="175" y="286" width="25" height="21" rx="4"/>
+<text x="210" y="303">Trainable in Training 1 and Training 2</text>
+<rect class="second" x="526" y="286" width="25" height="21" rx="4"/>
+<text x="561" y="303">Trainable only in Training 2</text>
+<rect class="box" x="818" y="286" width="25" height="21" rx="4"/>
+<text x="853" y="303">Frozen in both configurations</text>
+
+<!-- Nested architecture details -->
+<rect class="panel" x="23" y="329" width="743" height="207" rx="10"/>
+<rect class="panel" x="785" y="329" width="792" height="207" rx="10"/>
+<text class="head" x="42" y="357">Inside each residual Swin transformer block (RSTB)</text>
+<text class="head" x="804" y="357">Inside each Swin transformer layer (STL)</text>
+
+<g class="box">
+  <rect x="94" y="437" width="58" height="45" rx="5"/>
+  <rect x="167" y="437" width="58" height="45" rx="5"/>
+  <rect x="240" y="437" width="58" height="45" rx="5"/>
+  <rect x="313" y="437" width="58" height="45" rx="5"/>
+  <rect x="386" y="437" width="58" height="45" rx="5"/>
+  <rect x="459" y="437" width="58" height="45" rx="5"/>
+  <rect x="532" y="437" width="112" height="45" rx="5"/>
+</g>
+<text class="mid" x="123" y="465">STL 1</text><text class="mid" x="196" y="465">STL 2</text>
+<text class="mid" x="269" y="465">STL 3</text><text class="mid" x="342" y="465">STL 4</text>
+<text class="mid" x="415" y="465">STL 5</text><text class="mid" x="488" y="465">STL 6</text>
+<text class="mid" x="588" y="465">Convolution</text>
+<circle class="sum" cx="682" cy="459" r="12"/><text class="plus" x="682" y="466">+</text>
+<g class="a">
+  <path d="M43 459H94"/><path d="M152 459H167"/><path d="M225 459H240"/>
+  <path d="M298 459H313"/><path d="M371 459H386"/><path d="M444 459H459"/>
+  <path d="M517 459H532"/><path d="M644 459H670"/><path d="M694 459H743"/>
+  <path d="M71 459V403H682V447"/>
+</g>
+<circle cx="71" cy="459" r="3" fill="#34465a"/>
+<text class="mid muted" x="376" y="393">Block input skip</text>
+
+<g class="box">
+  <rect x="859" y="428" width="112" height="62" rx="5"/>
+  <rect x="990" y="428" width="181" height="62" rx="5"/>
+  <rect x="1243" y="428" width="112" height="62" rx="5"/>
+  <rect x="1374" y="428" width="78" height="62" rx="5"/>
+</g>
+<g class="mid">
+  <text x="915" y="454">Layer</text><text x="915" y="474">normalization</text>
+  <text x="1080.5" y="446">Multi-head</text><text x="1080.5" y="465">self-attention</text>
+  <text class="muted" x="1080.5" y="484">Localized windows</text>
+  <text x="1299" y="454">Layer</text><text x="1299" y="474">normalization</text>
+  <text x="1413" y="465">MLP</text>
+</g>
+<circle class="sum" cx="1197" cy="459" r="12"/><text class="plus" x="1197" y="466">+</text>
+<circle class="sum" cx="1492" cy="459" r="12"/><text class="plus" x="1492" y="466">+</text>
+<g class="a">
+  <path d="M804 459H859"/><path d="M971 459H990"/><path d="M1171 459H1185"/>
+  <path d="M1209 459H1243"/><path d="M1355 459H1374"/><path d="M1452 459H1480"/>
+  <path d="M1504 459H1555"/>
+  <path d="M830 459V403H1197V447"/><path d="M1225 459V403H1492V447"/>
+</g>
+<circle cx="830" cy="459" r="3" fill="#34465a"/><circle cx="1225" cy="459" r="3" fill="#34465a"/>
+<text class="mid muted" x="1013.5" y="393">Attention residual</text>
+<text class="mid muted" x="1358.5" y="393">MLP residual</text>
+<text class="muted" x="804" y="518">SwinIR uses a shifted-window attention mechanism.</text>
+</svg>

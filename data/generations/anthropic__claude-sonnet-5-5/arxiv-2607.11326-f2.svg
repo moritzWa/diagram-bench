@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1142" viewBox="0 0 1600 1142">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<style>text{font-family:sans-serif;font-size:18px;fill:#222}.t{font-size:28px;font-weight:bold}.h{font-weight:bold;font-size:20px}.m{font-family:monospace}</style>
+</defs>
+<rect width="1600" height="1142" fill="#fff"/>
+<text x="800" y="40" text-anchor="middle" class="t">Feature types and processing pipelines in Prompt Generation</text>
+
+<text x="40" y="85" class="h">Prompt template (placeholder slots)</text>
+<rect x="40" y="100" width="1520" height="70" fill="#f4f4f4" stroke="#555"/>
+<text x="55" y="143" class="m">{{query}}</text>
+<text x="215" y="143" class="m">{{user_emb}}</text>
+<text x="385" y="143" class="m">{{profile}}</text>
+<text x="545" y="143" class="m">{{click_seq}}</text>
+<text x="800" y="143">Each placeholder is filled with embeddings; slots are reserved with pg_pad_id</text>
+
+<g stroke="#333" stroke-width="2" marker-end="url(#a)">
+<line x1="110" y1="450" x2="110" y2="180" />
+</g>
+<text x="40" y="200" font-size="16">query → 2 slots</text>
+<text x="40" y="222" font-size="16">user_emb → 1 slot</text>
+<text x="40" y="244" font-size="16">profile → 1 slot</text>
+<text x="40" y="266" font-size="16">click_seq → several slots</text>
+
+<!-- Text -->
+<rect x="40" y="300" width="360" height="330" rx="10" fill="#e3f0ff" stroke="#2a6fd6" stroke-width="2"/>
+<text x="220" y="332" text-anchor="middle" class="h">Text feature: query</text>
+<rect x="70" y="350" width="300" height="46" fill="#fff" stroke="#2a6fd6"/><text x="220" y="380" text-anchor="middle">raw string</text>
+<rect x="70" y="428" width="300" height="46" fill="#fff" stroke="#2a6fd6"/><text x="220" y="458" text-anchor="middle">preprocessor (optional)</text>
+<rect x="70" y="506" width="300" height="46" fill="#fff" stroke="#2a6fd6"/><text x="220" y="536" text-anchor="middle">tokenize + LLM embedding</text>
+<text x="220" y="590" text-anchor="middle">→ 2 embeddings</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="220" y1="396" x2="220" y2="426"/><line x1="220" y1="474" x2="220" y2="504"/></g>
+
+<!-- Embedding -->
+<rect x="430" y="300" width="360" height="330" rx="10" fill="#e4f6e4" stroke="#2e9a3a" stroke-width="2"/>
+<text x="610" y="332" text-anchor="middle" class="h">Embedding feature: user_emb</text>
+<rect x="460" y="350" width="300" height="46" fill="#fff" stroke="#2e9a3a"/><text x="610" y="380" text-anchor="middle">pre-computed vector [N, D]</text>
+<rect x="460" y="428" width="300" height="46" fill="#fff" stroke="#2e9a3a"/><text x="610" y="458" text-anchor="middle">projector (optional, MLP)</text>
+<text x="610" y="520" text-anchor="middle">bypasses tokenization and</text>
+<text x="610" y="544" text-anchor="middle">LLM embedding layer</text>
+<text x="610" y="590" text-anchor="middle">→ 1 embedding</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="610" y1="396" x2="610" y2="426"/></g>
+
+<!-- Combo -->
+<rect x="820" y="300" width="360" height="330" rx="10" fill="#fff0dc" stroke="#e08a1e" stroke-width="2"/>
+<text x="1000" y="332" text-anchor="middle" class="h">Combo feature: profile</text>
+<rect x="840" y="350" width="150" height="70" fill="#e3f0ff" stroke="#2a6fd6"/><text x="915" y="378" text-anchor="middle">level</text><text x="915" y="400" text-anchor="middle">(text)</text>
+<rect x="1010" y="350" width="150" height="70" fill="#e4f6e4" stroke="#2e9a3a"/><text x="1085" y="378" text-anchor="middle">user embedding</text><text x="1085" y="400" text-anchor="middle">(embedding)</text>
+<text x="1000" y="450" text-anchor="middle" font-size="16">each processed by its own pipeline</text>
+<rect x="880" y="490" width="240" height="46" fill="#fff" stroke="#e08a1e"/><text x="1000" y="520" text-anchor="middle">merger</text>
+<text x="1000" y="590" text-anchor="middle">→ 1 embedding</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="915" y1="420" x2="960" y2="488"/><line x1="1085" y1="420" x2="1040" y2="488"/></g>
+
+<!-- Sequence -->
+<rect x="1210" y="300" width="350" height="330" rx="10" fill="#f0e6fa" stroke="#7a3fb5" stroke-width="2"/>
+<text x="1385" y="332" text-anchor="middle" class="h">Sequence feature: click_seq</text>
+<rect x="1230" y="350" width="310" height="46" fill="#fff" stroke="#7a3fb5"/><text x="1385" y="380" text-anchor="middle">L items (all same type)</text>
+<rect x="1230" y="418" width="310" height="70" fill="#fff" stroke="#7a3fb5"/><text x="1385" y="446" text-anchor="middle">same sub-pipeline per item:</text><text x="1385" y="470" text-anchor="middle">text, embedding or combo</text>
+<rect x="1230" y="510" width="310" height="46" fill="#fff" stroke="#7a3fb5"/><text x="1385" y="540" text-anchor="middle">merger</text>
+<text x="1385" y="590" text-anchor="middle">→ L × M embeddings</text>
+<text x="1385" y="614" text-anchor="middle" font-size="16">(M embeddings per item)</text>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="1385" y1="396" x2="1385" y2="416"/><line x1="1385" y1="488" x2="1385" y2="508"/></g>
+
+<!-- arrows up to template -->
+<g stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M220 298 V240 H150 V172" transform="translate(0,0)" stroke="none"/>
+<line x1="150" y1="298" x2="120" y2="172"/>
+<line x1="610" y1="298" x2="270" y2="172"/>
+<line x1="1000" y1="298" x2="430" y2="172"/>
+<line x1="1385" y1="298" x2="600" y2="172"/>
+</g>
+
+<!-- Legend -->
+<text x="40" y="700" class="h">Legend</text>
+<rect x="40" y="716" width="24" height="24" fill="#e3f0ff" stroke="#2a6fd6"/><text x="72" y="735">Text</text>
+<rect x="160" y="716" width="24" height="24" fill="#e4f6e4" stroke="#2e9a3a"/><text x="192" y="735">Embedding</text>
+<rect x="330" y="716" width="24" height="24" fill="#fff0dc" stroke="#e08a1e"/><text x="362" y="735">Combo</text>
+<rect x="460" y="716" width="24" height="24" fill="#f0e6fa" stroke="#7a3fb5"/><text x="492" y="735">Sequence</text>
+
+<text x="40" y="800" class="h">Notes</text>
+<text x="40" y="832">• Combo sub-features may be text, embedding or combo; each is processed by its type, then merged by a configured merger.</text>
+<text x="40" y="862">• Sequence items must all be of the same type (text, embedding or combo), giving consistent processing.</text>
+<text x="40" y="892">• Mergers are required for combo features and optional for others, where they compress tokens into fewer representations.</text>
+<text x="40" y="922">• Processed embeddings replace the reserved placeholder tokens, interleaving text tokens and feature embeddings.</text>
+</svg>

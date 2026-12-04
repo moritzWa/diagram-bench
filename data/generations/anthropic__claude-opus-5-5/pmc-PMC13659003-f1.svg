@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2608" viewBox="0 0 1600 2608">
+<defs>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;fill:#111}
+.t{font-size:30px;font-weight:bold}
+.h{font-size:22px;font-weight:bold}
+.b{font-size:18px}
+.m{font-size:17px;font-family:monospace}
+.box{fill:#fff;stroke:#333;stroke-width:2}
+.ar{stroke:#333;stroke-width:3;fill:none;marker-end:url(#a)}
+</style>
+</defs>
+<rect width="1600" height="2608" fill="#fff"/>
+<text x="800" y="60" class="t" text-anchor="middle">Virushunter &amp; Virusgatherer pipeline (Snakemake, YAML config)</text>
+
+<!-- Stage 1 -->
+<rect x="40" y="100" width="1520" height="700" rx="20" fill="#e8f1fb" stroke="#4a7ab5" stroke-width="3"/>
+<text x="70" y="145" class="t">(i) Input data acquisition &amp; preprocessing</text>
+<rect x="100" y="180" width="560" height="110" rx="10" class="box"/>
+<text x="380" y="220" class="h" text-anchor="middle">Public data: NCBI SRA</text>
+<text x="380" y="250" class="b" text-anchor="middle">list of SRA accession numbers</text>
+<text x="380" y="275" class="b" text-anchor="middle">prefetch + fastq-dump (SRA Toolkit v3.2.1)</text>
+<rect x="940" y="180" width="560" height="110" rx="10" class="box"/>
+<text x="1220" y="220" class="h" text-anchor="middle">User-provided data (FASTQ)</text>
+<text x="1220" y="250" class="b" text-anchor="middle">bypasses download; paired reads as</text>
+<text x="1220" y="275" class="b" text-anchor="middle">one interleaved FASTQ per sample</text>
+<rect x="500" y="340" width="600" height="100" rx="10" class="box"/>
+<text x="800" y="380" class="h" text-anchor="middle">Quality filtering: fastp (v1.1.0)</text>
+<text x="800" y="412" class="b" text-anchor="middle">trim adapters &amp; low-quality bases (default parameters)</text>
+<rect x="500" y="480" width="600" height="100" rx="10" class="box"/>
+<text x="800" y="520" class="h" text-anchor="middle">Convert FASTQ → FASTA: seqkit (v2.13.0)</text>
+<text x="800" y="552" class="b" text-anchor="middle">preprocessed reads (FASTA)</text>
+<rect x="500" y="620" width="600" height="100" rx="10" class="box"/>
+<text x="800" y="660" class="h" text-anchor="middle">Six-frame translation: transeq</text>
+<text x="800" y="692" class="b" text-anchor="middle">EMBOSS suite (v6.6.0)</text>
+<path d="M380,290 L380,315 L700,315 L700,336" class="ar"/>
+<path d="M1220,290 L1220,315 L900,315 L900,336" class="ar"/>
+<path d="M800,440 L800,476" class="ar"/>
+<path d="M800,580 L800,616" class="ar"/>
+
+<!-- Stage 2 -->
+<rect x="40" y="840" width="1520" height="900" rx="20" fill="#eaf6ea" stroke="#4a9a4a" stroke-width="3"/>
+<text x="70" y="885" class="t">(ii) Virus detection: Virushunter</text>
+<rect x="100" y="920" width="400" height="160" rx="10" class="box"/>
+<text x="300" y="955" class="h" text-anchor="middle">Viral pHMM profiles</text>
+<text x="300" y="985" class="b" text-anchor="middle">family level or higher</text>
+<text x="300" y="1010" class="b" text-anchor="middle">sets: RNA viruses, small-genome</text>
+<text x="300" y="1035" class="b" text-anchor="middle">DNA viruses, large-genome DNA</text>
+<text x="300" y="1060" class="b" text-anchor="middle">viruses, or custom pHMMs</text>
+<path d="M800,720 L800,916" class="ar"/>
+<rect x="560" y="920" width="560" height="110" rx="10" class="box"/>
+<text x="840" y="960" class="h" text-anchor="middle">HMM search: hmmsearch (HMMER v3.4)</text>
+<text x="840" y="992" class="b" text-anchor="middle">6-frame translated reads vs. pHMMs</text>
+<text x="840" y="1017" class="b" text-anchor="middle">keep reads with E-value &lt; 10</text>
+<path d="M500,975 L556,975" class="ar"/>
+<rect x="560" y="1070" width="560" height="90" rx="10" class="box"/>
+<text x="840" y="1108" class="h" text-anchor="middle">Deduplication: vsearch (v2.30.5)</text>
+<text x="840" y="1138" class="m" text-anchor="middle">--notrunclabels</text>
+<rect x="560" y="1200" width="560" height="100" rx="10" class="box"/>
+<text x="840" y="1238" class="h" text-anchor="middle">Assembly into microcontigs: CAP3</text>
+<text x="840" y="1268" class="m" text-anchor="middle">-h 75 -o 20</text>
+<rect x="560" y="1340" width="560" height="130" rx="10" class="box"/>
+<text x="840" y="1375" class="h" text-anchor="middle">Filtering</text>
+<text x="840" y="1405" class="b" text-anchor="middle">vs. custom common-contaminant database</text>
+<text x="840" y="1430" class="b" text-anchor="middle">optional: vs. nonviral reference protein DB</text>
+<text x="840" y="1455" class="b" text-anchor="middle">(remove false-positive hits)</text>
+<rect x="560" y="1510" width="560" height="100" rx="10" class="box"/>
+<text x="840" y="1548" class="h" text-anchor="middle">Annotation</text>
+<text x="840" y="1578" class="b" text-anchor="middle">vs. NCBI viral reference genomes, E-value cutoff 1</text>
+<path d="M840,1030 L840,1066" class="ar"/>
+<path d="M840,1160 L840,1196" class="ar"/>
+<path d="M840,1300 L840,1336" class="ar"/>
+<path d="M840,1470 L840,1506" class="ar"/>
+<rect x="1200" y="1515" width="320" height="90" rx="10" fill="#fff6d6" stroke="#333" stroke-width="2"/>
+<text x="1360" y="1552" class="h" text-anchor="middle">vh_hittable (TSV)</text>
+<text x="1360" y="1582" class="b" text-anchor="middle">Virushunter hit table</text>
+<path d="M1120,1560 L1196,1560" class="ar"/>
+<rect x="160" y="1630" width="560" height="80" rx="10" fill="#d9f0d9" stroke="#333" stroke-width="2"/>
+<text x="440" y="1665" class="h" text-anchor="middle">Microcontigs = seeds</text>
+<text x="440" y="1692" class="b" text-anchor="middle">for Virusgatherer assembly</text>
+<path d="M700,1610 L620,1626" class="ar"/>
+
+<!-- Stage 3 -->
+<rect x="40" y="1780" width="1520" height="560" rx="20" fill="#fbeee6" stroke="#c0703a" stroke-width="3"/>
+<text x="70" y="1825" class="t">(iii) Viral genome reconstruction: Virusgatherer</text>
+<rect x="160" y="1860" width="900" height="230" rx="10" class="box"/>
+<text x="610" y="1895" class="h" text-anchor="middle">Seed-based iterative assembly: Genseed-HMM (v1.0.6, modified)</text>
+<text x="610" y="1925" class="b" text-anchor="middle">contig ends as blastn queries (BLAST+ v2.17.0) for reads aligning to ends</text>
+<text x="610" y="1950" class="b" text-anchor="middle">deduplication of new reads each iteration; assembler CAP3 (Newbler alt.)</text>
+<text x="610" y="1978" class="m" text-anchor="middle">-ext_seed_size 30 -max_contig_length 50000</text>
+<text x="610" y="2002" class="m" text-anchor="middle">-max_number_rounds 100 -align_threshold 50</text>
+<text x="610" y="2026" class="m" text-anchor="middle">blastn: -evalue 0.001 -perc_identity 85 -word_size 7</text>
+<text x="610" y="2050" class="m" text-anchor="middle">CAP3: -o 20 -h 99 -p 85</text>
+<text x="610" y="2075" class="b" text-anchor="middle">(see Methods for full parameter list)</text>
+<path d="M440,1710 L440,1856" class="ar"/>
+<!-- reads to virusgatherer -->
+<path d="M1100,530 L1540,530 L1540,1975 L1064,1975" class="ar"/>
+<text x="1530" y="1250" class="b" text-anchor="end">preprocessed FASTA reads</text>
+<text x="1530" y="1275" class="b" text-anchor="end">(searched for extension reads)</text>
+<rect x="160" y="2140" width="900" height="90" rx="10" class="box"/>
+<text x="610" y="2178" class="h" text-anchor="middle">Final annotation: blastx vs. viral RefSeq proteins</text>
+<text x="610" y="2208" class="b" text-anchor="middle">default E-value cutoff 10 (closest reference)</text>
+<path d="M610,2090 L610,2136" class="ar"/>
+<rect x="1140" y="2140" width="340" height="90" rx="10" fill="#fff6d6" stroke="#333" stroke-width="2"/>
+<text x="1310" y="2177" class="h" text-anchor="middle">vg_hittable (TSV)</text>
+<text x="1310" y="2207" class="b" text-anchor="middle">Virusgatherer hit table</text>
+<path d="M1060,2185 L1136,2185" class="ar"/>
+<rect x="160" y="2260" width="500" height="60" rx="10" fill="#fff6d6" stroke="#333" stroke-width="2"/>
+<text x="410" y="2298" class="h" text-anchor="middle">Assembled viral genomes (FASTA)</text>
+<path d="M410,2230 L410,2256" class="ar"/>
+
+<!-- Virusparies -->
+<rect x="500" y="2420" width="600" height="110" rx="14" fill="#efe6f8" stroke="#7a4ab5" stroke-width="3"/>
+<text x="800" y="2465" class="h" text-anchor="middle">Virusparies (R package)</text>
+<text x="800" y="2497" class="b" text-anchor="middle">visualization of vh_hittable and vg_hittable</text>
+<path d="M1360,1605 L1360,1640 L1580,1640 L1580,2475 L1104,2475" class="ar"/>
+<path d="M1310,2230 L1310,2380 L900,2380 L900,2416" class="ar"/>
+</svg>

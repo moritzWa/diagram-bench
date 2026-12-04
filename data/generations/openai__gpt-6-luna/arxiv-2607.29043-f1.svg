@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2040" viewBox="0 0 1600 2040">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#34465a"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#2864a0"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#bd671e"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #182433; }
+      .title { font-size: 32px; font-weight: 700; }
+      .head { font-size: 23px; font-weight: 700; }
+      .label { font-size: 19px; }
+      .small { font-size: 16px; }
+      .math { font-size: 20px; font-family: serif; }
+      .panel { fill: #f8fafc; stroke: #9aabba; stroke-width: 2; }
+      .box { fill: #ffffff; stroke: #718397; stroke-width: 2; }
+      .blue { fill: #eaf3fc; stroke: #2864a0; stroke-width: 2.5; }
+      .orange { fill: #fff2e5; stroke: #bd671e; stroke-width: 2.5; }
+      .green { fill: #eaf6ef; stroke: #398057; stroke-width: 2.5; }
+      .arrow { fill: none; stroke: #34465a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .ab { fill: none; stroke: #2864a0; stroke-width: 2.5; marker-end: url(#arrowBlue); }
+      .ao { fill: none; stroke: #bd671e; stroke-width: 2.5; marker-end: url(#arrowOrange); }
+      .dash { stroke-dasharray: 8 7; }
+    </style>
+  </defs>
+  <rect width="1600" height="2040" fill="#ffffff"/>
+  <text x="800" y="58" text-anchor="middle" class="title">Sparsity-Biased Classifier-Free Guidance (SB-CFG)</text>
+
+  <rect x="55" y="90" width="1490" height="460" rx="20" class="panel"/>
+  <text x="90" y="132" class="head">Training · standard scDiffusion framework with CFG</text>
+  <text x="90" y="165" class="label">No architectural modification · only the diffusion model is trained</text>
+
+  <rect x="105" y="235" width="210" height="86" rx="12" class="box"/>
+  <text x="210" y="270" text-anchor="middle" class="label">Noised latent</text>
+  <text x="210" y="300" text-anchor="middle" class="math">zₜ</text>
+
+  <path d="M315 278 H375" class="arrow"/>
+  <rect x="375" y="216" width="270" height="125" rx="14" class="box"/>
+  <text x="510" y="250" text-anchor="middle" class="label">Random class-label use</text>
+  <text x="510" y="282" text-anchor="middle" class="small">with label: probability P</text>
+  <text x="510" y="313" text-anchor="middle" class="small">without label: probability 1 − P</text>
+
+  <path d="M645 278 H715" class="arrow"/>
+  <rect x="715" y="210" width="335" height="138" rx="14" class="blue"/>
+  <text x="882" y="251" text-anchor="middle" class="head">Diffusion model</text>
+  <text x="882" y="284" text-anchor="middle" class="label">trained with conditional and</text>
+  <text x="882" y="312" text-anchor="middle" class="label">unconditional examples</text>
+
+  <path d="M1050 278 H1120" class="arrow"/>
+  <rect x="1120" y="235" width="325" height="86" rx="12" class="box"/>
+  <text x="1282" y="270" text-anchor="middle" class="label">Model predictions</text>
+  <text x="1282" y="300" text-anchor="middle" class="math">ε</text>
+
+  <rect x="715" y="389" width="335" height="91" rx="14" fill="#f0f2f4" stroke="#6f7b87" stroke-width="2"/>
+  <text x="882" y="426" text-anchor="middle" class="label">Frozen architecture</text>
+  <text x="882" y="456" text-anchor="middle" class="small">no architectural changes</text>
+  <path d="M882 348 V389" class="arrow dash"/>
+
+  <rect x="55" y="580" width="1490" height="1385" rx="20" class="panel"/>
+  <text x="90" y="624" class="head">Sampling · training-free SB-CFG modification</text>
+  <text x="90" y="657" class="label">Diffusion model and decoder are frozen; alter only the unconditional prediction</text>
+
+  <rect x="100" y="710" width="235" height="82" rx="12" class="box"/>
+  <text x="217" y="744" text-anchor="middle" class="label">Same noisy latent</text>
+  <text x="217" y="774" text-anchor="middle" class="math">zₜ</text>
+
+  <path d="M335 751 H390 V825 H435" class="arrow"/>
+  <path d="M390 751 V965 H435" class="arrow"/>
+  <rect x="435" y="788" width="300" height="88" rx="14" class="blue"/>
+  <text x="585" y="824" text-anchor="middle" class="label">Conditional pass</text>
+  <text x="585" y="855" text-anchor="middle" class="math">ε_cond</text>
+
+  <rect x="435" y="928" width="300" height="88" rx="14" class="box"/>
+  <text x="585" y="964" text-anchor="middle" class="label">Unconditional pass</text>
+  <text x="585" y="995" text-anchor="middle" class="math">ε_uncond</text>
+
+  <rect x="400" y="760" width="370" height="290" rx="18" fill="none" stroke="#2864a0" stroke-width="2" stroke-dasharray="8 7"/>
+  <text x="585" y="1055" text-anchor="middle" class="small">Frozen diffusion model · shared weights</text>
+
+  <rect x="825" y="728" width="635" height="715" rx="18" fill="#fffaf5" stroke="#bd671e" stroke-width="2.5"/>
+  <text x="1142" y="773" text-anchor="middle" class="head" fill="#8b4b16">Sparsity-biased module</text>
+  <text x="1142" y="805" text-anchor="middle" class="small">sampling-only intervention on the unconditional branch</text>
+
+  <path d="M735 972 H790 V905 H860" class="ao"/>
+  <rect x="860" y="857" width="285" height="96" rx="13" class="orange"/>
+  <text x="1002" y="894" text-anchor="middle" class="label">Random binary mask</text>
+  <text x="1002" y="926" text-anchor="middle" class="math">mᵢ ∼ Bernoulli(1 − πᵢ)</text>
+
+  <path d="M1145 905 H1205" class="ao"/>
+  <rect x="1205" y="857" width="215" height="96" rx="13" class="orange"/>
+  <text x="1312" y="894" text-anchor="middle" class="label">Sparse reference</text>
+  <text x="1312" y="926" text-anchor="middle" class="math">ε_sparse</text>
+
+  <text x="1142" y="993" text-anchor="middle" class="math">ε_sparse,i = ε_uncond,i · mᵢ</text>
+  <text x="1142" y="1025" text-anchor="middle" class="small">mᵢ = 0 with probability πᵢ; πᵢ is the empirical</text>
+  <text x="1142" y="1051" text-anchor="middle" class="small">probability that gene i has zero expression</text>
+
+  <rect x="875" y="1090" width="540" height="103" rx="13" class="box"/>
+  <text x="1145" y="1128" text-anchor="middle" class="label">Blend original and sparse predictions</text>
+  <text x="1145" y="1166" text-anchor="middle" class="math">ε_uncond_bias = (1 − β) ε_uncond + β ε_sparse</text>
+  <path d="M1312 953 V1070 H1280 V1090" class="ao"/>
+  <path d="M735 972 H790 V1140 H875" class="ao"/>
+  <text x="1145" y="1225" text-anchor="middle" class="small">β ∈ [0, 1] · β = 0: standard CFG · β = 1: fully sparse reference</text>
+
+  <rect x="866" y="1270" width="558" height="107" rx="13" class="green"/>
+  <text x="1145" y="1310" text-anchor="middle" class="label">Biased unconditional prediction</text>
+  <text x="1145" y="1348" text-anchor="middle" class="math">ε_uncond_bias</text>
+  <path d="M1145 1193 V1270" class="ao"/>
+
+  <rect x="100" y="1135" width="300" height="88" rx="14" class="blue"/>
+  <text x="250" y="1171" text-anchor="middle" class="label">Conditional prediction</text>
+  <text x="250" y="1202" text-anchor="middle" class="math">ε_cond (unchanged)</text>
+  <path d="M585 876 V1095 H400 V1179" class="ab"/>
+
+  <rect x="500" y="1510" width="500" height="132" rx="16" class="green"/>
+  <text x="750" y="1552" text-anchor="middle" class="head">CFG-style guidance</text>
+  <text x="750" y="1591" text-anchor="middle" class="math">ε_guided = ε_uncond_bias + w (ε_cond − ε_uncond_bias)</text>
+  <text x="750" y="1621" text-anchor="middle" class="small">guidance weight w</text>
+  <path d="M1145 1377 V1465 H920 V1510" class="arrow"/>
+  <path d="M250 1223 V1465 H580 V1510" class="ab"/>
+
+  <rect x="100" y="1690" width="250" height="80" rx="12" class="box"/>
+  <text x="225" y="1723" text-anchor="middle" class="label">Current latent</text>
+  <text x="225" y="1752" text-anchor="middle" class="math">zₜ</text>
+  <path d="M350 1730 H445 V1575 H500" class="arrow"/>
+
+  <rect x="1080" y="1535" width="340" height="100" rx="14" class="box"/>
+  <text x="1250" y="1574" text-anchor="middle" class="label">Guided denoising step</text>
+  <text x="1250" y="1607" text-anchor="middle" class="small">apply ε_guided to the latent</text>
+  <path d="M1000 1576 H1080" class="arrow"/>
+
+  <path d="M1250 1635 V1700 H1250" class="arrow"/>
+  <rect x="1080" y="1700" width="340" height="76" rx="12" class="box"/>
+  <text x="1250" y="1747" text-anchor="middle" class="label">Updated latent at next step</text>
+
+  <path d="M1080 1738 H1030 V1480 H217 V1690" class="arrow dash"/>
+  <text x="622" y="1470" text-anchor="middle" class="small">Repeat denoising steps until the final latent</text>
+
+  <rect x="610" y="1812" width="280" height="88" rx="12" class="blue"/>
+  <text x="750" y="1848" text-anchor="middle" class="label">Final latent</text>
+  <text x="750" y="1878" text-anchor="middle" class="math">z₀</text>
+  <path d="M1080 1738 H980 V1856 H890" class="arrow"/>
+  <rect x="1030" y="1812" width="340" height="88" rx="12" class="box"/>
+  <text x="1200" y="1848" text-anchor="middle" class="label">Frozen decoder</text>
+  <text x="1200" y="1878" text-anchor="middle" class="small">decode final latent</text>
+  <path d="M890 1856 H1030" class="arrow"/>
+  <text x="1200" y="1932" text-anchor="middle" class="label">Generated scRNA-seq sample</text>
+
+  <rect x="75" y="1980" width="1450" height="1" fill="#ffffff"/>
+  <text x="800" y="1940" text-anchor="middle" class="small">Removing the sparsity-biased module (β = 0) recovers standard CFG; SB-CFG is a drop-in, training-free sampling change.</text>
+</svg>

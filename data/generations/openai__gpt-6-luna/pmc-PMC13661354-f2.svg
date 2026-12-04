@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="952" viewBox="0 0 1600 952">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#526579"/></marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3976a8"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#243447}
+    .panel{fill:#fbfcfe;stroke:#9aaabd;stroke-width:1.5}
+    .box{fill:#fff;stroke:#aab7c6;stroke-width:1.3}
+    .blue{fill:#eaf3fb;stroke:#6f9fc5;stroke-width:1.5}
+    .green{fill:#edf6ef;stroke:#78a584;stroke-width:1.5}
+    .gold{fill:#fff6e5;stroke:#d1a957;stroke-width:1.5}
+    .purple{fill:#f2eef9;stroke:#9a86bd;stroke-width:1.5}
+    .line{fill:none;stroke:#526579;stroke-width:2;marker-end:url(#arrow)}
+    .lineblue{fill:none;stroke:#3976a8;stroke-width:2;marker-end:url(#arrowBlue)}
+    .dash{fill:none;stroke:#8b6eae;stroke-width:1.7;stroke-dasharray:6 5}
+    .head{font-size:22px;font-weight:700}
+    .label{font-size:18px;font-weight:600}
+    .body{font-size:16px}
+  </style>
+</defs>
+<rect width="1600" height="952" fill="#ffffff"/>
+<text x="30" y="35" class="head">Molrep-SCF: multimodal molecular pretraining and downstream fine-tuning</text>
+
+<!-- Inputs and encoders -->
+<rect x="24" y="55" width="1552" height="185" rx="12" class="panel"/>
+<circle cx="48" cy="78" r="16" fill="#365f85"/><text x="43" y="84" font-size="18" fill="#fff" font-weight="700">A</text>
+<text x="73" y="84" class="head">Multimodal inputs and feature encoding</text>
+
+<rect x="45" y="103" width="300" height="116" rx="9" class="box"/>
+<text x="195" y="128" text-anchor="middle" class="label">1D SMILES</text>
+<text x="195" y="157" text-anchor="middle" class="body">C — C — O — C</text>
+<text x="195" y="186" text-anchor="middle" class="body">SMILES sequence</text>
+<rect x="365" y="103" width="300" height="116" rx="9" class="box"/>
+<text x="515" y="128" text-anchor="middle" class="label">2D molecular graph</text>
+<g stroke="#57748e" stroke-width="2">
+<line x1="470" y1="170" x2="510" y2="151"/><line x1="510" y1="151" x2="554" y2="170"/><line x1="510" y1="151" x2="510" y2="190"/>
+</g>
+<g fill="#eaf3fb" stroke="#3976a8" stroke-width="2">
+<circle cx="470" cy="170" r="9"/><circle cx="510" cy="151" r="9"/><circle cx="554" cy="170" r="9"/><circle cx="510" cy="190" r="9"/>
+</g>
+<text x="515" y="213" text-anchor="middle" class="body">topological nodes and bonds</text>
+<rect x="685" y="103" width="360" height="116" rx="9" class="box"/>
+<text x="865" y="128" text-anchor="middle" class="label">3D geometric structures</text>
+<text x="865" y="155" text-anchor="middle" class="body">Original structure</text>
+<text x="865" y="180" text-anchor="middle" class="body">+ lowest-energy conformer</text>
+<text x="865" y="205" text-anchor="middle" class="body">+ fifth-lowest-energy conformer</text>
+<rect x="1080" y="103" width="210" height="116" rx="9" class="blue"/>
+<text x="1185" y="143" text-anchor="middle" class="label">Transformer</text><text x="1185" y="173" text-anchor="middle" class="body">1D encoder</text>
+<rect x="1310" y="103" width="230" height="51" rx="9" class="blue"/>
+<text x="1425" y="135" text-anchor="middle" class="label">2D GNN</text>
+<rect x="1310" y="168" width="230" height="51" rx="9" class="blue"/>
+<text x="1425" y="200" text-anchor="middle" class="label">Invariant 3D GNN</text>
+<path d="M345 160 H1070" class="line"/><path d="M665 160 H1300" class="line"/><path d="M1045 160 H1300" class="line"/>
+<text x="1075" y="97" class="body">encode</text>
+
+<!-- masking and alignment -->
+<rect x="24" y="255" width="1552" height="178" rx="12" class="panel"/>
+<circle cx="48" cy="278" r="16" fill="#365f85"/><text x="43" y="284" font-size="18" fill="#fff" font-weight="700">B</text>
+<text x="73" y="284" class="head">Masking strategies</text>
+<rect x="48" y="300" width="700" height="112" rx="9" class="blue"/>
+<text x="68" y="327" class="label">Same-atom masking · contrastive alignment</text>
+<text x="68" y="355" class="body">Mask an atom or substructure in one modality and synchronously</text>
+<text x="68" y="380" class="body">mask its corresponding atom in the other modalities.</text>
+<rect x="780" y="300" width="770" height="112" rx="9" class="gold"/>
+<text x="800" y="327" class="label">Different-atom masking · fusion and prediction</text>
+<text x="800" y="355" class="body">Mask atom i in one modality; corresponding atom i remains visible</text>
+<text x="800" y="380" class="body">in the other modalities, forcing complementary cross-modal inference.</text>
+
+<rect x="24" y="449" width="470" height="240" rx="12" class="panel"/>
+<circle cx="48" cy="472" r="16" fill="#365f85"/><text x="43" y="478" font-size="18" fill="#fff" font-weight="700">C</text>
+<text x="73" y="478" class="head">Synergistic semantic alignment</text>
+<text x="48" y="515" class="body">Masked encoded atom features</text>
+<rect x="48" y="530" width="130" height="58" rx="8" class="box"/>
+<text x="113" y="555" text-anchor="middle" class="label">1D</text><text x="113" y="578" text-anchor="middle" class="body">H₁ᴰ</text>
+<rect x="194" y="530" width="130" height="58" rx="8" class="box"/>
+<text x="259" y="555" text-anchor="middle" class="label">2D</text><text x="259" y="578" text-anchor="middle" class="body">H₂ᴰ</text>
+<rect x="340" y="530" width="130" height="58" rx="8" class="box"/>
+<text x="405" y="555" text-anchor="middle" class="label">3D</text><text x="405" y="578" text-anchor="middle" class="body">H₃ᴰ</text>
+<path d="M113 588 V607 H259 V588" class="lineblue"/><path d="M259 588 V607 H405 V588" class="lineblue"/><path d="M405 588 V627 H113 V588" class="lineblue"/>
+<text x="48" y="645" class="body">Attention pooling → fixed-dimensional modal embeddings</text>
+<text x="48" y="673" class="body">Lcon = L₁ᴰ↔₂ᴰ + L₂ᴰ↔₃ᴰ + L₃ᴰ↔₁ᴰ  (InfoNCE)</text>
+
+<!-- CCR -->
+<rect x="514" y="449" width="596" height="240" rx="12" class="panel"/>
+<circle cx="538" cy="472" r="16" fill="#365f85"/><text x="533" y="478" font-size="18" fill="#fff" font-weight="700">E</text>
+<text x="563" y="478" class="head">2D-guided conformational consistency refinement</text>
+<rect x="535" y="497" width="180" height="150" rx="9" class="blue"/>
+<text x="625" y="521" text-anchor="middle" class="label">Three 3D views</text>
+<text x="625" y="548" text-anchor="middle" class="body">h₃ᴰ⁽¹⁾ · h₃ᴰ⁽²⁾</text>
+<text x="625" y="573" text-anchor="middle" class="body">h₃ᴰ⁽³⁾</text>
+<text x="625" y="604" text-anchor="middle" class="body">concatenate</text>
+<text x="625" y="628" text-anchor="middle" class="body">+ linear projection</text>
+<rect x="752" y="497" width="156" height="150" rx="9" class="green"/>
+<text x="830" y="527" text-anchor="middle" class="label">2D GNN</text>
+<text x="830" y="555" text-anchor="middle" class="body">fused 3D features</text>
+<text x="830" y="580" text-anchor="middle" class="body">as node inputs</text>
+<text x="830" y="615" text-anchor="middle" class="body">2D topology +</text>
+<text x="830" y="638" text-anchor="middle" class="body">geometric priors</text>
+<rect x="945" y="497" width="144" height="150" rx="9" class="purple"/>
+<text x="1017" y="523" text-anchor="middle" class="label">2D→3D attention</text>
+<text x="1017" y="552" text-anchor="middle" class="body">Q: original h₃ᴰ</text>
+<text x="1017" y="578" text-anchor="middle" class="body">K,V: 2D-guided</text>
+<text x="1017" y="601" text-anchor="middle" class="body">fused 3D</text>
+<text x="1017" y="630" text-anchor="middle" class="body">same-molecule</text>
+<path d="M715 568 H742" class="line"/><path d="M908 568 H935" class="line"/>
+<path d="M715 638 C785 675 935 674 974 649" class="dash"/>
+<text x="535" y="675" class="body">Refined representation: nonlinear projection ρ(·) with LayerNorm</text>
+
+<!-- Fusion and prediction -->
+<rect x="1130" y="449" width="446" height="240" rx="12" class="panel"/>
+<circle cx="1154" cy="472" r="16" fill="#365f85"/><text x="1149" y="478" font-size="18" fill="#fff" font-weight="700">D</text>
+<text x="1179" y="478" class="head">Deep fusion and masked prediction</text>
+<rect x="1150" y="500" width="193" height="66" rx="8" class="box"/>
+<text x="1246" y="525" text-anchor="middle" class="body">1D + 2D embeddings</text>
+<text x="1246" y="550" text-anchor="middle" class="body">+ refined 3D</text>
+<rect x="1370" y="500" width="184" height="66" rx="8" class="blue"/>
+<text x="1462" y="526" text-anchor="middle" class="label">Concatenate</text><text x="1462" y="550" text-anchor="middle" class="body">shared Transformer</text>
+<path d="M1343 533 H1360" class="line"/>
+<rect x="1150" y="584" width="117" height="78" rx="8" class="gold"/>
+<text x="1208" y="610" text-anchor="middle" class="body">Masked 1D</text><text x="1208" y="636" text-anchor="middle" class="body">token</text>
+<rect x="1280" y="584" width="117" height="78" rx="8" class="gold"/>
+<text x="1338" y="610" text-anchor="middle" class="body">Masked 2D</text><text x="1338" y="636" text-anchor="middle" class="body">atom</text>
+<rect x="1410" y="584" width="144" height="78" rx="8" class="gold"/>
+<text x="1482" y="610" text-anchor="middle" class="body">3D atom</text><text x="1482" y="636" text-anchor="middle" class="body">pair distances</text>
+<path d="M1462 566 V575 H1208 V578" class="line"/><path d="M1462 566 V578" class="line"/><path d="M1462 566 V575 H1482 V578" class="line"/>
+<text x="1150" y="681" class="body">Three decoding heads → combined custom masked loss</text>
+
+<!-- training and finetune -->
+<rect x="24" y="706" width="1552" height="222" rx="12" class="panel"/>
+<text x="48" y="739" class="head">Training paths</text>
+<rect x="48" y="758" width="730" height="143" rx="10" class="blue"/>
+<text x="70" y="786" class="label">Pretraining</text>
+<text x="70" y="815" class="body">Different-atom masks → modality embeddings</text>
+<text x="70" y="843" class="body">Refine 3D first → concatenate with 1D and 2D → shared Transformer</text>
+<text x="70" y="871" class="body">Masked 1D, masked 2D and 3D distance predictions → custom masked loss</text>
+<path d="M1110 572 C1090 720 780 735 780 814" class="lineblue"/>
+<rect x="808" y="758" width="740" height="143" rx="10" class="green"/>
+<circle cx="836" cy="783" r="16" fill="#365f85"/><text x="831" y="789" font-size="18" fill="#fff" font-weight="700">F</text>
+<text x="862" y="789" class="label">Fine-tuning for downstream tasks</text>
+<text x="830" y="819" class="body">Pretrained encoders + fusion module; no atom masking</text>
+<text x="830" y="847" class="body">3D conformational refinement → concatenate → shared Transformer</text>
+<rect x="1280" y="858" width="230" height="33" rx="7" class="box"/>
+<text x="1395" y="881" text-anchor="middle" class="body">Predictor head → task</text>
+<path d="M1170 847 H1268" class="line"/>
+</svg>

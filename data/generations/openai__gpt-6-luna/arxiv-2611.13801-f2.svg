@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="645" viewBox="0 0 1600 645">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#425466"/>
+    </marker>
+    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#3274a1"/>
+    </marker>
+    <marker id="orangeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#bd6c2c"/>
+    </marker>
+    <style>
+      text{font-family:sans-serif;fill:#263746}
+      .title{font-size:22px;font-weight:700}
+      .label{font-size:18px;font-weight:700}
+      .body{font-size:16px}
+      .small{font-size:16px}
+      .panel{fill:#fff;stroke:#aebbc6;stroke-width:1.7}
+      .pair{fill:#f0f7fb;stroke:#3274a1;stroke-width:2}
+      .global{fill:#f2f5f7;stroke:#657b8c;stroke-width:2}
+      .fusion{fill:#fff6e9;stroke:#bd6c2c;stroke-width:2}
+      .node{fill:#fff;stroke:#536c7c;stroke-width:2}
+      .line{fill:none;stroke:#425466;stroke-width:2.2;marker-end:url(#arrow)}
+      .blueline{fill:none;stroke:#3274a1;stroke-width:2.2;marker-end:url(#blueArrow)}
+      .orangeline{fill:none;stroke:#bd6c2c;stroke-width:2.2;marker-end:url(#orangeArrow)}
+    </style>
+  </defs>
+  <rect width="1600" height="645" fill="#ffffff"/>
+  <text x="34" y="34" class="title">scGPL framework</text>
+
+  <!-- Architecture panel -->
+  <rect x="25" y="51" width="1050" height="572" rx="14" class="panel"/>
+  <text x="45" y="82" class="title">(a) Model architecture</text>
+
+  <!-- Pairwise branch -->
+  <rect x="45" y="99" width="565" height="324" rx="12" fill="#f8fbfd" stroke="#3274a1" stroke-width="2"/>
+  <text x="64" y="127" class="label" fill="#245f85">Pairwise Branch · candidate pair (gᵢ, gⱼ)</text>
+  <rect x="62" y="145" width="245" height="114" rx="9" class="pair"/>
+  <text x="78" y="172" class="label">Transformer Module</text>
+  <text x="78" y="198" class="body">eᵢ = X[:,i] · eⱼ = X[:,j]</text>
+  <text x="78" y="222" class="body">MLP projection + binary</text>
+  <text x="78" y="245" class="body">role positional embeddings → Transformer</text>
+
+  <rect x="62" y="272" width="245" height="132" rx="9" class="pair"/>
+  <text x="78" y="300" class="label">Subgraph Module</text>
+  <text x="78" y="326" class="body">Dynamic priority expansion</text>
+  <text x="78" y="350" class="body">Aₛᵤᵦ, Xₛᵤᵦ → lightweight GNN</text>
+  <text x="78" y="375" class="body">central-pair structural context</text>
+
+  <rect x="330" y="184" width="248" height="132" rx="10" class="pair"/>
+  <text x="352" y="212" class="label">Pairwise representation</text>
+  <text x="352" y="240" class="body">zₜᵣ ∥ zₛᵤᵦ</text>
+  <text x="352" y="266" class="body">linear projection</text>
+  <text x="352" y="292" class="body">zᵢⱼ⁽⁰⁾ = Wₚ(·) + bₚ</text>
+  <path d="M307 202H330" class="blueline"/>
+  <path d="M307 338H318V280H330" class="blueline"/>
+
+  <!-- Global branch -->
+  <rect x="45" y="440" width="565" height="157" rx="12" fill="#f7f9fa" stroke="#657b8c" stroke-width="2"/>
+  <text x="64" y="469" class="label">Global Branch</text>
+  <text x="64" y="495" class="body">Training regulatory graph (G, Eₜᵣ), Aₜᵣ; expression X</text>
+  <rect x="65" y="512" width="183" height="61" rx="8" class="global"/>
+  <text x="83" y="539" class="label">Global GNN</text>
+  <text x="83" y="561" class="body">multi-layer message passing</text>
+  <path d="M248 543H278" class="line"/>
+  <rect x="280" y="512" width="295" height="61" rx="8" class="global"/>
+  <text x="300" y="539" class="body">H⁽ˡ⁾: increasingly broad neighborhoods</text>
+  <text x="300" y="562" class="body">hᵢ⁽ˡ⁾, hⱼ⁽ˡ⁾ · global context</text>
+
+  <!-- Fusion and prediction -->
+  <rect x="648" y="120" width="204" height="211" rx="11" class="fusion"/>
+  <text x="666" y="150" class="label">Multi-Scale</text>
+  <text x="666" y="173" class="label">Fusion Layer</text>
+  <text x="666" y="207" class="body">At each level l:</text>
+  <text x="666" y="233" class="body">pairwise feature +</text>
+  <text x="666" y="257" class="body">hᵢ⁽ˡ⁾, hⱼ⁽ˡ⁾</text>
+  <text x="666" y="286" class="body">l = 1: concatenate</text>
+  <text x="666" y="311" class="body">l &gt; 1: gated fusion</text>
+  <path d="M578 248H648" class="blueline"/>
+  <path d="M575 543H625V302H648" class="line"/>
+
+  <rect x="883" y="158" width="165" height="98" rx="10" class="fusion"/>
+  <text x="903" y="187" class="label">Average pool</text>
+  <text x="903" y="215" class="body">fused feature</text>
+  <text x="903" y="240" class="body">zᵢⱼ⁽ᴸ⁾</text>
+  <path d="M852 220H883" class="orangeline"/>
+
+  <rect x="873" y="359" width="185" height="93" rx="10" class="pair"/>
+  <text x="892" y="388" class="label">MLP block 1</text>
+  <text x="892" y="416" class="body">residual + norm</text>
+  <rect x="873" y="470" width="185" height="93" rx="10" class="pair"/>
+  <text x="892" y="499" class="label">MLP block 2</text>
+  <text x="892" y="527" class="body">residual + norm</text>
+  <path d="M965 256V341H965V359" class="orangeline"/>
+  <path d="M965 452V470" class="blueline"/>
+  <path d="M965 563V580H1062V310H1048" class="line"/>
+  <circle cx="1062" cy="310" r="5" fill="#425466"/>
+  <path d="M966 256V310H1062" fill="none" stroke="#bd6c2c" stroke-width="2.2"/>
+  <text x="881" y="603" class="body">pooled bypass added before scoring</text>
+  <rect x="779" y="82" width="271" height="48" rx="9" fill="#f8f9fa" stroke="#657b8c" stroke-width="1.6"/>
+  <text x="797" y="112" class="body">Final score: σ(MLP(zᵢⱼ⁽ᴸ⁾))</text>
+  <path d="M1048 207H1066V106H1050" class="line"/>
+
+  <!-- Subgraph detail panel -->
+  <rect x="1095" y="51" width="480" height="572" rx="14" class="panel"/>
+  <text x="1115" y="82" class="title">(b) Dynamic Subgraph Extraction</text>
+  <text x="1117" y="112" class="body">Same regulatory graph and expression matrix</text>
+
+  <!-- source mini graph -->
+  <text x="1120" y="146" class="label">Candidate gene pair</text>
+  <circle cx="1170" cy="190" r="19" fill="#e8f2f8" stroke="#3274a1" stroke-width="2"/>
+  <circle cx="1242" cy="190" r="19" fill="#e8f2f8" stroke="#3274a1" stroke-width="2"/>
+  <text x="1158" y="196" class="body">gᵢ</text><text x="1230" y="196" class="body">gⱼ</text>
+  <path d="M1189 190H1223" class="blueline"/>
+
+  <text x="1325" y="146" class="label">Priority-based iterative expansion</text>
+  <rect x="1320" y="161" width="224" height="68" rx="9" fill="#f4f8fa" stroke="#91a2ae" stroke-width="1.5"/>
+  <text x="1334" y="188" class="body">For each candidate neighbor v:</text>
+  <text x="1334" y="215" class="body">rank by hybrid importance</text>
+  <path d="M1262 190H1310" class="line"/>
+
+  <!-- Expansion graph -->
+  <g stroke="#8394a0" stroke-width="1.8" fill="none">
+    <path d="M1170 190L1160 265M1170 190L1230 262M1242 190L1300 265M1230 262L1290 315M1160 265L1230 262M1300 265L1290 315M1230 262L1190 330"/>
+  </g>
+  <circle cx="1170" cy="190" r="17" fill="#dcecf5" stroke="#3274a1" stroke-width="2"/>
+  <circle cx="1242" cy="190" r="17" fill="#dcecf5" stroke="#3274a1" stroke-width="2"/>
+  <circle cx="1160" cy="265" r="15" class="node"/>
+  <circle cx="1230" cy="262" r="15" fill="#fff2df" stroke="#bd6c2c" stroke-width="2.2"/>
+  <circle cx="1300" cy="265" r="15" fill="#fff2df" stroke="#bd6c2c" stroke-width="2.2"/>
+  <circle cx="1290" cy="315" r="15" class="node"/>
+  <circle cx="1190" cy="330" r="15" class="node"/>
+  <text x="1147" y="196" class="body">gᵢ</text><text x="1219" y="196" class="body">gⱼ</text>
+  <text x="1154" y="271" class="body">v₁</text><text x="1224" y="268" class="body">v₂</text>
+  <text x="1294" y="271" class="body">v₃</text>
+  <text x="1284" y="321" class="body">v₄</text><text x="1184" y="336" class="body">v₅</text>
+  <text x="1340" y="270" class="body">Select top-k neighbors;</text>
+  <text x="1340" y="294" class="body">expand from current subgraph</text>
+  <text x="1340" y="318" class="body">iteratively by priority</text>
+  <path d="M1315 286H1330" class="line"/>
+
+  <rect x="1120" y="365" width="430" height="105" rx="10" fill="#fff8ef" stroke="#bd6c2c" stroke-width="1.8"/>
+  <text x="1140" y="394" class="label">Hybrid importance score</text>
+  <text x="1140" y="425" class="body">S(v) = w<tspan dy="4" font-size="12">d</tspan><tspan dy="-4"> · d(v)/dₘₐₓ + w</tspan><tspan dy="4" font-size="12">e</tspan><tspan dy="-4"> · ρ(X[:,v], X[:,pair])</tspan></text>
+  <text x="1140" y="453" class="body">degree (structure) + cosine similarity (expression)</text>
+
+  <text x="1120" y="505" class="label">Compact local subgraph</text>
+  <path d="M1337 321V490H1298" class="line"/>
+  <rect x="1120" y="519" width="205" height="75" rx="10" class="pair"/>
+  <text x="1138" y="549" class="body">Aₛᵤᵦ, Xₛᵤᵦ</text>
+  <text x="1138" y="576" class="body">selected nodes + edges</text>
+  <path d="M1290 490V556H1323" class="line"/>
+  <rect x="1340" y="519" width="210" height="75" rx="10" class="pair"/>
+  <text x="1355" y="549" class="body">Subgraph Module</text>
+  <text x="1355" y="576" class="body">local structural features</text>
+  <path d="M1325 556H1340" class="blueline"/>
+</svg>

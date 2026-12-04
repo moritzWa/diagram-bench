@@ -1,0 +1,429 @@
+{
+  "inventory": {
+    "labels": [
+      {
+        "id": "L1",
+        "text": "RACE-Triage: Region-Aware Calibrated Error Triage (segmentation mask never modified)",
+        "bbox": [
+          12,
+          17,
+          594,
+          44
+        ]
+      },
+      {
+        "id": "L2",
+        "text": "1. Out-of-fold error learning (backbone-independent inputs)",
+        "bbox": [
+          18,
+          70,
+          407,
+          97
+        ]
+      },
+      {
+        "id": "L3",
+        "text": "Development pool D_fit\nK=5 group-preserving folds",
+        "bbox": [
+          28,
+          129,
+          162,
+          182
+        ]
+      },
+      {
+        "id": "L4",
+        "text": "Backbone f_k trained without\nfold k; predicts p, ŷ on fold k",
+        "bbox": [
+          209,
+          129,
+          355,
+          182
+        ]
+      },
+      {
+        "id": "L5",
+        "text": "Reference mask y gives error\ne; records (x, p, ŷ, d, e) pooled",
+        "bbox": [
+          434,
+          129,
+          587,
+          182
+        ]
+      },
+      {
+        "id": "L6",
+        "text": "Risk network h\nrisk r ∈ [0,1], BCE loss",
+        "bbox": [
+          653,
+          129,
+          765,
+          182
+        ]
+      },
+      {
+        "id": "L7",
+        "text": "Final segmenter\nf_final on all D_fit",
+        "bbox": [
+          847,
+          129,
+          934,
+          182
+        ]
+      },
+      {
+        "id": "L8",
+        "text": "Inputs of h: image x, probability p, mask ŷ, clipped distance d (no hidden activations,\nno raw logits, nothing derived from y). h and f_final are deployed together.",
+        "bbox": [
+          18,
+          246,
+          438,
+          299
+        ]
+      },
+      {
+        "id": "L9",
+        "text": "2. Deployment (uses only the image)",
+        "bbox": [
+          18,
+          369,
+          258,
+          395
+        ]
+      },
+      {
+        "id": "L10",
+        "text": "Image x",
+        "bbox": [
+          31,
+          445,
+          72,
+          466
+        ]
+      },
+      {
+        "id": "L11",
+        "text": "Frozen segmenter f_final\np, mask ŷ (unchanged)",
+        "bbox": [
+          172,
+          433,
+          297,
+          485
+        ]
+      },
+      {
+        "id": "L12",
+        "text": "Predicted contour splits image:\nG_B boundary band (d ≤ b)\nG_N non-boundary (rest)",
+        "bbox": [
+          378,
+          431,
+          532,
+          514
+        ]
+      },
+      {
+        "id": "L13",
+        "text": "Risk network h\nrisk map r",
+        "bbox": [
+          172,
+          568,
+          246,
+          618
+        ]
+      },
+      {
+        "id": "L14",
+        "text": "Rule on G_B: W_B(λ̂_B)",
+        "bbox": [
+          628,
+          433,
+          751,
+          456
+        ]
+      },
+      {
+        "id": "L15",
+        "text": "Rule on G_N: W_N(λ̂_N)",
+        "bbox": [
+          628,
+          567,
+          753,
+          590
+        ]
+      },
+      {
+        "id": "L16",
+        "text": "Output: unchanged mask ŷ\n+ warned set W = W_B ∪ W_N\n(review overlay)",
+        "bbox": [
+          828,
+          486,
+          981,
+          566
+        ]
+      },
+      {
+        "id": "L17",
+        "text": "Families: fixed threshold or error-load-adaptive budget (nested in λ)",
+        "bbox": [
+          350,
+          643,
+          686,
+          666
+        ]
+      },
+      {
+        "id": "L18",
+        "text": "3. Per-group conformal risk control on error-positive calibration cases",
+        "bbox": [
+          18,
+          702,
+          478,
+          729
+        ]
+      },
+      {
+        "id": "L19",
+        "text": "Independent calibration cases\nkeep E_jg > 0 (n_g cases)",
+        "bbox": [
+          28,
+          766,
+          178,
+          819
+        ]
+      },
+      {
+        "id": "L20",
+        "text": "Loss L_jg(λ): missed-error fraction\nin group g; non-increasing in λ",
+        "bbox": [
+          278,
+          766,
+          449,
+          819
+        ]
+      },
+      {
+        "id": "L21",
+        "text": "CRC on grid Λ → λ̂_g\nseparately for g = B and g = N",
+        "bbox": [
+          597,
+          766,
+          747,
+          819
+        ]
+      },
+      {
+        "id": "L22",
+        "text": "Target δ_g; if empty\nor n_g=0, warn all",
+        "bbox": [
+          841,
+          766,
+          940,
+          819
+        ]
+      },
+      {
+        "id": "L23",
+        "text": "Guarantee: E[missed fraction in g | error-positive] ≤ δ_g + 1/(n_g+1) for each group",
+        "bbox": [
+          18,
+          888,
+          432,
+          911
+        ]
+      },
+      {
+        "id": "L24",
+        "text": "Pooled baseline: one group of all pixels. λ̂_B, λ̂_N feed the rules in stage 2. Map panels are schematic.",
+        "bbox": [
+          18,
+          923,
+          531,
+          946
+        ]
+      }
+    ],
+    "connectors": [
+      {
+        "id": "C1",
+        "source": "L3",
+        "target": "L4",
+        "bbox": [
+          162,
+          149,
+          201,
+          178
+        ]
+      },
+      {
+        "id": "C2",
+        "source": "L4",
+        "target": "L5",
+        "bbox": [
+          387,
+          149,
+          426,
+          178
+        ]
+      },
+      {
+        "id": "C3",
+        "source": "L5",
+        "target": "L6",
+        "bbox": [
+          606,
+          149,
+          645,
+          178
+        ]
+      },
+      {
+        "id": "C4",
+        "source": "L7",
+        "target": "Deployment section (L9), upper boundary",
+        "bbox": [
+          905,
+          216,
+          920,
+          354
+        ]
+      },
+      {
+        "id": "C5",
+        "source": "L10",
+        "target": "L11",
+        "bbox": [
+          125,
+          441,
+          164,
+          470
+        ]
+      },
+      {
+        "id": "C6",
+        "source": "L11",
+        "target": "L12",
+        "bbox": [
+          325,
+          441,
+          370,
+          470
+        ]
+      },
+      {
+        "id": "C7",
+        "source": "L11",
+        "target": "L13",
+        "bbox": [
+          236,
+          496,
+          252,
+          552
+        ]
+      },
+      {
+        "id": "C8",
+        "source": "L12",
+        "target": "L14",
+        "bbox": [
+          575,
+          441,
+          620,
+          470
+        ]
+      },
+      {
+        "id": "C9",
+        "source": "L12",
+        "target": "L15",
+        "bbox": [
+          574,
+          513,
+          620,
+          575
+        ]
+      },
+      {
+        "id": "C10",
+        "source": "L13",
+        "target": "L15",
+        "bbox": [
+          325,
+          575,
+          620,
+          605
+        ]
+      },
+      {
+        "id": "C11",
+        "source": "L14",
+        "target": "L16",
+        "bbox": [
+          774,
+          454,
+          820,
+          498
+        ]
+      },
+      {
+        "id": "C12",
+        "source": "L15",
+        "target": "L16",
+        "bbox": [
+          774,
+          541,
+          820,
+          591
+        ]
+      },
+      {
+        "id": "C13",
+        "source": "L19",
+        "target": "L20",
+        "bbox": [
+          225,
+          785,
+          270,
+          815
+        ]
+      },
+      {
+        "id": "C14",
+        "source": "L20",
+        "target": "L21",
+        "bbox": [
+          544,
+          785,
+          589,
+          815
+        ]
+      },
+      {
+        "id": "C15",
+        "source": "L22",
+        "target": "L21",
+        "bbox": [
+          792,
+          785,
+          832,
+          815
+        ]
+      },
+      {
+        "id": "C16",
+        "source": "L21",
+        "target": "L15",
+        "bbox": [
+          685,
+          633,
+          701,
+          749
+        ]
+      }
+    ]
+  },
+  "inventory_uncertain": false,
+  "inventory_note": "C4 points to the deployment section rather than an individual box. C16 is the dashed upward route toward the underside of the G_N rule box. All 16 connector heads are filled triangles, not open chevrons; the arrow glyph in L21 is text.",
+  "defects": [],
+  "clarity_observations": [],
+  "open_head_audit": []
+}

@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1156" viewBox="0 0 1600 1156">
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#426476"/></marker>
+<style>
+text{font-family:sans-serif;fill:#183648}.title{font-size:40px;font-weight:bold}.head{font-size:25px;font-weight:bold}.sub{font-size:21px}.body{font-size:19px}.tag{font-size:16px;font-weight:bold;letter-spacing:1.6px;fill:#437582}.code{font:22px monospace}.card{fill:#f5f9fa;stroke:#b8ced2;stroke-width:2}.arrow{fill:none;stroke:#426476;stroke-width:3;marker-end:url(#arr)}.wire{fill:none;stroke:#527c83;stroke-width:2.5}
+</style>
+</defs>
+<rect width="1600" height="1156" fill="white"/>
+<text x="48" y="67" class="title">SPICE netlists as a common representation layer</text>
+<text x="50" y="108" class="sub">LLM-based circuit workflows generate, interpret and revise the same simulator-facing description.</text>
+<path d="M48 140H1552" stroke="#bfd0d4" stroke-width="2"/>
+
+<!-- Input workflows -->
+<rect x="48" y="218" width="302" height="222" rx="14" class="card"/>
+<text x="72" y="253" class="tag">GENERATION</text>
+<text x="72" y="294" class="sub">Specifications, schematics</text>
+<text x="72" y="322" class="sub">or circuit images</text>
+<path d="M90 336v33" class="arrow"/>
+<text x="72" y="405" class="head">LLM synthesis</text>
+<path d="M350 396H420" class="arrow"/>
+
+<rect x="48" y="514" width="302" height="192" rx="14" class="card"/>
+<text x="72" y="552" class="tag">DESIGN ASSISTANCE</text>
+<text x="72" y="597" class="head">LLM editing</text>
+<text x="72" y="638" class="body">Recognize, reason about</text>
+<text x="72" y="665" class="body">and modify the netlist.</text>
+<path d="M354 611H420" class="arrow" marker-start="url(#arr)"/>
+
+<!-- Central representation -->
+<rect x="424" y="181" width="751" height="615" rx="16" fill="#eff8f6" stroke="#4c8d88" stroke-width="2.5"/>
+<text x="454" y="222" class="tag">SHARED INTERMEDIATE REPRESENTATION</text>
+<text x="454" y="266" class="title">SPICE netlist</text>
+<rect x="452" y="290" width="695" height="239" rx="10" fill="white" stroke="#b2ceca"/>
+<text x="475" y="327" class="code">.subckt block out in vdd</text>
+<text x="475" y="382" class="code" fill="#22645d">M1</text>
+<text x="595" y="382" class="code">out in vdd vdd</text>
+<text x="837" y="382" class="code">PMOS</text>
+<text x="979" y="382" class="code">W=20u L=1u</text>
+<path d="M475 396h70m50 0h184m58 0h95m47 0h133" stroke="#62a19a" stroke-width="3"/>
+<g class="body"><text x="475" y="425">Instance</text><text x="475" y="449">name</text><text x="595" y="425">Connected pins</text><text x="837" y="425">Device model</text><text x="979" y="425">Parameters</text></g>
+<text x="475" y="497" class="code">.ends block</text>
+<text x="454" y="563" class="body">The subcircuit wraps the device and declares its ports in binding order.</text>
+<path d="M454 588H1145" stroke="#b2ceca"/>
+<text x="454" y="624" class="tag">SAME CIRCUIT AS A GRAPH</text>
+<text x="454" y="662" class="body">Device terminals bind</text>
+<text x="454" y="689" class="body">to named nodes. Shared</text>
+<text x="454" y="716" class="body">names imply connectivity.</text>
+<!-- Three nodes; source and bulk share vdd -->
+<g class="wire"><path d="M775 692H867M920 652v-17M967 682l71 -13M967 706l71 -26"/></g>
+<g fill="#fff" stroke="#527c83" stroke-width="2"><ellipse cx="750" cy="692" rx="29" ry="23"/><ellipse cx="920" cy="612" rx="31" ry="23"/><ellipse cx="1070" cy="672" rx="36" ry="25"/></g>
+<rect x="868" y="652" width="100" height="75" rx="8" fill="#22655f"/>
+<g text-anchor="middle" class="body"><text x="750" y="699">in</text><text x="920" y="619">out</text><text x="1070" y="679">vdd</text><text x="918" y="698" style="fill:white;font-weight:bold">M1</text></g>
+<g font-size="16"><text x="793" y="683">gate</text><text x="930" y="649">drain</text><text x="979" y="661">source</text><text x="995" y="721">bulk</text></g>
+
+<!-- Downstream consumers -->
+<rect x="1249" y="230" width="303" height="197" rx="14" class="card"/>
+<text x="1273" y="267" class="tag">SCHEMATIC PROCESSING</text>
+<text x="1273" y="307" class="body">Interpret device relationships,</text>
+<text x="1273" y="334" class="body">connectivity and hierarchy.</text>
+<path d="M1290 345v26" class="arrow"/>
+<text x="1273" y="405" class="head">Schematic</text>
+<path d="M1175 328H1245" class="arrow"/>
+<rect x="1249" y="506" width="303" height="201" rx="14" class="card"/>
+<text x="1273" y="545" class="tag">PHYSICAL DESIGN</text>
+<text x="1273" y="587" class="sub">Layout generation</text>
+<path d="M1290 601v38" class="arrow"/>
+<text x="1273" y="679" class="head">Layout</text>
+<path d="M1175 578H1245" class="arrow"/>
+
+<!-- Closed loop -->
+<rect x="48" y="860" width="1504" height="245" rx="16" fill="#f9f7f0" stroke="#d8cfb7" stroke-width="2"/>
+<text x="75" y="904" class="tag" style="fill:#796842">CLOSED-LOOP OPTIMIZATION</text>
+<text x="75" y="952" class="head">Simulation-driven</text>
+<text x="75" y="984" class="head">revision</text>
+<text x="75" y="1030" class="body">Repeat with the updated</text>
+<text x="75" y="1057" class="body">netlist.</text>
+<rect x="406" y="939" width="275" height="111" rx="11" fill="white" stroke="#c5b996"/>
+<text x="429" y="979" class="head">LLM optimizer</text>
+<text x="429" y="1017" class="body">Read simulator feedback</text>
+<rect x="790" y="939" width="300" height="111" rx="11" fill="white" stroke="#c5b996"/>
+<text x="813" y="979" class="head">Frequency response</text>
+<text x="813" y="1017" class="body">Simulation result</text>
+<rect x="1203" y="939" width="300" height="111" rx="11" fill="white" stroke="#c5b996"/>
+<text x="1226" y="979" class="head">Simulator</text>
+<text x="1226" y="1017" class="body">Run the netlist</text>
+<path d="M1203 993H1096M790 993H687" class="arrow"/>
+<path d="M546 939V801" class="arrow"/>
+<text x="560" y="847" class="body">Edit netlist</text>
+<path d="M1075 796V832H1353V934" class="arrow"/>
+</svg>

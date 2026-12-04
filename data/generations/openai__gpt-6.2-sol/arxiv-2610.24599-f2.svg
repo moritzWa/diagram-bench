@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="587" viewBox="0 0 1600 587">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#34465b"/></marker>
+    <marker id="latent" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#6a4396"/></marker>
+    <style>
+      text{font-family:sans-serif;fill:#17283b;font-size:16px} .title{font-size:28px;font-weight:700} .head{font-size:19px;font-weight:700} .strong{font-weight:700} .sub{font-size:11px} .math{font-family:serif;font-size:20px} .muted{fill:#43576d} .purple{fill:#613786} .center{text-anchor:middle} .panel{stroke-width:1.3} .box{fill:#fff;stroke:#a9b8c8;stroke-width:1.3} .edge,.wire{fill:none;stroke:#34465b;stroke-width:1.8;stroke-linejoin:round} .edge{marker-end:url(#arrow)} .cond,.branch{fill:none;stroke:#6a4396;stroke-width:1.8;stroke-linejoin:round} .cond{marker-end:url(#latent)}
+    </style>
+  </defs>
+  <rect width="1600" height="587" fill="#fff"/>
+  <text x="25" y="37" class="title">SCC integrated with DiffIR</text>
+
+  <rect x="24" y="52" width="574" height="511" rx="13" fill="#f0f8f7" stroke="#b5d4cf" class="panel"/>
+  <rect x="613" y="52" width="401" height="511" rx="13" fill="#f5f2fa" stroke="#d0c1df" class="panel"/>
+  <rect x="1029" y="52" width="547" height="511" rx="13" fill="#f1f6fc" stroke="#bacde2" class="panel"/>
+  <text x="42" y="80" class="head">(a) Severity channel construction</text>
+  <text x="631" y="80" class="head">(b) Compact prior and latent refinement</text>
+  <text x="1047" y="80" class="head">(c) Image restoration</text>
+
+  <!-- Blurred-image routes -->
+  <path d="M152 124V104H1506V293" class="edge"/>
+  <path d="M1060 104V315H1104" class="edge"/>
+  <circle cx="1060" cy="104" r="3.5" fill="#34465b"/>
+  <text x="1308" y="128" class="muted">Global residual connection</text>
+  <path d="M152 168V198" class="edge"/>
+  <path d="M44 146H34V418H286" class="edge"/>
+
+  <rect x="44" y="124" width="216" height="44" rx="8" class="box"/>
+  <text x="152" y="152" class="center strong">Blurred RGB image x</text>
+
+  <!-- The two factors of the severity map -->
+  <rect x="44" y="198" width="265" height="105" rx="8" class="box"/>
+  <text x="176.5" y="222" class="center strong">Spatial term · x alone</text>
+  <text x="176.5" y="245" class="center">Sobel horizontal / vertical</text>
+  <text x="176.5" y="267" class="center">Smoothed magnitude g(x)</text>
+  <text x="176.5" y="289" class="center">Invert and normalize</text>
+  <rect x="334" y="124" width="244" height="54" rx="8" class="box"/>
+  <text x="456" y="147" class="center strong">Capture statistic m<tspan dy="4" class="sub">isp</tspan></text>
+  <text x="456" y="167" class="center muted">Requires paired data (oracle)</text>
+  <path d="M456 178V198" class="edge"/>
+  <rect x="334" y="198" width="244" height="105" rx="8" class="box"/>
+  <text x="456" y="223" class="center strong">Global scale only</text>
+  <text x="456" y="251" class="center math">γ(m<tspan dy="4" class="sub">isp</tspan><tspan dy="-4">)</tspan></text>
+  <text x="456" y="278" class="center">Decreases linearly with m<tspan dy="4" class="sub">isp</tspan></text>
+
+  <path d="M176.5 303V319H237V333" class="edge"/>
+  <path d="M456 303V319H418V333" class="edge"/>
+  <rect x="83" y="333" width="489" height="56" rx="8" fill="#def1ed" stroke="#81b7ad"/>
+  <text x="327.5" y="355" class="center strong">Full-resolution severity map s · Eq. (2)</text>
+  <text x="327.5" y="378" class="center math">s = γ(m<tspan dy="4" class="sub">isp</tspan><tspan dy="-4">) × normalized inverse of g(x)</tspan></text>
+  <path d="M430 389V398" class="edge"/>
+  <rect x="286" y="398" width="292" height="40" rx="8" class="box"/>
+  <text x="432" y="423" class="center strong">Concatenate [x; s] · 4 channels</text>
+  <path d="M578 418H637" class="edge"/>
+
+  <!-- Prior encoder: computation proceeds upward -->
+  <rect x="627" y="204" width="373" height="246" rx="11" fill="#ede5f6" stroke="#b8a3cf"/>
+  <text x="644" y="229" class="strong purple">CPEN<tspan dy="4" class="sub">S2</tspan><tspan dy="-4"> · prior encoder</tspan></text>
+  <rect x="637" y="397" width="353" height="42" rx="7" class="box"/>
+  <text x="813.5" y="423" class="center">Pixel-unshuffle ×4 · 4 → 64 channels</text>
+  <path d="M813.5 397V376" class="edge"/>
+  <rect x="637" y="281" width="353" height="95" rx="7" fill="#fff" stroke="#8760ab" stroke-width="1.7"/>
+  <text x="813.5" y="306" class="center strong">Widened first projection · W′</text>
+  <text x="813.5" y="333" class="center">48 → 64 input channels</text>
+  <text x="813.5" y="359" class="center purple strong">Only modified layer</text>
+  <path d="M813.5 281V271" class="edge"/>
+  <rect x="637" y="239" width="353" height="32" rx="7" class="box"/>
+  <text x="813.5" y="260" class="center">Remaining encoder layers</text>
+  <path d="M813.5 239V232H983V173H946" class="edge"/>
+  <text x="813.5" y="195" class="center muted">Compact prior</text>
+
+  <rect x="674" y="117" width="272" height="57" rx="8" fill="#e4d8f1" stroke="#aa90c4"/>
+  <text x="810" y="141" class="center strong">DDPM reverse process</text>
+  <text x="810" y="162" class="center">Refinement in latent space</text>
+  <path d="M946 145H1006V213H1419" class="branch"/>
+  <text x="1104" y="199" class="purple strong">Refined prior ẑ · conditions every block</text>
+
+  <!-- Initialization inset -->
+  <rect x="44" y="455" width="534" height="91" rx="8" fill="#fff" stroke="#a3c5bf"/>
+  <text x="60" y="479" class="strong">First projection initialization · Proposition 1</text>
+  <text x="60" y="504" class="math">W′[:, 0:48] = W</text>
+  <text x="241" y="504">RGB</text>
+  <text x="301" y="504" class="math">W′[:, 48:64] = 0</text>
+  <text x="488" y="504">Severity</text>
+  <text x="60" y="531" class="math">f<tspan dy="4" class="sub">θ′</tspan><tspan dy="-4">([x; s]) = f</tspan><tspan dy="4" class="sub">θ</tspan><tspan dy="-4">(x)</tspan></text>
+  <text x="222" y="531">for every s at initialization (same as DAB)</text>
+
+  <!-- DIRformer and global residual -->
+  <rect x="1090" y="242" width="381" height="129" rx="10" fill="#e3edf9" stroke="#94afd0"/>
+  <text x="1107" y="269" class="strong">Unchanged DIRformer</text>
+  <path d="M1160 213V289M1280 213V289M1419 213V289" class="cond"/>
+  <rect x="1104" y="289" width="112" height="52" rx="7" class="box"/>
+  <rect x="1228" y="289" width="104" height="52" rx="7" class="box"/>
+  <rect x="1378" y="289" width="82" height="52" rx="7" class="box"/>
+  <path d="M1216 315H1228M1332 315H1342M1367 315H1378M1460 315H1484" class="edge"/>
+  <text x="1160" y="321" class="center">Block 1</text>
+  <text x="1280" y="321" class="center">Block 2</text>
+  <text x="1355" y="321" class="center">⋯</text>
+  <text x="1419" y="321" class="center">Block</text>
+  <circle cx="1506" cy="315" r="22" fill="#fff" stroke="#7288a4" stroke-width="1.5"/>
+  <path d="M1497 315H1515M1506 306V324" class="wire"/>
+  <path d="M1506 337V386H1435V402" class="edge"/>
+  <rect x="1323" y="402" width="224" height="45" rx="8" fill="#dceafa" stroke="#8faed2"/>
+  <text x="1435" y="430" class="center strong">Restored image ŷ</text>
+  <rect x="1084" y="471" width="199" height="51" rx="8" class="box"/>
+  <text x="1183.5" y="502" class="center strong">Ground truth y</text>
+  <path d="M1283 496.5H1323M1435 447V471" class="edge"/>
+  <rect x="1323" y="471" width="224" height="51" rx="8" class="box"/>
+  <text x="1435" y="502" class="center"><tspan class="strong">L</tspan><tspan dy="4" class="sub">1</tspan><tspan dy="-4" class="strong"> loss</tspan><tspan>  ·  ‖ŷ − y‖</tspan><tspan dy="4" class="sub">1</tspan></text>
+</svg>

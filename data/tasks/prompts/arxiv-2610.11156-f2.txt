@@ -1,0 +1,74 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Large audio-language models (LALMs) have achieved strong performance in general audio understanding, yet most are designed for monaural input and discard the inter-channel cues essential for spatial perception. In contrast, existing spatial audio-language models are purpose-built for spatial tasks and fail to capitalize on the general understanding capabilities of monaural LALMs. We present MiDashengLM-Spatial, the first open-source end-to-end unified audio-language model, to our knowledge, which supports both general audio understanding and spatial awareness within a single architecture. It extends MiDashengLM with a spatial audio encoder, Spatial-Dasheng, integrated through a hierarchical semantic-to-spatial conditioning module that injects intermediate semantic representations into the spatial branch at multiple depths while preserving the original semantic pathway. To provide spatial audio-language supervision at scale, we develop a data synthesis pipeline that renders diverse spatial acoustic scenes with scene-level spatial descriptions and question-answer pairs. Experiments show that Spatial-Dasheng achieves strong performance on sound event localization and detection in real-world scenes, and that MiDashengLM-Spatial substantially outperforms existing LALMs on spatial understanding and reasoning benchmarks. Meanwhile, it remains competitive with state-of-the-art 8B-scale LALMs on diverse monaural benchmarks, demonstrating that spatial awareness can be acquired without compromising general audio understanding. The source code and model checkpoint are available at 1 1 1 https://github.com/xiaomi-research/midashenglm-spatial and 2 2 2 https://huggingface.co/mispeech/midashenglm-spatial .
+
+## Caption of the target figure
+
+Figure 2: The overall architecture of MiDashengLM-Spatial. The left part shows the details of the dual-branch audio encoder.
+
+## S8: 4 Method
+
+Figure 2 presents the overall architecture of MiDashengLM-Spatial. Built upon MiDashengLM Dinkel et al. (2025) , our model incorporates Spatial-Dasheng through a hierarchical semantic-to-spatial conditioning (HSSC) module. The 32-layer Dasheng Semantic Encoder, corresponding to MiDashengLM’s original audio encoder, processes monaural audio to extract semantic representations, while the 12-layer Dasheng Spatial Encoder, instantiated as Spatial-Dasheng, processes multi-channel audio to capture spatial cues.
+
+## S9: 4.1 Spatial-Dasheng
+
+The architecture of Spatial-Dasheng is illustrated by the Dasheng Spatial Encoder in Figure 2 . Spatial-Dasheng is built upon Dasheng-Base Dinkel et al. (2024) , a frame-level Vision Transformer (ViT) Dosovitskiy et al. (2021) pre-trained on monaural audio using the Masked Autoencoder (MAE) objective He et al. (2022) . To enable spatial audio processing, we introduce a lightweight CNN-based fusion module that aggregates multi-channel input features into single-channel features. The resulting downsampled features are compatible with the standard input to Dasheng-Base.
+
+To enable the localization and motion tracking of overlapping sources, we adopt a SELD-style pre-training paradigm with the multi-ACCDOA output format Shimada et al. (2022) ; Dong et al. (2025) . The multi-ACCDOA output format comprises N tracks, with each detecting at most a single event with its corresponding location. The learning target for the n -th track at time frame t is formulated as \mathbf{O}_{nt}=[\mathbf{P}_{nt},d_{nt}] , where \mathbf{P}_{nt}\in\mathbb{R}^{3} and d_{nt}\in(0,+\infty) denote the Activity-coupled Cartesian Direction of Arrival (ACCDOA) vector and source distance, respectively. Specifically, \mathbf{P}_{nt}=a_{nt}\mathbf{R}_{nt} jointly encodes the source activity a_{nt}\in\{0,1\} and the DOA vector \mathbf{R}_{nt}=(x_{nt},y_{nt},z_{nt}) on the unit sphere. When a_{nt}=1 , the corresponding sound event is active and \lVert\mathbf{R}_{nt}\rVert=1 .
+
+However, track-wise approaches may suffer from misalignment between the target and the prediction. To address this issue, we adopt permutation-invariant training (PIT) Yu et al. (2017) during training. The PIT loss for the track-wise output format is defined as
+
+where \alpha\in\mathrm{Perm}(t) denotes a possible permutation that yields the minimum loss, and \lambda is a weighting factor that balances the ACCDOA loss and the distance loss. In this work, we employ the mean squared error (MSE) as \ell_{\mathrm{ACCDOA}} and the mean absolute percentage error (MAPE) as \ell_{\mathrm{Dist}} .
+
+## S10: 4.2 HSSC: Hierarchical Semantic-to-Spatial Conditioning
+
+Spatial-Dasheng provides spatial perception by detecting sound-event activities and estimating the positions and motion trajectories of overlapping sources. In overlapping-source scenarios, extracting spatial cues alone is insufficient, as these cues must be associated with their corresponding semantic cues. To establish this semantic-spatial association and bridge source-level spatial perception with language-based spatial understanding, we introduce an HSSC module that integrates Spatial-Dasheng into MiDashengLM, as depicted in the left part of Figure 2 . Specifically, HSSC uses intermediate representations from the Dasheng Semantic Encoder to condition spatial feature extraction at multiple depths of the Dasheng Spatial Encoder:
+
+Here, E_{8k-1}^{\mathrm{Sem}} denotes the intermediate semantic representation extracted from the semantic branch. It is projected through a dedicated merge adapter and then injected into the corresponding spatial representation E_{3k-1}^{\mathrm{Spa}} . By conditioning spatial representations on sound-event semantics throughout the audio encoder hierarchy, HSSC facilitates the association of spatial cues with their corresponding semantic cues, particularly when multiple sources overlap. The conditioned spatial representations are subsequently passed to the following layers of the spatial encoder for further processing.
+
+Each merge adapter primarily consists of an MLP projection. Since the dual-branch audio encoders have asymmetric architectures, semantic-to-spatial conditioning is performed every eight layers in the semantic branch and every three layers in the spatial branch, resulting in four hierarchical conditioning modules. This asymmetric design establishes a unidirectional conditioning pathway during the forward pass, whereby intermediate representations from the pretrained semantic branch are injected into the spatial branch, while the newly introduced and task-specific spatial representations are not injected back into the semantic feature hierarchy. In this way, the spatial branch can leverage semantic information for spatial analysis while the original forward computation pathway of the semantic branch remains structurally unchanged.
+
+After the final layers of the two branches, the semantic and spatial embeddings, i.e., E^{\mathrm{Sem}} and E^{\mathrm{Spa}} , respectively, are aligned and fused into unified audio tokens E_{\mathrm{Audio}} through an additional adapter:
+
+The resulting audio tokens are subsequently provided to the LLM for audio understanding.
+
+## S13: 5.1 Implementation Details
+
+Our spatialized audio corpora are collected from two sources: audio captioning and speech transcription datasets. The former includes captioned audio, speech, and music corpora, such as ACAVCaps Niu et al. (2026) , LP-MusicCaps Doh et al. (2023) , and AudioCaps Kim et al. (2019) , whereas the latter focuses only on transcribed speech, as in LibriSpeech Panayotov et al. (2015) . To construct the spatial acoustic scene dataset, following the criteria outlined in Hu et al. (2025a) , we first identify samples containing only a single sound event using Qwen3-32B Yang et al. (2025) and Qwen3-Omni-30B-A3B-Instruct Xu et al. (2025b) , based on the corresponding caption and the audio clip. Subsequently, we spatialize each sound event by convolving it with a simulated room impulse response (RIR) generated using Pyroomacoustics Scheibler et al. (2018) and a head-related transfer function (HRTF) selected from the ARI database 2 2 2 https://www.oeaw.ac.at/isf/outreach/software/hrtf-database , thereby synthesizing binaural audio. The monaural audio corpora used in Stage III are consistent with those employed in Dinkel et al. (2025) .
+
+All audio clips are resampled to 16 kHz and truncated to a maximum duration of 60 seconds. For each binaural audio, we extract a two-channel, 64-bin log-mel spectrogram using a 512-point Hann window and a hop length of 160 points. For non-binaural audio (i.e., from monaural corpora), we duplicate the first-channel spectrogram along the channel dimension to match the two-channel input format required by MiDashengLM-Spatial. All model configurations and training strategies otherwise follow those of MiDashengLM Dinkel et al. (2025) .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The semantic branch receives only the left channel of the binaural audio, while the spatial branch receives both channels.
+- The dual-branch audio encoder and a LoRA adapter on the language model are trained; the base language model and the text tokenizer stay frozen.
+- Audio tokens and the tokens of a text instruction are fed together into the language model, which answers with a spatial caption naming the source, direction and elevation.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="985" viewBox="0 0 1600 985">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 985 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

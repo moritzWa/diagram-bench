@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1935" viewBox="0 0 1600 1935">
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+    <path d="M1,1 L11,6 L1,11 Z" fill="#41566b"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+    <path d="M1,1 L11,6 L1,11 Z" fill="#277da1"/>
+  </marker>
+  <marker id="arrowOrange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+    <path d="M1,1 L11,6 L1,11 Z" fill="#c66a31"/>
+  </marker>
+  <style>
+    text{font-family:sans-serif;fill:#1d2b38}
+    .title{font-size:31px;font-weight:700}
+    .head{font-size:23px;font-weight:700}
+    .subhead{font-size:19px;font-weight:700}
+    .body{font-size:18px}
+    .small{font-size:16px}
+    .panel{fill:#f8fafc;stroke:#9aacbb;stroke-width:2}
+    .box{fill:#fff;stroke:#7e93a5;stroke-width:2}
+    .line{fill:none;stroke:#41566b;stroke-width:3;marker-end:url(#arrow)}
+    .blue{fill:none;stroke:#277da1;stroke-width:3;marker-end:url(#arrowBlue)}
+    .orange{fill:none;stroke:#c66a31;stroke-width:3;marker-end:url(#arrowOrange)}
+    .dash{stroke-dasharray:10 8}
+  </style>
+</defs>
+<rect x="0" y="0" width="1600" height="1935" fill="#ffffff"/>
+<text x="800" y="55" text-anchor="middle" class="title">EncoTESS: data flow and training</text>
+
+<!-- Training-data sources -->
+<rect x="55" y="85" width="1490" height="330" rx="18" class="panel"/>
+<text x="85" y="125" class="head">Training dataset</text>
+<rect x="90" y="155" width="650" height="220" rx="14" class="box"/>
+<text x="120" y="190" class="subhead">Raw light curves (LCs)</text>
+<text x="120" y="222" class="body">Each observation: timestamp t, flux f, measurement uncertainty σ<tspan baseline-shift="sub" font-size="13">f</tspan></text>
+<line x1="145" y1="320" x2="685" y2="320" stroke="#6e8293" stroke-width="2"/>
+<line x1="145" y1="245" x2="145" y2="320" stroke="#6e8293" stroke-width="2"/>
+<path d="M151 288 C181 268,205 261,230 280 S278 310,307 281 S352 252,380 274 S424 311,451 282 S496 257,523 279 S568 308,596 280 S643 257,679 276" fill="none" stroke="#277da1" stroke-width="3"/>
+<rect x="340" y="244" width="145" height="76" fill="#f2b36f" opacity=".28" stroke="#c66a31" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="412" y="348" text-anchor="middle" class="small">time series with masked stretch</text>
+<text x="145" y="346" class="small">t</text>
+<text x="102" y="260" class="small">f</text>
+
+<rect x="780" y="155" width="720" height="220" rx="14" class="box"/>
+<text x="810" y="190" class="subhead">Corresponding metadata table</text>
+<text x="810" y="222" class="body">Stellar parameters from Gaia DR3</text>
+<text x="810" y="250" class="body">G₀, (BP−RP)₀, parallax π; uncertainties σ<tspan baseline-shift="sub" font-size="13">G0</tspan>, σ<tspan baseline-shift="sub" font-size="13">BR0</tspan>, σ<tspan baseline-shift="sub" font-size="13">π</tspan></text>
+<text x="810" y="283" class="body">TESS magnitude T<tspan baseline-shift="sub" font-size="13">mag</tspan></text>
+<text x="810" y="313" class="body">From LC: sector S, camera N<tspan baseline-shift="sub" font-size="13">cam</tspan>, CCD N<tspan baseline-shift="sub" font-size="13">ccd</tspan>, cadence Δt</text>
+<text x="810" y="343" class="body">Normalization: f<tspan baseline-shift="sub" font-size="13">med</tspan>, f<tspan baseline-shift="sub" font-size="13">H</tspan></text>
+<text x="1100" y="367" text-anchor="middle" class="small">stellar + LC metadata merged into one table</text>
+
+<!-- split inputs -->
+<path d="M415 375 L415 445 L390 445 L390 490" class="line"/>
+<path d="M1140 375 L1140 445 L1190 445 L1190 490" class="line"/>
+<text x="800" y="460" text-anchor="middle" class="small">two separate inputs</text>
+
+<rect x="55" y="490" width="1490" height="1010" rx="18" class="panel"/>
+<text x="85" y="532" class="head">EncoTESS training by reconstruction</text>
+<rect x="100" y="558" width="600" height="72" rx="12" fill="#e9f4fa" stroke="#277da1" stroke-width="2"/>
+<text x="400" y="590" text-anchor="middle" class="subhead">Raw LC time series</text>
+<text x="400" y="615" text-anchor="middle" class="small">timestamp, flux, measurement uncertainty</text>
+<rect x="900" y="558" width="600" height="72" rx="12" fill="#f0eef9" stroke="#7666a8" stroke-width="2"/>
+<text x="1200" y="590" text-anchor="middle" class="subhead">Tabular metadata</text>
+<text x="1200" y="615" text-anchor="middle" class="small">stellar and sector/instrument parameters</text>
+
+<!-- bidirectional encoders -->
+<rect x="135" y="680" width="1330" height="175" rx="14" class="box"/>
+<text x="800" y="716" text-anchor="middle" class="subhead">LC context encoded from both directions</text>
+<path d="M400 630 L400 675" class="blue"/>
+<path d="M1200 630 L1200 675" class="line"/>
+<text x="240" y="757" class="body" fill="#277da1">Forward processing</text>
+<text x="240" y="788" class="small">earlier unmasked observations</text>
+<text x="240" y="820" class="body">H<tspan baseline-shift="super" font-size="13">f</tspan><tspan baseline-shift="sub" font-size="13">t</tspan> : 64 dimensions</text>
+<text x="1070" y="757" class="body" fill="#c66a31">Backward processing</text>
+<text x="1070" y="788" class="small">later unmasked observations</text>
+<text x="1070" y="820" class="body">H<tspan baseline-shift="super" font-size="13">b</tspan><tspan baseline-shift="sub" font-size="13">t</tspan> : 64 dimensions</text>
+<g transform="translate(535 760)">
+ <rect x="0" y="0" width="175" height="22" fill="#277da1"/><rect x="175" y="0" width="175" height="22" fill="#54a5bd"/>
+ <rect x="0" y="28" width="175" height="22" fill="#68b6c3"/><rect x="175" y="28" width="175" height="22" fill="#347d9a"/>
+ <rect x="0" y="56" width="175" height="22" fill="#388ba6"/><rect x="175" y="56" width="175" height="22" fill="#8ac6c8"/>
+ <path d="M175 0V78 M0 26H350 M0 54H350" stroke="white" stroke-width="2"/>
+</g>
+<text x="710" y="818" text-anchor="middle" class="small">H<tspan baseline-shift="sub" font-size="12">t</tspan> = [H<tspan baseline-shift="super" font-size="12">f</tspan><tspan baseline-shift="sub" font-size="12">t</tspan> ; H<tspan baseline-shift="super" font-size="12">b</tspan><tspan baseline-shift="sub" font-size="12">t</tspan>] = 128 dimensions</text>
+
+<!-- time sequence / context and targets -->
+<text x="800" y="899" text-anchor="middle" class="subhead">Training prediction at an offset k</text>
+<text x="800" y="929" text-anchor="middle" class="small">masked observations are excluded from hidden-state computation, but remain prediction targets</text>
+<line x1="180" y1="1000" x2="1420" y2="1000" stroke="#8395a4" stroke-width="3"/>
+<g>
+ <rect x="220" y="965" width="105" height="70" rx="8" fill="#e8f3f8" stroke="#277da1" stroke-width="2"/>
+ <text x="272" y="991" text-anchor="middle" class="small">earlier</text><text x="272" y="1018" text-anchor="middle" class="small">unmasked</text>
+ <rect x="350" y="965" width="105" height="70" rx="8" fill="#e8f3f8" stroke="#277da1" stroke-width="2"/>
+ <text x="402" y="991" text-anchor="middle" class="small">earlier</text><text x="402" y="1018" text-anchor="middle" class="small">unmasked</text>
+ <rect x="480" y="965" width="105" height="70" rx="8" fill="#dbeef5" stroke="#277da1" stroke-width="2"/>
+ <text x="532" y="991" text-anchor="middle" class="small">H<tspan baseline-shift="super" font-size="12">f</tspan><tspan baseline-shift="sub" font-size="12">t−k</tspan></text>
+ <text x="532" y="1018" text-anchor="middle" class="small">context</text>
+ <rect x="635" y="950" width="330" height="100" rx="8" fill="#fff0df" stroke="#c66a31" stroke-width="2" stroke-dasharray="8 6"/>
+ <text x="800" y="990" text-anchor="middle" class="subhead">masked stretch</text>
+ <text x="800" y="1022" text-anchor="middle" class="small">target flux points, including gaps</text>
+ <rect x="1015" y="965" width="105" height="70" rx="8" fill="#f6e9df" stroke="#c66a31" stroke-width="2"/>
+ <text x="1067" y="991" text-anchor="middle" class="small">later</text><text x="1067" y="1018" text-anchor="middle" class="small">unmasked</text>
+ <rect x="1145" y="965" width="105" height="70" rx="8" fill="#f6e9df" stroke="#c66a31" stroke-width="2"/>
+ <text x="1197" y="991" text-anchor="middle" class="small">H<tspan baseline-shift="super" font-size="12">b</tspan><tspan baseline-shift="sub" font-size="12">t+k</tspan></text>
+ <text x="1197" y="1018" text-anchor="middle" class="small">context</text>
+ <rect x="1275" y="965" width="105" height="70" rx="8" fill="#f6e9df" stroke="#c66a31" stroke-width="2"/>
+ <text x="1327" y="991" text-anchor="middle" class="small">later</text><text x="1327" y="1018" text-anchor="middle" class="small">unmasked</text>
+</g>
+<path d="M532 1040 C532 1090 655 1090 705 1110" class="blue dash"/>
+<path d="M1197 1040 C1197 1090 945 1090 895 1110" class="orange dash"/>
+<text x="610" y="1085" class="small" fill="#277da1">forward: earlier points → predict ahead</text>
+<text x="990" y="1085" class="small" fill="#c66a31">backward: later points → predict behind</text>
+
+<!-- predictor -->
+<rect x="400" y="1110" width="800" height="235" rx="16" fill="#fffaf5" stroke="#b77a4d" stroke-width="2"/>
+<text x="800" y="1148" text-anchor="middle" class="subhead">Conditional Normalizing Flow (CNF) flux predictor</text>
+<text x="800" y="1180" text-anchor="middle" class="body">Condition on LC + metadata context, encoded prediction time t̃<tspan baseline-shift="sub" font-size="13">y</tspan>, and error σ̂<tspan baseline-shift="sub" font-size="13">y</tspan></text>
+<text x="800" y="1212" text-anchor="middle" class="body">Predict full likelihood p(f̂<tspan baseline-shift="sub" font-size="13">y</tspan>) for target flux f̂<tspan baseline-shift="sub" font-size="13">y</tspan></text>
+<text x="800" y="1244" text-anchor="middle" class="small">Maximum context: H<tspan baseline-shift="super" font-size="12">f</tspan><tspan baseline-shift="sub" font-size="12">t−1</tspan> and H<tspan baseline-shift="super" font-size="12">b</tspan><tspan baseline-shift="sub" font-size="12">t+1</tspan>; arbitrary offset contexts H<tspan baseline-shift="super" font-size="12">f</tspan><tspan baseline-shift="sub" font-size="12">t−k</tspan>, H<tspan baseline-shift="super" font-size="12">b</tspan><tspan baseline-shift="sub" font-size="12">t+k</tspan></text>
+<text x="800" y="1277" text-anchor="middle" class="small">28,974-dimensional Neural Spline Flow; 2 transforms, each with two 64-dim hidden linear layers</text>
+<text x="800" y="1306" text-anchor="middle" class="small">ReLU activation; 23-dim linear output (8-bin spline)</text>
+<text x="800" y="1334" text-anchor="middle" class="small">Variable offset k for each batch; k = 1 to 2880 (2 min to 4 days at 2-min sampling)</text>
+
+<path d="M800 1345 L800 1380" class="orange dash"/>
+<rect x="440" y="1380" width="720" height="88" rx="14" fill="#fff0df" stroke="#c66a31" stroke-width="2"/>
+<text x="800" y="1415" text-anchor="middle" class="subhead">Training objective</text>
+<text x="800" y="1447" text-anchor="middle" class="body">Minimize mean negative log-likelihood (NLL) at each unmasked observation</text>
+<text x="800" y="1476" text-anchor="middle" class="small">Prediction scored by likelihood density at the observed flux; repeated over variable offsets</text>
+
+<!-- after training -->
+<rect x="55" y="1530" width="1490" height="355" rx="18" class="panel"/>
+<text x="85" y="1572" class="head">After training: light-curve encoding (no flux predictor)</text>
+<text x="800" y="1610" text-anchor="middle" class="body">All observations in an LC → combined forward and backward hidden states H<tspan baseline-shift="sub" font-size="13">t</tspan></text>
+<path d="M800 1628 L800 1660" class="line"/>
+<rect x="420" y="1660" width="760" height="80" rx="12" class="box"/>
+<text x="800" y="1695" text-anchor="middle" class="subhead">Pool all H<tspan baseline-shift="sub" font-size="13">t</tspan> vectors in 12 different ways</text>
+<text x="800" y="1722" text-anchor="middle" class="small">not from predictions</text>
+<path d="M800 1740 L800 1770" class="line"/>
+<rect x="375" y="1770" width="850" height="78" rx="14" fill="#e9f4fa" stroke="#277da1" stroke-width="2"/>
+<text x="800" y="1805" text-anchor="middle" class="subhead">Fixed-size latent representation of each LC: 1536 dimensions</text>
+<g transform="translate(615 1820)">
+ <rect x="0" y="0" width="70" height="13" fill="#2f7895"/><rect x="72" y="0" width="70" height="13" fill="#4a9eb1"/><rect x="144" y="0" width="70" height="13" fill="#83bdc0"/>
+ <rect x="216" y="0" width="70" height="13" fill="#397b9b"/><rect x="288" y="0" width="70" height="13" fill="#5eabb9"/>
+ <path d="M71 0V13 M143 0V13 M215 0V13 M287 0V13" stroke="white" stroke-width="2"/>
+</g>
+
+<!-- legend -->
+<line x1="100" y1="1900" x2="165" y2="1900" stroke="#41566b" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="180" y="1906" class="small">one-time data processing</text>
+<line x1="510" y1="1900" x2="575" y2="1900" stroke="#41566b" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+<text x="590" y="1906" class="small">iterative training computation</text>
+<rect x="1000" y="1888" width="110" height="24" fill="#4a9eb1"/>
+<text x="1125" y="1906" class="small">vector dimensions; color indicates magnitude</text>
+</svg>

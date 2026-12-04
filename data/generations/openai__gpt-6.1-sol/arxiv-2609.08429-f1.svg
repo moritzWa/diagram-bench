@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="658" viewBox="0 0 1600 658">
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#526477"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203044;font-size:16px}
+.heading{font-size:21px;font-weight:700}
+.label{font-size:18px;font-weight:700}
+.small{font-size:16px}
+.box{fill:#f6f8fb;stroke:#ccd5df;stroke-width:1.5}
+.line{fill:none;stroke:#526477;stroke-width:1.7;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="658" fill="white"/>
+<text x="24" y="32" class="heading">Matched semantic refinement → frozen evaluation</text>
+<text x="24" y="61">Three paired representation seeds • shared acoustic foundation • two complementary readouts</text>
+
+<text x="24" y="100" class="label">1  Domain-specific supervision</text>
+<rect x="24" y="116" width="292" height="77" rx="9" fill="#edf4fc" stroke="#a8c2df"/>
+<text x="40" y="142" class="label">Speech</text>
+<text x="40" y="166">Transcripts → CTC</text>
+<text x="40" y="186">No descriptions: transfer test</text>
+<rect x="24" y="206" width="292" height="77" rx="9" fill="#f4effb" stroke="#c4b2dc"/>
+<text x="40" y="232" class="label">Music</text>
+<text x="40" y="256">Lyrics → CTC</text>
+<text x="40" y="276">Descriptions → alignment</text>
+<rect x="24" y="296" width="292" height="77" rx="9" fill="#edf7f1" stroke="#a6cfb8"/>
+<text x="40" y="322" class="label">Sound</text>
+<text x="40" y="346">Descriptions → alignment</text>
+<text x="40" y="366">No CTC targets</text>
+
+<path d="M316 154H332V245H350" class="line"/>
+<path d="M316 245H350" class="line"/>
+<path d="M316 334H332V245" fill="none" stroke="#526477" stroke-width="1.7"/>
+
+<text x="350" y="100" class="label">2  Shared initialization</text>
+<rect x="350" y="116" width="330" height="257" rx="9" class="box"/>
+<text x="368" y="144" class="label">BEST-RQ–Conformer</text>
+<text x="368" y="171">Same pretrained 12-block slice</text>
+<text x="368" y="193">of a 24-block encoder</text>
+<rect x="368" y="208" width="294" height="45" rx="5" fill="white" stroke="#ccd5df"/>
+<text x="382" y="236">24-kHz audio → 128-bin mel</text>
+<path d="M515 253V267" class="line"/>
+<text x="382" y="289">2 ConvNeXt blocks → 25 Hz</text>
+<path d="M515 300V314" class="line"/>
+<text x="382" y="340">12 × Conformer • 1024-D</text>
+
+<text x="718" y="100" class="label">3  Paired training trajectories</text>
+<rect x="718" y="116" width="361" height="70" rx="8" fill="#f2f4f7" stroke="#9faebd"/>
+<text x="735" y="143" class="label">Control  E<tspan dy="4" font-size="12">s</tspan><tspan dy="-10" font-size="12">0</tspan></text>
+<text x="735" y="170">Acoustic + CTC objectives</text>
+<rect x="718" y="202" width="361" height="77" rx="8" fill="#fff6e8" stroke="#dbb571"/>
+<text x="735" y="229" class="label">Shuffled  E<tspan dy="4" font-size="12">s</tspan><tspan dy="-10" font-size="12">shuf</tspan></text>
+<text x="735" y="254">Control + mismatched descriptions</text>
+<text x="735" y="273">Within domain / length; no self-pairs</text>
+<rect x="718" y="295" width="361" height="78" rx="8" fill="#eaf6f3" stroke="#66b29f"/>
+<text x="735" y="322" class="label">Correct alignment  E<tspan dy="4" font-size="12">s</tspan><tspan dy="-10" font-size="12">clip</tspan></text>
+<text x="735" y="348">Control + paired clip descriptions</text>
+<path d="M680 245H697V151H718" class="line"/>
+<path d="M697 245H718" class="line"/>
+<path d="M697 245V334H718" class="line"/>
+
+<rect x="24" y="392" width="1055" height="57" rx="7" fill="#f0f3f7"/>
+<text x="40" y="415"><tspan font-weight="700">Matched within seed:</tspan> initialization, accepted audio and order, control losses, optimizer schedule.</text>
+<text x="40" y="438">Correct / shuffled also match text initialization, caption counts and contrastive weight; only pairing changes.</text>
+
+<rect x="24" y="465" width="416" height="172" rx="8" class="box"/>
+<text x="40" y="491" class="label">Shared acoustic + CTC objectives</text>
+<text x="40" y="519">• BEST-RQ masked acoustic prediction</text>
+<text x="40" y="544">• Mel + chroma reconstruction</text>
+<text x="40" y="569">• CTC on available transcripts / lyrics</text>
+<text x="40" y="599">Missing targets masked; losses normalized</text>
+<text x="40" y="622">within domain, then fixed domain weighting.</text>
+
+<rect x="455" y="465" width="624" height="172" rx="8" fill="#f2f9f7" stroke="#b3d6cb"/>
+<text x="471" y="491" class="label">Description alignment • Music + Sound</text>
+<text x="471" y="517">Audio: masked temporal mean → projection → normalization</text>
+<text x="471" y="541">Text: frozen multilingual-BERT tokens → 2-layer Transformer</text>
+<text x="471" y="565">Symmetric multi-positive InfoNCE; all description views are positives</text>
+<text x="471" y="589">Finer variants: time text → position-aware query pooling;</text>
+<text x="471" y="613">Sound events → clip mean, up to 4 phrases. Missing targets skipped.</text>
+
+<path d="M1079 151H1100V242H1127" class="line"/>
+<path d="M1079 240H1127" class="line"/>
+<path d="M1079 334H1100V242" fill="none" stroke="#526477" stroke-width="1.7"/>
+
+<text x="1127" y="100" class="label">4  Freeze every endpoint</text>
+<rect x="1127" y="116" width="449" height="521" rx="9" fill="#fafbfc" stroke="#bac6d2" stroke-width="1.5"/>
+<text x="1145" y="143" class="label">Identical evaluation protocols</text>
+<text x="1145" y="169">No encoder updates • same representation seeds</text>
+<path d="M1350 181V197H1237V212" class="line"/>
+<path d="M1350 197H1463V212" class="line"/>
+
+<rect x="1143" y="214" width="202" height="192" rx="7" fill="#edf3fb" stroke="#a8c2df"/>
+<text x="1157" y="241" class="label">Linear probe</text>
+<text x="1157" y="271">Mean of valid states</text>
+<text x="1157" y="297">↓</text>
+<text x="1157" y="321">Classifier per dataset</text>
+<text x="1157" y="350">6,250 training steps</text>
+<text x="1157" y="385">Category accessibility</text>
+
+<rect x="1359" y="214" width="201" height="192" rx="7" fill="#f3effa" stroke="#c4b2dc"/>
+<text x="1373" y="241" class="label">Sequence-aware</text>
+<text x="1373" y="264" class="label">LLM readout</text>
+<text x="1373" y="291">Full frozen sequence</text>
+<text x="1373" y="315">→ learned projector</text>
+<text x="1373" y="339">→ Qwen3-0.6B</text>
+<text x="1373" y="362">Rank-8 LoRA</text>
+<text x="1373" y="387">400k examples</text>
+
+<text x="1145" y="437" class="label">Shared X-ARES-style evaluation</text>
+<text x="1145" y="464">Splits, labels and exposure sequences matched;</text>
+<text x="1145" y="487">readout initialization / order fixed per protocol.</text>
+<text x="1145" y="518"><tspan font-weight="700">Both:</tspan> recognition across 14 datasets</text>
+<text x="1145" y="541">Equal-weight Speech / Music / Sound means</text>
+<text x="1145" y="571"><tspan font-weight="700">LLM also:</tspan> ASR and audio captioning</text>
+<text x="1145" y="607">Correct − control: complete alignment benefit</text>
+<text x="1145" y="630">Correct − shuffled: correct correspondence</text>
+</svg>

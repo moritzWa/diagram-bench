@@ -1,0 +1,47 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Introduction Prostate cancer is the most commonly diagnosed non-cutaneous cancer in males and the second leading cause of male cancer death in the United States. Androgen deprivation therapy to block androgen receptor (AR) signaling is part of the standard of care. However, approximately 30%–40% of patients experience biochemical recurrence (BCR) after primary therapy and progress to a more lethal form of castration-resistant prostate cancer for which there currently is no curative therapy. This study focused on patients at risk of progressing to BCR with the aim of identifying novel combinatorial targets that can be used with AR inhibition to provide greater therapeutic response. Methods Personalized Boolean network models were developed using The Cancer Genome Atlas and in-house data to integrate mutations, copy number alterations, and RNA-seq data. Asynchronous stochastic network simulations in MaBoSS (Markovian Boolean Stochastic Simulator) were used to identify potential drug targets in combination with AR inhibition, which were cross-checked using a machine learning algorithm and tested with a cytotoxicity assay across 4 prostate cancer cell lines. Results In silico predictions and in vitro experiments showed that target-specific co-inhibition of E2F1 or Cyclin B with an AR antagonist enhances enzalutamide-associated growth inhibition in all 4 prostate cancer cell lines. Pharmacodynamic modeling suggested that the drug combinations were synergistic with all interaction parameters estimated to be less than 1 (range = 0.156-0.834). Discussion Dynamic profiling of personalized Boolean networks in treatment-naïve prostate cancer subjects with and without BCR identified potential drug targets in combination with AR antagonists. Future xenograft studies are needed to confirm in vitro results, and exposure-response modeling could provide guidance for feasibility assessment and clinical trial design. Keywords: Boolean network modeling, drug combination chemotherapy, machine learning, prostate cancer, quantitative systems pharmacology (QSP)
+
+## Caption of the target figure
+
+AR and ERK/MYC Subnetwork A focused network was derived from the original prostate cancer Boolean signaling network structure ( Montagud et al., 2022 ) to provide a mechanistic rationale for the model-predicted benefit of combining AR inhibition with E2F1 or Cyclin B inhibition. The subnetwork highlights interactions between AR and ERK/MYC signaling, cell-cycle regulation, and the Proliferation node. Key nodes are grouped by their respective colors. Solid arrows indicate activating interactions, arrows with ending blocks indicate inhibitory interactions, and dashed arrows indicate indirect cross-talk between AR and ERK/MYC signaling motifs.
+
+## S15: BCR patient-specific in silico combinatorial target identification
+
+A simplified subnetwork of the key AR and ERK/MYC pathways are shown in Figure 4 and provides a mechanistic rationale for the predicted benefits of combining AR inhibition with E2F1 or Cyclin B inhibition. AR signaling promotes the E2F1-Cyclin B axis, whereas ERK/MYC signaling promotes Cyclin D activity, and both Cyclins B/D activate the Proliferation node. Cyclin D is also a direct activator of Proliferation in the network but was not prioritized in the BCR-specific combination targets, which suggests that the E2F1 and Cyclin B signals reflect patient-specific dependence on the AR-associated cell-cycle axis rather than a consequence of inhibiting any node immediately upstream of Proliferation .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The tumor suppressors RB1 and MXI1 both inhibit E2F1, which sits between AR and Cyclin B.
+- p21 inhibits both Cyclin B and Cyclin D, so it restrains proliferation on both the AR-linked and the ERK/MYC-linked paths.
+- ERK activates MYC, MYC forms the MYC/MAX complex, and that complex activates Cyclin D.
+- AR signaling and ERK/MYC signaling influence each other indirectly in both directions; the two paths otherwise stay separate until Proliferation.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="953" viewBox="0 0 1600 953">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 953 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

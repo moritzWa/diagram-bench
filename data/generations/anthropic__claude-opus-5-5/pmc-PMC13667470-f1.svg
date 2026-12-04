@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="728" viewBox="0 0 1600 728">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#b5651d"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#222}.t{font-size:20px;font-weight:bold}.h{font-size:18px;font-weight:bold}.m{font-family:serif;font-size:17px}</style>
+<rect width="1600" height="728" fill="#fff"/>
+<text x="800" y="32" text-anchor="middle" class="t">OpsSatNet: sensor-aware attention network for segment-level anomaly detection</text>
+<rect x="15" y="50" width="330" height="660" rx="10" fill="#eef4fb" stroke="#5b8bc4"/>
+<text x="180" y="76" text-anchor="middle" class="h">① Input adaptation</text>
+<rect x="30" y="92" width="300" height="100" rx="6" fill="#fff" stroke="#888"/>
+<text x="45" y="114">Telemetry segment (variable n)</text>
+<text x="45" y="138" class="m">S = {(tᵢ, vᵢ)}, i = 1…n</text>
+<polyline points="45,178 70,160 85,170 100,150 125,172 150,165 175,175 190,158 215,168 240,162 265,174 290,160 315,166" fill="none" stroke="#2a6db5" stroke-width="2"/>
+<rect x="30" y="215" width="300" height="100" rx="6" fill="#fff" stroke="#888"/>
+<text x="45" y="238">Linear interpolation over</text>
+<text x="45" y="258">sample index → T = 256</text>
+<text x="45" y="282" class="m">x<tspan dy="4" font-size="12">old,i</tspan><tspan dy="-4">=(i−1)/(n−1), x</tspan><tspan dy="4" font-size="12">new,j</tspan><tspan dy="-4">=(j−1)/(T−1)</tspan></text>
+<text x="45" y="305" class="m">ṽ = Interp(x<tspan dy="4" font-size="12">new</tspan><tspan dy="-4">; x</tspan><tspan dy="4" font-size="12">old</tspan><tspan dy="-4">, v) ∈ ℝ</tspan><tspan dy="-7" font-size="12">T</tspan></text>
+<rect x="30" y="338" width="300" height="80" rx="6" fill="#fff" stroke="#888"/>
+<text x="45" y="362">Instance-wise standardization</text>
+<text x="45" y="395" class="m">x = (ṽ − μ(ṽ)) / (σ(ṽ) + ϵ) ∈ ℝ<tspan dy="-7" font-size="12">1×T</tspan></text>
+<line x1="180" y1="192" x2="180" y2="213" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<line x1="180" y1="315" x2="180" y2="336" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="30" y="470" width="300" height="225" rx="6" fill="#fff4e6" stroke="#b5651d"/>
+<text x="45" y="494" class="h">Sensor-type metadata</text>
+<text x="45" y="520">magnetometer → g(c) = 0</text>
+<text x="45" y="544">photodiode → g(c) = 1</text>
+<text x="45" y="572">Type code only; no channel ID</text>
+<text x="45" y="600">Embedding per block ℓ:</text>
+<text x="45" y="626" class="m">E<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">: {0,1} → ℝ</tspan><tspan dy="-7" font-size="12">2Cℓ</tspan></text>
+<text x="45" y="652" class="m">(γ<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">, β</tspan><tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">) = E</tspan><tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">(g(c)), zero-init</tspan></text>
+<text x="45" y="680">(starts as identity)</text>
+<rect x="365" y="50" width="650" height="660" rx="10" fill="#eef8ef" stroke="#4a9a5a"/>
+<text x="690" y="76" text-anchor="middle" class="h">② Sensor-aware temporal feature extraction (shared encoder)</text>
+<line x1="330" y1="378" x2="395" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<g>
+<rect x="400" y="95" width="590" height="70" rx="6" fill="#fff" stroke="#4a9a5a"/>
+<text x="415" y="120">Block 1: Conv k=7, d=1 → BN → ReLU → Conv → BN → FiLM₁</text>
+<text x="415" y="148">C₁ = 16 (tiny: 8) · + Conv 1×1 shortcut · ReLU</text>
+<rect x="400" y="185" width="590" height="70" rx="6" fill="#fff" stroke="#4a9a5a"/>
+<text x="415" y="210">Block 2: dilation d = 2 → … → FiLM₂</text>
+<text x="415" y="238">C₂ = 32 (tiny: 16)</text>
+<rect x="400" y="275" width="590" height="70" rx="6" fill="#fff" stroke="#4a9a5a"/>
+<text x="415" y="300">Block 3: dilation d = 4 → … → FiLM₃</text>
+<text x="415" y="328">C₃ = 64 (tiny: 32; tiny ends here, D = 3)</text>
+<rect x="400" y="365" width="590" height="70" rx="6" fill="#fff" stroke="#4a9a5a"/>
+<text x="415" y="390">Block 4: dilation d = 8 → … → FiLM₄</text>
+<text x="415" y="418">C₄ = 128 (base, D = 4)</text>
+</g>
+<g stroke="#333" stroke-width="2" marker-end="url(#a)"><line x1="695" y1="165" x2="695" y2="183"/><line x1="695" y1="255" x2="695" y2="273"/><line x1="695" y1="345" x2="695" y2="363"/></g>
+<g stroke="#b5651d" stroke-width="2" fill="none" stroke-dasharray="6,4" marker-end="url(#b)">
+<path d="M330,560 H375 V130 H398"/><path d="M375,220 H398"/><path d="M375,310 H398"/><path d="M375,400 H398"/></g>
+<rect x="400" y="455" width="590" height="240" rx="6" fill="#fff" stroke="#888"/>
+<text x="415" y="480" class="h">Residual block ℓ (kernel k = 7, dilation dℓ = 2<tspan dy="-7" font-size="12">ℓ−1</tspan><tspan dy="7">)</tspan></text>
+<text x="415" y="510" class="m">u = BN(Conv<tspan dy="4" font-size="12">k,dℓ</tspan><tspan dy="-4">(h</tspan><tspan dy="-7" font-size="12">(ℓ−1)</tspan><tspan dy="7">))</tspan></text>
+<text x="415" y="538" class="m">h′ = BN(Conv<tspan dy="4" font-size="12">k,dℓ</tspan><tspan dy="-4">(ReLU(u)))</tspan></text>
+<text x="415" y="566" class="m">h<tspan dy="-7" font-size="12">(ℓ)</tspan><tspan dy="7"> = ReLU(FiLM</tspan><tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">(h′) + Conv</tspan><tspan dy="4" font-size="12">1×1</tspan><tspan dy="-4">(h</tspan><tspan dy="-7" font-size="12">(ℓ−1)</tspan><tspan dy="7">)),  h</tspan><tspan dy="-7" font-size="12">(0)</tspan><tspan dy="7"> = x</tspan></text>
+<text x="415" y="594" class="m">FiLM<tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">(h′) = (1 + γ</tspan><tspan dy="4" font-size="12">ℓ</tspan><tspan dy="-4">) ⊙ h′ + β</tspan><tspan dy="4" font-size="12">ℓ</tspan></text>
+<text x="415" y="622">Channel widths double per block; receptive field up to</text>
+<text x="415" y="646">181 of 256 positions (base). FiLM cost 4ΣCℓ:</text>
+<text x="415" y="670">960 params (base, 0.37%) / 224 (tiny, 1.37%)</text>
+<rect x="1035" y="50" width="550" height="660" rx="10" fill="#f6effb" stroke="#8a5bb5"/>
+<text x="1310" y="76" text-anchor="middle" class="h">③ Attention-based anomaly classification</text>
+<path d="M990,400 H1012 V140 H1048" fill="none" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<text x="1055" y="110">H = [h₁,…,h<tspan dy="4" font-size="12">T</tspan><tspan dy="-4">] ∈ ℝ</tspan><tspan dy="-7" font-size="12">C_D×T</tspan></text>
+<rect x="1050" y="122" width="520" height="140" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1065" y="146" class="h">Additive attention pooling</text>
+<text x="1065" y="172">two-layer 1×1 conv scorer + softmax</text>
+<text x="1065" y="198" class="m">e<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = wᵀ tanh(W h</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">),  α</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> = exp(e</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">) / Σ</tspan><tspan dy="4" font-size="12">s</tspan><tspan dy="-4"> exp(e</tspan><tspan dy="4" font-size="12">s</tspan><tspan dy="-4">)</tspan></text>
+<text x="1065" y="224" class="m">z = Σ<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> α</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> h</tspan><tspan dy="4" font-size="12">t</tspan><tspan dy="-4">   (weighted feature vector)</tspan></text>
+<text x="1065" y="250" class="m">W ∈ ℝ<tspan dy="-7" font-size="12">(C_D/2)×C_D</tspan><tspan dy="7">, w ∈ ℝ</tspan><tspan dy="-7" font-size="12">C_D/2</tspan></text>
+<line x1="1200" y1="262" x2="1200" y2="298" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1050" y="300" width="300" height="110" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<text x="1065" y="324" class="h">Two-layer MLP + dropout</text>
+<text x="1065" y="350">z → single logit</text>
+<text x="1065" y="378" class="m">p̂ = σ(logit) ∈ [0, 1]</text>
+<text x="1065" y="400">threshold 0.5</text>
+<line x1="1200" y1="410" x2="1200" y2="446" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1050" y="448" width="300" height="70" rx="6" fill="#fde8e8" stroke="#c0392b"/>
+<text x="1065" y="474" class="h">Output 1: anomaly score p̂</text>
+<text x="1065" y="502">anomalous (y=1) vs. nominal</text>
+<path d="M1460,262 V446" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1365" y="300" width="205" height="110" rx="6" fill="#fff" stroke="#8a5bb5"/>
+<polyline points="1375,395 1405,392 1425,388 1445,350 1460,318 1475,352 1495,388 1525,393 1560,395" fill="none" stroke="#8a5bb5" stroke-width="2"/>
+<text x="1380" y="322" font-size="16">α<tspan dy="4" font-size="12">t</tspan><tspan dy="-4"> over t</tspan></text>
+<rect x="1365" y="448" width="205" height="70" rx="6" fill="#ede0f7" stroke="#8a5bb5"/>
+<text x="1375" y="474" class="h">Output 2: α profile</text>
+<text x="1375" y="502">temporal weights</text>
+<rect x="1050" y="540" width="520" height="155" rx="6" fill="#fff" stroke="#888"/>
+<text x="1065" y="564" class="h">Training objective (class-weighted BCE)</text>
+<text x="1065" y="592" class="m">L(θ) = −(1/N) Σ<tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> [w</tspan><tspan dy="-7" font-size="12">+</tspan><tspan dy="7"> y</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> log p̂</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4"> + (1−y</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4">) log(1−p̂</tspan><tspan dy="4" font-size="12">j</tspan><tspan dy="-4">)]</tspan></text>
+<text x="1065" y="620" class="m">w<tspan dy="-7" font-size="12">+</tspan><tspan dy="7"> = N</tspan><tspan dy="4" font-size="12">neg</tspan><tspan dy="-4"> / N</tspan><tspan dy="4" font-size="12">pos</tspan><tspan dy="-4"> ≈ 4  (~20% anomalous)</tspan></text>
+<text x="1065" y="648">α weights show feature aggregation, not</text>
+<text x="1065" y="672">pointwise attribution; compared across segments</text>
+</svg>

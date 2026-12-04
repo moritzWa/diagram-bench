@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="987" viewBox="0 0 1600 987">
+<defs>
+<style>
+text { font-family: sans-serif; fill: #192d40; }
+.title { font-size: 30px; font-weight: 700; }
+.heading { font-size: 24px; font-weight: 700; }
+.body { font-size: 20px; }
+.small { font-size: 18px; }
+.tag { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+.mono { font-family: monospace; font-size: 18px; }
+.box { fill: white; stroke: #c4d0db; stroke-width: 1.5; }
+.arrow { fill: none; stroke: #526c80; stroke-width: 2.5; marker-end: url(#arrow); }
+</style>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#526c80"/></marker>
+</defs>
+<rect width="1600" height="987" fill="white"/>
+<text x="48" y="53" class="title">LLM-based touchpoint selection</text>
+<text x="48" y="87" class="body">Given conversion C and preceding touchpoints {t₁, t₂, …, tₙ}, identify each touchpoint’s relation to C.</text>
+
+<!-- Pairwise protocol -->
+<rect x="40" y="115" width="1520" height="277" rx="16" fill="#f0f6fc" stroke="#cbdced"/>
+<text x="64" y="153" class="heading">(a) Pairwise prompting</text>
+<rect x="1270" y="130" width="262" height="37" rx="18" fill="#dbe9f7"/>
+<text x="1401" y="155" text-anchor="middle" class="body" font-weight="700">n touchpoints → n calls</text>
+
+<text x="72" y="192" class="tag">INPUT · ONE TOUCHPOINT AT A TIME</text>
+<rect x="64" y="207" width="515" height="142" rx="10" class="box"/>
+<text x="86" y="238" class="body">User profile</text>
+<line x1="86" y1="251" x2="556" y2="251" stroke="#e0e7ee"/>
+<text x="86" y="280" class="body">One candidate touchpoint t<tspan dy="5" font-size="14">i</tspan><tspan dy="-5">,   i = 1, …, n</tspan></text>
+<text x="86" y="323" class="body">Final conversion C</text>
+
+<path d="M579,278 H662" class="arrow"/>
+<rect x="675" y="222" width="235" height="112" rx="14" fill="#dbe9f7" stroke="#628eb3" stroke-width="2"/>
+<text x="792" y="268" text-anchor="middle" class="heading">LLM</text>
+<text x="792" y="299" text-anchor="middle" class="small">One judgment per call</text>
+<path d="M910,278 H997" class="arrow"/>
+
+<text x="1023" y="192" class="tag">OUTPUT · ONE LABEL PER CALL</text>
+<rect x="1010" y="207" width="516" height="142" rx="10" class="box"/>
+<text x="1032" y="244" class="body">l<tspan dy="5" font-size="14">i</tspan><tspan dy="-5"> ∈ {Irrelevant, Explicit, Implicit}</tspan></text>
+<text x="1032" y="282" class="small">Judge the candidate’s relation to conversion C.</text>
+<text x="1032" y="320" class="small">Repeat for every touchpoint t₁, …, tₙ.</text>
+<text x="64" y="377" class="small" fill="#496783">Each call receives the same user profile and conversion, but a different candidate touchpoint.</text>
+
+<!-- Listwise protocol -->
+<rect x="40" y="412" width="1520" height="302" rx="16" fill="#f0f8f5" stroke="#c4dfd4"/>
+<text x="64" y="451" class="heading">(b) Listwise prompting</text>
+<rect x="1270" y="427" width="262" height="37" rx="18" fill="#d6eee4"/>
+<text x="1401" y="452" text-anchor="middle" class="body" font-weight="700">n touchpoints → 1 call</text>
+
+<text x="72" y="490" class="tag">INPUT · FULL BEHAVIOR LOG</text>
+<rect x="64" y="505" width="515" height="151" rx="10" class="box"/>
+<text x="86" y="539" class="body">User profile</text>
+<line x1="86" y1="552" x2="556" y2="552" stroke="#e0e7ee"/>
+<text x="86" y="583" class="body">All preceding touchpoints {t₁, t₂, …, tₙ}</text>
+<text x="86" y="629" class="body">Final conversion C</text>
+
+<path d="M579,580 H662" class="arrow"/>
+<rect x="675" y="524" width="235" height="112" rx="14" fill="#d6eee4" stroke="#57937c" stroke-width="2"/>
+<text x="792" y="570" text-anchor="middle" class="heading">LLM</text>
+<text x="792" y="601" text-anchor="middle" class="small">Joint selection</text>
+<path d="M910,580 H997" class="arrow"/>
+
+<text x="1023" y="490" class="tag">OUTPUT · STRUCTURED JSON</text>
+<rect x="1010" y="505" width="516" height="183" rx="10" class="box"/>
+<text x="1032" y="533" class="small">Relevant touchpoints with relation types</text>
+<text x="1032" y="564" class="mono">[{"touchpoint": "t_i",</text>
+<text x="1032" y="590" class="mono">  "label": "&lt;relation type&gt;"}, …]</text>
+<text x="1032" y="624" class="small">Relation type: Explicit or Implicit</text>
+<text x="1032" y="658" class="small">Nonselected touchpoints: Irrelevant</text>
+<text x="64" y="691" class="small">A single call considers the full log and labels the touchpoints together.</text>
+
+<!-- Shared criteria -->
+<rect x="40" y="738" width="1520" height="217" rx="16" fill="#fafbfd" stroke="#c4d0db" stroke-width="1.5"/>
+<text x="64" y="775" class="heading">Shared selection criteria</text>
+<text x="400" y="774" class="body" fill="#526c80">Included in the prompts for both protocols</text>
+<line x1="64" y1="792" x2="1536" y2="792" stroke="#d5dfe7"/>
+
+<rect x="64" y="809" width="7" height="120" rx="3" fill="#628eb3"/>
+<text x="88" y="834" class="heading">Explicitly related</text>
+<text x="88" y="866" class="body">Taxonomy matching: same item, shop, brand,</text>
+<text x="88" y="893" class="body">or leaf category</text>
+<text x="88" y="924" class="body">CF-based similar leaf-category matching</text>
+
+<line x1="769" y1="810" x2="769" y2="930" stroke="#d5dfe7"/>
+<rect x="800" y="809" width="7" height="120" rx="3" fill="#57937c"/>
+<text x="824" y="834" class="heading">Implicitly related</text>
+<text x="824" y="866" class="body">Semantic associations beyond explicit rules:</text>
+<text x="824" y="895" class="body">Functional complementarity (e.g., camera + memory card)</text>
+<text x="824" y="924" class="body">Scenario / audience consistency (e.g., shared anime IPs)</text>
+</svg>

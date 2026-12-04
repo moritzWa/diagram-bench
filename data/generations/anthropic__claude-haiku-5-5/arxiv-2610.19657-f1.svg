@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="614" viewBox="0 0 1600 614">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+</defs>
+<rect width="1600" height="614" fill="#ffffff"/>
+<g font-family="sans-serif" font-size="16" fill="#111111">
+<text x="20" y="38" font-size="22" font-weight="bold">BioPRM: verifier architecture and two-stage training</text>
+
+<rect x="20" y="56" width="980" height="540" rx="10" fill="none" stroke="#999999" stroke-width="1.5"/>
+<text x="36" y="84" font-size="18" font-weight="bold">Verifier architecture (inference path)</text>
+<rect x="1020" y="56" width="560" height="540" rx="10" fill="none" stroke="#999999" stroke-width="1.5"/>
+<text x="1036" y="84" font-size="18" font-weight="bold">Two-stage training (A = main records, B = pairs)</text>
+
+<!-- Input -->
+<rect x="40" y="180" width="160" height="180" rx="6" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="120" y="210" text-anchor="middle" font-weight="bold">Input</text>
+<text x="120" y="238" text-anchor="middle">Query q and</text>
+<text x="120" y="260" text-anchor="middle">ordered steps</text>
+<text x="120" y="282" text-anchor="middle">T(q,P); each</text>
+<text x="120" y="304" text-anchor="middle">step ends with</text>
+<text x="120" y="326" text-anchor="middle">&lt;STEP_END&gt;</text>
+<text x="120" y="348" text-anchor="middle">marker (b<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- Backbone -->
+<rect x="230" y="120" width="160" height="300" rx="6" fill="#dbe9f9" stroke="#3a6ea5" stroke-width="1.5"/>
+<text x="310" y="150" text-anchor="middle" font-weight="bold">Backbone F<tspan dy="4" font-size="12">θ</tspan></text>
+<text x="310" y="178" text-anchor="middle">Llama-3.1-8B</text>
+<text x="310" y="200" text-anchor="middle">protocol-adapted</text>
+<text x="310" y="230" text-anchor="middle">hidden size</text>
+<text x="310" y="252" text-anchor="middle">4096</text>
+<text x="310" y="284" text-anchor="middle">LoRA and norm</text>
+<text x="310" y="306" text-anchor="middle">layers trained</text>
+<text x="310" y="328" text-anchor="middle">merged weights</text>
+<text x="310" y="350" text-anchor="middle">frozen</text>
+
+<text x="400" y="275" text-anchor="middle">H</text>
+<path d="M390,200 L420,170" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M390,340 L420,390" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- Extraction -->
+<rect x="420" y="110" width="165" height="120" rx="6" fill="#f4f4f4" stroke="#555555" stroke-width="1.5"/>
+<text x="502" y="138" text-anchor="middle" font-weight="bold">Causal state h<tspan dy="4" font-size="12">i</tspan></text>
+<text x="502" y="162" text-anchor="middle">prefix through i</text>
+<text x="502" y="184" text-anchor="middle">marker b<tspan dy="4" font-size="12">i</tspan></text>
+
+<rect x="420" y="330" width="165" height="120" rx="6" fill="#f4f4f4" stroke="#555555" stroke-width="1.5"/>
+<text x="502" y="358" text-anchor="middle" font-weight="bold">Shared readout g</text>
+<text x="502" y="382" text-anchor="middle">completed protocol</text>
+<text x="502" y="406" text-anchor="middle">(g = h</text>
+<text x="502" y="428" text-anchor="middle">at final step)</text>
+
+<!-- Features -->
+<rect x="620" y="110" width="165" height="120" rx="6" fill="#f4f4f4" stroke="#555555" stroke-width="1.5"/>
+<text x="702" y="138" text-anchor="middle" font-weight="bold">Step/Type input</text>
+<text x="702" y="164" text-anchor="middle">[h<tspan dy="4" font-size="12">i</tspan><tspan dy="-4"> ; g]</tspan></text>
+<text x="702" y="188" text-anchor="middle">8192-dim</text>
+
+<rect x="620" y="330" width="165" height="120" rx="6" fill="#f4f4f4" stroke="#555555" stroke-width="1.5"/>
+<text x="702" y="358" text-anchor="middle" font-weight="bold">Overall input</text>
+<text x="702" y="384" text-anchor="middle">g</text>
+<text x="702" y="408" text-anchor="middle">4096-dim</text>
+
+<path d="M585,170 L620,170" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M585,390 L620,390" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M585,360 H602 V200 H620" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- Heads -->
+<rect x="830" y="95" width="165" height="110" rx="6" fill="#dff3e0" stroke="#3c8d4f" stroke-width="1.5"/>
+<text x="912" y="122" text-anchor="middle" font-weight="bold">Step head</text>
+<text x="912" y="146" text-anchor="middle">logits z<tspan dy="4" font-size="12">i</tspan></text>
+<text x="912" y="168" text-anchor="middle">p<tspan dy="4" font-size="12">i</tspan><tspan dy="-10" font-size="12">E</tspan><tspan dy="6"> = p</tspan><tspan dy="4" font-size="12">i</tspan></text>
+<text x="912" y="190" text-anchor="middle">r = 1 − p<tspan dy="-6" font-size="12">E</tspan></text>
+
+<rect x="830" y="215" width="165" height="100" rx="6" fill="#dff3e0" stroke="#3c8d4f" stroke-width="1.5"/>
+<text x="912" y="242" text-anchor="middle" font-weight="bold">Type head</text>
+<text x="912" y="266" text-anchor="middle">logits z<tspan dy="4" font-size="12">i</tspan><tspan dy="-4" font-size="12">type</tspan></text>
+<text x="912" y="290" text-anchor="middle">K = 4 categories</text>
+
+<rect x="830" y="330" width="165" height="120" rx="6" fill="#dff3e0" stroke="#3c8d4f" stroke-width="1.5"/>
+<text x="912" y="358" text-anchor="middle" font-weight="bold">Overall head</text>
+<text x="912" y="382" text-anchor="middle">logit z<tspan dy="4" font-size="12">o</tspan></text>
+<text x="912" y="404" text-anchor="middle">p<tspan dy="4" font-size="12">o</tspan><tspan dy="-10" font-size="12">E</tspan><tspan dy="6"> = p</tspan><tspan dy="-6" font-size="12">o</tspan></text>
+<text x="912" y="426" text-anchor="middle">r = 1 − p<tspan dy="-6" font-size="12">E</tspan></text>
+
+<path d="M785,150 L830,150" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M785,190 L830,265" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M785,390 L830,390" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- Left notes -->
+<text x="40" y="498">Type supervision applies only to erroneous steps.</text>
+<text x="40" y="522">z<tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, z</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4" font-size="12">type</tspan><tspan dy="0">, z</tspan><tspan dy="4" font-size="12">o</tspan><tspan dy="-4"> correspond to a</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, t</tspan><tspan dy="4" font-size="12">i</tspan><tspan dy="-4">, a</tspan><tspan dy="-6" font-size="12">o</tspan><tspan dy="6"> in the text.</tspan></text>
+<text x="40" y="546">Logit ordering: ERROR (index 0), CORRECT (index 1).</text>
+<text x="40" y="570">Inference requires only the query and candidate protocol.</text>
+
+<!-- Training: Stage I and II -->
+<rect x="1040" y="100" width="200" height="180" rx="6" fill="#fbe5d6" stroke="#c0622b" stroke-width="1.5"/>
+<text x="1140" y="128" text-anchor="middle" font-weight="bold">Stage I</text>
+<text x="1140" y="152" text-anchor="middle">Multi-task supervised</text>
+<text x="1140" y="174" text-anchor="middle">verification</text>
+<text x="1140" y="200" text-anchor="middle">Step: BCE</text>
+<text x="1140" y="222" text-anchor="middle">Type: CE, error steps</text>
+<text x="1140" y="244" text-anchor="middle">Overall: CE</text>
+<text x="1140" y="266" text-anchor="middle">Coefficients all 1</text>
+
+<rect x="1290" y="100" width="270" height="180" rx="6" fill="#fbe5d6" stroke="#c0622b" stroke-width="2"/>
+<text x="1425" y="128" text-anchor="middle" font-weight="bold">Stage II</text>
+<text x="1425" y="152" text-anchor="middle">Continues Stage I weights</text>
+<text x="1425" y="178" text-anchor="middle">Classification loss on main A</text>
+<text x="1425" y="200" text-anchor="middle">+ target-step ranking on B</text>
+<text x="1425" y="222" text-anchor="middle">Logistic ranking, τ = 1</text>
+
+<path d="M1240,190 L1290,190" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- Pair -->
+<rect x="1040" y="310" width="480" height="170" rx="6" fill="#f2f2f2" stroke="#666666" stroke-width="1.5"/>
+<text x="1056" y="338" font-weight="bold">Matched pair (q, P+, P−, k), TRAIN only</text>
+<text x="1056" y="362">P+: reference, correct at all steps</text>
+<text x="1056" y="384">P−: exactly one error label, at step k</text>
+<text x="1056" y="406">Same query and step count; differ only at k</text>
+<text x="1056" y="428">and in one structured field</text>
+<text x="1056" y="454">d<tspan dy="4" font-size="12">k</tspan><tspan dy="-4"> = a</tspan><tspan dy="4" font-size="12">k,ERROR</tspan><tspan dy="-4"> − a</tspan><tspan dy="4" font-size="12">k,CORRECT</tspan></text>
+
+<path d="M1400,310 L1400,280" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- Outputs -->
+<rect x="1040" y="510" width="240" height="60" rx="6" fill="#eeeeee" stroke="#666666" stroke-width="1.5"/>
+<text x="1160" y="536" text-anchor="middle">Stage I checkpoint</text>
+<text x="1160" y="558" text-anchor="middle">(comparator only)</text>
+
+<rect x="1300" y="510" width="260" height="60" rx="6" fill="#ffe699" stroke="#333333" stroke-width="2.5"/>
+<text x="1430" y="536" text-anchor="middle" font-weight="bold">Stage II checkpoint</text>
+<text x="1430" y="558" text-anchor="middle" font-weight="bold">= primary BioPRM</text>
+
+<path d="M1540,280 L1540,510" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#ah)"/>
+</g>
+</svg>

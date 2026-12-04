@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="587" viewBox="0 0 1600 587">
+<defs>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#34495e"/>
+  </marker>
+  <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#2673a6"/>
+  </marker>
+  <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 Z" fill="#c77b20"/>
+  </marker>
+  <style>
+    text { font-family: sans-serif; fill: #243447; }
+    .head { font-size: 21px; font-weight: 700; }
+    .label { font-size: 18px; }
+    .small { font-size: 16px; }
+    .panel { fill: #f8fafc; stroke: #9aaabd; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #61758a; stroke-width: 1.5; }
+    .bluebox { fill: #edf6fc; stroke: #2673a6; stroke-width: 1.7; }
+    .orangebox { fill: #fff5e8; stroke: #c77b20; stroke-width: 1.7; }
+    .arrow { fill: none; stroke: #34495e; stroke-width: 2; marker-end: url(#arrow); }
+    .bluearrow { fill: none; stroke: #2673a6; stroke-width: 2; marker-end: url(#arrowBlue); }
+    .orangearrow { fill: none; stroke: #c77b20; stroke-width: 2; marker-end: url(#arrowOrange); }
+  </style>
+</defs>
+<rect width="1600" height="587" fill="#ffffff"/>
+
+<text x="38" y="38" class="head">(a) Severity map and zero-initialized input integration</text>
+<text x="985" y="38" class="head">(b) DiffIR restoration pipeline</text>
+
+<!-- Severity map construction -->
+<rect x="28" y="58" width="730" height="252" rx="12" class="panel"/>
+<rect x="48" y="102" width="155" height="76" rx="9" class="box"/>
+<text x="125" y="132" text-anchor="middle" class="label">Blurred image</text>
+<text x="125" y="160" text-anchor="middle" class="label">𝐱</text>
+
+<rect x="48" y="213" width="155" height="65" rx="9" class="orangebox"/>
+<text x="125" y="253" text-anchor="middle" class="label">Capture metadata</text>
+<text x="125" y="274" text-anchor="middle" class="small">mᵢₛₚ</text>
+
+<rect x="246" y="83" width="201" height="112" rx="9" class="bluebox"/>
+<text x="346" y="111" text-anchor="middle" class="label">Spatial gradient term</text>
+<text x="346" y="141" text-anchor="middle" class="small">Sobel ∇ₓ𝐱, ∇ᵧ𝐱</text>
+<text x="346" y="166" text-anchor="middle" class="small">smoothed magnitude g(𝐱)</text>
+<text x="346" y="188" text-anchor="middle" class="small">invert + normalize</text>
+
+<rect x="246" y="219" width="201" height="59" rx="9" class="orangebox"/>
+<text x="346" y="245" text-anchor="middle" class="small">Global scale γ(mᵢₛₚ)</text>
+<text x="346" y="267" text-anchor="middle" class="small">decreases as high-frequency statistic grows</text>
+
+<path d="M203 140 H246" class="bluearrow"/>
+<path d="M203 245 H222 V250 H246" class="orangearrow"/>
+<path d="M447 140 H474 V183 H496" class="bluearrow"/>
+<path d="M447 249 H474 V198 H496" class="orangearrow"/>
+
+<rect x="496" y="145" width="112" height="76" rx="9" class="bluebox"/>
+<text x="552" y="176" text-anchor="middle" class="label">Severity map</text>
+<text x="552" y="204" text-anchor="middle" class="label">𝐬</text>
+<text x="552" y="298" text-anchor="middle" class="small">Spatial pattern from 𝐱 alone;</text>
+<text x="552" y="319" text-anchor="middle" class="small">metadata scales the whole map</text>
+
+<path d="M608 183 H628" class="bluearrow"/>
+<rect x="628" y="110" width="108" height="59" rx="9" class="box"/>
+<text x="682" y="135" text-anchor="middle" class="small">Concatenate</text>
+<text x="682" y="157" text-anchor="middle" class="label">[𝐱 ; 𝐬]</text>
+
+<!-- panel divider and widening -->
+<rect x="28" y="337" width="730" height="220" rx="12" class="panel"/>
+<text x="48" y="371" class="head">(a) Prior-encoder input projection</text>
+<text x="49" y="410" class="label">Pixel-unshuffle ×4</text>
+<text x="49" y="440" class="small">3 image channels → 48 channels</text>
+<text x="49" y="465" class="small">1 severity channel → 16 channels</text>
+<path d="M736 139 H778 V432 H746" class="arrow"/>
+<rect x="247" y="397" width="169" height="103" rx="9" class="box"/>
+<text x="331" y="426" text-anchor="middle" class="label">First projection</text>
+<text x="331" y="454" text-anchor="middle" class="small">W′ ∈ ℝᴰˣ⁶⁴ˣᵏˣᵏ</text>
+<text x="331" y="480" text-anchor="middle" class="small">only modified layer</text>
+<path d="M203 139 H222 V447 H247" class="arrow"/>
+<path d="M736 139 H762 V480 H416" class="arrow"/>
+<rect x="448" y="392" width="278" height="117" rx="9" class="bluebox"/>
+<text x="587" y="420" text-anchor="middle" class="label">Widened weights</text>
+<text x="587" y="450" text-anchor="middle" class="small">W′[:, 0:48] = W</text>
+<text x="587" y="477" text-anchor="middle" class="small">W′[:, 48:64] = 0</text>
+<text x="587" y="500" text-anchor="middle" class="small">severity contribution is zero at initialization</text>
+<text x="49" y="532" class="small">All downstream weights inherited unchanged → same function as DAB at initialization.</text>
+
+<!-- main pipeline -->
+<rect x="790" y="58" width="780" height="499" rx="12" class="panel"/>
+<rect x="814" y="95" width="150" height="71" rx="9" class="box"/>
+<text x="889" y="124" text-anchor="middle" class="label">Blurred image</text>
+<text x="889" y="151" text-anchor="middle" class="label">𝐱</text>
+
+<rect x="814" y="216" width="150" height="73" rx="9" class="bluebox"/>
+<text x="889" y="245" text-anchor="middle" class="label">Concatenated</text>
+<text x="889" y="273" text-anchor="middle" class="label">[𝐱 ; 𝐬]</text>
+
+<!-- copy x to prior and restorer -->
+<path d="M964 130 H984 V252 H1002" class="arrow"/>
+<path d="M889 166 V350 H1002" class="arrow"/>
+<path d="M964 252 H1002" class="bluearrow"/>
+
+<rect x="1002" y="207" width="199" height="91" rx="10" class="bluebox"/>
+<text x="1101" y="237" text-anchor="middle" class="label">CPEN S2</text>
+<text x="1101" y="265" text-anchor="middle" class="small">prior encoder</text>
+<text x="1101" y="288" text-anchor="middle" class="small">compact prior</text>
+
+<rect x="1241" y="207" width="188" height="91" rx="10" class="bluebox"/>
+<text x="1335" y="239" text-anchor="middle" class="label">DDPM reverse</text>
+<text x="1335" y="267" text-anchor="middle" class="small">process in latent space</text>
+<path d="M1201 252 H1241" class="bluearrow"/>
+<rect x="1452" y="220" width="91" height="64" rx="9" class="bluebox"/>
+<text x="1497" y="248" text-anchor="middle" class="label">ẑ</text>
+<text x="1497" y="273" text-anchor="middle" class="small">refined prior</text>
+<path d="M1429 252 H1452" class="bluearrow"/>
+
+<rect x="1002" y="337" width="246" height="100" rx="10" class="box"/>
+<text x="1125" y="369" text-anchor="middle" class="label">Unchanged DIRformer</text>
+<text x="1125" y="397" text-anchor="middle" class="small">restores 𝐱</text>
+<text x="1125" y="423" text-anchor="middle" class="small">conditioned at every block by ẑ</text>
+<path d="M1497 284 V319 H1199 V337" class="bluearrow"/>
+
+<!-- residual connection and sum -->
+<path d="M889 350 H978 V458 H1283" class="arrow"/>
+<text x="970" y="481" class="small">global residual: 𝐱</text>
+<path d="M1248 388 H1283" class="arrow"/>
+<circle cx="1300" cy="422" r="21" fill="#ffffff" stroke="#34495e" stroke-width="2"/>
+<text x="1300" y="430" text-anchor="middle" class="head">+</text>
+<text x="1258" y="382" class="small">restorer output</text>
+<path d="M1321 422 H1352" class="arrow"/>
+<rect x="1352" y="389" width="174" height="67" rx="9" class="box"/>
+<text x="1439" y="417" text-anchor="middle" class="label">Restored image</text>
+<text x="1439" y="444" text-anchor="middle" class="label">ŷ = 𝐱 + output</text>
+
+<!-- loss -->
+<rect x="1002" y="484" width="193" height="53" rx="9" class="box"/>
+<text x="1098" y="517" text-anchor="middle" class="label">Ground truth 𝐲</text>
+<path d="M1439 456 V510 H1195" class="arrow"/>
+<path d="M1195 510 H1217" class="arrow"/>
+<rect x="1217" y="484" width="189" height="53" rx="9" class="orangebox"/>
+<text x="1311" y="517" text-anchor="middle" class="label">L₁ loss: ‖ŷ − 𝐲‖₁</text>
+<path d="M1195 510 H1195" class="arrow"/>
+<text x="1058" y="553" class="small">Training comparison</text>
+</svg>

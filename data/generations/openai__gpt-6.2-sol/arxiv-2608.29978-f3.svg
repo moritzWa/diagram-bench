@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1090" viewBox="0 0 1600 1090">
+<defs>
+  <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40516a"/></marker>
+  <marker id="purple" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#7041aa"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#18283d}
+    .title{font-size:35px;font-weight:700}
+    .section{font-size:23px;font-weight:700}
+    .head{font-size:20px;font-weight:700}
+    .body{font-size:17px}
+    .small{font-size:16px}
+    .math{font-family:serif;font-size:21px}
+    .muted{fill:#495c73}
+    .violet{fill:#613396}
+    .teal{fill:#116a60}
+    .line{fill:none;stroke:#40516a;stroke-width:1.8;marker-end:url(#arrow)}
+    .route{fill:none;stroke:#7041aa;stroke-width:1.8;marker-end:url(#purple)}
+    .wire{fill:none;stroke:#40516a;stroke-width:1.8}
+    .frozen{fill:#eaf1f8;stroke:#9db4cc;stroke-width:1.35}
+    .gate{fill:#f2eafa;stroke:#ac8bcd;stroke-width:1.35}
+    .panel{fill:#fafcfe;stroke:#ccd8e5;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="1090" fill="white"/>
+<text x="40" y="57" class="title">Evolutionary Soups</text>
+<text x="1559" y="55" text-anchor="end" class="body muted">Training and preference-guided inference</text>
+
+<!-- Three-stage pipeline -->
+<rect x="40" y="84" width="435" height="292" rx="15" class="panel"/>
+<rect x="503" y="84" width="501" height="292" rx="15" class="panel"/>
+<rect x="1032" y="84" width="528" height="292" rx="15" class="panel"/>
+<path d="M475 214H501 M1004 214H1030" class="line"/>
+
+<circle cx="69" cy="116" r="16" fill="#264865"/><text x="69" y="122" text-anchor="middle" style="fill:white;font-size:17px;font-weight:bold">1</text>
+<text x="96" y="123" class="head">Train objective-specific experts</text>
+<rect x="61" y="151" width="393" height="43" rx="7" class="frozen"/>
+<text x="257" y="178" text-anchor="middle" class="body">One shared frozen base model</text>
+<path d="M257 194V209" class="line"/>
+<rect x="61" y="211" width="393" height="43" rx="7" fill="#fff" stroke="#9db4cc"/>
+<text x="257" y="238" text-anchor="middle" class="body">One LoRA adapter per objective</text>
+<path d="M257 254V270" class="line"/>
+<rect x="61" y="272" width="393" height="45" rx="7" fill="#fff" stroke="#9db4cc"/>
+<text x="257" y="300" text-anchor="middle" class="body">SFT → PPO toward the designated objective</text>
+<text x="257" y="348" text-anchor="middle" class="small muted">Load the trained adapters into the MoE and freeze them.</text>
+
+<circle cx="532" cy="116" r="16" fill="#674197"/><text x="532" y="122" text-anchor="middle" style="fill:white;font-size:17px;font-weight:bold">2</text>
+<text x="559" y="123" class="head">Evolve the gating networks</text>
+<rect x="523" y="150" width="306" height="69" rx="7" class="gate"/>
+<text x="538" y="175" class="body" font-weight="bold">Selection</text>
+<text x="538" y="200" class="small">Non-dominated sorting → greedy HVC</text>
+<rect x="523" y="251" width="306" height="64" rx="7" class="gate"/>
+<text x="538" y="275" class="body" font-weight="bold">Reproduction</text>
+<text x="538" y="298" class="small">Crossover + mutation of selected parents</text>
+<path d="M652 219V249" class="line"/>
+<text x="665" y="240" class="small muted">P retained gates</text>
+<path d="M523 284H513V184H522" class="route"/>
+<path d="M829 185H852" class="line"/>
+<path d="M867 232V155M867 232H974" class="wire"/>
+<path d="M879 168L899 172L913 184L945 201L963 219" fill="none" stroke="#7041aa" stroke-dasharray="4 4"/>
+<g fill="#7041aa"><circle cx="879" cy="168" r="4"/><circle cx="899" cy="172" r="4"/><circle cx="913" cy="184" r="4"/><circle cx="945" cy="201" r="4"/><circle cx="963" cy="219" r="4"/></g>
+<text x="922" y="258" text-anchor="middle" class="small">Evolved front</text>
+<text x="922" y="281" text-anchor="middle" class="math">f(𝒫̂)</text>
+<text x="523" y="349" class="small muted">Repeat across generations; only the gates evolve.</text>
+
+<circle cx="1061" cy="116" r="16" fill="#16766a"/><text x="1061" y="122" text-anchor="middle" style="fill:white;font-size:17px;font-weight:bold">3</text>
+<text x="1088" y="123" class="head">Select a gate for controlled generation</text>
+<rect x="1162" y="141" width="268" height="34" rx="17" fill="#e4f5ef" stroke="#8dc4b8"/>
+<text x="1296" y="164" text-anchor="middle" class="body teal">User preference μ ∈ Δ<tspan dy="-7" font-size="12">n−1</tspan></text>
+<path d="M1296 175V191" class="line"/>
+<rect x="1053" y="192" width="486" height="68" rx="8" fill="white" stroke="#8dc4b8"/>
+<text x="1296" y="218" text-anchor="middle" class="math">g<tspan dy="-8" font-size="13">μ</tspan><tspan dy="8"> = arg max</tspan><tspan dy="6" font-size="13">g ∈ 𝒫̂</tspan><tspan dy="-6"> u</tspan><tspan dy="6" font-size="13">μ</tspan><tspan dy="-6">(f(g))</tspan></text>
+<text x="1296" y="245" text-anchor="middle" class="small muted">Linear or Tchebyshev utility on normalized rewards</text>
+<path d="M1296 260V278" class="line"/>
+<rect x="1053" y="280" width="486" height="42" rx="8" fill="#e4f5ef" stroke="#8dc4b8"/>
+<text x="1296" y="306" text-anchor="middle" class="body">New prompt → MoE with selected gate → Response</text>
+<text x="1296" y="350" text-anchor="middle" class="small muted">μ affects selection only; no retraining is needed.</text>
+
+<!-- Panel A: one transformer layer -->
+<rect x="40" y="402" width="804" height="650" rx="15" class="panel"/>
+<text x="62" y="441" class="section">A  ·  Context-aware merging at layer ℓ</text>
+<rect x="62" y="460" width="17" height="17" rx="3" class="frozen"/>
+<text x="88" y="474" class="small muted">Frozen language model</text>
+<rect x="302" y="460" width="17" height="17" rx="3" class="gate"/>
+<text x="329" y="474" class="small violet">Only the gate is evolved</text>
+
+<text x="431" y="516" text-anchor="middle" class="small">Layer input</text>
+<path d="M431 522V538" class="line"/>
+<rect x="310" y="539" width="242" height="44" rx="7" class="frozen"/>
+<text x="431" y="567" text-anchor="middle" class="body">Attention sublayer</text>
+<path d="M431 583V613" class="wire"/>
+<circle cx="431" cy="613" r="4" fill="#40516a"/>
+<text x="447" y="608" class="math">h<tspan dy="6" font-size="13">ATTN</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan></text>
+
+<rect x="65" y="641" width="253" height="114" rx="8" class="gate"/>
+<text x="191" y="669" text-anchor="middle" class="head violet">Shared gating network</text>
+<text x="191" y="696" text-anchor="middle" class="body">2-layer MLP: d → 256 → N</text>
+<text x="191" y="722" text-anchor="middle" class="body">α-entmax → simplex</text>
+<text x="191" y="744" text-anchor="middle" class="small violet">Same parameters at all layers</text>
+<path d="M431 613H191V639" class="line"/>
+
+<rect x="354" y="641" width="154" height="71" rx="8" class="frozen"/>
+<text x="431" y="669" text-anchor="middle" class="body">Shared FFN</text>
+<text x="431" y="695" text-anchor="middle" class="math">FFN<tspan dy="-8" font-size="13">(ℓ)</tspan></text>
+<path d="M431 613V639" class="line"/>
+
+<rect x="534" y="641" width="286" height="71" rx="8" class="frozen"/>
+<text x="677" y="668" text-anchor="middle" class="body">Expert LoRA increments</text>
+<text x="677" y="693" text-anchor="middle" class="math">Δ<tspan dy="6" font-size="13">1</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9">, … , Δ</tspan><tspan dy="6" font-size="13">N</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan></text>
+<path d="M431 613H677V639" class="line"/>
+<rect x="534" y="783" width="286" height="55" rx="8" fill="white" stroke="#ac8bcd" stroke-width="1.4"/>
+<text x="677" y="817" text-anchor="middle" class="body">Weight and sum the increments</text>
+<path d="M677 712V781" class="line"/>
+<path d="M191 755V770H516V810H532" class="route"/>
+<text x="198" y="797" class="math violet">λ<tspan dy="-8" font-size="13">(ℓ)</tspan><tspan dy="8"> = α-entmax(MLP(h</tspan><tspan dy="6" font-size="13">ATTN</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9">))</tspan></text>
+<text x="198" y="824" class="small violet">Recomputed per token and layer</text>
+<path d="M431 712V851" class="line"/>
+<path d="M677 838V869H450" class="line"/>
+<circle cx="431" cy="869" r="17" fill="white" stroke="#40516a" stroke-width="1.6"/>
+<text x="431" y="876" text-anchor="middle" class="head">+</text>
+<path d="M431 887V910" class="line"/>
+
+<rect x="92" y="911" width="700" height="63" rx="8" fill="white" stroke="#b5c6d8"/>
+<text x="442" y="950" text-anchor="middle" class="math">o<tspan dy="-8" font-size="13">(ℓ)</tspan><tspan dy="8"> = FFN</tspan><tspan dy="-8" font-size="13">(ℓ)</tspan><tspan dy="8">(h</tspan><tspan dy="6" font-size="13">ATTN</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9">) + ∑</tspan><tspan dy="6" font-size="13">i=1</tspan><tspan dy="-15" font-size="13">N</tspan><tspan dy="9"> λ</tspan><tspan dy="6" font-size="13">i</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9"> Δ</tspan><tspan dy="6" font-size="13">i</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9">(h</tspan><tspan dy="6" font-size="13">ATTN</tspan><tspan dy="-15" font-size="13">(ℓ)</tspan><tspan dy="9">)</tspan></text>
+<text x="442" y="1003" text-anchor="middle" class="small muted">α-entmax can assign exact zeros; a weight of 1 recovers that expert’s output.</text>
+<text x="442" y="1028" text-anchor="middle" class="small muted">The gate reads only the attention output, not μ.</text>
+
+<!-- Panel B: objective-space selection -->
+<rect x="867" y="402" width="693" height="650" rx="15" class="panel"/>
+<text x="890" y="441" class="section">B  ·  Greedy hypervolume contribution</text>
+<text x="890" y="473" class="body muted">After filtering dominated candidates, build the retained set one gate at a time.</text>
+
+<text x="1051" y="521" text-anchor="middle" class="head">Current selected set S</text>
+<text x="1386" y="521" text-anchor="middle" class="head">After adding the best gate</text>
+
+<!-- Current union; two selected points and three non-dominated candidates -->
+<path d="M941 775V607H993V715H1125V775Z" fill="#dce9f6" stroke="#779abc" stroke-width="1.4"/>
+<path d="M941 775V550 M941 775H1170" class="line"/>
+<circle cx="941" cy="775" r="3.7" fill="#40516a"/>
+<circle cx="993" cy="607" r="5.5" fill="#2c638f"/>
+<circle cx="1125" cy="715" r="5.5" fill="#2c638f"/>
+<g fill="white" stroke="#7041aa" stroke-width="2"><circle cx="975" cy="582" r="5.5"/><circle cx="1058" cy="648" r="5.5"/><circle cx="1150" cy="739" r="5.5"/></g>
+<text x="929" y="554" text-anchor="end" class="math">f<tspan dy="6" font-size="13">2</tspan></text>
+<text x="1174" y="799" text-anchor="end" class="math">f<tspan dy="6" font-size="13">1</tspan></text>
+<text x="931" y="800" text-anchor="end" class="math">r</text>
+
+<path d="M1190 667H1246" class="line"/>
+<text x="1218" y="651" text-anchor="middle" class="small violet">add</text>
+
+<path d="M1272 775V607H1324V715H1456V775Z" fill="#dce9f6" stroke="#779abc" stroke-width="1.4"/>
+<path d="M1324 715V648H1389V715Z" fill="#d8baf0" stroke="#9062ba" stroke-width="1.4"/>
+<path d="M1272 775V550 M1272 775H1501" class="line"/>
+<circle cx="1272" cy="775" r="3.7" fill="#40516a"/>
+<circle cx="1324" cy="607" r="5.5" fill="#2c638f"/>
+<circle cx="1456" cy="715" r="5.5" fill="#2c638f"/>
+<circle cx="1389" cy="648" r="6" fill="#7041aa"/>
+<g fill="white" stroke="#7041aa" stroke-width="2"><circle cx="1306" cy="582" r="5.5"/><circle cx="1481" cy="739" r="5.5"/></g>
+<text x="1356" y="688" text-anchor="middle" class="small violet" font-weight="bold">ΔHV</text>
+<text x="1260" y="554" text-anchor="end" class="math">f<tspan dy="6" font-size="13">2</tspan></text>
+<text x="1505" y="799" text-anchor="end" class="math">f<tspan dy="6" font-size="13">1</tspan></text>
+<text x="1262" y="800" text-anchor="end" class="math">r</text>
+
+<rect x="893" y="825" width="16" height="16" fill="#dce9f6" stroke="#779abc"/>
+<text x="919" y="839" class="small">Current HV</text>
+<rect x="1026" y="825" width="16" height="16" fill="#d8baf0" stroke="#9062ba"/>
+<text x="1052" y="839" class="small">Marginal gain</text>
+<circle cx="1201" cy="833" r="5.5" fill="white" stroke="#7041aa" stroke-width="2"/>
+<text x="1214" y="839" class="small">Candidate</text>
+<circle cx="1332" cy="833" r="5.5" fill="#7041aa"/>
+<text x="1346" y="839" class="small">Newly selected</text>
+
+<rect x="890" y="861" width="647" height="126" rx="8" fill="white" stroke="#b5c6d8"/>
+<text x="910" y="889" class="math">HV(S) = vol(⋃<tspan dy="6" font-size="13">g ∈ S</tspan><tspan dy="-6"> [r, f(g)])</tspan></text>
+<text x="910" y="916" class="small muted">r is dominated by every candidate; overlapping regions count only once.</text>
+<text x="910" y="947" class="math">ΔHV(g | S) = HV(S ∪ {g}) − HV(S)</text>
+<text x="910" y="973" class="small">Add the remaining gate with the largest ΔHV, then recompute the gains.</text>
+<text x="890" y="1023" class="body teal" font-weight="bold">Repeat until |S| = P. Hypervolume never decreases as gates are added.</text>
+</svg>

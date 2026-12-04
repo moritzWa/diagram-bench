@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="457" viewBox="0 0 1600 457">
+<defs>
+<marker id="ao" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#C8620A"/></marker>
+<marker id="ab" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#2B6CB0"/></marker>
+<marker id="ak" markerWidth="6" markerHeight="6" refX="5.5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111;text-anchor:middle}
+.h{font-weight:bold}
+.blk{fill:#F3F3F3;stroke:#555;stroke-width:1.5}
+.o{fill:#FDE3C8;stroke:#C8620A;stroke-width:1.5}
+.b{fill:#D6E6F8;stroke:#2B6CB0;stroke-width:1.5}
+.lo{stroke:#C8620A;stroke-width:2;fill:none}
+.lb{stroke:#2B6CB0;stroke-width:2;fill:none}
+.lk{stroke:#333;stroke-width:2;fill:none}
+.l{text-anchor:start}
+</style>
+</defs>
+<text x="8" y="26" class="h l" style="font-size:19px">EquiSELD architecture: paired scalar and vector streams</text>
+<text x="8" y="88" class="l">Input: FOA, per time–mel bin (64 bands)</text>
+
+<!-- inputs -->
+<rect x="8" y="115" width="170" height="100" rx="6" class="o"/>
+<text x="93" y="142" class="h">5 invariant scalars</text>
+<text x="93" y="170">ℓ<tspan dy="5" font-size="12">W</tspan><tspan dy="-5">, ℓ</tspan><tspan dy="5" font-size="12">B</tspan><tspan dy="-5">, c</tspan><tspan dy="5" font-size="12">m</tspan><tspan dy="-5">, …</tspan></text>
+<text x="93" y="198">O(3)-invariant</text>
+<rect x="8" y="255" width="170" height="100" rx="6" class="b"/>
+<text x="93" y="280" class="h">2 equivariant</text>
+<text x="93" y="300" class="h">intensity vectors</text>
+<text x="93" y="326">I<tspan dy="5" font-size="12">a,m</tspan><tspan dy="-5"> , I</tspan><tspan dy="5" font-size="12">r,m</tspan></text>
+<text x="93" y="347">B ↦ QB</text>
+
+<!-- blocks -->
+<rect x="202" y="95" width="130" height="280" rx="6" class="blk"/>
+<text x="267" y="117" class="h">Embedding</text>
+<rect x="208" y="130" width="118" height="70" rx="4" class="o"/>
+<text x="267" y="160">scalar linear</text><text x="267" y="182">5 → 128</text>
+<rect x="208" y="270" width="118" height="70" rx="4" class="b"/>
+<text x="267" y="300">vector map</text><text x="267" y="322">2 → 32</text>
+
+<rect x="356" y="95" width="140" height="280" rx="6" class="blk"/>
+<text x="426" y="117" class="h">Temporal conv</text>
+<rect x="362" y="130" width="128" height="70" rx="4" class="o"/>
+<text x="426" y="170">conv over time</text>
+<rect x="362" y="270" width="128" height="70" rx="4" class="b"/>
+<text x="426" y="291">bias-free;</text><text x="426" y="311">kernel shared</text><text x="426" y="331">over x, y, z</text>
+
+<rect x="520" y="95" width="90" height="280" rx="6" class="blk"/>
+<text x="565" y="117" class="h">Mean pool</text>
+<rect x="526" y="130" width="78" height="70" rx="4" class="o"/>
+<text x="565" y="170">5 → 1</text>
+<rect x="526" y="270" width="78" height="70" rx="4" class="b"/>
+<text x="565" y="310">5 → 1</text>
+
+<!-- pos emb -->
+<text x="640" y="66">+ learnable mel-band positional embeddings (scalar stream only, shared across time)</text>
+<line x1="640" y1="74" x2="640" y2="153" class="lo" marker-end="url(#ao)"/>
+<circle cx="640" cy="165" r="11" fill="#fff" stroke="#C8620A" stroke-width="2"/>
+<path d="M633 165H647M640 158V172" class="lo"/>
+
+<rect x="670" y="95" width="240" height="280" rx="6" class="blk"/>
+<text x="790" y="117" class="h">Frequency attention (ISAB)</text>
+<rect x="676" y="130" width="228" height="70" rx="4" class="o"/>
+<text x="790" y="170">seeds: learnable scalars</text>
+<text x="790" y="228">① 64 bands → 16 query tokens</text>
+<text x="790" y="252">② update the 64 band tokens</text>
+<rect x="676" y="270" width="228" height="70" rx="4" class="b"/>
+<text x="790" y="310">seed vectors fixed at 0</text>
+<text x="790" y="398" class="h">repeat × 2</text>
+
+<rect x="934" y="95" width="150" height="280" rx="6" class="blk"/>
+<text x="1009" y="117" class="h">Pooling (PMA)</text>
+<rect x="940" y="130" width="138" height="70" rx="4" class="o"/>
+<text x="1009" y="170">learnable seeds</text>
+<text x="1009" y="228">64 band tokens</text>
+<text x="1009" y="252">→ 3 track tokens</text>
+<rect x="940" y="270" width="138" height="70" rx="4" class="b"/>
+<text x="1009" y="310">seed vectors = 0</text>
+
+<rect x="1108" y="95" width="190" height="280" rx="6" class="blk"/>
+<text x="1203" y="117" class="h">Time–track attention</text>
+<rect x="1114" y="130" width="178" height="70" rx="4" class="o"/>
+<text x="1203" y="170">scalars, d<tspan dy="5" font-size="12">s</tspan><tspan dy="-5"> = 128</tspan></text>
+<text x="1203" y="228">across time per track;</text>
+<text x="1203" y="252">across tracks per frame</text>
+<rect x="1114" y="270" width="178" height="70" rx="4" class="b"/>
+<text x="1203" y="310">vectors, d<tspan dy="5" font-size="12">v</tspan><tspan dy="-5"> = 32</tspan></text>
+<text x="1203" y="398" class="h">repeat × 4</text>
+
+<!-- heads -->
+<rect x="1322" y="125" width="134" height="80" rx="6" class="o"/>
+<text x="1389" y="148" class="h">Detection</text><text x="1389" y="170">activity a</text><text x="1389" y="192">(invariant)</text>
+<rect x="1322" y="265" width="134" height="80" rx="6" class="b"/>
+<text x="1389" y="288" class="h">Localization</text><text x="1389" y="310">u = v / ‖v‖</text><text x="1389" y="332">(equivariant)</text>
+<circle cx="1389" cy="235" r="11" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M1382 228L1396 242M1396 228L1382 242" class="lk"/>
+<line x1="1389" y1="205" x2="1389" y2="223" class="lo" marker-end="url(#ao)"/>
+<line x1="1389" y1="265" x2="1389" y2="247" class="lb" marker-end="url(#ab)"/>
+<line x1="1400" y1="235" x2="1483" y2="235" class="lk" marker-end="url(#ak)"/>
+<rect x="1484" y="160" width="110" height="150" rx="6" fill="#fff" stroke="#333" stroke-width="2"/>
+<text x="1539" y="186" class="h">Multi-</text><text x="1539" y="206" class="h">ACCDOA</text>
+<text x="1539" y="238">a · u</text><text x="1539" y="266">C classes</text><text x="1539" y="288">× K=3 tracks</text>
+<text x="1539" y="148">Output</text>
+
+<!-- stream arrows -->
+<g class="lo" marker-end="url(#ao)">
+<line x1="178" y1="165" x2="201" y2="165"/><line x1="332" y1="165" x2="355" y2="165"/><line x1="496" y1="165" x2="519" y2="165"/>
+<line x1="651" y1="165" x2="669" y2="165"/><line x1="910" y1="165" x2="933" y2="165"/><line x1="1084" y1="165" x2="1107" y2="165"/><line x1="1298" y1="165" x2="1321" y2="165"/>
+</g>
+<line x1="610" y1="165" x2="629" y2="165" class="lo"/>
+<g class="lb" marker-end="url(#ab)">
+<line x1="178" y1="305" x2="201" y2="305"/><line x1="332" y1="305" x2="355" y2="305"/><line x1="496" y1="305" x2="519" y2="305"/>
+<line x1="610" y1="305" x2="669" y2="305"/><line x1="910" y1="305" x2="933" y2="305"/><line x1="1084" y1="305" x2="1107" y2="305"/><line x1="1298" y1="305" x2="1321" y2="305"/>
+</g>
+
+<!-- legend -->
+<rect x="8" y="411" width="22" height="14" class="o"/>
+<text x="36" y="424" class="l">invariant scalar stream</text>
+<rect x="230" y="411" width="22" height="14" class="b"/>
+<text x="258" y="424" class="l">equivariant vector stream</text>
+<text x="470" y="424" class="l">Attention weights are computed from invariant descriptors and shared by both streams.</text>
+<text x="8" y="448" class="l">ISAB = induced set attention block; PMA = pooling by multihead attention</text>
+</svg>

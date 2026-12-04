@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="664" viewBox="0 0 1600 664">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#506276"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203247;font-size:17px}
+    .heading{font-size:22px;font-weight:700}
+    .sub{font-size:18px;font-weight:700}
+    .small{font-size:16px}
+    .muted{fill:#536579}
+    .line{fill:none;stroke:#506276;stroke-width:2;marker-end:url(#arrow)}
+    .box{fill:white;stroke:#bdcad7;stroke-width:1.5}
+  </style>
+</defs>
+<rect width="1600" height="664" fill="white"/>
+<text x="24" y="34" font-size="27" font-weight="700">ManimCode</text>
+<text x="215" y="33" font-size="19" class="muted">One Qwen3.5-4B model learns to write, review, and revise Manim animations</text>
+
+<rect x="20" y="56" width="437" height="548" rx="13" fill="#f2f6fc" stroke="#d1ddec"/>
+<rect x="471" y="56" width="670" height="548" rx="13" fill="#f4f8f4" stroke="#cfdfd1"/>
+<rect x="1155" y="56" width="425" height="548" rx="13" fill="#faf5ef" stroke="#e7d6c3"/>
+
+<text x="38" y="89" class="heading">1  Supervised fine-tuning</text>
+<text x="38" y="118">ManimData trajectories</text>
+<text x="38" y="143" class="small muted">24,034 render-verified, quality-filtered records</text>
+
+<rect x="40" y="164" width="394" height="57" rx="7" class="box"/>
+<text x="57" y="188" class="sub">Crash</text>
+<text x="57" y="210" class="small">Intermediate program + execution error</text>
+<path d="M237 222V241" class="line"/>
+<rect x="40" y="244" width="394" height="57" rx="7" class="box"/>
+<text x="57" y="268" class="sub">Critiqued render</text>
+<text x="57" y="290" class="small">Running program + visual critique</text>
+<path d="M237 302V321" class="line"/>
+<rect x="40" y="324" width="394" height="43" rx="7" class="box"/>
+<text x="57" y="351" class="sub">Final program</text>
+
+<text x="40" y="399" class="sub">Trajectory supervision</text>
+<text x="48" y="430">Final programs → Writer</text>
+<text x="48" y="458">Critique records → Reviewer</text>
+<text x="48" y="486">Crash-to-fix pairs → Reviser</text>
+<text x="48" y="514">Critique-to-fix pairs → Reviser</text>
+<path d="M237 526V543" class="line"/>
+<rect x="40" y="547" width="394" height="39" rx="8" fill="#dce9fa" stroke="#9cb7d7"/>
+<text x="237" y="572" text-anchor="middle" class="sub">Five tasks • one Qwen3.5-4B</text>
+
+<text x="490" y="89" class="heading">2  Reinforcement learning of the Reviser</text>
+<text x="490" y="117">Train on states produced by the supervised 4B model</text>
+
+<rect x="490" y="136" width="307" height="98" rx="8" class="box"/>
+<text x="505" y="162" class="sub">Repair state</text>
+<text x="505" y="190">Crashed draft</text>
+<text x="505" y="215">+ execution error message</text>
+<rect x="815" y="136" width="307" height="98" rx="8" class="box"/>
+<text x="830" y="162" class="sub">Critique state</text>
+<text x="830" y="190">Rendering draft</text>
+<text x="830" y="215">+ 4B Reviewer’s critique</text>
+
+<path d="M643 234V257" class="line"/>
+<path d="M968 234V257" class="line"/>
+<rect x="490" y="261" width="632" height="48" rx="8" fill="#dfecdf" stroke="#a9c3ac"/>
+<text x="806" y="291" text-anchor="middle" class="sub">4B Reviser: sample 8 revisions per state</text>
+<path d="M643 309V330" class="line"/>
+<path d="M968 309V330" class="line"/>
+<rect x="490" y="334" width="307" height="38" rx="6" class="box"/>
+<rect x="815" y="334" width="307" height="38" rx="6" class="box"/>
+<text x="643" y="359" text-anchor="middle">Render each repair revision</text>
+<text x="968" y="359" text-anchor="middle">Render each critique revision</text>
+<path d="M643 372V392" class="line"/>
+<path d="M968 372V392" class="line"/>
+
+<rect x="490" y="396" width="307" height="129" rx="8" class="box"/>
+<text x="505" y="421" class="sub">Repair reward</text>
+<text x="505" y="450">Crash → 0</text>
+<text x="505" y="479">Runs → request coverage</text>
+<text x="505" y="508" class="small muted">Scored by Qwen3.8-27B</text>
+<rect x="815" y="396" width="307" height="129" rx="8" class="box"/>
+<text x="830" y="421" class="sub">Critique reward • Qwen3.8-27B</text>
+<text x="830" y="446" class="small">Compare with draft in both orders</text>
+<text x="830" y="471" class="small">+1: both favor revision; 0: split</text>
+<text x="830" y="496" class="small">−1: neither favors revision</text>
+<path d="M643 525V542H785" class="line"/>
+<path d="M968 525V542H827" class="line"/>
+<rect x="490" y="552" width="632" height="34" rx="7" fill="#dfecdf"/>
+<text x="806" y="575" text-anchor="middle">Above-group scores → revisions become more likely</text>
+
+<text x="1174" y="89" class="heading">3  Inference</text>
+<text x="1174" y="119">Open request</text>
+<text x="1174" y="144" class="small muted">No reference video or code</text>
+<path d="M1356 154V174" class="line"/>
+<rect x="1200" y="178" width="312" height="44" rx="8" fill="#f0e0ce" stroke="#cfb493"/>
+<text x="1356" y="206" text-anchor="middle" class="sub">4B Writer</text>
+<path d="M1356 222V246" class="line"/>
+<rect x="1200" y="250" width="312" height="44" rx="8" class="box"/>
+<text x="1356" y="278" text-anchor="middle" class="sub">Render</text>
+<path d="M1356 294V318" class="line"/>
+<rect x="1200" y="322" width="312" height="62" rx="8" fill="#f0e0ce" stroke="#cfb493"/>
+<text x="1356" y="348" text-anchor="middle" class="sub">4B Reviewer</text>
+<text x="1356" y="372" text-anchor="middle" class="small">Visual critique of running draft</text>
+<path d="M1356 384V408" class="line"/>
+<rect x="1200" y="412" width="312" height="44" rx="8" fill="#f0e0ce" stroke="#cfb493"/>
+<text x="1356" y="440" text-anchor="middle" class="sub">4B Reviser</text>
+<path d="M1512 434H1548V272H1514" class="line"/>
+<path d="M1200 272H1181V434H1197" class="line"/>
+<text x="1216" y="487" class="small">Revise from errors or review; re-render</text>
+<text x="1356" y="516" text-anchor="middle" class="sub">Up to 10 renders</text>
+<path d="M1356 525V543" class="line"/>
+<rect x="1200" y="547" width="312" height="39" rx="8" fill="#f0e0ce" stroke="#cfb493"/>
+<text x="1356" y="573" text-anchor="middle" class="sub">Return best render</text>
+
+<text x="800" y="635" text-anchor="middle" font-size="18">Qwen3.8-27B is used only for data construction and training rewards — not at inference.</text>
+</svg>

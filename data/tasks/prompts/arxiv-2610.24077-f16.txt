@@ -1,0 +1,60 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Quantum error correction enables scalable fault-tolerant quantum computation by suppressing logical errors exponentially with code distance once physical error rates fall below a critical threshold. Here we demonstrate below-threshold operation of triangular color codes with distances d=3,5, and 7 on Quantinuum’s Helios trapped-ion quantum processor. Leveraging both circuit- and hardware- level leakage reduction schemes, we achieve logical error rates as low as 5_{-2}^{+4}\times 10^{-6} , and demonstrate error suppression by over an order of magnitude, \Lambda=12_{-2}^{+3} , with each successive increase in code distance. Moreover, we demonstrate below threshold scaling of error rates for Clifford two-qubit randomized benchmarking circuits when encoded in d=3,5 color codes, achieving logical error rate of 7^{+3}_{-3}\times 10^{-5} per logical two-qubit Clifford at distance 5 with a suppression factor of \Lambda=9_{-3}^{+8} . We compare logical performance for existing near-optimal algorithmic decoders, and both convolutional neural network and transformer-based neural network decoders capable of real-time decoding an order of magnitude faster than the syndrome extraction rate. These results approach the logical error rates required for megaquop-scale quantum computation and indicate that scaled trapped-ion processors could reach application-relevant performance with substantially smaller code blocks than indicated by previous results in other qubit modalities.
+
+## Caption of the target figure
+
+Figure 16: Scheme of the architecture of the round-token transformer decoder. In (a) we represent the overall pipeline from syndrome extraction to logit output, in (b) the detailed structure of the causal transformer block. Additional description of details is provided in the main text.
+
+## S6: .2.2 Neural Network Decoders
+
+Round-token transformer (RTT): The inputs provided to the RTT network are the syndromes extracted at each round. Inside the network, the syndromes are grouped into a vector and processed by a MLP encoder (or optionally a graph). They are subsequently embedded together with a learned start vector, which encodes the temporal distance of the round from the beginning of the experiment and saturates after the first few rounds. This feature allows the model to better generalize and to be more easily trained on multiple set of experiments with different number of rounds. The result of this encoding is one token per syndrome extraction round. The tokens are then passed through a stack of causal transformer blocks: each of them implements multi-head causal self-attention, where only the present round token is attended. Moreover, in order to include memory of the past, the keys and values of the tokens are cached in memory and reused. A learned time bias is also added before projecting the tokens and processing them with a small feed-forward network, wrapping both processes with residual connections. After the final transformer block and a layer normalization, a gating layer is applied to the tokens, which are weighted by a gate which determines how each one is informative. Each token is then added into a running accumulator, so that the network carries a fixed-size memory of the whole history regardless of how many rounds have elapsed. A summary vector, resulting from a gated average concatenated with the plain average of the tokens, is created and passed to the output head, a small MLP which returns a single logit.
+
+## S16: Round-token transformer
+
+which for d=5 yields to the sizes W_{1}=(512,20) and W_{2}=(384,512) . Each hidden neuron of the MLP can combine information from any X , Z detector and flags, allowing the encoder to learn spatial relationships and correlations between detector events within the same round. The output t_{r} is a learned token vector. The same MLP weights process every step, so there is no rounds mixing within the encoder and no temporal correlation is analyzed at this level. The token’s components are learned features, and spatial correlations are encoded and mainly caught at this stage. This construction avoids creating a single token for each detector, and allows to generalize to lower dimensionality via padding of the input of the neural network. The token produced by the encoder is then modified by the addition of one more vector, namely a start embedding, providing information on how far the token’s round represented is from the start:
+
+The values of this vector are clipped to 4 by choice, so that the bulk tokens are not intrinsically distinct from each other by construction, helping generalization across different number of rounds. The tokens are then passed through multiple causal transformer blocks, processing only the token of the present round, masking the future ones if provided. Inside each block, the inputs are normalized, and then attended by multiple heads. Queries and keys are normalized, and the latest keys and values are cached at each round. The workflow is as follows:
+
+compute queries, keys and values ( Q,K,V ) for the new token;
+
+store current K and V alongside those from earlier tokens;
+
+use the new query to attend to all available keys and values, including the present ones, producing the attention weights
+
+and the output is
+
+update the current token through the attention residual and feed-forward network.
+
+Subsequently, a time bias is added to the attention scores in order to provide additional temporal information: a learned value \beta_{h}(j-t) , for current token t attending to source token j .
+
+The output values of the attention heads are concatenated and projected out into a single vector, which is normalized and processed further by a narrow MLP with two residual connections, respectively. The resulting token is then further normalized and processed by a gating layer, which maps the token features to one value (between 0 and 1) used as a gate. The gates determine the tokens’ contributions to a normalized weighted mean (pooling). Each gate can therefore be calculated from its own token, without a softmax over the whole sequence, allowing the model to produce an output logit even for incomplete sequences. The vectors output by the gate are pooled by running accumulators, which are fixed-size totals that let the model update its readout after each new token without pooling all previous tokens again. They include (i) the sum of the gates g_{j} ( G=\sum_{j}g_{j} ), (ii) the gate-weighted sum of token vectors h_{j} ( A=\sum_{j}g_{j}h_{j} ), (iii) the plain sum of token vectors ( M=\sum_{j}h_{j} ), and the number of tokens n processed so fare is also stored. From these totals a pooled quantity and the mean are computed:
+
+These two are concatenated and processed by the output head: a narrow MLP which produces a logit. From this number we calculate the normalized probability that the logical observable of the initial quantum state has flipped during the process. The parameters used for the this architecture are listed in Table 6 .
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="753" viewBox="0 0 1600 753">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 753 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

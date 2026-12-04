@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1292" viewBox="0 0 1600 1292">
+<defs>
+<marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#333"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#1a1a1a}
+.b{font-weight:bold}
+.h{font-size:19px;font-weight:bold}
+.i{font-style:italic;fill:#333}
+.s{font-size:12px}
+.c{text-anchor:middle}
+.fz{fill:#dbeafe;stroke:#2563eb;stroke-width:1.5}
+.tr{fill:#ffe4cc;stroke:#d9480f;stroke-width:1.5}
+.nt{fill:#f1f2f4;stroke:#555;stroke-width:1.5}
+.wh{fill:#ffffff;stroke:#777;stroke-width:1.2;stroke-dasharray:5 3}
+.pn{fill:#fbfbfc;stroke:#888;stroke-width:1.5}
+.a{fill:none;stroke:#333;stroke-width:1.6;marker-end:url(#ar)}
+</style>
+</defs>
+<rect x="0" y="0" width="1600" height="1292" fill="#ffffff"/>
+
+<text x="20" y="36" style="font-size:24px;font-weight:bold">WorldMind: overview of the design</text>
+<rect x="1010" y="18" width="26" height="22" class="fz"/><text x="1044" y="35">frozen</text>
+<rect x="1120" y="18" width="26" height="22" class="tr"/><text x="1154" y="35">trainable</text>
+<rect x="1250" y="18" width="26" height="22" class="nt"/><text x="1284" y="35">data / tokens / inference component</text>
+
+<!-- ================= TOP PANEL ================= -->
+<rect x="20" y="56" width="1560" height="522" rx="10" class="pn"/>
+<text x="40" y="86" class="h">Inference · iterative reasoning through camera actions and latent world simulation</text>
+
+<rect x="40" y="120" width="180" height="70" rx="6" class="nt"/>
+<text x="130" y="148" class="c b">RGB observations</text>
+<text x="130" y="174" class="c">{I<tspan class="s" dy="5">1</tspan><tspan dy="-5">, …, I</tspan><tspan class="s" dy="5">N</tspan><tspan dy="-5">}</tspan></text>
+
+<rect x="40" y="330" width="180" height="60" rx="6" class="nt"/>
+<text x="130" y="366" class="c b">Spatial query Q</text>
+
+<rect x="280" y="105" width="240" height="60" rx="6" class="nt"/>
+<text x="400" y="130" class="c b">VLM visual tokens</text>
+<text x="400" y="153" class="c">(native visual space)</text>
+
+<rect x="280" y="215" width="240" height="70" rx="6" class="nt"/>
+<text x="400" y="244" class="c b">Pre-trained world model W</text>
+<text x="400" y="270" class="c">latent Z<tspan class="s" dy="5">i</tspan><tspan dy="-5"> for each frame</tspan></text>
+
+<rect x="570" y="215" width="190" height="70" rx="6" class="nt"/>
+<text x="665" y="244" class="c b">Adapter P<tspan class="s" dy="5">w</tspan></text>
+<text x="665" y="270" class="c">H<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">i</tspan><tspan dy="-5"> = P</tspan><tspan class="s" dy="5">w</tspan><tspan dy="-5">(Z</tspan><tspan class="s" dy="5">i</tspan><tspan dy="-5">)</tspan></text>
+
+<path d="M220,155 H250 V135 H280" class="a"/>
+<path d="M250,155 V250 H280" class="a"/>
+<path d="M520,250 H570" class="a"/>
+<text x="545" y="240" class="c">Z<tspan class="s" dy="5">i</tspan></text>
+
+<rect x="810" y="140" width="320" height="90" rx="6" class="nt"/>
+<text x="970" y="170" class="c b">Initial context</text>
+<text x="970" y="204" class="c">X<tspan class="s" dy="5">0</tspan><tspan dy="-5"> = [H</tspan><tspan class="s" dy="-7">rgb</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">, H</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">, …, H</tspan><tspan class="s" dy="-7">rgb</tspan><tspan class="s" dy="12">N</tspan><tspan dy="-5">, H</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">N</tspan><tspan dy="-5">, Q]</tspan></text>
+
+<path d="M520,135 H785 V165 H810" class="a"/>
+<text x="650" y="126" class="c">H<tspan class="s" dy="-7">rgb</tspan><tspan class="s" dy="12">i</tspan></text>
+<path d="M760,250 H785 V205 H810" class="a"/>
+<path d="M220,360 H970 V230" class="a"/>
+<text x="600" y="350" class="c">Q</text>
+
+<rect x="1180" y="120" width="220" height="130" rx="6" class="nt"/>
+<text x="1290" y="152" class="c b">VLM</text>
+<text x="1290" y="180" class="c">at step t = 1 … T generates</text>
+<text x="1290" y="206" class="c">reasoning R<tspan class="s" dy="5">t</tspan><tspan dy="-5"> and</tspan></text>
+<text x="1290" y="232" class="c">camera action A<tspan class="s" dy="5">t</tspan></text>
+<path d="M1130,185 H1180" class="a"/>
+
+<rect x="1440" y="130" width="125" height="110" rx="6" class="nt"/>
+<text x="1502" y="160" class="c b">Output [J, Y]</text>
+<text x="1502" y="190" class="c">J: justification</text>
+<text x="1502" y="216" class="c">Y: answer</text>
+<path d="M1400,185 H1440" class="a"/>
+
+<rect x="1130" y="320" width="240" height="70" rx="6" class="nt"/>
+<text x="1250" y="348" class="c b">World model W executes A<tspan class="s" dy="5">t</tspan></text>
+<text x="1250" y="374" class="c">Z̃<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = W(S</tspan><tspan class="s" dy="5">t−1</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">)</tspan></text>
+
+<rect x="1410" y="320" width="155" height="70" rx="6" class="nt"/>
+<text x="1487" y="348" class="c b">Adapter P<tspan class="s" dy="5">w</tspan></text>
+<text x="1487" y="374" class="c">returns H̃<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">t</tspan></text>
+
+<path d="M1230,250 V320" class="a"/>
+<text x="1220" y="292" text-anchor="end">camera action A<tspan class="s" dy="5">t</tspan></text>
+<path d="M1370,355 H1410" class="a"/>
+<path d="M1487,320 V285 H1360 V250" class="a"/>
+<text x="1350" y="414" class="c i">new latent state is appended to the reasoning context</text>
+
+<!-- sequence strip -->
+<text x="40" y="462" class="b">Complete inference sequence:</text>
+<rect x="60" y="478" width="100" height="50" rx="6" class="nt"/>
+<text x="110" y="509" class="c">X<tspan class="s" dy="5">0</tspan></text>
+<path d="M160,503 H210" class="a"/>
+<rect x="210" y="478" width="190" height="50" rx="6" class="nt"/>
+<text x="305" y="509" class="c">[R<tspan class="s" dy="5">1</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5">, H̃</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">]</tspan></text>
+<path d="M400,503 H440" class="a"/>
+<text x="460" y="509" class="c b">⋯</text>
+<path d="M480,503 H520" class="a"/>
+<rect x="520" y="478" width="190" height="50" rx="6" class="nt"/>
+<text x="615" y="509" class="c">[R<tspan class="s" dy="5">T</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="5">T</tspan><tspan dy="-5">, H̃</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">T</tspan><tspan dy="-5">]</tspan></text>
+<path d="M710,503 H760" class="a"/>
+<rect x="760" y="478" width="100" height="50" rx="6" class="nt"/>
+<text x="810" y="509" class="c">[J, Y]</text>
+<text x="900" y="497" class="i">Extra test-time computation acquires new latent spatial evidence</text>
+<text x="900" y="521" class="i">instead of generating more text or decoding imagined states into pixels.</text>
+<text x="60" y="558">R<tspan class="s" dy="5">t</tspan><tspan dy="-5">: textual reasoning   ·   A</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">: camera action   ·   H̃</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5">: new latent state returned by the world model</tspan></text>
+
+<!-- ================= PANEL A ================= -->
+<rect x="20" y="596" width="540" height="676" rx="10" class="pn"/>
+<text x="36" y="628" class="h">Step 0 · Latent feature selection &amp; alignment</text>
+<text x="36" y="650" class="i">direct answering — no iterative reasoning; only the adapter learns</text>
+
+<rect x="36" y="664" width="214" height="48" rx="6" class="fz"/>
+<text x="143" y="694" class="c b">World model W (frozen)</text>
+<rect x="330" y="664" width="150" height="48" rx="6" class="nt"/>
+<text x="405" y="694" class="c">RGB frame I<tspan class="s" dy="5">i</tspan></text>
+<path d="M330,688 H250" class="a"/>
+<path d="M480,688 H530 V1027 H480" class="a"/>
+<text x="506" y="1016" class="c">H<tspan class="s" dy="-7">rgb</tspan></text>
+
+<path d="M143,712 V730" class="a"/>
+<rect x="36" y="730" width="444" height="60" rx="6" class="nt"/>
+<text x="258" y="754" class="c"><tspan class="b">Candidate feature bank</tspan> F = {h<tspan class="s" dy="-7">(ℓ,τ)</tspan><tspan dy="7">}</tspan></text>
+<text x="258" y="778" class="c">diffusion layers ℓ × denoising timesteps τ</text>
+
+<path d="M258,790 V808" class="a"/>
+<rect x="36" y="808" width="444" height="82" rx="6" class="nt"/>
+<text x="258" y="830" class="c b">Offline selection (then kept fixed)</text>
+<text x="258" y="854" class="c">attribution / feature ablation → keep top-K</text>
+<text x="258" y="878" class="c">S* = {(ℓ<tspan class="s" dy="5">1</tspan><tspan dy="-5">, τ</tspan><tspan class="s" dy="5">1</tspan><tspan dy="-5">), …, (ℓ</tspan><tspan class="s" dy="5">K</tspan><tspan dy="-5">, τ</tspan><tspan class="s" dy="5">K</tspan><tspan dy="-5">)}</tspan></text>
+
+<path d="M258,890 V908" class="a"/>
+<rect x="36" y="908" width="444" height="60" rx="6" class="tr"/>
+<text x="258" y="932" class="c b">Adapter P<tspan class="s" dy="5">w</tspan><tspan dy="-5"> (trainable)</tspan></text>
+<text x="258" y="956" class="c">H<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">i</tspan><tspan dy="-5"> = P</tspan><tspan class="s" dy="5">w</tspan><tspan dy="-5">({h</tspan><tspan class="s" dy="-7">(ℓ,τ)</tspan><tspan class="s" dy="12">i</tspan><tspan dy="-5"> : (ℓ, τ) ∈ S*})</tspan></text>
+
+<path d="M258,968 V986" class="a"/>
+<rect x="36" y="986" width="444" height="82" rx="6" class="nt"/>
+<text x="258" y="1008" class="c b">Modality dropout: train with either</text>
+<text x="258" y="1032" class="c">X<tspan class="s" dy="5">joint</tspan><tspan dy="-5"> = [H</tspan><tspan class="s" dy="-7">rgb</tspan><tspan dy="7">, H</tspan><tspan class="s" dy="-7">w</tspan><tspan dy="7">, Q]   prob. 1 − p</tspan><tspan class="s" dy="5">drop</tspan></text>
+<text x="258" y="1056" class="c">X<tspan class="s" dy="5">latent</tspan><tspan dy="-5"> = [H</tspan><tspan class="s" dy="-7">w</tspan><tspan dy="7">, Q]   prob. p</tspan><tspan class="s" dy="5">drop</tspan></text>
+
+<path d="M258,1068 V1086" class="a"/>
+<rect x="36" y="1086" width="444" height="48" rx="6" class="fz"/>
+<text x="258" y="1116" class="c"><tspan class="b">VLM (frozen)</tspan> → direct answer [J, Y]</text>
+
+<path d="M258,1134 V1150" class="a"/>
+<rect x="36" y="1150" width="508" height="112" rx="6" class="wh"/>
+<text x="290" y="1174" class="c">L<tspan class="s" dy="5">ans</tspan><tspan dy="-5"> = −Σ</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5"> log p</tspan><tspan class="s" dy="5">θ</tspan><tspan dy="-5">(y</tspan><tspan class="s" dy="5">k</tspan><tspan dy="-5"> | X</tspan><tspan class="s" dy="5">align</tspan><tspan dy="-5">, y</tspan><tspan class="s" dy="5">&lt;k</tspan><tspan dy="-5">)</tspan></text>
+<text x="290" y="1198" class="c">+ optional, small λ<tspan class="s" dy="5">compat</tspan><tspan dy="-5"> · L</tspan><tspan class="s" dy="5">compat</tspan><tspan dy="-5"> (contrastive;</tspan></text>
+<text x="290" y="1222" class="c">training only, discarded at inference):</text>
+<text x="290" y="1248" class="c">c<tspan class="s" dy="-7">w</tspan><tspan dy="7"> = g</tspan><tspan class="s" dy="5">w</tspan><tspan dy="-5">(Pool(H</tspan><tspan class="s" dy="-7">w</tspan><tspan dy="7">))  ↔  c</tspan><tspan class="s" dy="-7">rgb</tspan><tspan dy="7"> = sg(g</tspan><tspan class="s" dy="5">v</tspan><tspan dy="-5">(Pool(H</tspan><tspan class="s" dy="-7">rgb</tspan><tspan dy="7">)))</tspan></text>
+
+<!-- ================= PANEL B ================= -->
+<rect x="575" y="596" width="500" height="676" rx="10" class="pn"/>
+<text x="591" y="628" class="h">Stage 1 · Simulation-trajectory SFT</text>
+<text x="591" y="650" class="i">learn to use latents within iterative reasoning</text>
+
+<rect x="591" y="664" width="130" height="60" rx="6" class="nt"/>
+<text x="656" y="689" class="c">Training</text>
+<text x="656" y="711" class="c">scenes</text>
+<rect x="751" y="664" width="150" height="60" rx="6" class="fz"/>
+<text x="826" y="689" class="c b">Teacher VLM</text>
+<text x="826" y="711" class="c">(frozen)</text>
+<rect x="931" y="664" width="128" height="60" rx="6" class="fz"/>
+<text x="995" y="689" class="c b">World model</text>
+<text x="995" y="711" class="c">W (frozen)</text>
+<path d="M721,694 H751" class="a"/>
+<path d="M901,684 H931" class="a"/>
+<path d="M931,706 H901" class="a"/>
+<text x="785" y="748">calls world model on training scenes</text>
+<path d="M771,724 V764" class="a"/>
+
+<rect x="591" y="764" width="468" height="70" rx="6" class="nt"/>
+<text x="825" y="788" class="c b">Synthetic reasoning trajectories</text>
+<text x="825" y="818" class="c">[R<tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">, H̃</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">1</tspan><tspan dy="-5">, …, R</tspan><tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">T</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">T</tspan><tspan dy="-5">, H̃</tspan><tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">T</tspan><tspan dy="-5">, J*, Y*]</tspan></text>
+
+<path d="M825,834 V870" class="a"/>
+<text x="837" y="858">fine-tune on</text>
+<rect x="591" y="870" width="468" height="52" rx="6" class="tr"/>
+<text x="825" y="902" class="c"><tspan class="b">Student VLM:</tspan> frozen backbone + trainable LoRA</text>
+
+<rect x="591" y="950" width="214" height="52" rx="6" class="tr"/>
+<text x="698" y="981" class="c b">Adapter P<tspan class="s" dy="5">w</tspan><tspan dy="-5"> (trainable)</tspan></text>
+<rect x="845" y="950" width="214" height="52" rx="6" class="fz"/>
+<text x="952" y="981" class="c b">World model W (frozen)</text>
+<path d="M845,976 H805" class="a"/>
+<path d="M698,950 V922" class="a"/>
+<text x="708" y="942">H̃<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">t</tspan></text>
+<path d="M952,922 V950" class="a"/>
+<text x="962" y="942">A<tspan class="s" dy="5">t</tspan></text>
+
+<rect x="591" y="1024" width="468" height="238" rx="6" class="wh"/>
+<text x="607" y="1050" class="b">Supervised outputs (separate loss terms):</text>
+<text x="607" y="1076">• reasoning steps R<tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">t</tspan></text>
+<text x="607" y="1102">• camera actions A<tspan class="s" dy="-7">*</tspan><tspan class="s" dy="12">t</tspan></text>
+<text x="607" y="1128">• final response [J*, Y*]  —  L<tspan class="s" dy="5">final</tspan></text>
+<text x="607" y="1158">Returned latents H̃<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5"> are conditioning</tspan></text>
+<text x="607" y="1182">observations, not prediction targets.</text>
+<text x="607" y="1212">C<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = initial multimodal context + all preceding</tspan></text>
+<text x="607" y="1236">reasoning steps, actions and returned latents.</text>
+
+<!-- ================= PANEL C ================= -->
+<rect x="1090" y="596" width="490" height="676" rx="10" class="pn"/>
+<text x="1106" y="628" class="h">Stage 2 · Process-verifiable RL</text>
+<text x="1106" y="650" class="i">VLM is optimized on its own sampled rollouts</text>
+
+<rect x="1140" y="664" width="400" height="68" rx="6" class="tr"/>
+<text x="1340" y="690" class="c b">VLM policy π<tspan class="s" dy="5">θ</tspan><tspan dy="-5"> (trainable)</tspan></text>
+<text x="1340" y="716" class="c">(R<tspan class="s" dy="5">t</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">) ~ π</tspan><tspan class="s" dy="5">θ</tspan><tspan dy="-5">(· | C</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">)</tspan></text>
+<path d="M1340,732 V760" class="a"/>
+<text x="1350" y="751">A<tspan class="s" dy="5">t</tspan></text>
+
+<rect x="1140" y="760" width="400" height="86" rx="6" class="fz"/>
+<text x="1340" y="784" class="c b">World model W (frozen)</text>
+<text x="1340" y="808" class="c">only called in rollouts, never updated</text>
+<text x="1340" y="832" class="c">Z̃<tspan class="s" dy="5">t</tspan><tspan dy="-5"> = W(S</tspan><tspan class="s" dy="5">t−1</tspan><tspan dy="-5">, A</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">)</tspan></text>
+<path d="M1340,846 V868" class="a"/>
+
+<rect x="1140" y="868" width="400" height="52" rx="6" class="nt"/>
+<text x="1340" y="900" class="c">H̃<tspan class="s" dy="-7">w</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5"> = P</tspan><tspan class="s" dy="5">w</tspan><tspan dy="-5">(Z̃</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5">), appended to context</tspan></text>
+<path d="M1540,894 H1562 V698 H1540" class="a"/>
+<path d="M1340,920 V942" class="a"/>
+
+<rect x="1140" y="942" width="400" height="180" rx="6" class="wh"/>
+<text x="1152" y="966" class="b">Step reward (intermediate)</text>
+<text x="1152" y="990">= c<tspan class="s" dy="-7">action</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5"> × c</tspan><tspan class="s" dy="-7">state</tspan><tspan class="s" dy="12">t</tspan><tspan dy="-5"> × progress   (multiplicative gates)</tspan></text>
+<text x="1152" y="1016">progress: new evidence raises V(C<tspan class="s" dy="5">t</tspan><tspan dy="-5">), the</tspan></text>
+<text x="1152" y="1038">estimated probability of a correct answer</text>
+<text x="1152" y="1064">c<tspan class="s" dy="-7">action</tspan><tspan dy="7">: A</tspan><tspan class="s" dy="5">t</tspan><tspan dy="-5"> consistent with instruction in R</tspan><tspan class="s" dy="5">t</tspan></text>
+<text x="1152" y="1090">c<tspan class="s" dy="-7">state</tspan><tspan dy="7">: latent in W's reliable range (cosine</tspan></text>
+<text x="1152" y="1112">similarity to ground-truth view latent)</text>
+<path d="M1340,1122 V1140" class="a"/>
+
+<rect x="1140" y="1140" width="400" height="118" rx="6" class="wh"/>
+<text x="1152" y="1164" class="b">Trajectory reward</text>
+<text x="1152" y="1190">Σ step rewards + r<tspan class="s" dy="5">ans</tspan><tspan dy="-5"> + r</tspan><tspan class="s" dy="5">fmt</tspan><tspan dy="-5"> − λ</tspan><tspan class="s" dy="5">c</tspan><tspan dy="-5">T</tspan></text>
+<text x="1152" y="1216">r<tspan class="s" dy="5">ans</tspan><tspan dy="-5">: final answer correct · r</tspan><tspan class="s" dy="5">fmt</tspan><tspan dy="-5">: output format</tspan></text>
+<text x="1152" y="1242">λ<tspan class="s" dy="5">c</tspan><tspan dy="-5">T: penalty on unnecessary world-model calls</tspan></text>
+
+<path d="M1140,1200 H1122 V698 H1140" class="a"/>
+<text transform="translate(1114,960) rotate(-90)" class="c">policy update</text>
+</svg>

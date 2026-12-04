@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="576" viewBox="0 0 1600 576">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+<path d="M0,0 L10,5 L0,10 z" fill="#222"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1600" height="576" fill="#ffffff"/>
+<text x="20" y="40" font-family="sans-serif" font-size="24" font-weight="bold" fill="#111">CCBR: text-bottleneck recommendation pipeline</text>
+
+<text x="20" y="70" font-family="sans-serif" font-size="16" font-weight="bold" fill="#333">1) Text profile from item content</text>
+<text x="920" y="70" font-family="sans-serif" font-size="16" font-weight="bold" fill="#333">2) Text encoding</text>
+<text x="20" y="236" font-family="sans-serif" font-size="16" font-weight="bold" fill="#333">3) CF alignment and scoring</text>
+
+<!-- Row 1: text branch -->
+<rect x="20" y="80" width="190" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="115" y="117" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Item content</text>
+<text x="115" y="136" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">images, audio,</text>
+<text x="115" y="155" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">or video</text>
+
+<rect x="250" y="80" width="190" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="345" y="117" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Multimodal LM</text>
+<text x="345" y="136" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">verbalizes items</text>
+<text x="345" y="155" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">into descriptions</text>
+
+<rect x="480" y="80" width="190" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="575" y="117" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Language model</text>
+<text x="575" y="136" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">summarizes user's</text>
+<text x="575" y="155" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">items into profile</text>
+
+<rect x="710" y="80" width="170" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="795" y="126" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">User text profile</text>
+<text x="795" y="145" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(editable)</text>
+
+<rect x="920" y="80" width="190" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="1015" y="117" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Text encoder</text>
+<text x="1015" y="136" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">BGE-M3 (trainable)</text>
+<text x="1015" y="155" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">z<tspan dy="4" font-size="12">text</tspan><tspan dy="-4"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">1024</tspan></text>
+
+<rect x="1140" y="80" width="230" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="1255" y="107" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Linear tag head</text>
+<text x="1255" y="126" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">input: [CLS] embedding</text>
+<text x="1255" y="145" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">or frozen MF item-emb.</text>
+<text x="1255" y="164" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(equal probability)</text>
+
+<rect x="1395" y="80" width="190" height="100" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+<text x="1490" y="117" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Tag loss L<tspan dy="4" font-size="12">tag</tspan></text>
+<text x="1490" y="136" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">squared Hellinger</text>
+<text x="1490" y="155" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(p̂<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4"> vs. p</tspan><tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">)</tspan></text>
+
+<!-- Row 2: CF branch -->
+<rect x="20" y="250" width="190" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="115" y="297" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">User–item</text>
+<text x="115" y="316" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">interactions x</text>
+
+<rect x="250" y="250" width="190" height="100" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+<text x="345" y="297" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Frozen CF backbone</text>
+<text x="345" y="316" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">encoder → z<tspan dy="4" font-size="12">collab</tspan></text>
+
+<rect x="500" y="250" width="220" height="100" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+<text x="610" y="287" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">InfoNCE alignment</text>
+<text x="610" y="306" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">L<tspan dy="4" font-size="12">align</tspan></text>
+<text x="610" y="325" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(same user = positive)</text>
+
+<rect x="920" y="250" width="190" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="1015" y="287" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Linear projection</text>
+<text x="1015" y="306" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">head (trainable)</text>
+<text x="1015" y="325" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">→ z′<tspan dy="4" font-size="12">text</tspan></text>
+
+<rect x="1180" y="250" width="220" height="100" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="1290" y="287" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">CF decoder</text>
+<text x="1290" y="306" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(copied and</text>
+<text x="1290" y="325" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">finetuned)</text>
+
+<rect x="1425" y="250" width="160" height="100" fill="#ffffff" stroke="#333" stroke-width="2"/>
+<text x="1505" y="297" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Scores x̂</text>
+<text x="1505" y="316" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">(recommendations)</text>
+
+<!-- Row 3: reconstruction loss -->
+<rect x="1180" y="410" width="220" height="90" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+<text x="1290" y="446" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">Reconstruction loss</text>
+<text x="1290" y="465" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">L<tspan dy="4" font-size="12">rec</tspan><tspan dy="-4">: x̂ vs. x</tspan></text>
+
+<!-- Arrows: row 1 -->
+<g stroke="#222" stroke-width="2" fill="none" marker-end="url(#ah)">
+<line x1="210" y1="130" x2="250" y2="130"/>
+<line x1="440" y1="130" x2="480" y2="130"/>
+<line x1="670" y1="130" x2="710" y2="130"/>
+<line x1="880" y1="130" x2="920" y2="130"/>
+<line x1="1110" y1="130" x2="1140" y2="130"/>
+<line x1="1370" y1="130" x2="1395" y2="130"/>
+<line x1="1015" y1="180" x2="1015" y2="250"/>
+</g>
+
+<!-- Arrows: row 2 and loss -->
+<g stroke="#222" stroke-width="2" fill="none" marker-end="url(#ah)">
+<line x1="210" y1="300" x2="250" y2="300"/>
+<line x1="440" y1="300" x2="500" y2="300"/>
+<line x1="920" y1="300" x2="720" y2="300"/>
+<line x1="1110" y1="300" x2="1180" y2="300"/>
+<line x1="1400" y1="300" x2="1425" y2="300"/>
+<line x1="1290" y1="350" x2="1290" y2="410"/>
+<path d="M115,350 V455 H1180"/>
+</g>
+<text x="300" y="444" font-family="sans-serif" font-size="16" fill="#111">reconstruction target: interaction vector x</text>
+
+<!-- Legend -->
+<rect x="20" y="490" width="24" height="16" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+<text x="54" y="504" font-family="sans-serif" font-size="16" fill="#111">trainable</text>
+<rect x="170" y="490" width="24" height="16" fill="#e5e7eb" stroke="#374151" stroke-width="2"/>
+<text x="204" y="504" font-family="sans-serif" font-size="16" fill="#111">frozen</text>
+<rect x="290" y="490" width="24" height="16" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+<text x="324" y="504" font-family="sans-serif" font-size="16" fill="#111">loss</text>
+
+<!-- Stage objectives -->
+<text x="20" y="545" font-family="sans-serif" font-size="16" fill="#111">Stage 1: L = L<tspan dy="4" font-size="12">tag</tspan><tspan dy="-4">.   Stage 2: L = (1/10)·L</tspan><tspan dy="4" font-size="12">tag</tspan><tspan dy="-4"> + α</tspan><tspan dy="4" font-size="12">2</tspan><tspan dy="-4">·L</tspan><tspan dy="4" font-size="12">align</tspan><tspan dy="-4"> + α</tspan><tspan dy="4" font-size="12">3</tspan><tspan dy="-4">·L</tspan><tspan dy="4" font-size="12">rec</tspan></text>
+</svg>

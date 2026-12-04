@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<title>LAFT: from legacy Fortran to validated, profiled JAX code</title>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#325368"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#a24c29"/></marker>
+<style>
+text{font-family:sans-serif;fill:#19354a;font-size:18px}.title{font-size:35px;font-weight:bold}.section{font-size:19px;font-weight:bold;letter-spacing:1px}.head{font-size:22px;font-weight:bold}.small{font-size:16px}.mono{font-family:monospace;font-size:17px}.bold{font-weight:bold}.card{fill:white;stroke:#acc3cf;stroke-width:1.5}.flow{fill:none;stroke:#325368;stroke-width:2.5;marker-end:url(#a)}.repair{fill:none;stroke:#a24c29;stroke-width:2.5;marker-end:url(#r)}.rust{fill:#934422;font-size:16px;font-weight:bold}
+</style>
+</defs>
+<rect width="1600" height="900" fill="white"/>
+<text x="38" y="50" class="title">LAFT <tspan fill="#79939f">/</tspan> LLM-assisted Fortran translation</text>
+<rect x="32" y="75" width="1536" height="215" rx="13" fill="#eef5f5"/>
+<text x="52" y="106" class="section" fill="#226561">DETERMINISTIC FRONT END</text>
+<g class="card">
+<rect x="52" y="128" width="203" height="133" rx="8"/>
+<rect x="298" y="128" width="407" height="133" rx="8"/>
+<rect x="748" y="128" width="397" height="133" rx="8"/>
+<rect x="1188" y="128" width="356" height="133" rx="8"/>
+</g>
+<path class="flow" d="M255 195h40"/><path class="flow" d="M705 195h40"/><path class="flow" d="M1145 195h40"/>
+<text x="70" y="168" class="head">Fortran source</text><text x="70" y="201">Legacy atmospheric</text><text x="70" y="225">physics procedures</text>
+<text x="316" y="159" class="head">1  Extract metadata</text><text x="316" y="188">Tree-sitter parse → procedure slices</text><text x="316" y="214">Types, shapes, intents and module state</text><text x="316" y="240">Analyze dependencies; order translation units</text>
+<text x="766" y="159" class="head">2  Generate bridge</text><text x="766" y="188">Fortran-facing interface ↔ JAX core</text><text x="766" y="214">Reverse axes for rank ≥ 2 inside JIT;</text><text x="766" y="240">restore output order before host return.</text>
+<text x="1206" y="159" class="head">Check bridge contract</text><text x="1206" y="188">Bridged call vs. direct kernel call:</text><text x="1206" y="214">layout round trip, shapes, status</text><text x="1206" y="240">and module-state handling</text>
+<!-- Handoff runs along the boundary between the two stages. -->
+<path class="flow" d="M1370 261v48H218v99"/>
+<rect x="580" y="294" width="456" height="28" rx="14" fill="white"/>
+<text x="808" y="314" text-anchor="middle" class="bold">Procedure units + metadata + validated bridge</text>
+<rect x="32" y="339" width="1536" height="533" rx="13" fill="#f2f5fa"/>
+<text x="52" y="374" class="section">LLM-DRIVEN WORKFLOW</text>
+<path class="flow" d="M218 339v68"/>
+<rect x="52" y="410" width="329" height="278" rx="8" class="card"/>
+<text x="70" y="445" class="head">3  Translation agent</text><text x="70" y="478" class="bold">Policy-guided procedure passes</text>
+<text x="70" y="511">①  Draft JAX implementation</text>
+<text x="70" y="543">②  Check JIT safety</text>
+<text x="70" y="575">③  Vectorize and restructure flow</text>
+<text x="70" y="607">④  Check types, review, document</text>
+<path d="M70 626h292" stroke="#c4d2d9"/>
+<text x="70" y="652" class="small">Scalar-only procedures: one pass,</text><text x="70" y="673" class="small">plain Python rather than JAX.</text>
+<path d="M381 501h55" class="flow"/>
+<rect x="440" y="410" width="412" height="278" rx="8" class="card"/>
+<text x="458" y="445" class="head">4  Validation ladder</text>
+<text x="458" y="479">①  Lint structure and interface policy</text>
+<text x="458" y="508">②  Test imports, execution, JIT, finite outputs</text>
+<text x="458" y="537">③  Run bridged driver on shared inputs</text>
+<text x="458" y="566">④  Compare outputs with Fortran reference</text>
+<path d="M458 584h376" stroke="#c4d2d9"/>
+<text x="458" y="608" class="small">Require matching shapes and physics checks.</text>
+<text x="458" y="633" class="small">For each variable: max. absolute error ≤ envelope</text>
+<text x="458" y="657" class="small">of pairwise differences across reference builds.</text>
+<path d="M852 501h87" class="flow"/><text x="895" y="485" text-anchor="middle" class="small bold">Pass</text>
+<rect x="943" y="410" width="339" height="278" rx="8" class="card"/>
+<text x="961" y="445" class="head">5  Profiling agent</text>
+<text x="961" y="479" class="bold">Trace GPU and inspect XLA HLO</text>
+<text x="961" y="509">1,000 vs. 250 columns × 56 levels</text>
+<text x="961" y="539">Timing, transfers and loop entries;</text>
+<text x="961" y="563">fusion, scatter, gather and while</text>
+<path d="M961 584h303" stroke="#c4d2d9"/>
+<text x="961" y="608" class="small">Flag sequential columns and scatters.</text>
+<text x="961" y="633" class="small">Fused gathers accepted; unfused gathers</text>
+<text x="961" y="657" class="small">are advisory, not a release gate.</text>
+<path d="M1282 501h82" class="flow"/><text x="1324" y="485" text-anchor="middle" class="small bold">Pass</text>
+<rect x="1368" y="454" width="177" height="100" rx="8" fill="#d9eee4" stroke="#6c9c85"/>
+<text x="1456" y="491" text-anchor="middle" class="bold">Final translated</text><text x="1456" y="521" text-anchor="middle" class="head">JAX code</text>
+<!-- Separate persistent state records and a shared repair path. -->
+<path d="M495 688v47" class="flow" stroke-dasharray="5 4"/>
+<rect x="363" y="739" width="262" height="83" rx="7" fill="#e6edf4" stroke="#a9bac9"/>
+<text x="380" y="768" class="mono">workflow.state.json</text><text x="380" y="797" class="small">Validation status and repair log</text>
+<path d="M1228 688v47" class="flow" stroke-dasharray="5 4"/>
+<rect x="1167" y="739" width="287" height="83" rx="7" fill="#e6edf4" stroke="#a9bac9"/>
+<text x="1184" y="768" class="mono">profile_state.json</text><text x="1184" y="797" class="small">Profiling history and diagnostics</text>
+<rect x="703" y="747" width="397" height="79" rx="8" fill="#fff0e5" stroke="#c58a69"/>
+<text x="901" y="777" text-anchor="middle" class="head">Shared LLM repair</text><text x="901" y="804" text-anchor="middle">Edit candidate code, then rerun all gates.</text>
+<path class="repair" d="M800 688v56"/><text x="754" y="722" class="rust">Fail</text>
+<path class="repair" d="M1000 688v56"/><text x="1011" y="722" class="rust">Actionable issue</text>
+<path class="repair" d="M703 789h-42V691"/>
+<text x="665" y="849" class="small" fill="#934422">Repair budget: five attempts. Unresolved correctness failures abort; performance-limited runs are research-only.</text>
+</svg>

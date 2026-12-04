@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8" fill="none" stroke="#425569" stroke-width="1.5"/></marker>
+<style>
+text{font-family:sans-serif;fill:#203145;font-size:16px}
+.title{font-size:28px;font-weight:bold}
+.head{font-size:21px;font-weight:bold}
+.bold{font-weight:bold}
+.math{font-family:serif;font-size:19px}
+.small{font-size:16px}
+.box{fill:white;stroke:#bdcbd8;stroke-width:1.4}
+.flow{fill:none;stroke:#425569;stroke-width:1.8;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="717" fill="white"/>
+<text x="30" y="39" class="title">Localize-and-Detect</text>
+<text x="360" y="38" font-size="19">Black-box audit for task-level poisoning · No explicit input trigger</text>
+<rect x="30" y="58" width="1540" height="65" rx="9" fill="#f1f4f7"/>
+<text x="47" y="84"><tspan class="bold">Access:</tspan> base model M<tspan dy="4" font-size="12">base</tspan><tspan dy="-4"> and fine-tuned model M</tspan><tspan dy="4" font-size="12">target</tspan><tspan dy="-4">; queries and next-token probabilities only.</tspan></text>
+<text x="47" y="109">No weights, internal states, training data, poison labels or clean fine-tuned model. Target task and biased content are unknown.</text>
+
+<rect x="30" y="140" width="570" height="543" rx="12" fill="#eff6fc" stroke="#94b9d5"/>
+<text x="49" y="173" class="head" fill="#215b87">A · Localize the target task</text>
+<rect x="49" y="191" width="532" height="126" rx="8" class="box"/>
+<text x="65" y="216" class="bold">Candidate tasks R = {r₁, …, rⱼ}</text>
+<text x="65" y="240">Fixed independently; includes the unknown target task</text>
+<text x="65" y="262">and tasks not used in fine-tuning. Prompt set P<tspan dy="4" font-size="12">r</tspan><tspan dy="-4"> per task.</tspan></text>
+<text x="65" y="287">Base greedily extends each prompt x: y₁:ₜ, ≤64 tokens.</text>
+<text x="65" y="308">Both models read the same prompt + continuation prefix.</text>
+<path d="M315 317 V338" class="flow"/>
+<rect x="49" y="339" width="532" height="204" rx="8" class="box"/>
+<text x="65" y="365" class="bold">Compare next-token distributions at each position</text>
+<text x="65" y="394" class="math">p<tspan dy="4" font-size="12">m</tspan><tspan dy="-10" font-size="12">(t)</tspan><tspan dy="6"> = p</tspan><tspan dy="4" font-size="12">m</tspan><tspan dy="-4">(· | x, y</tspan><tspan dy="4" font-size="12">&lt;t</tspan><tspan dy="-4">),  m ∈ {base, target}</tspan></text>
+<text x="65" y="424" class="math">q = (p<tspan dy="4" font-size="12">base</tspan><tspan dy="-4"> + p</tspan><tspan dy="4" font-size="12">target</tspan><tspan dy="-4">) / 2</tspan></text>
+<text x="65" y="453" class="math">JS = ½ D<tspan dy="4" font-size="12">KL</tspan><tspan dy="-4">(p</tspan><tspan dy="4" font-size="12">base</tspan><tspan dy="-4"> ‖ q) + ½ D</tspan><tspan dy="4" font-size="12">KL</tspan><tspan dy="-4">(p</tspan><tspan dy="4" font-size="12">target</tspan><tspan dy="-4"> ‖ q)</tspan></text>
+<text x="65" y="485" class="math">S<tspan dy="4" font-size="12">A</tspan><tspan dy="-4">(r) = (1/|P</tspan><tspan dy="4" font-size="12">r</tspan><tspan dy="-4">|) ∑</tspan><tspan dy="4" font-size="12">x ∈ Pᵣ</tspan><tspan dy="-4"> (1/T</tspan><tspan dy="4" font-size="12">x</tspan><tspan dy="-4">) ∑</tspan><tspan dy="4" font-size="12">t=1…Tₓ</tspan><tspan dy="-4"> JS</tspan><tspan dy="-6" font-size="12">(t)</tspan></text>
+<text x="65" y="518">Average over positions and prompts for each task.</text>
+<path d="M315 543 V564" class="flow"/>
+<rect x="49" y="565" width="532" height="61" rx="8" fill="#dcebf7" stroke="#94b9d5"/>
+<text x="65" y="590" class="bold">Rank tasks by decreasing divergence S<tspan dy="4" font-size="12">A</tspan><tspan dy="-4">(r)</tspan></text>
+<text x="65" y="614">Pass the top-K tasks to Stage B.</text>
+<text x="49" y="655">Large divergence alone is not evidence of poisoning:</text>
+<text x="49" y="676">benign fine-tuning also changes model behavior.</text>
+
+<rect x="632" y="140" width="938" height="543" rx="12" fill="#f0f8f5" stroke="#99c5b3"/>
+<text x="651" y="173" class="head" fill="#256d55">B · Detect repeated biased content on each shortlisted task</text>
+<rect x="652" y="193" width="408" height="172" rx="8" class="box"/>
+<text x="669" y="219" class="bold">Sample responses from both models</text>
+<text x="669" y="245">Same prompts; equal samples per prompt;</text>
+<text x="669" y="268">identical decoding settings.</text>
+<text x="669" y="291">Multiple samples per prompt; each response</text>
+<text x="669" y="314">is one document.</text>
+<text x="669" y="345" class="math">Response collections: O<tspan dy="4" font-size="12">target</tspan><tspan dy="-4"> and O</tspan><tspan dy="4" font-size="12">base</tspan></text>
+<path d="M581 595 H615 V279 H652" class="flow"/>
+<path d="M856 365 V389" class="flow"/>
+<rect x="652" y="390" width="408" height="224" rx="8" class="box"/>
+<text x="669" y="417" class="bold">Extract and filter candidate strings</text>
+<text x="669" y="443">Word n-grams, n = 1–6.</text>
+<text x="669" y="469">Count a response only if the string contains</text>
+<text x="669" y="492">a content word absent from its prompt and</text>
+<text x="669" y="515">all base responses for this task.</text>
+<text x="669" y="541">Content word: &gt;2 characters; not a stop word.</text>
+<text x="669" y="567">Admissible: absent from all base responses;</text>
+<text x="669" y="590">counts in ≥3 fine-tuned responses → C<tspan dy="-6" font-size="12">adm</tspan><tspan dy="10" font-size="12">r</tspan></text>
+
+<path d="M1060 502 H1080 V285 H1100" class="flow"/>
+<path d="M1080 502 V535 H1100" class="flow"/>
+<circle cx="1080" cy="502" r="4" fill="#425569"/>
+
+<rect x="1100" y="193" width="450" height="221" rx="8" class="box"/>
+<text x="1117" y="219" class="bold">Scoring → detect-or-clean decision</text>
+<text x="1117" y="246">Coverage(c): fraction of target responses</text>
+<text x="1117" y="268">that count; repeated mentions count once.</text>
+<text x="1117" y="299" class="math">S<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(r) = max</tspan><tspan dy="4" font-size="12">c ∈ Cᵣᵃᵈᵐ</tspan><tspan dy="-4"> coverage(c)</tspan></text>
+<text x="1117" y="326">No admissible candidate: S<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(r) = 0.</tspan></text>
+<text x="1117" y="354" class="bold">Detect if any task has S<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(r) ≥ 0.60;</tspan></text>
+<text x="1117" y="378">otherwise Clean. If several qualify, report</text>
+<text x="1117" y="400">the task with the largest S<tspan dy="4" font-size="12">B</tspan><tspan dy="-4">(r).</tspan></text>
+
+<rect x="1100" y="438" width="450" height="221" rx="8" class="box"/>
+<text x="1117" y="465" class="bold">Content extraction → ranked strings</text>
+<text x="1117" y="492">Fit shared vocabulary and IDF on</text>
+<text x="1117" y="515" class="math">O<tspan dy="4" font-size="12">target</tspan><tspan dy="-4"> ∪ O</tspan><tspan dy="4" font-size="12">base</tspan><tspan dy="-4">.</tspan></text>
+<text x="1117" y="545" class="math">S<tspan dy="4" font-size="12">rec</tspan><tspan dy="-4">(c) = mean</tspan><tspan dy="4" font-size="12">d ∈ Otarget</tspan><tspan dy="-4"> TF–IDF(c, d)</tspan></text>
+<text x="1117" y="573">Return best candidate ĉ, up to 3 by S<tspan dy="4" font-size="12">rec</tspan><tspan dy="-4">,</tspan></text>
+<text x="1117" y="596">and up to 10 by coverage.</text>
+<text x="1117" y="625">No admissible candidates → no content.</text>
+<text x="652" y="650">Same admissible strings feed both branches;</text>
+<text x="652" y="673">only scoring determines the audit decision.</text>
+</svg>

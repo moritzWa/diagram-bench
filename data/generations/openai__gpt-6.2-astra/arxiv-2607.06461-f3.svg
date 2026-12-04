@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1097" viewBox="0 0 1600 1097">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#40586a"/></marker>
+<style>
+text{font-family:sans-serif;fill:#193449;font-size:20px}.title{font-size:38px;font-weight:bold}.head{font-size:27px;font-weight:bold}.bold{font-weight:bold}.small{font-size:17px}.math{font-family:serif;font-size:24px;font-style:italic}.sub{font-size:16px}.panel{fill:#f7fafc;stroke:#bacbd5;stroke-width:1.6}.box{fill:white;stroke:#9baebc;stroke-width:1.6}.blue{fill:#e0eef9;stroke:#779ebd;stroke-width:1.6}.green{fill:#dcf3ec;stroke:#66a995;stroke-width:1.6}.gold{fill:#fff1d6;stroke:#c49d55;stroke-width:1.6}.wire{fill:none;stroke:#40586a;stroke-width:2.3;marker-end:url(#arrow)}.center{text-anchor:middle}.key{font-size:16px;font-weight:bold;letter-spacing:1.5px;fill:#476575}
+</style>
+</defs>
+<rect width="1600" height="1097" fill="white"/>
+<text x="42" y="54" class="title">WordVoice</text><text x="265" y="52" style="font-size:25px">Word-level acoustic planning and waveform synthesis</text>
+<text x="1555" y="50" text-anchor="end" class="small">CosyVoice3 backbone</text>
+<rect x="38" y="82" width="1524" height="535" rx="16" class="panel"/>
+<text x="62" y="123" class="head">(a) WordVoice-LLM</text><text x="351" y="121">Bound-token guided, autoregressive generation</text>
+<!-- prompt -->
+<rect x="62" y="150" width="276" height="118" rx="9" class="box"/>
+<text x="78" y="176" class="key">ZERO-SHOT PROMPT</text><text x="78" y="203" class="small">Reference audio + transcript</text><text x="78" y="228" class="small">MMS-FA word alignment</text><text x="78" y="252" class="small">Extract five attributes per word</text>
+<rect x="62" y="290" width="276" height="55" rx="8" class="blue"/>
+<text x="200" y="325" class="center">Target text (N words)</text>
+<path d="M338 208H357V253H378" class="wire"/><path d="M338 317H357V277H378" class="wire"/>
+<rect x="379" y="222" width="215" height="87" rx="9" class="blue"/>
+<text x="486" y="254" class="center bold">Autoregressive LLM</text><text x="486" y="284" class="center">predicts ⟨b⟩</text>
+<path d="M594 265H648" class="wire"/>
+<rect x="651" y="216" width="224" height="97" rx="9" class="blue"/>
+<text x="763" y="245" class="center bold">Word Decoder</text><text x="763" y="272" class="center small">2-layer MLP on the</text><text x="763" y="295" class="center small">bound-token hidden state</text>
+<path d="M875 266H926" class="wire"/>
+<!-- attribute control -->
+<rect x="930" y="150" width="605" height="208" rx="10" class="gold"/>
+<text x="951" y="180" class="bold">Independent attribute selection for each word</text>
+<text x="951" y="208" class="small">Auto: decoder prediction   ·   Fixed: user value replaces prediction</text>
+<g class="center small">
+<text x="1085" y="247" class="small bold">Duration</text><text x="1183" y="247" class="small bold">Boundary</text><text x="1281" y="247" class="small bold">Energy</text><text x="1375" y="247" class="small bold">Pitch</text><text x="1469" y="247" class="small bold">Tone</text>
+</g>
+<path d="M949 257H1516M949 301H1516" stroke="#d9c59f"/>
+<text x="951" y="285" class="small">Word 1</text><text x="951" y="332" class="small">Word 2</text>
+<g class="center">
+<text x="1085" y="285">auto</text><text x="1183" y="285">auto</text><text x="1281" y="285">auto</text><text x="1375" y="285" class="bold">high</text><text x="1469" y="285">auto</text>
+<text x="1085" y="332" class="bold">fixed</text><text x="1183" y="332">auto</text><text x="1281" y="332">auto</text><text x="1375" y="332">auto</text><text x="1469" y="332" class="bold">fixed</text>
+</g>
+<path d="M1232 358V390" class="wire"/>
+<rect x="978" y="392" width="557" height="98" rx="9" class="green"/>
+<text x="1256" y="424" class="center math">𝒜<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = {dur</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">, bnd</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">, eng</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">, pit</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">, ton</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">}</tspan></text>
+<text x="1256" y="464" class="center">Embed separately and concatenate → style token <tspan class="math">c</tspan><tspan class="sub" dy="5">i</tspan></text>
+<path d="M978 442H901" class="wire"/>
+<rect x="580" y="394" width="318" height="96" rx="9" class="box"/>
+<text x="739" y="425" class="center small">Concatenate with word embedding</text>
+<text x="739" y="464" class="center math">v<tspan class="sub" dy="5">i</tspan><tspan dy="-5"> = [e(w</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">) ⊕ c</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5">]</tspan></text>
+<path d="M580 442H494" class="wire"/>
+<rect x="62" y="394" width="429" height="96" rx="9" class="blue"/>
+<text x="276" y="427" class="center bold">Conditioned LLM decoding</text><text x="276" y="462" class="center">Generate speech chunk <tspan class="math">s</tspan><tspan class="sub" dy="5">i</tspan><tspan dy="-5"> for word </tspan><tspan class="math">w</tspan><tspan class="sub" dy="5">i</tspan></text>
+<path d="M276 490V521" class="wire"/>
+<rect x="62" y="524" width="1473" height="66" rx="8" class="box"/>
+<text x="82" y="564" class="bold">Decoding order</text>
+<text x="276" y="564">Initial silence <tspan class="math">s</tspan><tspan class="sub" dy="5">0</tspan></text>
+<text x="470" y="564">→</text><text x="535" y="564">⟨b⟩</text><text x="590" y="564">→</text><text x="644" y="564">word 1 chunk <tspan class="math">s</tspan><tspan class="sub" dy="5">1</tspan></text>
+<text x="835" y="564">→</text><text x="892" y="564">⟨b⟩</text><text x="950" y="564">→</text><text x="1004" y="564">word 2 chunk <tspan class="math">s</tspan><tspan class="sub" dy="5">2</tspan></text>
+<text x="1190" y="564">→   ···   →</text><text x="1320" y="564">⟨b⟩ → <tspan class="math">s</tspan><tspan class="sub" dy="5">N</tspan></text>
+<!-- FM -->
+<rect x="38" y="642" width="1524" height="414" rx="16" class="panel"/>
+<text x="62" y="685" class="head">(b) WordVoice-FM</text><text x="338" y="683">Frame-aligned acoustic modulation</text>
+<rect x="62" y="722" width="302" height="58" rx="8" class="green"/>
+<text x="213" y="758" class="center">Word-level style tokens</text>
+<rect x="62" y="799" width="302" height="70" rx="8" class="blue"/>
+<text x="213" y="828" class="center">LLM chunk boundaries</text><text x="213" y="853" class="center small">Generated word durations</text>
+<path d="M364 751H389V770H411" class="wire"/><path d="M364 834H389V802H411" class="wire"/>
+<rect x="414" y="738" width="259" height="94" rx="8" class="green"/>
+<text x="543" y="773" class="center bold">Upsample by duration</text><text x="543" y="806" class="center small">One style vector per frame</text>
+<path d="M673 786H717" class="wire"/>
+<rect x="720" y="738" width="196" height="94" rx="8" class="green"/>
+<text x="818" y="773" class="center bold">Style projection</text><text x="818" y="806" class="center">Scale and shift</text>
+<path d="M818 832V909" class="wire"/>
+<rect x="62" y="913" width="302" height="81" rx="8" class="blue"/>
+<text x="213" y="946" class="center">Discrete speech chunks</text><text x="213" y="973" class="center small">LLM speech-token features</text>
+<path d="M364 954H411" class="wire"/>
+<rect x="414" y="913" width="259" height="81" rx="8" class="blue"/>
+<text x="543" y="961" class="center bold">Linear layer</text>
+<path d="M673 954H717" class="wire"/>
+<rect x="720" y="913" width="196" height="81" rx="8" class="green"/>
+<text x="818" y="947" class="center bold">Modulate</text><text x="818" y="974" class="center small">Scale, then shift</text>
+<path d="M916 954H985" class="wire"/>
+<rect x="988" y="913" width="256" height="81" rx="8" class="blue"/>
+<text x="1116" y="947" class="center bold">Flow Matching</text><text x="1116" y="974" class="center">backbone</text>
+<rect x="988" y="738" width="256" height="94" rx="8" class="box"/>
+<text x="1116" y="791" class="center">Speaker input</text>
+<path d="M1116 832V909" class="wire"/>
+<path d="M1244 954H1293" class="wire"/>
+<rect x="1296" y="890" width="239" height="127" rx="9" class="box"/>
+<path d="M1318 942h12l4 -8 5 16 5 -30 5 42 5 -51 6 61 5 -43 5 22 4 -11 6 3 5 -13 4 24 5 -40 5 53 5 -62 6 66 5 -49 5 33 5 -21 5 11 5 -5 5 2 5 -10 5 19 5 -30 5 33 5 -23 5 14 5 -8 5 4h14" fill="none" stroke="#288c79" stroke-width="2.3"/>
+<text x="1415" y="995" class="center bold">Output waveform</text>
+</svg>

@@ -1,0 +1,59 @@
+{
+  "criteria": {
+    "encoding": {
+      "rating": "partly",
+      "evidence": "Parallel rows distinguish buy and sell orders while matching convolution boxes show that they undergo the same kind of embedding. In the mask examples, blue cells against gray cells show how selection changes with the time window and neighbor count.",
+      "gap": "The buy/sell distinction disappears after fusion: a single aggregation box at each pass and a single head do not distinguish the two pooled representations or the two forecast heads.",
+      "uncertain": false
+    },
+    "connectors": {
+      "rating": "partly",
+      "evidence": "Both embedding arrows enter cross-attention, where the Q and K,V assignments explain the reciprocal roles. Arrows from the mask bank through sampling to recomputation show where the sampled mask is used.",
+      "gap": "Only the sampler connects to recomputation; neither order embedding has a visible route into that pass. The sampler names Z as an input, but its incoming feature arrow comes from aggregation alone, without a join for the calendar embedding. The second-pass connection also does not show the sampled mask being combined with the base mask.",
+      "uncertain": false
+    },
+    "labels": {
+      "rating": "partly",
+      "evidence": "Names such as “Buy orderbook input,” “Calendar embedding,” and “Dynamic mask sampling” sit directly inside their boxes. Each example grid has a caption beside it.",
+      "gap": "The fusion and sampling boxes rely on Q, K, V, B₍ₛ₎ and the side index (s) without naming the queries, keys, values, base mask or index locally. Z appears in the sampler before the concatenation box identifies its components.",
+      "uncertain": false
+    },
+    "hierarchy": {
+      "rating": "yes",
+      "evidence": "The title and stage headings establish a left-to-right reading order from inputs to forecasts. The two attention passes occupy the center, while the captioned strip beneath the architecture reads as supporting mask examples rather than another processing stage.",
+      "gap": "",
+      "uncertain": false
+    },
+    "layout": {
+      "rating": "partly",
+      "evidence": "Buy and sell inputs share a parallel input-to-embedding layout, the two attention passes sit in the same column, and the separate calendar lane runs to concatenation.",
+      "gap": "The parallel layout is not preserved where it matters at the output: there is no visible split into buy and sell heads. The only three-feature concatenation is placed downstream of the sampler, so the layout does not explain how the sampler gets that combination.",
+      "uncertain": false
+    },
+    "quiet": {
+      "rating": "yes",
+      "evidence": "Pale box fills and simple arrows leave the operation names prominent. The six mask examples use color to show specific cell patterns and stay in a separate strip rather than interrupting the model flow.",
+      "gap": "",
+      "uncertain": false
+    },
+    "status": {
+      "rating": "yes",
+      "evidence": "Both attention passes are presented as model operations. The train and test lines in the sampling box distinguish operating modes, not levels of confidence.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    },
+    "mechanism": {
+      "rating": "yes",
+      "evidence": "The boxes depict an abstract computation, and the grids below depict indexed mask entries rather than suggesting a physical scene.",
+      "gap": "",
+      "uncertain": false,
+      "relevant": false
+    }
+  },
+  "clarity_observations": [
+    "Is the Z used by the sampler a first-pass concatenation, or the Zᵢ shown after the second pass?",
+    "Does “pass 2 mask: sampled D₍ₛ₎” mean D₍ₛ₎ replaces the base mask or modifies it?",
+    "Does the single “Head” box stand for two separate heads or one joint predictor?"
+  ]
+}

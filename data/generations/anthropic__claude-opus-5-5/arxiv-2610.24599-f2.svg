@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="587" viewBox="0 0 1600 587">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0L10,4L0,8z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:16px;fill:#111}.t{font-size:19px;font-weight:bold}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}</style>
+<rect x="10" y="40" width="520" height="400" rx="10" fill="#fff4e6" stroke="#d08a30"/>
+<text x="20" y="66" class="t">(a) Severity map + channel concat</text>
+<rect x="560" y="40" width="440" height="400" rx="10" fill="#eaf2fb" stroke="#4a7fb5"/>
+<text x="570" y="66" class="t">(b) CPEN S2 + latent DDPM</text>
+<rect x="1030" y="40" width="560" height="400" rx="10" fill="#edf7ec" stroke="#4f9a4a"/>
+<text x="1040" y="66" class="t">(c) DIRformer (unchanged)</text>
+<rect x="30" y="90" width="150" height="60" rx="6" fill="#ddd" stroke="#333"/>
+<text x="105" y="117" text-anchor="middle">Blurred input x</text><text x="105" y="139" text-anchor="middle">(3 ch)</text>
+<rect x="30" y="200" width="150" height="70" rx="6" fill="#fff" stroke="#333"/>
+<text x="105" y="225" text-anchor="middle">Sobel gradients</text><text x="105" y="247" text-anchor="middle">smoothed g(x),</text><text x="105" y="265" text-anchor="middle">invert+normalize</text>
+<rect x="30" y="310" width="150" height="60" rx="6" fill="#fff" stroke="#333"/>
+<text x="105" y="335" text-anchor="middle">Metadata m<tspan dy="4" font-size="12">isp</tspan></text><text x="105" y="358" text-anchor="middle">(paired data)</text>
+<rect x="220" y="200" width="140" height="70" rx="6" fill="#ffe2b8" stroke="#333"/>
+<text x="290" y="225" text-anchor="middle">Severity map s</text><text x="290" y="247" text-anchor="middle">Eq. (2), full res.</text>
+<text x="200" y="300">γ(m<tspan dy="4" font-size="12">isp</tspan><tspan dy="-4">): global scale only</tspan></text>
+<text x="200" y="320">(linear decrease in HF stat)</text>
+<text x="40" y="190">spatial pattern: x only</text>
+<path class="l" d="M105,150V198"/><path class="l" d="M180,235H218"/><path class="l" d="M180,340H290V272"/>
+<rect x="390" y="180" width="125" height="110" rx="6" fill="#fff" stroke="#333"/>
+<text x="452" y="205" text-anchor="middle">Concat [x; s]</text><text x="452" y="228" text-anchor="middle">unshuffle ×4</text><text x="452" y="250" text-anchor="middle">x→ch 0:48</text><text x="452" y="272" text-anchor="middle">s→ch 48:64</text>
+<path class="l" d="M360,235H388"/><path class="l" d="M180,110H452V178"/>
+<text x="30" y="400">First projection W′∈ℝ<tspan dy="-6" font-size="12">C×64×k×k</tspan><tspan dy="6">: W′[:,0:48]=W, W′[:,48:64]=0 (only modified layer)</tspan></text>
+<text x="30" y="425">⇒ f<tspan dy="4" font-size="12">θ′</tspan><tspan dy="-4">([x;s]) = f</tspan><tspan dy="4" font-size="12">θ</tspan><tspan dy="-4">(x) at init (= DAB, Prop. 1); +9,216 params</tspan></text>
+<rect x="590" y="190" width="160" height="90" rx="6" fill="#cfe0f5" stroke="#333"/>
+<text x="670" y="220" text-anchor="middle">CPEN S2</text><text x="670" y="243" text-anchor="middle">(widened 1st conv</text><text x="670" y="263" text-anchor="middle">48→64)</text>
+<rect x="800" y="190" width="170" height="90" rx="6" fill="#cfe0f5" stroke="#333"/>
+<text x="885" y="220" text-anchor="middle">DDPM reverse</text><text x="885" y="243" text-anchor="middle">process in</text><text x="885" y="263" text-anchor="middle">latent space</text>
+<path class="l" d="M515,235H588"/><path class="l" d="M750,235H798"/>
+<text x="775" y="180" text-anchor="middle">compact prior</text>
+<text x="885" y="320" text-anchor="middle">refined prior ẑ</text>
+<path class="l" d="M885,280V300"/><path class="l" d="M935,320H1120V282"/>
+<rect x="1060" y="190" width="300" height="90" rx="6" fill="#d4ecd1" stroke="#333"/>
+<text x="1210" y="222" text-anchor="middle">DIRformer blocks</text><text x="1210" y="246" text-anchor="middle">each block conditioned by ẑ</text>
+<path class="l" d="M180,95H1100V188"/>
+<text x="700" y="88">x → restorer</text>
+<circle cx="1410" cy="235" r="18" fill="#fff" stroke="#333" stroke-width="2"/><text x="1410" y="241" text-anchor="middle" font-size="22">+</text>
+<path class="l" d="M1360,235H1390"/><path class="l" d="M1100,95H1410V215"/>
+<text x="1420" y="130">global residual (x)</text>
+<rect x="1450" y="205" width="125" height="60" rx="6" fill="#fff" stroke="#333"/>
+<text x="1512" y="232" text-anchor="middle">Restored ŷ</text>
+<path class="l" d="M1428,235H1448"/>
+<rect x="1450" y="340" width="125" height="50" rx="6" fill="#ddd" stroke="#333"/>
+<text x="1512" y="370" text-anchor="middle">Ground truth y</text>
+<path class="l" d="M1512,265V338"/>
+<text x="1400" y="310">ℓ<tspan dy="4" font-size="12">1</tspan><tspan dy="-4"> loss ‖ŷ−y‖</tspan></text>
+<text x="20" y="480">Note: the gradient term of s uses x alone; m<tspan dy="4" font-size="12">isp</tspan><tspan dy="-4"> requires paired data (Section III). All parameters fine-tuned from the DAB checkpoint.</tspan></text>
+<text x="20" y="515">Legend: orange = severity conditioning (SCC), blue = prior network (CPEN S2 + DDPM), green = restorer; arrows = data flow.</text>
+</svg>

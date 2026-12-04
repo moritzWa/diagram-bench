@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="496" viewBox="0 0 1600 496">
+<defs>
+<marker id="ak" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#222"/></marker>
+<marker id="ab" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#1f5fbf"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#e07b00"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.c{text-anchor:middle}
+.b{font-weight:bold}
+.s{font-size:12px}
+.bx{fill:#f4f6f8;stroke:#333;stroke-width:1.5}
+.in{fill:#eaf5e6;stroke:#3a7d2c;stroke-width:1.5}
+.sig{stroke:#222;stroke-width:2;fill:none}
+.cond{stroke:#1f5fbf;stroke-width:2;fill:none;stroke-dasharray:7 5}
+.fm{stroke:#e07b00;stroke-width:2.5;fill:none}
+.blue{fill:#1f5fbf}
+.note{fill:#444;font-style:italic}
+</style>
+</defs>
+
+<!-- Inputs -->
+<rect class="in" x="20" y="70" width="190" height="60" rx="6"/>
+<text class="c" x="115" y="95"><tspan class="b">Text t</tspan></text>
+<text class="c" x="115" y="117">(content)</text>
+
+<rect class="in" x="20" y="230" width="190" height="60" rx="6"/>
+<text class="c" x="115" y="255"><tspan class="b">Face image f</tspan></text>
+<text class="c" x="115" y="277">(emotion + intensity)</text>
+
+<rect class="in" x="20" y="382" width="190" height="60" rx="6"/>
+<text class="c" x="115" y="407"><tspan class="b">Reference audio r</tspan></text>
+<text class="c" x="115" y="429">(speaker timbre)</text>
+
+<!-- Backbone G -->
+<rect x="250" y="34" width="565" height="112" rx="8" fill="#fbfbf3" stroke="#888" stroke-width="1.5"/>
+<text class="c b" x="532" y="56">Pretrained multi-speaker FastSpeech2 backbone G</text>
+<rect class="bx" x="265" y="68" width="155" height="64" rx="6"/>
+<text class="c" x="342" y="105">Phoneme encoder</text>
+<rect class="bx" x="455" y="68" width="155" height="64" rx="6"/>
+<text class="c" x="532" y="105">Variance adaptor</text>
+<rect class="bx" x="645" y="68" width="155" height="64" rx="6"/>
+<text class="c" x="722" y="105">Mel decoder</text>
+<text class="c note" x="532" y="168">(no style conditioning)</text>
+
+<path class="sig" d="M210,100 H265" marker-end="url(#ak)"/>
+<path class="sig" d="M420,100 H455" marker-end="url(#ak)"/>
+<path class="sig" d="M610,100 H645" marker-end="url(#ak)"/>
+<path class="sig" d="M800,100 H930" marker-end="url(#ak)"/>
+<text class="c" x="872" y="124">m = G(t, s)</text>
+
+<!-- Refinement -->
+<rect class="bx" x="930" y="62" width="190" height="76" rx="6" fill="#eef1fb"/>
+<text class="c b" x="1025" y="95">Intensity refinement R</text>
+<text class="c" x="1025" y="118">level-gated residual</text>
+<path class="sig" d="M1120,100 H1200" marker-end="url(#ak)"/>
+<text class="c" x="1178" y="124">m′</text>
+
+<!-- bypass -->
+<path d="M900,100 V44 H1150 V98" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ak)"/>
+<text class="c" x="1025" y="34">ℓ̂ = 1 (level &lt; 2): bypass R</text>
+
+<!-- Vocoder and output -->
+<rect class="bx" x="1200" y="68" width="170" height="64" rx="6"/>
+<text class="c b" x="1285" y="95">HiFi-GAN vocoder</text>
+<text class="c" x="1285" y="117">(frozen, universal)</text>
+<path class="sig" d="M1370,100 H1425" marker-end="url(#ak)"/>
+<rect class="in" x="1425" y="70" width="160" height="60" rx="6"/>
+<text class="c" x="1505" y="95"><tspan class="b">Speech x̂</tspan></text>
+<text class="c" x="1505" y="117">(output)</text>
+
+<!-- Face encoder -->
+<path class="sig" d="M210,260 H250" marker-end="url(#ak)"/>
+<rect class="bx" x="250" y="225" width="240" height="70" rx="6"/>
+<text class="c b" x="370" y="253">Face encoder enc<tspan class="s" dy="4">f</tspan></text>
+<text class="c" x="370" y="278">ResNet-50 · frozen</text>
+<path class="sig" d="M490,260 H630" marker-end="url(#ak)"/>
+<text class="c" x="558" y="250">e<tspan class="s" dy="4">f</tspan><tspan dy="-4"> = enc</tspan><tspan class="s" dy="4">f</tspan><tspan dy="-4">(f)</tspan></text>
+<text class="c" x="558" y="280">768-d</text>
+
+<!-- Speaker encoder -->
+<path class="sig" d="M210,412 H250" marker-end="url(#ak)"/>
+<rect class="bx" x="250" y="372" width="240" height="80" rx="6"/>
+<text class="c b" x="370" y="395">Speaker encoder enc<tspan class="s" dy="4">r</tspan></text>
+<text class="c" x="370" y="419">ECAPA-TDNN + least-squares</text>
+<text class="c" x="370" y="441">erasure · frozen</text>
+<path class="sig" d="M490,412 H730 V295" marker-end="url(#ak)"/>
+<text class="c" x="610" y="402">z = enc<tspan class="s" dy="4">r</tspan><tspan dy="-4">(r)</tspan></text>
+<text class="c" x="610" y="432">192-d</text>
+
+<!-- Fusion -->
+<rect class="bx" x="630" y="225" width="200" height="70" rx="6" fill="#e8f0fc"/>
+<text class="c b" x="730" y="253">Concatenate +</text>
+<text class="c b" x="730" y="277">linear projection</text>
+
+<!-- style conditioning -->
+<path class="cond" d="M730,225 V134" marker-end="url(#ab)"/>
+<path class="cond" d="M730,185 H342 V134" marker-end="url(#ab)"/>
+<path class="cond" d="M730,185 H1000 V140" marker-end="url(#ab)"/>
+<text class="blue" x="740" y="212">style vector s</text>
+<text class="blue" x="350" y="206">affine modulation of encoder &amp; decoder</text>
+
+<!-- Intensity head -->
+<path class="sig" d="M830,260 H890" marker-end="url(#ak)"/>
+<text class="c" x="860" y="248">W<tspan class="s" dy="4">f</tspan><tspan dy="-4">e</tspan><tspan class="s" dy="4">f</tspan></text>
+<rect class="bx" x="890" y="225" width="250" height="70" rx="6"/>
+<text class="c b" x="1015" y="251">Intensity head h<tspan class="s" dy="4">int</tspan><tspan dy="-4"> (frozen)</tspan></text>
+<text class="c" x="1015" y="277">ℓ̂ = argmax<tspan class="s" dy="4">ℓ</tspan><tspan dy="-4"> h</tspan><tspan class="s" dy="4">int</tspan><tspan dy="-4">(W</tspan><tspan class="s" dy="4">f</tspan><tspan dy="-4">e</tspan><tspan class="s" dy="4">f</tspan><tspan dy="-4">)</tspan><tspan class="s" dy="4">ℓ</tspan></text>
+<path class="cond" d="M1080,225 V140" marker-end="url(#ab)"/>
+<text class="blue" x="1088" y="178">ℓ̂ ∈ {1,2,3}</text>
+
+<!-- CE heads (training) -->
+<path d="M860,260 V348 H890" fill="none" stroke="#222" stroke-width="1.5" marker-end="url(#ak)"/>
+<rect x="890" y="318" width="250" height="60" rx="6" fill="#fff" stroke="#666" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text class="c" x="1015" y="342">Emotion &amp; intensity CE heads:</text>
+<text class="c" x="1015" y="365">ℒ<tspan class="s" dy="4">emo</tspan><tspan dy="-4">, ℒ</tspan><tspan class="s" dy="4">int</tspan><tspan dy="-4"> (λ = 0.1), training</tspan></text>
+
+<!-- cross-speaker note -->
+<text class="note" x="20" y="326">Cross-speaker pairing (50% of training): face swapped for another</text>
+<text class="note" x="20" y="348">speaker's, matched on emotion category and intensity label</text>
+
+<!-- Training-only region -->
+<rect x="1165" y="195" width="425" height="287" rx="8" fill="#fff8ee" stroke="#e07b00" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path class="fm" d="M1397,100 V210" marker-end="url(#ao)"/>
+<rect x="1295" y="210" width="280" height="80" rx="6" fill="#fff" stroke="#e07b00" stroke-width="2"/>
+<text class="c b" x="1435" y="233">Feature-matching loss ℒ<tspan class="s" dy="4">fm</tspan></text>
+<text class="c" x="1435" y="257">φ(voc(m′)) vs. φ(voc(m⋆))</text>
+<text class="c" x="1435" y="280">φ: frozen wav2vec 2.0 layer</text>
+
+<rect class="bx" x="1180" y="320" width="150" height="60" rx="6"/>
+<text class="c b" x="1255" y="345">Real mel m⋆</text>
+<text class="c" x="1255" y="367">(ground truth)</text>
+<path class="sig" d="M1330,350 H1390" marker-end="url(#ak)"/>
+<rect class="bx" x="1390" y="320" width="185" height="60" rx="6"/>
+<text class="c" x="1482" y="345">same frozen</text>
+<text class="c" x="1482" y="367">HiFi-GAN vocoder</text>
+<path class="fm" d="M1482,320 V292" marker-end="url(#ao)"/>
+
+<text x="1178" y="412"><tspan class="b">TRAINING ONLY</tspan> · losses for R:</text>
+<text x="1178" y="436">ℒ<tspan class="s" dy="4">fm</tspan><tspan dy="-4"> + multi-scale LSGAN + variance</tspan></text>
+<text x="1178" y="460">matching + ℓ<tspan class="s" dy="4">1</tspan><tspan dy="-4"> anchor ‖m′ − m‖</tspan><tspan class="s" dy="4">1</tspan></text>
+
+<!-- Legend -->
+<path class="sig" d="M20,474 H60" marker-end="url(#ak)"/>
+<text x="68" y="480">signal</text>
+<path class="cond" d="M150,474 H190" marker-end="url(#ab)"/>
+<text x="198" y="480">conditioning</text>
+<path class="fm" d="M320,474 H360" marker-end="url(#ao)"/>
+<text x="368" y="480">feature-matching loss (training only)</text>
+</svg>

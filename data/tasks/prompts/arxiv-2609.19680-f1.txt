@@ -1,0 +1,105 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Financial QA systems are typically improved before deployment through better retrieval, prompting, or agent coordination, leaving their reliability behavior fixed thereafter. In practice, new SEC-filing questions repeatedly expose heterogeneous errors in period, entity, evidence use, and calculation. Existing self-improvement methods can turn failures into new behaviors, but offer limited control over where a correction should apply or which previously correct answers it may break. We therefore frame post-deployment improvement as controlled behavioral maintenance: recurring failures should become scoped skill patches, and each patch should earn deployment without introducing regressions. We instantiate this view in FinSkillOps , a multi-agent system for SEC filing QA. FinSkillOps derives reusable skills from evidence-grounded, typed failure diagnoses and governs them through targeted validation, protected-case regression checks, negative controls, and versioned replacement or retirement. Across six financial QA benchmarks, a single frozen skill registry achieves the highest verdict-weighted correctness and reference consistency among the evaluated systems. Evolved skills raise correctness from 3.70 to 4.55 on our enhanced benchmark. In a separate 12-round operational study, only six of 33 proposed skills are promoted, while the monitoring non-correct rate falls from 20.0% to 12.5%. These results establish controlled skill scope, admission, and lifecycle management as the foundation for reliable self-improvement.
+
+## Caption of the target figure
+
+Figure 1: FinSkillOps : the serving pipeline (top) draws on curated filing indexes (middle), while the evolution loop (bottom) turns failed answers into gated registry updates that re-enter serving at the two marked injection points. The Reviewer Agent reviews candidate skills.
+
+## S6: 3.1 Task and System Overview
+
+Let \mathcal{D} be a corpus of SEC filings and q a natural-language question over \mathcal{D} . The system retrieves an evidence set E from \mathcal{D} and produces an answer a conditioned on (q,E) ; the reference answer is a^{*} . A response succeeds when it covers the key points annotated for a^{*} without contradicting them. Diagnosis identifies root-cause modes in \mathcal{M} , such as period mismatch, entity confusion, an unsupported claim, or a calculation error. Judge error categories provide answer-level feedback; diagnosis uses this feedback and inspected evidence to assign modes for clustering and skill proposal. Appendix H distinguishes the label schemes and lists the eight diagnosis modes in the twelve-round record.
+
+A skill s is a natural-language reliability instruction paired with applicability conditions, false-trigger guards, a version, and a status. \mathcal{S}=\{s_{1},\dots,s_{n}\} is the active skill set stored in the registry, and A_{\mathcal{S}} denotes the system using this set. For a fixed serving configuration, it differs from the base system A_{\varnothing} only in the injected skill instructions. The objective is to derive updates \mathcal{S}^{(t)}\!\rightarrow\!\mathcal{S}^{(t+1)} from failure feedback that improve targeted validation performance and pass protected-suite and applicability checks.
+
+## S7: Serving pipeline.
+
+Filings are parsed into narrative blocks, rendered tables, and section summaries. Each retrieval unit retains its modality, section path, reporting period, and filing entity as metadata. An orchestrator activates a subset of five analyst roles (general, quantitative, market, legal, and company) drawn from the principal disclosure categories of SEC filings. Each activated agent reads the section summaries and rewrites q into role-specific sub-queries using the filing’s terminology. It then retrieves evidence through sparse, dense, and summary paths. The orchestrator synthesizes the agent drafts into a . Selected skill instructions are injected at two points: query decomposition to constrain evidence retrieval, and final synthesis to constrain answer claims. Answers that fail evaluation are recorded with their evidence and judge feedback and enter the offline update path. Serving, diagnosis, and skill proposal use DeepSeek-V3.2; answer evaluation on benchmarks uses Qwen3-Max. Parsing, indexing, role prompts, and retrieval parameters are given in Appendices A and B .
+
+## S10: Skill proposal.
+
+For each mode that clears the threshold, an LLM drafts a skill from the representative failures and their supporting evidence. A candidate specifies its applicability conditions, the behavior to apply, excluded cases, and the serving step where its instruction is injected. The proposer may revise a skill instead of adding one, keeping the registry small and avoids conflicts. Section 5.4 illustrates a skill that aligns periods and recomputes category shares from table evidence.
+
+## S12: 3.3 Gated Promotion and Skill Lifecycle
+
+Each candidate is checked against the current active skill set \widehat{\mathcal{S}} , including any updates accepted earlier in the round. Let \mathcal{S}^{\prime} be the set after inserting or revising candidate s^{\prime} . Targeted validation compares the two sets on \mathcal{V}_{m} , a subset of instances with mode m drawn from the evolution pool. The protected suite \mathcal{P} contains previously correct instances and high-risk cases covering period alignment, numerical reasoning, entity resolution, and evidence conflicts. Every Correct verdict on \mathcal{P} under \widehat{\mathcal{S}} must remain Correct under \mathcal{S}^{\prime} . Negative controls test for unwanted activation on no-op, multi-period, and cross-company queries outside the skill’s scope.
+
+Promotion requires
+
+where \mathrm{Acc} is the fraction of Correct verdicts, \mathrm{Reg}_{\mathcal{P}} counts protected-suite verdicts that change from Correct under \widehat{\mathcal{S}} to non-Correct under \mathcal{S}^{\prime} , and \mathrm{FalseTrig} counts activations on the declared negative controls. Candidates may also be refused or deferred for insufficient benefit, unstable triggering, or conflict with an active skill (Appendix H ).
+
+A promoted skill enters the registry with a version number. A revised version supersedes the earlier one, which becomes inactive. A skill whose behavior is absorbed by another and that stops activating is retired after a removal test. The registry retains each version’s originating failures, validation results, and protected-suite outcome, including those of inactive versions.
+
+## S25: Multi-modal parsing.
+
+Each filing is parsed with MinerU ( Wang et al., 2024a ) into ordered, modality-tagged blocks (text, table, figure) annotated with their section hierarchy, i.e., the title path from the document root to each block. Narrative blocks are kept directly. Tables are handled on a dedicated pathway: each table region is converted by an LLM into a faithful textual/HTML rendering together with a short title summary, then stored in a separate table index so that tabular evidence is retrievable alongside narrative text. Figures are summarized into descriptive captions.
+
+## S27: Indexing.
+
+Enhanced chunks are split to a fixed length ( \sim 256 words) and indexed in parallel: dense embeddings via bge-m3 ( Chen et al., 2024 ) stored in a Chroma vector store ( Chroma, 2025 ) , a BM25 sparse inverted index, and a separate section-summary embedding index that backs the summary retrieval path used by multi-path retrieval (Appendix B ). A lightweight document registry tracks per-company filings and their reporting periods.
+
+## S30: Role-specialized analysis.
+
+An orchestrator receives the user question and activates a subset of five analyst agents: general, quantitative, market, legal, and company. The general agent is always active, while specialist agents are selected when their expertise is relevant to the question. Each activated agent forms a role-conditioned view of the question and uses it to guide retrieval and draft generation. The five agent roles are summarized in Table 6 , and a representative quantitative-agent prompt is shown below.
+
+## S32: Multi-path retrieval.
+
+For each sub-query, the substrate retrieves candidate evidence from sparse, dense, and summary-level retrieval paths. Retrieved candidates are ranked and filtered to produce the evidence used by each agent. This multi-path design improves coverage across exact financial terms, semantically related disclosures, and section-level context.
+
+## S38: E.1 Verdict Labels
+
+Each response is assigned exactly one verdict:
+
+Correct : all key points are covered, verbatim or through reasonable paraphrase, with no contradictions against the reference.
+
+Partial : the response remains contradiction-free but omits essential key points.
+
+Incorrect : the response directly conflicts with the gold answer or key points. Omitting reference content does not count as incorrect if the response supplies alternative correct information.
+
+Failure : the response is a refusal, is irrelevant, or is empty.
+
+A fifth operational label, Error , flags failures in the evaluation process, such as failed judge calls or unparseable outputs.
+
+## S55: Two-stage diagnosis.
+
+Stage one receives the question, answer excerpt, judge verdict and analysis, key-point counts, and a preview of retrieved passages. It returns a retrieval plan containing hypotheses, queries with purposes, and facts to verify. Queries use filing phrases, table labels, period markers, segment names, or metric aliases. Deterministic grep executes the plan against the filing corpus; each hit records its source path, match score, matched terms, and snippet. Stage two receives these hits with the original inputs and plan, and returns a root-cause type, inspected evidence, failure explanation, overfitting risk, and a propose / park / do-not-fix recommendation. The specified diagnosis inputs exclude protected-suite records.
+
+## S57: Proposal and registry.
+
+The proposer receives questions, answer excerpts, judge analyses, and missing/incorrect key-point labels, but not the full reference answer text. These labels supply reference-derived, answer-specific feedback. The registry is a flat list of JSON entries with identifier, version, status, trigger conditions, evidence signals, false-trigger guards, natural-language behavior, expected fixes and exclusions, required tests, gate policy, conflict group, and priority. Parked failures retain a reason. Only the behavior is injected as an instruction into query decomposition and final synthesis; structured fields support routing and gating. No executable skill code is generated. Superseded entries retain their history while becoming inactive.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Only answers judged incorrect or partially correct feed back from the final system answer into the failure cases that start skill evolution.
+- The diagnosis step searches the same filing database that serving retrieval uses, so evolution and serving share one evidence store.
+- A candidate skill loops through review by a Reviewer Agent at the promotion gate before it can enter the skill registry.
+- Worked example: a partially correct export-control answer that confuses policy timing yields period-mismatch diagnosis, then export-control skill candidates, then a registry skill for aligning export-control periods.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="995" viewBox="0 0 1600 995">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 995 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

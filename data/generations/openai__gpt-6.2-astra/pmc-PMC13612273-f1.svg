@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="913" viewBox="0 0 1600 913">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#40536a"/></marker>
+  <style>
+    text{font-family:sans-serif;fill:#203449}
+    .title{font-size:36px;font-weight:bold}
+    .heading{font-size:25px;font-weight:bold}
+    .label{font-size:20px;font-weight:bold}
+    .body{font-size:18px}
+    .small{font-size:16px}
+    .mid{text-anchor:middle}
+    .blue{fill:#175681}
+    .green{fill:#196953}
+    .purple{fill:#644587}
+    .img{fill:white;stroke:#6498b9;stroke-width:1.5}
+    .clin{fill:white;stroke:#72a997;stroke-width:1.5}
+    .head{fill:white;stroke:#a493b8;stroke-width:1.5}
+    .flow{fill:none;stroke:#40536a;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <g id="stage">
+    <rect x="0" y="0" width="100" height="108" rx="7" class="img"/>
+    <rect x="5" y="38" width="90" height="29" rx="4" fill="#e8f2f9"/>
+    <rect x="5" y="73" width="90" height="29" rx="4" fill="#d3e7f4"/>
+    <text x="50" y="59" class="small mid">MBConv</text>
+    <text x="50" y="94" class="small mid">CBAM</text>
+  </g>
+</defs>
+<rect width="1600" height="913" fill="white"/>
+<text x="40" y="58" class="title">Multimodal architecture for rotator cuff tear detection</text>
+<text x="41" y="91" class="body">Dual-view ultrasonography (US) and structured clinical examination data</text>
+
+<rect x="36" y="120" width="1528" height="322" rx="14" fill="#f2f7fb" stroke="#b5cfdF"/>
+<text x="58" y="161" class="heading blue">01   Image encoder</text>
+<text x="312" y="160" class="body">EfficientNet-B4 · ImageNet-pretrained · applied independently to each view with shared weights</text>
+
+<rect x="58" y="214" width="188" height="52" rx="7" class="img"/>
+<rect x="58" y="302" width="188" height="52" rx="7" class="img"/>
+<text x="152" y="247" class="body mid">Longitudinal US</text>
+<text x="152" y="335" class="body mid">Transverse US</text>
+<path d="M246 240H263V284H284" class="flow"/>
+<path d="M246 328H263V284" fill="none" stroke="#40536a" stroke-width="2"/>
+
+<use href="#stage" x="286" y="230"/><use href="#stage" x="405" y="230"/><use href="#stage" x="524" y="230"/><use href="#stage" x="643" y="230"/><use href="#stage" x="762" y="230"/><use href="#stage" x="881" y="230"/><use href="#stage" x="1000" y="230"/>
+<g class="label mid blue">
+<text x="336" y="257">S1</text><text x="455" y="257">S2</text><text x="574" y="257">S3</text><text x="693" y="257">S4</text><text x="812" y="257">S5</text><text x="931" y="257">S6</text><text x="1050" y="257">S7</text>
+</g>
+<g class="flow"><path d="M386 284h17"/><path d="M505 284h17"/><path d="M624 284h17"/><path d="M743 284h17"/><path d="M862 284h17"/><path d="M981 284h17"/><path d="M1100 284h27"/></g>
+<text x="286" y="379" class="body"><tspan font-weight="bold">Each stage:</tspan> mobile inverted bottleneck convolution blocks, then CBAM</text>
+<text x="286" y="407" class="body"><tspan font-weight="bold">CBAM:</tspan> channel attention → spatial attention</text>
+
+<rect x="1130" y="228" width="150" height="112" rx="8" class="img"/>
+<text x="1205" y="257" class="label mid blue">GAP</text>
+<text x="1205" y="284" class="small mid">Global average</text>
+<text x="1205" y="305" class="small mid">pooling</text>
+<text x="1205" y="328" class="small mid">1,792 / view</text>
+<text x="1205" y="371" class="small mid">Applied to each</text>
+<text x="1205" y="393" class="small mid">penultimate feature map</text>
+<path d="M1280 284h21" class="flow"/>
+<circle cx="1322" cy="284" r="19" fill="white" stroke="#6498b9"/>
+<text x="1322" y="292" font-size="27" class="mid blue">⊕</text>
+<path d="M1341 284h19" class="flow"/>
+<rect x="1363" y="242" width="176" height="84" rx="8" fill="#d5e9f5" stroke="#6498b9"/>
+<text x="1451" y="277" class="label mid blue">Image vector</text>
+<text x="1451" y="305" class="body mid">3,584 features</text>
+
+<rect x="36" y="466" width="1314" height="161" rx="14" fill="#f1f8f5" stroke="#b5d3c8"/>
+<text x="58" y="501" class="heading green">02   Clinical encoder</text>
+<text x="323" y="500" class="body">Multilayer perceptron</text>
+<rect x="58" y="525" width="245" height="76" rx="7" class="clin"/>
+<text x="180" y="557" class="label mid green">Clinical input</text>
+<text x="180" y="583" class="body mid">16 structured variables</text>
+<path d="M303 563h44" class="flow"/>
+<rect x="350" y="525" width="274" height="76" rx="7" class="clin"/>
+<text x="487" y="557" class="label mid">FC  ·  16 → 64</text>
+<text x="487" y="583" class="body mid">Batch normalization → ReLU</text>
+<path d="M624 563h44" class="flow"/>
+<rect x="671" y="525" width="274" height="76" rx="7" class="clin"/>
+<text x="808" y="557" class="label mid">FC  ·  64 → 32</text>
+<text x="808" y="583" class="body mid">Batch normalization → ReLU</text>
+<path d="M945 563h49" class="flow"/>
+<rect x="997" y="525" width="264" height="76" rx="7" fill="#d9eee5" stroke="#72a997"/>
+<text x="1129" y="557" class="label mid green">Clinical vector</text>
+<text x="1129" y="583" class="body mid">32 features</text>
+<path d="M1451 326V535" class="flow"/>
+<path d="M1261 563H1423" class="flow"/>
+<circle cx="1451" cy="563" r="25" fill="#eee7f5" stroke="#a493b8"/>
+<text x="1451" y="573" font-size="33" class="mid purple">⊕</text>
+
+<rect x="36" y="664" width="1528" height="212" rx="14" fill="#f7f4fa" stroke="#cec2db"/>
+<text x="58" y="702" class="heading purple">03   Joint classification head</text>
+<text x="58" y="849" class="small">⊕  denotes concatenation</text>
+<path d="M1451 588V725" class="flow"/>
+<rect x="1310" y="728" width="229" height="80" rx="8" fill="#e9e1f1" stroke="#a493b8"/>
+<text x="1424" y="760" class="label mid purple">Multimodal vector</text>
+<text x="1424" y="787" class="body mid">3,616 features</text>
+<path d="M1310 768h-43" class="flow"/>
+<rect x="1013" y="728" width="251" height="80" rx="8" class="head"/>
+<text x="1138" y="760" class="label mid">FC  ·  3,616 → 128</text>
+<text x="1138" y="787" class="body mid">ReLU → dropout (0.5)</text>
+<path d="M1013 768h-42" class="flow"/>
+<rect x="795" y="728" width="173" height="80" rx="8" class="head"/>
+<text x="881" y="775" class="label mid">FC  ·  128 → 1</text>
+<path d="M795 768h-42" class="flow"/>
+<rect x="559" y="728" width="191" height="80" rx="8" class="head"/>
+<text x="654" y="760" class="label mid">Raw logit</text>
+<text x="654" y="787" class="body mid">Training output</text>
+<path d="M559 768h-41" class="flow"/>
+<rect x="318" y="728" width="197" height="80" rx="8" class="head"/>
+<text x="416" y="760" class="label mid">Sigmoid</text>
+<text x="416" y="787" class="body mid">Inference only</text>
+<path d="M318 768h-41" class="flow"/>
+<rect x="58" y="728" width="216" height="80" rx="8" fill="#644587"/>
+<text x="166" y="761" class="label mid" style="fill:white">RCT probability</text>
+<text x="166" y="787" class="body mid" style="fill:white">Inference output</text>
+</svg>

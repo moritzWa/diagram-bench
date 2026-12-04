@@ -1,0 +1,75 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract AI-based labor-market systems or platforms can affect access to job opportunities prior to organizational candidate rankings or hiring decisions. Such applications warrant caution, as biases in skill extraction, profile formation, and candidate-job matching may contribute to unfair treatment of candidates. In this paper, we propose a two-stage framework for detecting and governing bias in skills-based job matching. Stage 1, skill extraction and profile formation, addresses how candidates provide skills and preferences to the system, how the system extracts and structures this information, and the bias risks this entails, with a focus on chatbot-based elicitation. Stage 2, multistakeholder candidate-job recommendation, would embed this information in a recommender system in which candidate, company, and regulatory objectives are represented by separate agents, each producing an independent candidate-job ranking; these rankings would be combined through social choice-based aggregation into a single, auditable recommendation. The two stages are connected by a shared distinction between hard constraints, which require correction before processing continues, and soft constraints, which are logged to inform later decisions. Following an AI Act-aligned assessment methodology (based on the Fraunhofer AI Assessment Catalog), we propose using distributional auditing and counterfactual testing to produce a Stage 1 bias inventory sorted into hard and soft constraints, with the latter informing fairness thresholds for Stage 2. The same logic would apply to Stage 2: fairness metrics crossing predefined thresholds would trigger an adapted recommendation process, while smaller deviations would be logged as bias reports and persistent fairness states. The result is a framework linking certification-oriented assessment, technical bias detection, and stakeholder-aware recommendation into a single governance layer for labor-market AI under the EU AI Act.
+
+## Caption of the target figure
+
+Figure 1: Two-stage conceptual framework for bias detection and governance in skills-based job matching: candidate skill extraction and assessment (Stage 1) hand off hard and soft constraints to a multistakeholder recommendation and post-recommendation governance process (Stage 2).
+
+## S12: 3 Framework Description
+
+We propose a two-stage framework for bias detection and governance on skills-based job matching and recommendation platforms, where machine learning and AI are used across several stages of the pipeline (Figure 1 ). Throughout the framework, we distinguish hard constraints (violations that block downstream use of an output and require correction or reassessment) from soft constraints (residual risks that do not block processing but are logged and passed forward to inform decision-making). We apply this same hard/soft logic to two different objects across the two stages: profile validity in Stage 1, and fairness-metric thresholds on the aggregated ranking in Stage 2. This shared vocabulary reflects a shared governance mechanism, even though the underlying object of assessment differs.
+
+In Stage 1, candidates and businesses provide information in unstructured form (e.g., via chatbot conversations or job postings), which is transformed into structured profiles. We briefly discuss all input paths in 3.1 , yet focus on chatbot-based candidate data ingestion, since its use of large language models introduces particularly complex interaction and extraction risks; the same assessment logic extends to business-side ingestion (e.g., job-posting processing), which we leave to future work. Bias detection methods, i.e., historical distributional auditing and counterfactual testing, both situated within a structured AI assessment, produce a bias inventory that flags hard and soft constraints. Hard-constraint violations require correction or review before a profile may proceed, while soft constraints are forwarded to the multistakeholder recommendation stage, where they inform the Regulator agent’s objectives.
+
+Stage 2 takes the structured candidate profiles and soft-constraint findings from Stage 1 as input to an agent-based ranking approach, in which candidate-job matches are ranked separately from the perspectives of the candidate, the company, and the regulatory stakeholder. These rankings are combined through social-choice-based aggregation into a single, auditable recommendation.
+
+Stakeholder-centric evaluation metrics then guide a post-recommendation assessment that mirrors the Stage 1 logic: hard constraints, i.e., fairness metrics crossing predefined thresholds, re-trigger an adapted recommendation process in which different agent-allocation and aggregation strategies are tested to improve fairness and mitigate bias; soft constraints trigger a bias report, where the resulting fairness states of the stakeholder agents are stored.
+
+We further propose structured AI assessment to the skill extraction and recommendation components as a regulatory layer, aligning the framework with requirements for high-risk applications under the EU AI Act. This supports scoring the system across life-cycle and protection-requirements analyses, which can in turn surface additional counterfactual tests or refined audit criteria to strengthen bias detection and mitigation across the pipeline.
+
+## S13: 3.1 Stage 1: Skill Extraction and Profile Formation
+
+The first stage looks at how information given by the candidate is converted into structured data to form a profile, i.e., skill extraction. Skills may be extracted via CV processing, chatbot or interview-based elicitation, or manual entry. Each method bears certain risks. CV processing must be checked for document layout, language, formatting, and cultural effects that can erase or distort education, experience, skills, certifications, gaps, or constraints. Chatbot- and interview-based elicitation adds interaction challenges because the system dynamically decides what to ask, when to stop, how to summarize, and which facts to translate into profile data. The option of manual entry gives candidates more direct control, but still requires validation, as users may omit skills, misunderstand categories, or enter inconsistent values. Across all options, the assessment process starts when candidate information is submitted and ends when structured profile data is stored. For theoretical grounding and standardization among disciplines, the extracted skills should be aligned with an established framework, such as provided by the European Skills, Competences and Occupations (ESCO) [ 17 ] taxonomy. A central compliance consideration is whether the resulting profile is accurate, complete, reviewable, and robust to alterations of protected- or proxy-attributes.
+
+## S24: Candidate.
+
+This agent represents the job seeker. This agent’s rankings can, for instance, be created by a baseline recommender system that matches the extracted skills from Stage 1, as well as stated user preferences and information about past applications with relevant and available jobs. It provides a ranking of candidate-job matches based on skills, preferences, location, and work-mode constraints against available postings.
+
+## S25: Company.
+
+This agent represents the recruiter or company that is hiring and their interest in identifying strong matches. This agent can, for instance, re-rank and filter candidate-job matches for a given role according to role fit (i.e., how well a candidate’s qualifications, experience, and stated preferences align with the job’s requirements).
+
+## S26: Regulator.
+
+This agent represents broader societal and regulatory interests in the labor market. It functions as a bias regulator to increase the overall fairness of the system. This agent re-ranks or constrains candidate-job matches according to the previously defined fairness thresholds for skill clusters and demographic groups that are at risk of discrimination in the labor market. It can keep track of fairness states for different demographic groups, thereby steering the recommendations by filtering and re-ordering candidate-job matches to ensure proportional representation of protected groups.
+
+## S30: 3.4 Post-Recommendation Assessment
+
+After aggregation, the stakeholder-centric evaluation metrics (Section 3.3.3 ) are compared against predefined fairness thresholds, following the same hard/soft constraint logic introduced in Stage 1 (Section 3.2 ). Hard-constraint violations occur when a fairness metric crosses a critical threshold for a stakeholder or protected group. Such violations re-trigger an adapted recommendation process: alternative agent configurations (e.g., adjusted regulator weighting or filtering strategy) and aggregation rules (e.g., switching voting methods) are tested, and the resulting ranking is re-evaluated against the same metrics before release.
+
+Soft-constraint findings, such as deviations that remain within an acceptable but non-negligible range, do not block release but are logged in a bias report and appended to the fairness state maintained for each stakeholder agent. This state accumulates across recommendation cycles, allowing the Regulator agent to detect gradual drift that would not be visible in any single evaluation, and to inform threshold adjustments in future assessment iterations.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- A hard-constraint violation in profile formation sends the process back to the start, re-running skill ingestion and extraction with the candidate.
+- Soft-constraint findings from the final assessment are stored as fairness states that carry into future recommendations, not only into the current one.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2109" viewBox="0 0 1600 2109">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 2109 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

@@ -1,0 +1,41 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+The Rheological Universal Differential Equation (RUDE) framework embeds neural networks within a frame-indifferent tensorial constitutive backbone and so enables data-driven discovery of complex material rheological behavior. However, the flexibility that makes the RUDE framework attractive also makes it difficult to deploy: the learned neural network correction can make the constitutive equation numerically stiff during training, distribute corrections across non-unique combinations of tensor-basis terms, and extrapolate poorly with increasing nonlinearity, especially for industrially relevant materials with broad relaxation spectra. We develop a stability- and reliability-focused multi-mode RUDE framework that addresses three key challenges: thermodynamic admissibility, out-of-distribution prediction, and interpretability. Logarithmic compression of the input invariants and a split-network architecture improve numerical conditioning during training, while a differentiable projection layer enforces the Clausius--Duhem inequality at every time step. We illustrate the framework with both synthetic (a multi-mode Giesekus model) and experimental data on an entangled silicone polymer melt. Both models were trained on LAOS; they remain stable and accurate under unseen flow conditions, including steady shear, transient stress growth, and extensional flows, for which the unconstrained models may diverge numerically. To aid in interpretation of the contributions of each learned correction to the rheological behavior, we introduce the rheome, a compact way of representing the dominant weighted tensor-basis contributions to the overall rheological behavior. These improvements to the RUDE framework lead to stable and interpretable trained models, paving the way for implementation in computational fluid dynamics simulations and for guiding the rational design of soft material processing operations.
+
+## Caption of the target figure
+
+Rheologically consistent and thermodynamically admissible multi-mode Rheological Universal Differential Equations (mmRUDEs) framework. For each relaxation mode $m$, nine scalar invariants of the normalized stress $\sigma^(m)$ and strain rate $\gamma$ are assembled (yellow vector) and compressed by the log-modulus transform $\lambda_i = sign(\lambda_i)(1+|\lambda_i|)$ [where $\lambda_i = tr(\sigma^(m)), tr(\sigma^(m)\cdot \sigma^(m)), $], which maps invariants spanning many decades onto an $O(10)$ range for the datasets considered. The compressed invariants are processed by two parallel sub-networks that share the same inputs: sub-network $NN_1$ (blue; no bias) outputs the scalar functions $g_1$ to $g_3$, multiplying $\I, \sigma^(m), \gamma\$ and gives isotropic and linear corrections, while sub-network 2 i.e., $NN_2$ (red; with bias) outputs $g_4$ to $g_8$, multiplying the higher order bases $4$ to $8$. The coefficients and tensor basis combine into the raw correction $F_raw^(m) (\sigma^(m), \gamma) $ for each mode $m$. The thermodynamic projection layer then enforces the Clausius--Duhem dissipation inequality, projecting the learned $F$ term onto the admissible half-space if it violates the constraint. Each mode advances its stress with a Maxwell Oldroyd-B (MOB) backbone enhanced by the admissible correction, $ F_proj^(m)(\sigma^(m), \gamma)$, and the modal stresses are summed to give the total stress $\sigma = _m=1^M\sigma^(m)$. Integrating in time gives the predicted shear stress $\sigma_12$ and first normal-stress difference $\sigma_11-\sigma_22$ (black markers represent the ground-truth; shaded band shows the learned neural network correction relative to the MOB backbone), whose residual against the data is back-propagated through the differentiable solver (JAX autodiff) to update the parameters $\theta$. The projection layer guarantees thermodynamic admissibility at every solver step, in both training and deployment.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- Each mode's governing equation is a balance with two parts: the Maxwell Oldroyd-B backbone (stress, upper-convected derivative, strain-rate term) and the learned closure, which together equal zero.
+- The raw correction is a sum over eight terms, each a scalar network output multiplied by a tensor basis element (identity, stress, strain rate, then higher-order products).
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="699" viewBox="0 0 1600 699">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 699 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

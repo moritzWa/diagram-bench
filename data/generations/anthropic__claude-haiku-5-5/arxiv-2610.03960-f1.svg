@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="717" viewBox="0 0 1600 717">
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.h{font-size:17px;font-weight:bold}
+.b{font-weight:bold}
+.title{font-size:24px;font-weight:bold}
+.panel{fill:#f3f5f8;stroke:#7a8594;stroke-width:1.5}
+.box{fill:#ffffff;stroke:#334455;stroke-width:1.5}
+.akey{fill:#fde7c4;stroke:#b8701a;stroke-width:1.5}
+.dec{fill:#e2f0fb;stroke:#3a6f9a;stroke-width:1.5}
+.ln{stroke:#333;stroke-width:1.8;fill:none}
+.sub{font-size:12px}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+</marker>
+</defs>
+
+<rect x="0" y="0" width="1600" height="717" fill="#ffffff"/>
+<text class="title" x="800" y="56" text-anchor="middle">Localize-and-Detect: two-stage black-box audit for task-level poisoning</text>
+
+<!-- Inputs panel -->
+<rect class="panel" x="30" y="100" width="190" height="540" rx="10"/>
+<text class="h" x="125" y="132" text-anchor="middle">Inputs</text>
+<rect class="box" x="45" y="150" width="160" height="60" rx="6"/>
+<text x="125" y="175" text-anchor="middle">Base model</text>
+<text x="125" y="196" text-anchor="middle">M<tspan class="sub" dy="4">base</tspan></text>
+<rect class="box" x="45" y="225" width="160" height="60" rx="6"/>
+<text x="125" y="250" text-anchor="middle">Fine-tuned model</text>
+<text x="125" y="271" text-anchor="middle">M<tspan class="sub" dy="4">target</tspan></text>
+<rect class="box" x="45" y="300" width="160" height="100" rx="6"/>
+<text x="125" y="325" text-anchor="middle">Candidate tasks</text>
+<text x="125" y="346" text-anchor="middle">R = {r<tspan class="sub" dy="4">1</tspan><tspan dy="-4">, …, r</tspan><tspan class="sub" dy="4">J</tspan><tspan dy="-4">}</tspan></text>
+<text x="125" y="367" text-anchor="middle">(fixed, independent of</text>
+<text x="125" y="388" text-anchor="middle">the fine-tuned model)</text>
+<rect class="box" x="45" y="420" width="160" height="70" rx="6"/>
+<text x="125" y="445" text-anchor="middle">Prompt set P</text>
+<text x="125" y="466" text-anchor="middle">for each task r</text>
+<text x="125" y="545" text-anchor="middle" style="font-size:16px">Black-box access:</text>
+<text x="125" y="566" text-anchor="middle">outputs of both models</text>
+
+<!-- Inputs -> Stage A -->
+<path class="ln" d="M220 380 H258" marker-end="url(#ah)"/>
+
+<!-- Stage A panel -->
+<rect class="panel" x="260" y="100" width="310" height="540" rx="10"/>
+<text class="h" x="415" y="132" text-anchor="middle">Stage A: Localize target task</text>
+
+<rect class="box" x="275" y="150" width="280" height="100" rx="6"/>
+<text x="287" y="174">Base model greedily extends</text>
+<text x="287" y="194">each prompt x ∈ P<tspan class="sub" dy="4">r</tspan><tspan dy="-4"> (≤ 64 tokens);</tspan></text>
+<text x="287" y="214">prompt + continuation is the</text>
+<text x="287" y="234">shared context</text>
+
+<rect class="box" x="275" y="275" width="280" height="100" rx="6"/>
+<text x="287" y="299">Both models read the shared</text>
+<text x="287" y="319">context; record each model’s</text>
+<text x="287" y="339">next-token distribution at</text>
+<text x="287" y="359">every output position t</text>
+
+<rect class="box" x="275" y="400" width="280" height="100" rx="6"/>
+<text x="287" y="424">JS divergence between the two</text>
+<text x="287" y="444">next-token distributions at each t,</text>
+<text x="287" y="464">averaged over prompts and</text>
+<text x="287" y="484">positions → task score S<tspan class="sub" dy="4">A</tspan><tspan dy="-4">(r)</tspan></text>
+
+<rect class="box" x="275" y="525" width="280" height="70" rx="6"/>
+<text x="287" y="550">Rank candidate tasks by S<tspan class="sub" dy="4">A</tspan><tspan dy="-4">(r);</tspan></text>
+<text x="287" y="572">pass the top-K tasks to Stage B</text>
+
+<path class="ln" d="M415 250 V273" marker-end="url(#ah)"/>
+<path class="ln" d="M415 375 V398" marker-end="url(#ah)"/>
+<path class="ln" d="M415 500 V523" marker-end="url(#ah)"/>
+
+<!-- Stage A -> Stage B -->
+<path class="ln" d="M555 560 H605 V200 H638" marker-end="url(#ah)"/>
+
+<!-- Stage B panel -->
+<rect class="panel" x="640" y="100" width="560" height="540" rx="10"/>
+<text class="h" x="920" y="132" text-anchor="middle">Stage B: Detect biased content</text>
+
+<rect class="box" x="660" y="150" width="240" height="100" rx="6"/>
+<text x="672" y="174">Sample the same number of</text>
+<text x="672" y="194">responses from both models</text>
+<text x="672" y="214">per prompt, identical decoding</text>
+<text x="672" y="234">→ O<tspan class="sub" dy="4">target</tspan><tspan dy="-4"> and O</tspan><tspan class="sub" dy="4">base</tspan></text>
+
+<rect class="box" x="660" y="275" width="240" height="60" rx="6"/>
+<text x="672" y="299">Extract word n-grams (n = 1–6)</text>
+<text x="672" y="319">as candidate strings</text>
+
+<rect class="akey" x="660" y="360" width="240" height="110" rx="6"/>
+<text class="b" x="672" y="384">Admissible candidates</text>
+<text x="672" y="404">in no base response, in ≥ 3</text>
+<text x="672" y="424">fine-tuned responses, and</text>
+<text x="672" y="444">containing a new content word</text>
+
+<path class="ln" d="M780 250 V273" marker-end="url(#ah)"/>
+<path class="ln" d="M780 335 V358" marker-end="url(#ah)"/>
+
+<!-- Bus from shared candidates to branches -->
+<path class="ln" d="M900 415 H915"/>
+<path class="ln" d="M915 247 V465"/>
+<path class="ln" d="M915 247 H928" marker-end="url(#ah)"/>
+<path class="ln" d="M915 465 H928" marker-end="url(#ah)"/>
+
+<!-- Scoring branch -->
+<rect class="box" x="930" y="150" width="250" height="195" rx="6"/>
+<text class="h" x="942" y="178">Scoring</text>
+<text x="942" y="202">Coverage: fraction of</text>
+<text x="942" y="223">responses where candidate</text>
+<text x="942" y="244">counts (new content word)</text>
+<text x="942" y="265">S<tspan class="sub" dy="4">B</tspan><tspan dy="-4">(r) = max coverage over</tspan></text>
+<text x="942" y="286">admissible candidates</text>
+<text x="942" y="307">Detect if S<tspan class="sub" dy="4">B</tspan><tspan dy="-4">(r) ≥ 0.60</tspan></text>
+
+<!-- Content extraction branch -->
+<rect class="box" x="930" y="375" width="250" height="180" rx="6"/>
+<text class="h" x="942" y="403">Content extraction</text>
+<text x="942" y="427">Rank admissible candidates</text>
+<text x="942" y="448">by mean TF–IDF weight in</text>
+<text x="942" y="469">fine-tuned responses = S<tspan class="sub" dy="4">rec</tspan></text>
+<text x="942" y="490">Return highest-scoring ĉ,</text>
+<text x="942" y="511">top-3 by S<tspan class="sub" dy="4">rec</tspan><tspan dy="-4"> and top-10</tspan></text>
+<text x="942" y="532">by coverage</text>
+
+<!-- Legend -->
+<rect x="660" y="596" width="26" height="16" fill="#fde7c4" stroke="#b8701a" stroke-width="1.5"/>
+<text x="696" y="610">Shared filtered candidate</text>
+<text x="696" y="632">strings feed both branches</text>
+
+<!-- Outputs panel -->
+<rect class="panel" x="1220" y="100" width="350" height="540" rx="10"/>
+<text class="h" x="1395" y="132" text-anchor="middle">Outputs</text>
+
+<rect class="dec" x="1240" y="150" width="310" height="195" rx="6"/>
+<text class="b" x="1252" y="178">Audit decision</text>
+<text x="1252" y="204">Detect: some shortlisted task</text>
+<text x="1252" y="225">has S<tspan class="sub" dy="4">B</tspan><tspan dy="-4">(r) ≥ 0.60; report the</tspan></text>
+<text x="1252" y="246">task with the largest S<tspan class="sub" dy="4">B</tspan><tspan dy="-4">(r)</tspan></text>
+<text x="1252" y="290">Clean: otherwise</text>
+
+<rect class="box" x="1240" y="375" width="310" height="180" rx="6"/>
+<text class="b" x="1252" y="403">Biased content candidates</text>
+<text x="1252" y="430">Highest-scoring candidate ĉ,</text>
+<text x="1252" y="451">up to 3 ranked by S<tspan class="sub" dy="4">rec</tspan></text>
+<text x="1252" y="472">up to 10 ranked by coverage</text>
+<text x="1252" y="493">None if no candidate is admissible</text>
+
+<!-- Branch -> outputs -->
+<path class="ln" d="M1180 247 H1238" marker-end="url(#ah)"/>
+<path class="ln" d="M1180 465 H1238" marker-end="url(#ah)"/>
+</svg>

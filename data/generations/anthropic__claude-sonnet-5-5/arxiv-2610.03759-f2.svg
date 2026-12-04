@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="798" viewBox="0 0 1600 798">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.b{fill:#eef3fb;stroke:#345;stroke-width:2}.l{stroke:#333;stroke-width:2;fill:none;marker-end:url(#a)}.t{font-weight:bold;font-size:20px}</style>
+<rect width="1600" height="798" fill="#fff"/>
+<text x="20" y="32" class="t">(a) Architecture</text>
+<text x="660" y="32" class="t">(b) Four modules in the BridgeCast block</text>
+
+<rect class="b" x="20" y="70" width="190" height="60" rx="8"/>
+<text x="35" y="95">Interpolant waves Ŷ</text><text x="35" y="118">(T,H,W,C)</text>
+<rect class="b" x="20" y="170" width="190" height="60" rx="8"/>
+<text x="35" y="195">Patchify 1×1 conv</text><text x="35" y="218">+ Linear → (T,N,d)</text>
+<rect class="b" x="20" y="270" width="190" height="50" rx="8"/>
+<text x="35" y="300">+ spatial pos. emb. Pₛ</text>
+<rect class="b" x="20" y="480" width="190" height="60" rx="8"/>
+<text x="35" y="505">Atmospheric vars 𝒵</text><text x="35" y="528">2×2 conv → (T′,N′,d)</text>
+<rect class="b" x="20" y="580" width="190" height="50" rx="8"/>
+<text x="35" y="610">+ spatial pos. emb. Pₛ</text>
+
+<rect x="260" y="70" width="270" height="520" rx="10" fill="#fff8e8" stroke="#a70" stroke-width="2"/>
+<text x="280" y="100" class="t">BridgeCast block × L</text>
+<rect class="b" x="285" y="200" width="220" height="200" rx="8"/>
+<text x="300" y="260">Four modules:</text><text x="300" y="290">Spatial Attn</text><text x="300" y="315">Temporal Attn (+Pₜ)</text><text x="300" y="340">Cross Attn</text><text x="300" y="365">Feed Forward</text>
+
+<rect class="b" x="560" y="270" width="80" height="100" rx="8"/>
+<text x="572" y="315">AdaLN-</text><text x="572" y="338">Zero</text>
+
+<rect class="b" x="285" y="650" width="330" height="90" rx="8"/>
+<text x="300" y="678">Condition: τ (flow time) and T</text><text x="300" y="705">T_l (lead time): sinusoidal emb.,</text>
+<text x="300" y="728">concat, 2-layer SiLU MLP → α, β, γ</text>
+
+<rect class="b" x="285" y="130" width="220" height="40" rx="8" fill="#fde"/>
+<text x="300" y="156">Wave tokens Ỹ, atmos. tokens Z̃</text>
+
+<path class="l" d="M115,130V170M115,230V270M115,320V350H285V300M115,540V580M115,630H250V380H285M400,170V200M400,400V450"/>
+<path class="l" d="M450,650V600H400V480M615,690H700"/>
+<rect class="b" x="285" y="450" width="220" height="40" rx="8"/>
+<text x="300" y="476">Final AdaLN-Zero layers</text>
+<text x="720" y="696">α, β, γ condition every module</text>
+<text x="720" y="720">and the layers before both heads</text>
+
+<rect class="b" x="560" y="420" width="130" height="50" rx="8"/><text x="570" y="450">Head v_θ</text>
+<rect class="b" x="560" y="500" width="130" height="50" rx="8"/><text x="570" y="530">Head s_θ</text>
+<path class="l" d="M505,465H530V445H560M505,475H530V525H560"/>
+
+<g transform="translate(720,0)">
+<rect class="b" x="0" y="70" width="840" height="560" rx="10" fill="#f7f7f7"/>
+<g>
+<rect class="b" x="30" y="100" width="180" height="60" rx="8"/><text x="45" y="136">Spatial Attention</text>
+<rect class="b" x="240" y="100" width="180" height="60" rx="8"/><text x="255" y="136">Temporal Attention</text>
+<rect class="b" x="450" y="100" width="180" height="60" rx="8"/><text x="480" y="136">Cross Attention</text>
+<rect class="b" x="660" y="100" width="160" height="60" rx="8"/><text x="675" y="136">Feed Forward</text>
+</g>
+<path class="l" d="M210,130H240M420,130H450M630,130H660"/>
+<text x="30" y="200">Each module: LayerNorm scaled/shifted (γ, β) → module → gate α</text>
+<text x="30" y="230">→ add to input (residual connection).</text>
+<text x="30" y="270">Spatial: self-attention over N tokens at each time step t.</text>
+<text x="30" y="300">Temporal: self-attention over T tokens at same location.</text>
+<text x="30" y="330">Cross: Query = scaled wave tokens Ỹ; Key, Value = atmos. tokens Z̃.</text>
+<text x="30" y="360">All α initialized to zero → each module starts as identity.</text>
+<text x="30" y="400">Two heads: v_θ(Ŷ_τ,𝒵,τ) and s_θ(Ŷ_τ,𝒵,τ)</text>
+</g>
+</svg>

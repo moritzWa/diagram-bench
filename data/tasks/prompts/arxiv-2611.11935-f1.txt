@@ -1,0 +1,100 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Entanglement is a crucial resource in quantum science and engineering, but detecting it in many-body states from experimentally accessible observables remains challenging. Here we introduce EntNet, an AI-driven framework to discover compact combinations of spin observables that accurately distinguish entangled from fully separable many-body mixed states in one-dimensional spin- 1/2 chains governed by short-range Hamiltonians. We construct local-unitary-invariant representations of measurable Pauli correlators up to four-body order, sparsely select 16 candidate invariant feature channels, and learn their spatial structure using a Transformer architecture with rotary positional embeddings. Using only expectation values of these low-order observables, EntNet achieves >98\% recall on certified entangled states with near-zero false-positive rates on separable states. Remarkably, it exhibits transferability across system sizes and distinct Hamiltonian families, including frustrated and disordered spin models, with minimal loss of accuracy. Beyond detection, EntNet provides physical insight into entanglement detection by revealing a selective spatial organization of pair correlations, while its finite-temperature decision boundary tracks the excitation gap of Jordan–Wigner quasiparticles. These results establish a transferable and physically interpretable framework for data-driven discovery of entanglement witnesses from local correlation functions.
+
+## Caption of the target figure
+
+Figure 1: Overview of the correlator-based entanglement detection framework. a. Schematic illustration of an XY spin chain under transverse field, where the low-order Pauli correlators are measured and their expectation values are used to construct local-unitary (LU) invariant features. b. Product states and their mixtures provide constructively separable samples, while locally noised random matrix-product states provide candidate entangled states. A hierarchy of two- to four-site PPT/CCNR tests assigns entanglement certificates (E2–E4) or leaves states uncertified. c. The selected K LU-invariant channels and geometry masks form site tokens, which are tokenized and then processed by a four-block Transformer with rotary positional encoding (RoPE). The final CLS representation is used for classification.
+
+## S2: II Method
+
+EntNet detects many-body entanglement from low-order Pauli correlators without requiring full quantum-state tomography. We first construct labeled spin-chain states and extract LU-invariant features from local spin correlators. Sparse feature selection then reduces the candidate observables to a compact set of 16 channels, which form site-resolved inputs to a Transformer that captures their spatial organization. Below, we describe the construction of training labels and datasets, the invariant representation, and the architecture of EntNet, which are also illustrated in Fig. 1 .
+
+## S3: II.1 Entanglement and computable certificates
+
+For a system of N spins, a pure state is fully separable if it is a product state |\psi\rangle=\bigotimes_{i=1}^{N}|\phi_{i}\rangle . A mixed state is fully separable if it can be written as a probabilistic mixture of product states,
+
+States that do not admit such a decomposition are entangled [ 1 ] . Rather than attempting the generally difficult separability test for the full many-body state, we search for entanglement in small subsystems. For each subset S of k=2,3, or 4 sites, we construct its reduced density matrix \rho_{S}=\mathrm{Tr}_{\bar{S}}\rho , where \rho describes the full N -spin system and \mathrm{Tr}_{\bar{S}} traces out the remaining N-k spins, leaving the quantum state of the selected subsystem S . Because every marginal of a fully separable state must itself be separable, finding an entangled marginal is sufficient to certify entanglement of the full N -site state.
+
+For each reduced density matrix \rho_{S} , we test every nontrivial bipartition A|B of the selected sites using two complementary separability criteria: PPT and CCNR [ 1 , 13 ] . For PPT, we partially transpose the density matrix with respect to subsystem A , denoted by \rho^{T_{A}} , whose matrix elements in a product basis satisfy (\rho_{S}^{T_{A}})_{i\alpha,j\beta}=(\rho_{S})_{j\alpha,i\beta} . For CCNR, we realign the density matrix across the same bipartition, denoted by \mathcal{R}_{A|B}(\rho) , by rearranging its matrix elements as [\mathcal{R}_{A|B}(\rho_{S})]_{ij,\alpha\beta}=(\rho_{S})_{i\alpha,j\beta} , and compute the trace norm, i.e. the sum of its singular values. Here, i,j and \alpha,\beta index basis states of subsystems A and B , respectively. For separable states, which are convex mixtures of product states, partial transposition preserves the positivity of each product-state contribution, while realignment yields a trace norm no greater than unity. Therefore, any state separable across A|B must satisfy
+
+Here, \lambda_{\min} is the smallest eigenvalue and \|\cdot\|_{1} is the trace norm. Thus, either a negative eigenvalue of \rho_{S}^{T_{A}} or a realignment norm exceeding unity rigorously certifies entanglement across that bipartition [ 30 , 31 , 32 , 33 ] .
+
+We use these sufficient criteria to assign entanglement labels [ 22 , 27 ] , testing subsystems in increasing size. A state is labeled \mathrm{E}_{2} if any two-site marginal violates PPT; otherwise, a PPT or CCNR violation in a three-site marginal assigns \mathrm{E}_{3} , and, if no lower-order certificate is found, a violation in a four-site marginal assigns \mathrm{E}_{4} . These labels indicate the smallest subsystem size at which our chosen criteria certify entanglement. All \mathrm{E}_{2} , \mathrm{E}_{3} , and \mathrm{E}_{4} states could enter the dataset as positive (entangled) examples. Negative examples are separable states generated by construction from product states and their convex mixtures, as defined in Eq. ( 1 ) (Fig. 1 b). States with no detected certificate are labeled “unknown” and excluded from EntNet training and testing to avoid ambiguous supervision [ 34 ] . Further details are given in Appendix A.
+
+## S4: II.2 Dataset preparation
+
+The core training dataset consists of 35,000 synthetically generated states of N=16 spin- 1/2 systems, equally divided between separable and certified entangled states. To evaluate the model on physically motivated quantum states, we primarily consider the finite-temperature Gibbs states of the anisotropic XY spin chain with periodic boundary condition during evaluation, as shown in Fig. 1 a,
+
+where i+N\equiv i . The corresponding two-, three-, and four-body spin correlators can be evaluated using the Jordan–Wigner solution [ 35 , 36 , 37 ] . The negative class of the dataset is generated inside the fully separable set, including product states and convex mixtures of independently oriented product states according to Eq. ( 1 ). Candidate entangled states are first generated from random MPS [ 10 , 11 ] , then verified from \mathrm{E}_{2} , \mathrm{E}_{3} and \mathrm{E}_{4} criteria. We also test the transferability of EntNet to other 1D spin Hamiltonians, including open XXZ model, frustrated J_{1} - J_{2} model and random local spin Hamiltonians. Further details on the target Hamiltonians and numerical protocols are shown in Appendix A.
+
+Additionally, we note that unless otherwise stated, the default training set includes only \mathrm{E}_{2} states as entangled examples, while \mathrm{E}_{3} and \mathrm{E}_{4} states are deliberately held out for testing. This setup allows us to assess whether EntNet can generalize beyond the entanglement structures explicitly represented during training and recognize more complex entangled states from their low-order correlation signatures.
+
+## S6: II.4 Transformer architecture and feature distillation
+
+As illustrated in Fig. 1 c, EntNet organizes the LU-invariant correlation features into a sequence along the spin chain. At each lattice site i , the invariant channels are concatenated with geometry masks accounting for boundary effects. The resulting vector \bm{x}^{i} is projected into a shared embedding \bm{h}^{i} , giving the token sequence
+
+A four-layer Transformer [ 28 ] then exchanges information between correlation patterns at different lattice positions through self-attention. The final CLS representation at the first token summarizes the sequence and is mapped to predict whether the probed quantum state is entangled or separable.
+
+To encode how these local correlation patterns are arranged in space, we incorporate rotary position embedding (RoPE) [ 29 ] into the attention mechanism. As is shown in Fig. 1 c, for each two-dimensional query-key component,
+
+such that
+
+where R(\phi) is the two-dimensional rotation matrix
+
+and \omega_{\ell} is the rotation frequency associated with component \ell . The attention between two tokens therefore explicitly depends on their relative separation j-i . This is particularly useful for length extrapolation, where a relation learned between correlation patterns can be reused at the same separation in longer spin chains.
+
+To identify which physical observables are most informative for entanglement detection, we place a learnable gate on each candidate LU-invariant channel, following the stochastic gating approach of Louizos et al. [ 38 ] . Each gate acts on an entire observable channel and is shared across lattice positions. The gates are optimized jointly with EntNet while being encouraged to suppress channels that contribute little to classification. Their learned activation strengths therefore provide a direct measure of the relative importance of the different Pauli-correlation features used by the model. We then retain the top K=16 channels for subsequent analysis, yielding a lightweight distilled EntNet with \sim 480,000 model parameters from an initial set of 117 candidate correlator channels, corresponding to an 86% reduction in feature dimensionality. Unlike generic learned latent features, these channels are explicitly defined LU-invariant functions of spin correlators, allowing the selected inputs to retain a physical interpretation. However, this reduction in feature dimensionality does not necessarily imply an equivalent reduction in the number of Pauli measurements, since constructing one invariant may require multiple correlators. Finally, after training, EntNet classifies states as entangled or separable from the sigmoid output using a fixed decision threshold of p=0.5 . Further architectural and evaluation details are provided in Appendix C.
+
+## S25: .10 EntNet Transformer architecture
+
+At anchor i , the 16 selected invariant values are concatenated with five deterministic availability masks: four for pair separations r=1,\ldots,4 and one for contiguous three-site support. With open feature boundaries, a contiguous four-site support is valid at exactly the same anchors as an r=3 pair, so the corresponding pair mask also specifies four-site validity. Invalid physical entries are zero padded before token assembly. A separate binary sequence mask V_{bj}\in\{0,1\} distinguishes real tokens from batch padding when chains of different lengths are processed together; the classification token is always valid. These masks contain only geometry information, not entanglement labels.
+
+The resulting tensor X^{(0)}\in\mathbb{R}^{B\times N\times 21} is standardized channelwise using training-split statistics and passed through a shared 21\rightarrow 128 affine projection. A learned classification (CLS) token is prepended, giving a Transformer input of shape [B,N+1,128] . Each of the four Transformer layers contains four attention heads, each with width d_{h}=32 . Rotary positional encoding (RoPE) [ 29 ] acts on paired coordinates of queries and keys,
+
+where
+
+Values are not rotated. Orthogonality gives
+
+so the query–key phase depends on relative displacement without introducing a learned absolute-position vector into the physical features.
+
+For one attention head, the masked attention operation is
+
+where (M_{\rm attn})_{bqk}=0 for valid keys and -\infty for padded keys in the mathematical idealization. The implementation uses the smallest finite attention-logit value in place of -\infty before softmax; the valid CLS key ensures that every softmax remains defined. Attention weights and block outputs at padded query positions are explicitly reset to zero. Each pre-normalized residual block is therefore
+
+with a 128\rightarrow 192\rightarrow 128 GELU feed-forward network and dropout 0.1. After four blocks, only the CLS representation is read. A final LayerNorm and 128\rightarrow 128\rightarrow 1 GELU classification head produce the logit z and probability p=\operatorname{sigmoid}(z) . Each compact model contains 483,969 trainable parameters. The architecture allows each anchor to compare its local invariant features with patterns elsewhere in the chain while keeping the physical input exactly LU invariant.
+
+Each compact checkpoint minimizes unweighted BCE-with-logits using AdamW [ 59 ] . Three independently initialized classifiers use the same optimizer settings, validation-BCE checkpoint rule, and early-stopping procedure. Selector runs use separate seeds and a sparsity-penalty warm-up; their checkpoints are discarded after the consensus ranking is frozen. Learning rates, scheduler settings, and random seeds are recorded in the training configuration.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- In the spin chain, each neighboring pair couples through an XX term weighted (1+γ)/2 and a YY term weighted (1−γ)/2, and a transverse field acts on every spin.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1097" viewBox="0 0 1600 1097">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1097 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

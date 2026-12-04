@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="848" viewBox="0 0 1600 848">
+<defs>
+<marker id="k" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#222"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1f5fd0"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1e9a3c"/></marker>
+<marker id="o" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ef7d12"/></marker>
+</defs>
+<style>text{font-family:sans-serif;font-size:17px;fill:#111}.t{font-weight:bold;font-size:19px}.bx{fill:#f4f6fa;stroke:#333;stroke-width:2}</style>
+<text x="800" y="32" text-anchor="middle" class="t" style="font-size:24px">Contact-reliability-aware neural residual Kalman filtering framework</text>
+
+<rect x="20" y="60" width="230" height="300" class="bx"/>
+<text x="135" y="88" text-anchor="middle" class="t">Proprioceptive sequence</text>
+<text x="40" y="120">IMU a, ω (3+3)</text>
+<text x="40" y="146">Joint q, q̇ (n_j each)</text>
+<text x="40" y="172">Command u^cmd (3)</text>
+<text x="40" y="198">Gait phase ϕ_L, ϕ_R</text>
+<text x="40" y="236">History O of length T</text>
+<text x="40" y="262">Normalize, FFT:</text>
+<text x="40" y="288">[Ō, M, ψ] ∈ R^(T×3d_o)</text>
+
+<rect x="310" y="60" width="330" height="300" class="bx"/>
+<text x="475" y="88" text-anchor="middle" class="t">Multi-task temporal estimator</text>
+<text x="475" y="125" text-anchor="middle">Input embedding + positional enc.</text>
+<text x="475" y="158" text-anchor="middle">Transformer encoder blocks</text>
+<text x="475" y="191" text-anchor="middle">Mean pooling (shared feature)</text>
+<text x="400" y="240" text-anchor="middle">MLP head</text>
+<text x="475" y="240" text-anchor="middle">MLP</text>
+<text x="560" y="240" text-anchor="middle">MLP head</text>
+<text x="475" y="300" text-anchor="middle">z^c ∈ R⁸, r^dyn ∈ R³, r^obs ∈ R¹⁴</text>
+<text x="475" y="330" text-anchor="middle">θ-parameterized f_θ(·)</text>
+
+<rect x="310" y="410" width="330" height="140" class="bx"/>
+<text x="475" y="438" text-anchor="middle" class="t">Continuous contact reliability</text>
+<text x="475" y="468" text-anchor="middle">z^c + nominal gait phase ϕ</text>
+<text x="475" y="496" text-anchor="middle">phase corr., swing ratio, widths</text>
+<text x="475" y="524" text-anchor="middle">c_t = [c_L, c_R]ᵀ, clipped [c_min, c_max]</text>
+
+<rect x="720" y="60" width="860" height="720" class="bx" style="fill:#fbfbfb"/>
+<text x="1150" y="88" text-anchor="middle" class="t">Contact-reliability-aware neural residual Kalman filter</text>
+
+<rect x="760" y="120" width="250" height="90" class="bx"/>
+<text x="885" y="150" text-anchor="middle">Prediction (state model)</text>
+<text x="885" y="178" text-anchor="middle">x̂⁻,⁰ from x̂⁺(t−1), a_b</text>
+<rect x="1060" y="120" width="230" height="90" class="bx"/>
+<text x="1175" y="150" text-anchor="middle">Corrected prior</text>
+<text x="1175" y="178" text-anchor="middle">x̂⁻ = x̂⁻,⁰ + S_x r^dyn</text>
+<rect x="1330" y="120" width="230" height="90" class="bx"/>
+<text x="1445" y="150" text-anchor="middle">Prior covariance</text>
+<text x="1445" y="178" text-anchor="middle">P⁻ = AP⁺Aᵀ+Q+Q^res</text>
+
+<rect x="1060" y="400" width="500" height="130" class="bx"/>
+<text x="1310" y="430" text-anchor="middle">Measurement update</text>
+<text x="1310" y="460" text-anchor="middle">Corrected innovation: y − Cx̂⁻ − r^obs</text>
+<text x="1310" y="490" text-anchor="middle">Kalman gain K, posterior x̂⁺, P⁺ (Joseph)</text>
+<text x="1310" y="518" text-anchor="middle">Pseudo-measurements y ∈ R¹⁴ (FK, Jacobian)</text>
+
+<rect x="760" y="300" width="250" height="110" class="bx" style="stroke:#ef7d12"/>
+<text x="885" y="330" text-anchor="middle">Process covariance Q(c_{t−1})</text>
+<text x="885" y="358" text-anchor="middle">foot block: Q⁰ amplified by T_R</text>
+<text x="885" y="386" text-anchor="middle">lower c → larger</text>
+<rect x="760" y="560" width="400" height="110" class="bx" style="stroke:#ef7d12"/>
+<text x="960" y="590" text-anchor="middle">Measurement covariance R(c_t)</text>
+<text x="960" y="618" text-anchor="middle">R = R₀ + (I − Γ)(R_max − R_min)</text>
+<text x="960" y="646" text-anchor="middle">R_min=R₀, R_max=T_R R₀</text>
+
+<rect x="1060" y="690" width="500" height="70" class="bx" style="fill:#e8f4e8"/>
+<text x="1310" y="718" text-anchor="middle" class="t">Output (world frame)</text>
+<text x="1310" y="745" text-anchor="middle">base position, base velocity, left/right foot positions</text>
+
+<path d="M250 210H310" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M475 360V410" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M475 360V380" stroke="#222" stroke-width="3" fill="none"/>
+<path d="M640 130H700V150H760" stroke="#222" stroke-width="3" fill="none"/>
+<path d="M1010 165H1060" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M1290 165H1330" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M1175 210V400" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M1310 530V690" stroke="#222" stroke-width="3" marker-end="url(#k)" fill="none"/>
+<path d="M1560 465H1575V100H885V120" stroke="#222" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#k)" fill="none"/>
+<text x="1100" y="100" style="font-size:16px">recursion: x̂⁺, P⁺ → next step</text>
+
+<path d="M640 270H1100V210" stroke="#1f5fd0" stroke-width="3" marker-end="url(#b)" fill="none"/>
+<text x="860" y="262" style="fill:#1f5fd0">dynamic residual r^dyn</text>
+<path d="M640 300H1250V400" stroke="#1e9a3c" stroke-width="3" marker-end="url(#g)" fill="none"/>
+<text x="1020" y="292" style="fill:#1e9a3c">observation residual r^obs</text>
+<path d="M640 480H700V355H760" stroke="#ef7d12" stroke-width="3" marker-end="url(#o)" fill="none"/>
+<path d="M640 510H700V615H760" stroke="#ef7d12" stroke-width="3" marker-end="url(#o)" fill="none"/>
+<path d="M885 300V210" stroke="#ef7d12" stroke-width="3" marker-end="url(#o)" fill="none"/>
+<path d="M1160 615H1200V530" stroke="#ef7d12" stroke-width="3" marker-end="url(#o)" fill="none"/>
+
+<text x="30" y="500" style="fill:#222">Arrows:</text>
+<path d="M30 520H90" stroke="#222" stroke-width="3"/><text x="100" y="526">main information flow</text>
+<path d="M30 550H90" stroke="#1f5fd0" stroke-width="3"/><text x="100" y="556">dynamic residual flow</text>
+<path d="M30 580H90" stroke="#1e9a3c" stroke-width="3"/><text x="100" y="586">observation residual flow</text>
+<path d="M30 610H90" stroke="#ef7d12" stroke-width="3"/><text x="100" y="616">covariance regulation</text>
+</svg>

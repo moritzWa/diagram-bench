@@ -1,0 +1,95 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Cooperative perception (CP) requires substantial communication bandwidth to exchange sensing information among connected agents. A variety of compression techniques have been proposed to reduce transmission costs while retaining task-relevant information. However, most existing methods follow a frame-wise compression paradigm, overlooking temporal predictability and repeatedly transmitting information that could be inferred from historical context. To address these limitations, we propose MirrorComm, the first world model-based communication-efficient CP framework. Specifically, mirrored world models at the transmitter and receiver predict the transmitter’s current observation from a shared history of its reconstructed observations. The transmitter compares this prediction with its current observation and selectively transmits observation updates to correct prediction errors, reducing repeated transmission of predictable information. Experiments on the OPV2V dataset across two downstream tasks including object detection and semantic segmentation show that MirrorComm reduces communication bandwidth requirements by up to approximately 66\times while maintaining comparable performance to a state-of-the-art (SOTA) method. Ablation studies further demonstrate the effectiveness of the individual components.
+
+## Caption of the target figure
+
+Fig. 1: Overview of MirrorComm, showing (a) the overall framework, (b) the world model architecture, and (c) four-stage RVQ-based message encoding.
+
+## S4: III-A Overview of MirrorComm Architecture
+
+MirrorComm reduces communication by allowing the receiver to predict the transmitter’s current observation and receive selected updates to correct prediction errors. As illustrated in Fig. 1 , each agent first encodes its observation into bird’s-eye view (BEV) features, and the receiver predicts the transmitter’s current features from four previous reconstructions. The transmitter maintains an identical world model and synchronized history, enabling it to reproduce this prediction and compare it with its current observation features. Within the communication budget, it selects the spatial locations with the largest discrepancies and transmits their RVQ-encoded features together with their positions. Both ends perform the same feature update by replacing the predictions at the selected positions with the decoded observation features and retaining the predictions elsewhere. Only these reconstructed transmitter features enter the shared histories for subsequent predictions. The receiver fuses the updated features with its own current features for downstream perception.
+
+By reconstructing predictable information locally, MirrorComm avoids repeatedly transmitting it and concentrates the available bandwidth on observations that are not accurately predicted. The same predictive mechanism also allows the receiver to continue updating collaborative features during temporary communication outages, mitigating perception degradation caused by outdated collaborative information. Moreover, MirrorComm naturally supports multi-agent collaboration, with each agent reusing the same world model for receiver-side prediction and transmitter-side replication while maintaining a separate historical context for each communication link. We next describe MirrorComm using vehicular CP with LiDAR point clouds as an example.
+
+## S5: III-B BEV Feature Encoder
+
+As a widely adopted representation for CP, BEV preserves the spatial structure of observations and facilitates feature alignment and fusion across agents. MirrorComm reconstructs the transmitter’s observations in this feature space, allowing the reconstructed features to be used by existing BEV-based CP fusion modules. Specifically, the LiDAR point cloud X_{i,t} observed by agent i at time t is aligned to the receiver’s coordinate frame using relative poses, cropped to the region of interest, and discretized into a spatial grid. The encoder aggregates local point geometry within each grid cell and applies convolutional layers to extract spatial context, yielding the mapping from point clouds to BEV features
+
+where E_{\phi} denotes the encoder with parameters \phi , including preprocessing, and H , W , and D denote the BEV feature height, width, and channel dimension, respectively.
+
+## S7: III-C 1 Mirrored World Model
+
+A world model learns how an environment evolves over time, enabling it to predict future states from historical observations. In MirrorComm, we use this capability to predict the transmitter’s current BEV features from the reconstructed features of the preceding four frames, expressed as
+
+where W_{\psi} denotes the world model with learnable parameters \psi , \mathcal{H}_{t} is the shared four-frame historical context, and \widetilde{\mathbf{F}}_{t} denotes the predicted BEV features at time t . To capture spatial relationships and temporal evolution jointly, we implement W_{\psi} using a multiscale causal spatiotemporal attention mechanism, as illustrated in Fig. 1 (b).
+
+For a single communication link, we omit agent indices for brevity and denote observed and reconstructed BEV features by \mathbf{F}_{t} and \widehat{\mathbf{F}}_{t} , respectively. To compensate for changes in the reference frame over time, we apply pose-based alignment \mathcal{A}_{\tau\rightarrow t} to each historical reconstruction \widehat{\mathbf{F}}_{\tau} , where \tau\in\{t-4,\ldots,t-1\} , bringing all four frames into the current coordinate system. The aligned features, together with their spatial validity masks and elapsed times, form the historical context \mathcal{H}_{t} in chronological order. The masks indicate where the aligned historical features remain spatially valid, while the elapsed times specify the interval between each historical frame and the current frame.
+
+The predictor first embeds the aligned BEV features of each historical frame together with its validity mask and elapsed time into a hidden representation. The resulting four-frame sequence then passes through three successive stages, each containing two spatiotemporal (ST) blocks. Between stages, the spatial resolution is halved while all four time steps are retained, yielding outputs \mathbf{Z}^{(1)} , \mathbf{Z}^{(2)} , and \mathbf{Z}^{(3)} at resolutions H\times W , H/2\times W/2 , and H/4\times W/4 , respectively. Fine-resolution features preserve local detail, while coarser features provide broader spatial context for predicting scene evolution.
+
+Within each ST block, spatial and temporal dependencies are modeled sequentially through spatial attention (SA) and causal temporal attention (TA), followed by a feed-forward network (FFN). For an input feature sequence \mathbf{Z}_{\mathrm{in}} , positional information is first introduced through a depthwise convolution, and the subsequent transformations are applied with separate residual connections as
+
+where PE denotes the depthwise positional convolution, LN denotes layer normalization, \mathbf{Z}_{\mathrm{out}} is the block output, and subscripts \mathrm{PE} , \mathrm{SA} , and \mathrm{TA} identify the corresponding intermediate stages. SA aggregates spatial information within each historical frame, using local windows at the two finer scales and global attention at the coarsest scale. TA then processes the spatially updated sequence along the time dimension at each aligned spatial location, with a causal mask \mathbf{B} added to the attention scores before softmax, defined by
+
+where a and b index the query and key time steps in chronological order, respectively, so that each historical step attends only to itself and earlier steps.
+
+After spatiotemporal modeling, the decoder f_{\mathrm{d}} takes the last temporal output from each scale, denoted \mathbf{Z}^{(1)}_{4} , \mathbf{Z}^{(2)}_{4} , and \mathbf{Z}^{(3)}_{4} , where the subscript 4 corresponds to time t-1 . It progressively upsamples coarser features and combines them with finer features through skip connections to predict a feature residual \Delta\mathbf{F}_{t} . Adding this residual to the aligned reconstruction of the preceding frame produces the current prediction, expressed as
+
+Together, the history embedding, three ST stages, and residual decoding constitute W_{\psi} , which predicts scene changes relative to the preceding reconstruction.
+
+## S8: III-C 2 Prediction-Guided Communication and Feature Update
+
+During initialization, the transmitter sends RVQ-encoded features at all spatial locations for four consecutive frames, after which both ends begin prediction from this shared history.
+
+To correct prediction errors within the communication budget, the transmitter compares the predicted features with those extracted from its current observation and assigns each spatial position p an L2 discrepancy score,
+
+where [p] extracts the feature vector at position p and \|\cdot\|_{2} denotes the Euclidean norm. After accounting for packet metadata, the transmitter selects the positions with the largest positive scores that fit the link budget, forming \mathcal{S}_{t} , and transmits their positions and RVQ-encoded observation features as described in Section III-D . The budgets allocated to individual links sum to at most the total budget C . Both ends decode these features into \mathbf{U}_{t}\in\mathbb{R}^{H\times W\times D} , which contains the recovered features at \mathcal{S}_{t} and zeros elsewhere. Feature Update replaces predictions at selected positions with recovered features and retains predictions elsewhere, yielding
+
+where \mathbf{m}_{t}\in\{0,1\}^{H\times W} marks the selected positions and \odot denotes element-wise multiplication with channel broadcasting. This deterministic operation introduces no learnable parameters. By applying the same feature update, both ends obtain identical reconstructed features \widehat{\mathbf{F}}_{t} , which are appended to their shared histories while the oldest frame is discarded, preserving a common four-frame context for subsequent predictions. When no update is transmitted, both ends use \widehat{\mathbf{F}}_{t}=\widetilde{\mathbf{F}}_{t} to advance their histories through prediction alone. The receiver fuses \widehat{\mathbf{F}}_{t} with its current local features for downstream perception, while retaining only the reconstructed transmitter features in the shared history.
+
+## S10: III-D RVQ-Based Message Encoding
+
+To communicate observation updates efficiently, we seek a compact encoding that preserves reconstruction fidelity with smaller codebooks. MirrorComm therefore uses four-stage RVQ, which combines codewords across stages by successively quantizing the remaining residual and transmits their indices (Fig. 1 (c)). Each stage \ell\in\{1,2,3,4\} uses a codebook \mathcal{C}_{\ell}=\{\mathbf{c}_{\ell,k}\}_{k=1}^{K}\subset\mathbb{R}^{D} , where K is the number of codewords and \mathbf{c}_{\ell,k} is the k th codeword. The four codebooks provide up to K^{4} index combinations with only 4K stored codewords.
+
+For each selected position p\in\mathcal{S}_{t} , the transmitter initializes \mathbf{r}_{0}=\mathbf{F}_{t}[p] and recursively quantizes the residual as
+
+where k_{\ell} is the selected index and \mathbf{r}_{\ell} the remaining residual, with time and position indices omitted for brevity. The transmitter sends the four codeword indices, which both ends decode using identical preinstalled codebooks as
+
+Unselected positions are set to zero to form \mathbf{U}_{t} for the feature update in ( 8 ). For a link budget C_{\mathrm{link}} , the packet satisfies b_{\mathrm{h}}+b_{\mathrm{r}}|\mathcal{S}_{t}|\leq C_{\mathrm{link}} , where b_{\mathrm{h}} and b_{\mathrm{r}} denote the metadata bytes and bytes per selected position, respectively.
+
+The codec is trained using standard codebook-fitting and commitment losses [ 18 ] , together with feature reconstruction and downstream task losses. Codewords are detached when forming subsequent residuals, while a straight-through estimator propagates gradients through quantization to the encoder.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The transmitter decodes its own message and updates its own history exactly as the receiver does, so both keep identical reconstructed histories and run identical world models.
+- The receiver's own sensor observation is never used for prediction; it enters only at the final fusion with the updated transmitter features before the task head.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="822" viewBox="0 0 1600 822">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 822 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

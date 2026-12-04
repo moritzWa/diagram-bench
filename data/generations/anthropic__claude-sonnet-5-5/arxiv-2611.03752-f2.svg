@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="680" viewBox="0 0 1600 680">
+<defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0L10,5L0,10z" fill="#333"/></marker></defs>
+<style>text{font-family:sans-serif;font-size:18px;fill:#111}.t{font-size:24px;font-weight:bold}.h{font-size:20px;font-weight:bold}</style>
+<rect width="1600" height="680" fill="#fff"/>
+<text x="800" y="36" text-anchor="middle" class="t">LoRA-Patch framework overview</text>
+
+<rect x="20" y="60" width="760" height="580" rx="12" fill="#eef4fb" stroke="#4a77b4" stroke-width="2"/>
+<text x="400" y="92" text-anchor="middle" class="h">Step 1: Refusal Direction Probing</text>
+<rect x="820" y="60" width="760" height="580" rx="12" fill="#fdf3e6" stroke="#d08a2e" stroke-width="2"/>
+<text x="1200" y="92" text-anchor="middle" class="h">Step 2: Refusal Geometry Realignment</text>
+
+<rect x="40" y="120" width="220" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="150" y="150" text-anchor="middle">Trusted base model</text>
+<text x="150" y="174" text-anchor="middle">M<tspan dy="5" font-size="12">b</tspan><tspan dy="-5"> (frozen)</tspan></text>
+<rect x="40" y="260" width="220" height="70" rx="8" fill="#fff" stroke="#333"/>
+<text x="150" y="290" text-anchor="middle">Suspect LoRA-adapted</text>
+<text x="150" y="314" text-anchor="middle">model M<tspan dy="5" font-size="12">p</tspan></text>
+
+<rect x="40" y="400" width="220" height="90" rx="8" fill="#fff" stroke="#333"/>
+<text x="150" y="430" text-anchor="middle">Probe sets</text>
+<text x="150" y="455" text-anchor="middle">P<tspan dy="5" font-size="12">h</tspan><tspan dy="-5"> harmful</tspan></text>
+<text x="150" y="478" text-anchor="middle">P<tspan dy="5" font-size="12">c</tspan><tspan dy="-5"> harmless</tspan></text>
+
+<rect x="320" y="150" width="440" height="160" rx="8" fill="#fff" stroke="#333"/>
+<text x="540" y="180" text-anchor="middle">Difference-in-means, layers l ∈ 𝓛</text>
+<text x="540" y="215" text-anchor="middle">r<tspan dy="-6" font-size="12">b</tspan><tspan dy="6" font-size="12">l</tspan><tspan> = E</tspan><tspan dy="5" font-size="12">P_h</tspan><tspan dy="-5">[h</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">] − E</tspan><tspan dy="5" font-size="12">P_c</tspan><tspan dy="-5">[h</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">]</tspan></text>
+<text x="540" y="250" text-anchor="middle">Base direction r<tspan dy="-6" font-size="12">b</tspan><tspan dy="6" font-size="12">l</tspan></text>
+<text x="540" y="280" text-anchor="middle">Suspect direction r<tspan dy="-6" font-size="12">p</tspan><tspan dy="6" font-size="12">l</tspan></text>
+
+<rect x="320" y="370" width="440" height="140" rx="8" fill="#fff" stroke="#333"/>
+<text x="540" y="400" text-anchor="middle">Alignment over late-layer window</text>
+<text x="540" y="428" text-anchor="middle">𝓛 = {l<tspan dy="5" font-size="12">k</tspan><tspan dy="-5">, …, l</tspan><tspan dy="5" font-size="12">N</tspan><tspan dy="-5">}</tspan></text>
+<text x="540" y="462" text-anchor="middle">S<tspan dy="5" font-size="12">𝓛</tspan><tspan dy="-5"> = average directional alignment</tspan></text>
+<text x="540" y="490" text-anchor="middle">lower S<tspan dy="5" font-size="12">𝓛</tspan><tspan dy="-5"> = stronger displacement</tspan></text>
+
+<path d="M260 155H320M260 295H320M260 445L290 445 290 250 320 250" stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)"/>
+<path d="M540 310V370" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+<path d="M780 250H820" stroke="#333" stroke-width="3" marker-end="url(#a)"/>
+
+<rect x="850" y="120" width="700" height="100" rx="8" fill="#fff" stroke="#333"/>
+<text x="1200" y="150" text-anchor="middle">Normalize: b<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = r</tspan><tspan dy="-6" font-size="12">b</tspan><tspan dy="6" font-size="12">l</tspan><tspan>/‖r</tspan><tspan dy="-6" font-size="12">b</tspan><tspan dy="6" font-size="12">l</tspan><tspan>‖ (trusted anchor)</tspan></text>
+<text x="1200" y="190" text-anchor="middle">c<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = r</tspan><tspan dy="-6" font-size="12">p</tspan><tspan dy="6" font-size="12">l</tspan><tspan>/‖r</tspan><tspan dy="-6" font-size="12">p</tspan><tspan dy="6" font-size="12">l</tspan><tspan>‖ (suspect direction)</tspan></text>
+
+<rect x="850" y="260" width="700" height="130" rx="8" fill="#fff" stroke="#333"/>
+<text x="1200" y="292" text-anchor="middle">Orthogonal residual (adapter-geometry compensation)</text>
+<text x="1200" y="326" text-anchor="middle">o<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = c</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> − ⟨c</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">, b</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">⟩ b</tspan><tspan dy="5" font-size="12">l</tspan></text>
+<text x="1200" y="360" text-anchor="middle">ô<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = o</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">/‖o</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5">‖</tspan></text>
+
+<rect x="850" y="430" width="700" height="190" rx="8" fill="#fff" stroke="#333"/>
+<text x="1200" y="460" text-anchor="middle">Patch: residual-stream intervention at l ∈ 𝓛</text>
+<text x="1200" y="498" text-anchor="middle">ĥ<tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> = h</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> + α</tspan><tspan dy="5" font-size="12">b</tspan><tspan dy="-5"> b</tspan><tspan dy="5" font-size="12">l</tspan><tspan dy="-5"> + α</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5"> ô</tspan><tspan dy="5" font-size="12">l</tspan></text>
+<text x="1200" y="535" text-anchor="middle">α<tspan dy="5" font-size="12">b</tspan><tspan dy="-5">: steering along base anchor; α</tspan><tspan dy="5" font-size="12">o</tspan><tspan dy="-5">: compensation</tspan></text>
+<text x="1200" y="565" text-anchor="middle">α<tspan dy="5" font-size="12">o</tspan><tspan dy="-5"> = 0 gives pure base-anchor steering</tspan></text>
+<text x="1200" y="598" text-anchor="middle">Stored as lightweight patch; base weights unchanged</text>
+<path d="M1200 220V260M1200 390V430" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+</svg>

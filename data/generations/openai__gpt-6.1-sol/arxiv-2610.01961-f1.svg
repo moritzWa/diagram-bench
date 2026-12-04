@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="533" viewBox="0 0 1600 533">
+<defs>
+<marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#42566a"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#203246}
+.title{font-size:19px;font-weight:bold}
+.head{font-size:17px;font-weight:bold}
+.small{font-size:16px}
+.box{fill:white;stroke:#9aabba;stroke-width:1.3}
+.flow{fill:none;stroke:#42566a;stroke-width:1.7;marker-end:url(#arrow)}
+.dash{fill:none;stroke:#42566a;stroke-width:1.5;stroke-dasharray:5 4;marker-end:url(#arrow)}
+</style>
+</defs>
+<rect width="1600" height="533" fill="white"/>
+<rect x="12" y="10" width="1576" height="137" rx="10" fill="#f0f5fa"/>
+<text x="26" y="34" class="title">1  Reference-conditioned supervision → categorical candidate generator</text>
+<rect x="27" y="48" width="270" height="79" rx="6" class="box"/>
+<text x="40" y="71">Source transcript t; waveform x</text>
+<text x="40" y="95">Target-accent reference r<tspan dy="4" font-size="11">a</tspan><tspan dy="-4">,</tspan></text>
+<text x="40" y="117">with reference transcript t<tspan dy="4" font-size="11">a</tspan><tspan dy="-10" font-size="11">r</tspan></text>
+<path d="M297 87H325" class="flow"/>
+<rect x="328" y="48" width="285" height="79" rx="6" class="box"/>
+<text x="341" y="71" class="head">Pretrained Vevo2</text>
+<text x="341" y="95">Reference-conditioned token generation</text>
+<text x="341" y="117">Frozen synthesis: x supplies timbre</text>
+<path d="M613 87H643" class="flow"/>
+<rect x="646" y="48" width="220" height="79" rx="6" class="box"/>
+<text x="659" y="73" class="head">Retain selected tokens</text>
+<text x="659" y="98">Token-level training targets</text>
+<text x="659" y="119">for categorical adaptation</text>
+<path d="M866 87H896" class="flow"/>
+<rect x="899" y="48" width="665" height="79" rx="6" fill="#e2eefb" stroke="#7b9fbe"/>
+<text x="913" y="71" class="head">Adapt G<tspan dy="4" font-size="12">ϕ</tspan><tspan dy="-4">: replace reference conditioning with categorical accent a</tspan></text>
+<text x="913" y="94">32 accent embeddings/accent; shared rank-32 LoRA on Q, K, V, output</text>
+<text x="913" y="117">Embeddings first → embeddings + LoRA; token cross-entropy; backbone frozen</text>
+
+<rect x="12" y="157" width="1576" height="224" rx="10" fill="#f2f7f5"/>
+<text x="26" y="182" class="title">2  Multi-sample supervision construction and final adaptation</text>
+<text x="26" y="206">Inputs: transcript t, accent a</text>
+<rect x="27" y="219" width="232" height="89" rx="6" fill="#e2eefb" stroke="#7b9fbe"/>
+<text x="40" y="242" class="head">Fixed generator G<tspan dy="4" font-size="12">ϕ</tspan></text>
+<text x="40" y="267">z<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ∼ G</tspan><tspan dy="4" font-size="11">ϕ</tspan><tspan dy="-4">(z | t, a), i = 1,…,N</tspan></text>
+<text x="40" y="291">N = 8 stochastic samples</text>
+<path d="M259 264H296" class="flow"/>
+<rect x="299" y="219" width="248" height="89" rx="6" class="box"/>
+<text x="312" y="242" class="head">Frozen acoustic synthesis</text>
+<text x="312" y="266">Flow Matching → Vocos</text>
+<text x="312" y="290">(z<tspan dy="4" font-size="11">i</tspan><tspan dy="-4">, x) → candidate waveform x̃</tspan><tspan dy="4" font-size="11">i</tspan></text>
+<text x="309" y="204">x: source-timbre conditioning</text>
+<path d="M424 207V218" class="flow"/>
+<path d="M547 264H581" class="flow"/>
+<rect x="584" y="195" width="506" height="168" rx="6" class="box"/>
+<text x="598" y="218" class="head">Waveform-level assessment → feasible-candidate ranking</text>
+<text x="598" y="242">Accent: p<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> = q(a | x̃</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4">); Δp</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> = p</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> − q(a | x); q fixed</tspan></text>
+<text x="598" y="266">h<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> = 1 if q predicts a; WER w</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4">; ECAPA cosine s</tspan><tspan dy="4" font-size="11">i</tspan></text>
+<text x="598" y="290">Retention: WER ≤ 0.08; similarity ≥ 0.60;</text>
+<text x="598" y="312">duration ratio ρ ∈ [0.75, 1.45]; τ<tspan dy="4" font-size="11">Δ</tspan><tspan dy="-4"> = 0.02</tspan></text>
+<text x="598" y="336">Lexicographic: p<tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ↓, Δp</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ↓, h</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ↓, s</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ↓, w</tspan><tspan dy="4" font-size="11">i</tspan><tspan dy="-4"> ↑</tspan></text>
+<path d="M1090 264H1122" class="flow"/>
+<rect x="1125" y="195" width="438" height="168" rx="6" fill="#fff4dc" stroke="#bfaa70"/>
+<text x="1139" y="218" class="head">Selected paired tokens z* → train converter p<tspan dy="4" font-size="12">θ</tspan></text>
+<text x="1139" y="243">Training examples (t, a, z*); no feasible pair → omit</text>
+<text x="1139" y="267">Seed-specific categorical warm-start from G<tspan dy="4" font-size="11">ϕ</tspan></text>
+<text x="1139" y="291">Same architecture; train embeddings + LoRA only</text>
+<text x="1139" y="315">Causal token NLL on z*; backbone frozen</text>
+<text x="1139" y="339">No auxiliary accent, content, speaker or preference loss</text>
+<text x="27" y="332">Sampling: top-k = 25, top-p = 0.8</text>
+<text x="27" y="355">Temperature 1.0; 32 Flow Matching steps</text>
+<text x="27" y="375">Tokens encode content, prosody and style; each waveform stays paired with its tokens.</text>
+<path d="M1230 147V166H144V217" class="dash"/>
+<text x="716" y="375">16,153 retained: 15,346 optimization + 807 validation; separate development: 300</text>
+
+<rect x="12" y="391" width="1576" height="130" rx="10" fill="#f7f5fa"/>
+<text x="26" y="416" class="title">3  Inference: one conversion, no reference speech or candidate selection</text>
+<rect x="27" y="434" width="200" height="65" rx="6" class="box"/>
+<text x="40" y="459">Source transcript t</text>
+<text x="40" y="483">Target-accent label a</text>
+<path d="M227 467H277" class="flow"/>
+<rect x="280" y="434" width="310" height="65" rx="6" fill="#fff4dc" stroke="#bfaa70"/>
+<text x="294" y="459" class="head">Trained autoregressive converter p<tspan dy="4" font-size="12">θ</tspan></text>
+<text x="294" y="483">One sequence: ẑ ∼ p<tspan dy="4" font-size="11">θ</tspan><tspan dy="-4">(z | t, a)</tspan></text>
+<path d="M590 467H639" class="flow"/>
+<rect x="642" y="434" width="300" height="65" rx="6" class="box"/>
+<text x="656" y="459" class="head">Frozen Flow Matching → Vocos</text>
+<text x="656" y="483">Synthesize from ẑ and source x</text>
+<path d="M942 467H992" class="flow"/>
+<rect x="995" y="434" width="222" height="65" rx="6" fill="#e4f2eb" stroke="#88ab98"/>
+<text x="1009" y="459" class="head">Converted waveform x̂</text>
+<text x="1009" y="483">Single output</text>
+<text x="1260" y="450">Source waveform x</text>
+<text x="1260" y="474">Timbre reference only;</text>
+<text x="1260" y="498">never enters token predictor</text>
+<path d="M1245 442H958V424H800V433" class="flow"/>
+</svg>

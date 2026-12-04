@@ -1,0 +1,105 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Recent end-to-end learning frameworks jointly optimize pilot design, channel state information (CSI) feedback, and downlink precoding, achieving strong performance under limited feedback overhead in massive multiple-input multiple-output (MIMO) networks. However, the internal representations and decision-making strategies learned by these architectures remain largely unexplored. This paper presents an interpretability analysis of a precoding-oriented end-to-end CSI feedback framework using explainable artificial intelligence (xAI) techniques. Building on a validated learned architecture, we investigate the structure of the learned pilots, latent feedback representations, and precoding vectors through low-dimensional visualization, density-based clustering, and cross-block representation analysis. The results reveal that the learned system undergoes a transition as the feedback constraint is relaxed. Under stringent feedback budgets, the encoder develops clustered latent representations and quantized precoding behavior. As additional feedback resources become available, the learned representations evolve into smooth geometry-preserving manifolds that retain physically meaningful channel characteristics such as dominant angular information, while enabling more adaptive precoding decisions. Furthermore, the learned pilot signals naturally form complementary sensing patterns aligned with the underlying channel statistics. The analysis also reveals a shift from gain-driven beamforming strategies under severe compression to increasingly interference-aware precoding as the feedback budget increases. These findings provide new insight into how end-to-end learned CSI feedback systems balance compression efficiency and communication performance and establish a general framework for interpreting learned communication architectures.
+
+## Caption of the target figure
+
+Fig. 2 : Overview of the considered end-to-end communication architecture. The pilot signals, highlighted in blue, are optimized during training. The user-side feedback module, shown in green and denoted by ℱ \mathcal{F} , consists of the neural encoder f θ f_{\theta} , the quantization block q q , and the entropy coding unit c ψ c_{\psi} . At the BS, the processing function 𝒢 \mathcal{G} includes the entropy decoder c ψ − 1 c_{\psi}^{-1} and the neural network g ϕ g_{\phi} . Depending on the selected design objective, the BS outputs either the downlink precoding vectors 𝐯 k \mathbf{v}_{k} in the precoding-oriented framework or the reconstructed channel estimates 𝐡 ^ k \hat{\mathbf{h}}_{k} in conventional CSI recovery approaches. (b) Interpretability probes attached to key internal variables to reveal what the system senses, preserves, and learns at each stage.
+
+## S10: III The end-to-end learned system
+
+We now present the learned framework for precoding-oriented CSI feedback. As illustrated in Fig. 2 , the proposed architecture replaces conventional pilot design, CSI feedback, and BS processing methods [ 31 , 8 ] with trainable neural network modules. The framework also incorporates learned quantization and entropy coding mechanisms, enabling compact CSI representations under limited feedback resources.
+
+The user-side processing, shown in green, consists of a neural encoder f_{\theta} , a quantization block q , and an entropy coder c_{\psi} , which together implement the feedback function \mathcal{F} . The BS-side processing, shown in red, is composed of the entropy decoder c_{\psi}^{-1} and the neural network g_{\phi} , which together realize the processing function \mathcal{G} . Unlike conventional CSI feedback schemes that first reconstruct the channel and subsequently compute the precoders, the proposed framework directly learns a feedback representation tailored to the precoding task. Consequently, the BS processing block can generate the downlink precoding matrix directly from the received feedback messages. Depending on the considered architecture, the output of \mathcal{G} consists of either the precoding vectors \{\mathbf{v}_{1},\ldots,\mathbf{v}_{K}\} or the reconstructed channel estimates \{\hat{\mathbf{h}}_{1},\ldots,\hat{\mathbf{h}}_{K}\} . By jointly training all components, the entire communication chain is optimized end-to-end rather than designing pilot transmission, CSI feedback, and precoding as separate processing stages.
+
+## S11: III-A Learned Downlink Pilots
+
+We begin with the pilot transmission stage used for downlink channel estimation. The received pilot observations at the k -th user are defined in ( 7 ). Each pilot matrix \tilde{\mathbf{X}} is modeled as the output of a single-layer fully connected neural network with linear activation and zero bias, which is learned jointly with the remaining blocks of the architecture. The input to this pilot-generation block during training is given by all channel realizations {\mathbf{h}}_{k} . At inference time, the pilots remain the fixed learned pilots. During training, the transmit power constraint is enforced by requiring each pilot symbol to satisfy \|\tilde{\mathbf{x}}_{\ell}\|_{2}^{2}=P for \ell=\{1,\dots,L\} . Furthermore, additive Gaussian noise \mathbf{z}_{k} is incorporated into the received pilot observations to model receiver noise. Once generated, the pilots are transmitted through the channel and the corresponding noisy observations are collected by the users.
+
+## S12: III-B Learned Uplink Feedback Scheme
+
+The user-side feedback module is responsible for generating the compressed CSI information that is transmitted to the BS through the uplink feedback channel. As illustrated in Fig. 2 , all users employ the same feedback function \mathcal{F} , while operating on their own received pilot observations. This shared architecture is motivated by the fact that users experience channel realizations drawn from the same underlying statistical model, allowing a common feedback strategy to generalize across different terminals.
+
+The feedback function \mathcal{F} consists of three stages: a neural encoder f_{\theta} , a quantization block q , and an entropy coder c_{\psi} . The neural encoder extracts a compact representation from the received pilot observations. For the k -th user, the latent representation is given by \mathbf{t}_{k}=f_{\theta}(\tilde{\mathbf{y}}_{k}) , where \mathbf{t}_{k}\in\mathbb{R}^{N_{b}} and N_{b} denotes the dimension of the latent space. In this work, f_{\theta} is implemented as a fully connected DNN whose parameters are learned jointly with the remaining blocks.
+
+The latent representation is subsequently processed by the quantization block, which applies uniform scalar quantization to each element of \mathbf{t}_{k} . The resulting quantized vector is: \bar{\mathbf{t}}_{k}=q(\mathbf{t}_{k}) . Since quantization is not differentiable, it cannot be directly incorporated into gradient-based optimization. To address this issue, the quantization operation is replaced during training by additive uniform noise. Specifically, a noise vector \mathbf{u}_{k} is generated with independent components following:
+
+and a pseudo-quantized representation is formed as \tilde{\mathbf{t}}_{k}=\mathbf{t}_{k}+\mathbf{u}_{k} . This differentiable approximation enables gradients to propagate through the quantization stage during training. Finally, the entropy coder c_{\psi} is employed to efficiently convert \bar{\mathbf{t}}_{k} into a binary feedback message:
+
+The resulting bit stream \mathbf{b}_{k} constitutes the CSI feedback message transmitted by the k -th user to the BS.
+
+## S13: III-C Learned Precoding Computation
+
+After the compressed CSI messages are received, the BS processes them to generate the downlink precoding matrix. As shown in Fig. 2 and described in ( 9 ), the BS processing block is denoted by \mathcal{G} and consists of the entropy decoder c_{\psi}^{-1} followed by the neural network g_{\phi} .
+
+During inference, the entropy decoder losslessly reconstructs the quantized latent representation associated with each user according to
+
+During training, however, the entropy coding and decoding operations are bypassed to preserve differentiability. Instead, the pseudo-quantized latent vectors \tilde{\mathbf{t}}_{k} are directly provided as inputs to the BS neural network.
+
+In its most general form, the BS processing function may produce both the downlink precoding matrix and reconstructed channel estimates, i.e., ( 9 ), which is (\mathbf{V},\hat{\mathbf{H}})=\mathcal{G}\left(\mathbf{b}_{1},\ldots,\mathbf{b}_{K}\right). However, the focus of this work is on the precoding-oriented architecture, where only the precoding matrix is generated as
+
+during training, while the decoded latent vectors \bar{\mathbf{t}}_{k} are used during inference. The resulting matrix {\mathbf{V}} must satisfy the transmit power constraint, enforced by imposing \mathrm{Tr}({\mathbf{V}}{\mathbf{V}}^{H})=P . This design enables the BS to map the received CSI feedback directly to the downlink precoder without explicitly reconstructing the full channel matrices.
+
+## S19: IV-A Low-Dimensional Visualization via t-SNE
+
+To gain geometric insight into the learned high-dimensional representations, we employ t-distributed Stochastic Neighbor Embedding (t-SNE) [ 36 ] . This technique maps a collection of high-dimensional feature vectors into a low-dimensional embedding space while preserving local neighborhood relationships between nearby samples. More specifically, t-SNE constructs joint probability distributions to measure pairwise similarities in both the original space (using Gaussian distributions) and the embedded space (using a Student’s t-distribution). The mapping is optimized by minimizing the Kullback–Leibler (KL) divergence between these two distributions [ 37 ] . While t-SNE is effective at revealing complex nonlinear structures that may not be captured by linear dimensionality reduction techniques, e.g., PCA, its visualizations must be interpreted with caution. Since t-SNE primarily preserves local neighborhood relationships, distances between well-separated clusters in the low-dimensional embedding do not necessarily correspond to their true separations in the original high-dimensional space [ 38 ] . In this work, t-SNE is employed as a qualitative visualization tool to examine the geometric organization of the learned latent representations and precoding vectors under different feedback constraints. Specifically, it enables us to investigate whether the learned mappings form smooth, geometry-preserving manifolds or instead concentrate around a finite set of representative solutions driven by aggressive feedback compression.
+
+## S20: IV-B Semantic Interpretation via Attribute Coloring
+
+To interpret the physical meaning of the learned representations, we associate each sample with communication-relevant attributes, such as channel gain, SINR, user location, and angular direction. By coloring the t-SNE embeddings based on these attributes, we identify correlations between the abstract latent space and actual physical system parameters. This reveals whether the neural network intrinsically organizes its representations around meaningful spatial and propagation features.
+
+## S21: IV-C Clustering via Density-Based Methods
+
+To quantitatively validate the structures observed in the visualizations, we apply density-based clustering using DBSCAN [ 39 ] . Unlike centroid-based methods (e.g., k-means), DBSCAN does not require prior knowledge of the number of clusters and is particularly suited for identifying irregularly shaped structures in high-dimensional embeddings. Given a set of representations, DBSCAN identifies clusters as dense regions separated by low-density areas. Specifically, a point is classified as a core point if at least MinPts neighboring samples lie within a distance threshold \varepsilon . Clusters are formed by recursively connecting density-reachable core points, while isolated samples are treated as outliers.
+
+We apply DBSCAN to the learned latent representations to determine whether the encoder partitions the channel manifold into discrete semantic regions. Such clusters can be interpreted as learned decision regions, providing insight into whether the feedback mechanism behaves as a continuous mapping or more like a discrete, “codebook-like” strategy under different feedback budgets.
+
+## S22: IV-D Cross-Block Structural Interpretation
+
+To understand how information flows through the architecture, we examine the structural relationships across different pipeline stages: the original channel space, the latent CSI representations, and the decoded precoding vectors. Rather than analyzing each component in isolation, we transfer clustering labels and visual patterns across these spaces to identify consistent operational behaviors. This cross-block analysis clarifies how the encoder compresses spatial channel information and how the BS decoder translates this latent data into explicit beamforming decisions, which will be extensively demonstrated in the following section.
+
+## S32: V-C 3 Clustering Behavior
+
+Following the density-based clustering and cross-block analysis methodologies detailed in Sections IV-C and IV-D , we apply DBSCAN [ 39 ] to the latent representations \mathbf{t}_{1} to probe the internal structure learned by the encoder. To ensure robustness and avoid manual tuning, the distance threshold \varepsilon is selected via a systematic sweep, retaining only values that yield stable clustering across neighboring settings. We then transfer the resulting cluster labels to the channel space \mathbf{h}_{1} and precoder space \mathbf{v}_{1} to analyze how the learned partitions map to physical channels and generated beamforming decisions.
+
+Visualizing these labels in the precoder space \mathbf{v}_{1} (right) reveals that this structure is only partially preserved. While samples from the same latent cluster produce related precoding directions, they do not collapse into a single compact group. We refer to this as soft codebook-like behavior: each latent cluster corresponds to a family of related precoding solutions rather than a single fixed beamforming vector. This variability reflects residual channel differences within each cluster, including secondary-path angles and path gains, allowing the decoder to make fine-grained adaptations while preserving the coarse angular structure learned by the encoder.
+
+## S36: V-E Interpretation Under Increasing User Density
+
+To evaluate the scalability of the learned precoding strategy, we increase the number of users from K=2 to K=4 while keeping all remaining system parameters unchanged. We then analyze the average received power matrix \mathbb{E}[|\mathbf{h}_{j}^{H}\mathbf{v}_{k}|^{2}] , where diagonal entries represent desired signal power and off-diagonal entries correspond to inter-user interference.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- One shared set of learned pilots goes to every user, and each user adds its own receiver noise before its identical feedback module runs.
+- The base station takes the feedback from all users together and outputs a precoder for every user, never reconstructing the channels first.
+- Four analyses each inspect one stage: the pilots, each user's latent feedback, the base-station precoders, and a cross-stage analysis linking channel, latent and precoder.
+- Latent feedback is examined by t-SNE colored by angle of departure and grouped by density clustering; precoders are examined by beam patterns, gain versus interference, and received power.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="904" viewBox="0 0 1600 904">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 904 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

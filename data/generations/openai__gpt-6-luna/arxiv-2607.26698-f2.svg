@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="659" viewBox="0 0 1600 659">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#374151"/>
+    </marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#23834b"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#2876b9"/>
+    </marker>
+    <style>
+      text { font-family: sans-serif; fill: #17202a; }
+      .head { font-size: 23px; font-weight: 700; }
+      .label { font-size: 18px; font-weight: 600; }
+      .small { font-size: 16px; }
+      .box { stroke-width: 2; rx: 9; }
+      .flow { fill: none; stroke: #374151; stroke-width: 2.2; marker-end: url(#arrow); }
+      .gflow { fill: none; stroke: #23834b; stroke-width: 2.5; marker-end: url(#greenArrow); }
+      .bflow { fill: none; stroke: #2876b9; stroke-width: 2.5; marker-end: url(#blueArrow); }
+      .frozen { fill: #f3f4f6; stroke: #6b7280; }
+      .purple { fill: #eee8f6; stroke: #7552a2; }
+      .blue { fill: #e6f1fb; stroke: #2876b9; }
+      .green { fill: #e8f5ec; stroke: #23834b; }
+      .panel { fill: #fff; stroke: #c9cfd6; stroke-width: 1.5; rx: 12; }
+    </style>
+  </defs>
+  <rect width="1600" height="659" fill="#ffffff"/>
+  <text x="34" y="34" class="head">Figure 2 · MPEcho and Phonsa</text>
+
+  <!-- Main MPEcho panel -->
+  <rect x="24" y="49" width="1552" height="359" class="panel"/>
+  <text x="44" y="79" class="head">(a) MPEcho · melody + phoneme conditioning</text>
+  <g class="small">
+    <rect x="1000" y="59" width="18" height="16" rx="3" fill="#eee8f6" stroke="#7552a2"/>
+    <text x="1026" y="73">ACE-Step structure</text>
+    <rect x="1200" y="59" width="18" height="16" rx="3" fill="#e6f1fb" stroke="#2876b9"/>
+    <text x="1226" y="73">SongEcho melody</text>
+    <rect x="1391" y="59" width="18" height="16" rx="3" fill="#e8f5ec" stroke="#23834b"/>
+    <text x="1417" y="73">MPEcho contribution</text>
+  </g>
+
+  <!-- Audio path -->
+  <rect x="47" y="139" width="136" height="59" class="box frozen"/>
+  <text x="115" y="163" text-anchor="middle" class="label">Reference</text>
+  <text x="115" y="185" text-anchor="middle" class="small">recording</text>
+  <path d="M183 168 H220" class="flow"/>
+  <rect x="224" y="139" width="150" height="59" class="box frozen"/>
+  <text x="299" y="163" text-anchor="middle" class="label">Audio encoder</text>
+  <text x="299" y="185" text-anchor="middle" class="small">VAE · frozen</text>
+  <path d="M374 168 H411" class="flow"/>
+  <rect x="415" y="139" width="139" height="59" class="box frozen"/>
+  <text x="484" y="163" text-anchor="middle" class="label">Noisy latent</text>
+  <text x="484" y="185" text-anchor="middle" class="small">zₜ</text>
+  <path d="M554 168 H592" class="flow"/>
+
+  <!-- Backbone -->
+  <rect x="596" y="112" width="430" height="214" class="box purple"/>
+  <text x="811" y="141" text-anchor="middle" class="label">ACE-Step DiT backbone · frozen</text>
+  <text x="811" y="167" text-anchor="middle" class="small">Transformer block (repeated)</text>
+  <rect x="618" y="185" width="159" height="53" class="box frozen"/>
+  <text x="697" y="207" text-anchor="middle" class="label">Cross-attention</text>
+  <text x="697" y="228" text-anchor="middle" class="small">output</text>
+  <path d="M777 211 H804" class="flow"/>
+  <rect x="808" y="185" width="192" height="53" class="box purple"/>
+  <text x="904" y="207" text-anchor="middle" class="label">Feed-forward</text>
+  <text x="904" y="228" text-anchor="middle" class="small">part of block</text>
+  <rect x="827" y="258" width="153" height="48" class="box green"/>
+  <text x="903" y="280" text-anchor="middle" class="label">IA-EiLM adapters</text>
+  <text x="903" y="300" text-anchor="middle" class="small">trainable</text>
+  <path d="M903 258 V242" class="gflow"/>
+  <path d="M697 238 V282 H823" class="gflow"/>
+  <text x="631" y="282" class="small">cross-attention output</text>
+  <path d="M1026 168 H1063" class="flow"/>
+  <rect x="1067" y="139" width="144" height="59" class="box frozen"/>
+  <text x="1139" y="163" text-anchor="middle" class="label">Audio decoder</text>
+  <text x="1139" y="185" text-anchor="middle" class="small">VAE · frozen</text>
+  <path d="M1211 168 H1248" class="flow"/>
+  <rect x="1252" y="139" width="135" height="59" class="box frozen"/>
+  <text x="1319" y="163" text-anchor="middle" class="label">Generated</text>
+  <text x="1319" y="185" text-anchor="middle" class="small">audio</text>
+
+  <!-- Text and timestep encoders -->
+  <rect x="414" y="217" width="140" height="44" class="box frozen"/>
+  <text x="484" y="245" text-anchor="middle" class="small">timestep t · frozen</text>
+  <path d="M554 239 H574 V201 H594" class="flow"/>
+  <rect x="414" y="271" width="140" height="44" class="box frozen"/>
+  <text x="484" y="299" text-anchor="middle" class="small">Text prompt cₜ</text>
+  <text x="484" y="320" text-anchor="middle" class="small">ACE-Step encoder · frozen</text>
+  <path d="M554 293 H578 V114 H642" class="flow"/>
+  <rect x="414" y="331" width="140" height="44" class="box frozen"/>
+  <text x="484" y="359" text-anchor="middle" class="small">Lyrics cₗ</text>
+  <text x="484" y="380" text-anchor="middle" class="small">ACE-Step encoder · frozen</text>
+  <path d="M554 353 H568 V121 H658" class="flow"/>
+
+  <!-- Melody branch -->
+  <path d="M115 198 V343 H180" class="bflow"/>
+  <rect x="184" y="322" width="133" height="55" class="box frozen"/>
+  <text x="250" y="345" text-anchor="middle" class="label">RMVPE</text>
+  <text x="250" y="367" text-anchor="middle" class="small">pitch extractor · frozen</text>
+  <path d="M317 349 H348" class="bflow"/>
+  <rect x="352" y="322" width="137" height="55" class="box blue"/>
+  <text x="420" y="345" text-anchor="middle" class="label">Melody encoder</text>
+  <text x="420" y="367" text-anchor="middle" class="small">trainable · cₘ</text>
+
+  <!-- Phoneme input branch -->
+  <path d="M115 198 V393 H1370 V357" class="gflow"/>
+  <text x="145" y="396" class="small">same reference recording</text>
+  <rect x="1281" y="304" width="176" height="55" class="box frozen"/>
+  <text x="1369" y="327" text-anchor="middle" class="label">Phonsa aligner</text>
+  <text x="1369" y="349" text-anchor="middle" class="small">separate · frozen here</text>
+  <path d="M1281 332 H1243" class="gflow"/>
+  <rect x="1081" y="304" width="158" height="55" class="box green"/>
+  <text x="1160" y="327" text-anchor="middle" class="label">P, D</text>
+  <text x="1160" y="349" text-anchor="middle" class="small">phonemes, durations</text>
+  <path d="M1081 332 H1048" class="gflow"/>
+  <rect x="864" y="322" width="180" height="55" class="box green"/>
+  <text x="954" y="345" text-anchor="middle" class="label">Phoneme encoder</text>
+  <text x="954" y="367" text-anchor="middle" class="small">trainable</text>
+  <path d="M864 349 H844 V304 H827" class="gflow"/>
+  <text x="842" y="390" class="small">cₚ</text>
+  <!-- Fusion -->
+  <rect x="581" y="334" width="181" height="50" class="box green"/>
+  <text x="671" y="355" text-anchor="middle" class="label">Fusion · trainable</text>
+  <text x="671" y="376" text-anchor="middle" class="small">cₘ + cₚ → fused condition</text>
+  <path d="M489 350 H577" class="bflow"/>
+  <path d="M762 359 H803 V306 H823" class="gflow"/>
+  <path d="M954 322 V297 H762" class="gflow"/>
+  <text x="44" y="392" class="small">Frozen components: backbone, encoders, audio encoder/decoder, pitch extractor and aligner</text>
+
+  <!-- Phonsa panel -->
+  <rect x="24" y="420" width="1552" height="220" class="panel"/>
+  <text x="44" y="451" class="head">(b) Phonsa · phoneme-level alignment and segmentation</text>
+  <text x="45" y="489" class="small">Reference singing audio</text>
+  <path d="M216 484 H249" class="flow"/>
+  <rect x="253" y="463" width="171" height="50" class="box frozen"/>
+  <text x="338" y="485" text-anchor="middle" class="label">Mel-spectrogram</text>
+  <text x="338" y="505" text-anchor="middle" class="small">x₁ … xₜ</text>
+  <path d="M424 488 H460" class="flow"/>
+  <rect x="464" y="463" width="245" height="50" class="box frozen"/>
+  <text x="586" y="485" text-anchor="middle" class="label">Chunked self-attention</text>
+  <text x="586" y="505" text-anchor="middle" class="small">neural classifier fθ · frozen for MPEcho</text>
+  <path d="M709 488 H746" class="flow"/>
+  <rect x="750" y="463" width="174" height="50" class="box frozen"/>
+  <text x="837" y="485" text-anchor="middle" class="label">Posteriors P</text>
+  <text x="837" y="505" text-anchor="middle" class="small">frame × phoneme class</text>
+  <path d="M924 488 H960" class="flow"/>
+  <rect x="964" y="463" width="197" height="50" class="box frozen"/>
+  <text x="1062" y="485" text-anchor="middle" class="label">Monotonic decode</text>
+  <text x="1062" y="505" text-anchor="middle" class="small">Viterbi · constrained by lyrics</text>
+  <path d="M1161 488 H1196" class="flow"/>
+  <rect x="1200" y="451" width="340" height="68" class="box green"/>
+  <text x="1370" y="477" text-anchor="middle" class="label">Phoneme sequence P and durations D</text>
+  <text x="1370" y="502" text-anchor="middle" class="small">from segment onsets sᵢ and offsets eᵢ</text>
+  <path d="M1370 519 V545 H1158" class="gflow"/>
+  <text x="44" y="558" class="small">Alignment: lyrics constrain decoding · Segmentation: acoustic evidence only</text>
+  <text x="44" y="587" class="small">Frame labels ρₜ and segments A = [(sᵢ, eᵢ)] · 1 ≤ sᵢ ≤ eᵢ ≤ T</text>
+  <rect x="815" y="540" width="337" height="76" class="box frozen"/>
+  <text x="983" y="563" text-anchor="middle" class="label">Phonsa training (separate model)</text>
+  <text x="983" y="587" text-anchor="middle" class="small">L = L<tspan baseline-shift="sub" font-size="12">CTC</tspan> + λL<tspan baseline-shift="sub" font-size="12">CE</tspan></text>
+  <text x="983" y="608" text-anchor="middle" class="small">sequence transcription + frame-level loss</text>
+  <path d="M983 540 V520" class="flow"/>
+  <text x="1201" y="562" class="small">Output supplies only phoneme sequence</text>
+  <text x="1201" y="585" class="small">and durations to MPEcho</text>
+</svg>

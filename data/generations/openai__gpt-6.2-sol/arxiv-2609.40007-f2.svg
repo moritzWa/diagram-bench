@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="528" viewBox="0 0 1600 528">
+<defs>
+  <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#526277"/></marker>
+  <marker id="haz" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#a04b13"/></marker>
+  <style>
+    text{font-family:sans-serif;font-size:16px;fill:#17283b}
+    .title{font-size:24px;font-weight:bold}
+    .head{font-size:19px;font-weight:bold}
+    .bold{font-weight:bold}
+    .base{fill:#e8f1fc;stroke:#8baacf}
+    .new{fill:#e7f6f0;stroke:#7eb7a8}
+    .panel{fill:#f8fafc;stroke:#b9c7d5}
+    .node{fill:#fff;stroke:#b9c7d5}
+    .wire{fill:none;stroke:#526277;stroke-width:1.7;marker-end:url(#arr)}
+    .bus{fill:none;stroke:#a04b13;stroke-width:2;marker-end:url(#haz)}
+    .orange{fill:#8b4113}
+    .math{font-family:serif;font-size:17px}
+  </style>
+</defs>
+<rect width="1600" height="528" fill="white"/>
+<text x="24" y="31" class="title">Runtime shield for a frozen vision–language–action policy</text>
+<rect x="1080" y="12" width="149" height="29" rx="7" class="base"/>
+<text x="1154" y="32" text-anchor="middle">From AEGIS</text>
+<rect x="1240" y="12" width="147" height="29" rx="7" class="new"/>
+<text x="1314" y="32" text-anchor="middle">New here</text>
+<path d="M1404 26h33" class="bus"/>
+<text x="1446" y="32" class="orange">Hazard ellipsoid</text>
+
+<!-- Panels and inputs -->
+<rect x="184" y="68" width="566" height="164" rx="11" class="panel"/>
+<rect x="796" y="68" width="781" height="164" rx="11" class="panel"/>
+<rect x="184" y="288" width="566" height="222" rx="11" class="panel"/>
+<rect x="796" y="288" width="781" height="222" rx="11" class="panel"/>
+
+<rect x="19" y="114" width="142" height="61" rx="8" class="node"/>
+<text x="90" y="139" text-anchor="middle" class="bold">External camera</text>
+<text x="90" y="160" text-anchor="middle">Aligned RGB-D</text>
+<rect x="19" y="359" width="142" height="36" rx="8" class="node"/>
+<text x="90" y="382" text-anchor="middle">Wrist camera</text>
+<rect x="19" y="414" width="142" height="36" rx="8" class="node"/>
+<text x="90" y="437" text-anchor="middle">Task instruction</text>
+
+<path d="M161 145H184" class="wire"/>
+<path d="M90 114V55H876V68" class="wire"/>
+<rect x="346" y="44" width="215" height="21" fill="white"/>
+<text x="454" y="60" text-anchor="middle">Fixed external RGB-D stream</text>
+<path d="M90 175V331H184" class="wire"/>
+<text x="99" y="322">RGB</text>
+<path d="M161 377H184M161 432H184" class="wire"/>
+
+<!-- Reset -->
+<text x="202" y="97" class="head">(a) Hazard initialization · once at reset</text>
+<rect x="201" y="113" width="145" height="105" rx="8" class="base"/>
+<rect x="364" y="113" width="154" height="105" rx="8" class="base"/>
+<rect x="537" y="113" width="196" height="105" rx="8" class="base"/>
+<path d="M346 165h18M518 165h19" class="wire"/>
+<g text-anchor="middle">
+<text x="273" y="138" class="bold">Name hazard</text>
+<text x="273" y="162">VLM → phrase</text>
+<text x="273" y="184">Candidate phrases</text>
+<text x="273" y="204">when applicable</text>
+<text x="441" y="138" class="bold">Localize hazard</text>
+<text x="441" y="162">Open-vocabulary</text>
+<text x="441" y="184">detection → boxes</text>
+<text x="441" y="204">Crop aligned depth</text>
+<text x="635" y="138" class="bold">Fit hazard ellipsoid</text>
+<text x="635" y="162">Workspace, outlier &amp;</text>
+<text x="635" y="184">density filtering → MVEE</text>
+<text x="635" y="205" class="math">𝒪<tspan dy="-6" font-size="11">0</tspan><tspan dy="6"> = (p</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-10" font-size="11">0</tspan><tspan dy="6">, R</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-10" font-size="11">0</tspan><tspan dy="6">, Q</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-10" font-size="11">0</tspan><tspan dy="6">)</tspan></text>
+</g>
+
+<!-- Tracking -->
+<text x="815" y="97" class="head">(b) Hazard tracking · every 5 control steps · CPU</text>
+<rect x="813" y="113" width="198" height="105" rx="8" class="new"/>
+<rect x="1028" y="113" width="215" height="105" rx="8" class="new"/>
+<rect x="1260" y="113" width="300" height="105" rx="8" class="new"/>
+<path d="M733 165H813" class="bus"/>
+<path d="M1011 165H1028M1243 165H1260" class="wire"/>
+<g text-anchor="middle">
+<text x="912" y="136" class="bold">Seed points on hazard</text>
+<text x="912" y="158">Project fitted center;</text>
+<text x="912" y="179">keep nearby grid points</text>
+<text x="912" y="200">with consistent depth</text>
+<text x="1135" y="136" class="bold">Sparse Lucas–Kanade</text>
+<text x="1135" y="158">Forward–backward &amp; depth checks</text>
+<text x="1135" y="179">Median shift from seeds;</text>
+<text x="1135" y="200">lift by ray to reset-height plane</text>
+<text x="1410" y="136" class="bold">Transport center only</text>
+<text x="1410" y="158" class="math">p<tspan dy="4" font-size="11">o</tspan><tspan dy="-4">(t) = p</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-10" font-size="11">0</tspan><tspan dy="6"> + [c(t) − c</tspan><tspan dy="-6" font-size="11">0</tspan><tspan dy="6">]; R</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-4">, Q</tspan><tspan dy="4" font-size="11">o</tspan><tspan dy="-4"> fixed</tspan></text>
+<text x="1410" y="179">Displacement &amp; appearance gates</text>
+<text x="1410" y="200">If rejected: hold → search → re-seed</text>
+</g>
+<circle cx="768" cy="165" r="4" fill="#a04b13"/>
+<path d="M768 165V273H1029V326" class="bus"/>
+<path d="M1410 218V273H1029" fill="none" stroke="#a04b13" stroke-width="2"/>
+<circle cx="1029" cy="273" r="4" fill="#a04b13"/>
+<text x="785" y="255" class="orange">Reset fit (fixed if static)</text>
+<text x="1061" y="255" class="orange">Tracked ellipsoid (held between updates)</text>
+
+<!-- Policy -->
+<text x="201" y="316" class="head">(c) Frozen π<tspan dy="4" font-size="12">0.5</tspan><tspan dy="-4"> policy · iGPU · once per 10-action chunk</tspan></text>
+<rect x="201" y="340" width="264" height="123" rx="8" class="new"/>
+<rect x="484" y="340" width="249" height="123" rx="8" class="new"/>
+<path d="M465 403H484" class="wire"/>
+<g text-anchor="middle">
+<text x="333" y="365" class="bold">Trim vision–language prefix</text>
+<text x="333" y="389">2 camera views × 256 positions</text>
+<text x="333" y="410">64 text slots; masked view removed</text>
+<text x="333" y="439" class="bold">968 → 576 prefix positions</text>
+<text x="608" y="365" class="bold">Shorten flow matching</text>
+<text x="608" y="389">Encode prefix once per call;</text>
+<text x="608" y="410">reuse its keys &amp; values</text>
+<text x="608" y="439" class="bold">10 → 5 integration steps</text>
+<text x="467" y="491">Output: 10 normalized end-effector commands</text>
+</g>
+<path d="M733 403H813" class="wire"/>
+
+<!-- Control -->
+<text x="813" y="316" class="head">(d) Command filtering · nominal 20 Hz (50 ms) · CPU</text>
+<rect x="813" y="326" width="422" height="137" rx="8" class="base"/>
+<text x="828" y="349" class="bold">One control-barrier QP · five constraint rows</text>
+<text x="828" y="371">Closest to nominal twist; uses measured robot state</text>
+<text x="828" y="392" class="math">For each k: ḣ<tspan dy="4" font-size="11">k</tspan><tspan dy="-4"> + αh</tspan><tspan dy="4" font-size="11">k</tspan><tspan dy="-4"> ≥ 0, α = 10</tspan></text>
+<text x="828" y="416" class="math">G<tspan dy="4" font-size="11">k</tspan><tspan dy="-4">(x) = J</tspan><tspan dy="4" font-size="11">k</tspan><tspan dy="-4">(x) J</tspan><tspan dy="4" font-size="11">ee</tspan><tspan dy="-10" font-size="11">+</tspan><tspan dy="6">(x) maps twist to guard motion</tspan></text>
+<text x="828" y="439">One tangent plane per guard; update its unit normal</text>
+<path d="M1235 369h17" class="wire"/>
+<rect x="1252" y="326" width="308" height="137" rx="8" class="new"/>
+<text x="1266" y="349" class="bold">Five link-attached guard ellipsoids</text>
+<!-- Side-view guard coverage -->
+<path d="M1273 405l25-24 22 20h178l17-9m-17 9 17 9" fill="none" stroke="#516377" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#83d4bf" fill-opacity=".58" stroke="#186b5c" stroke-width="1.5">
+<ellipse cx="1345" cy="401" rx="28" ry="14"/>
+<ellipse cx="1379" cy="401" rx="28" ry="14"/>
+<ellipse cx="1413" cy="401" rx="28" ry="14"/>
+<ellipse cx="1460" cy="401" rx="16" ry="14"/>
+<ellipse cx="1505" cy="401" rx="23" ry="16"/>
+</g>
+<text x="1378" y="437" text-anchor="middle">Forearm ×3</text>
+<text x="1459" y="437" text-anchor="middle">Wrist</text>
+<text x="1522" y="437" text-anchor="middle">Gripper</text>
+<path d="M1029 463v14h44" class="wire"/>
+<text x="1082" y="483" class="bold">Execute filtered twist u<tspan dy="-6" font-size="11">★</tspan></text>
+<text x="1559" y="502" text-anchor="end" class="orange">Perception → control: hazard ellipsoid only</text>
+</svg>

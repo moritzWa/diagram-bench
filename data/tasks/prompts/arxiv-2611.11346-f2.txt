@@ -1,0 +1,74 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract As intelligent personal assistants are increasingly deployed in real-world environments, recommendations move from passive preference matching to grounding user intent from underspecified multimodal evidence. In these settings, users often provide only a reference image and a fuzzy natural-language query, leaving crucial visual attributes, personalized preferences, and item-side constraints implicit. Existing recommenders either rely on historical interactions enriched with multimodal item features or presuppose fully specified textual requests, which are insufficient to resolve such queries for accurate item matching. To bridge this gap, we present IntentLens , a tool-augmented recommendation framework that grounds underspecified multimodal queries into query-relevant evidence before user-item matching. IntentLens adopts a ground-then-rank design: a shared multimodal LLM orchestrates visual, user-memory, and item-attribute tools to (i) recover latent user intent from the image and language query, and (ii) enrich each candidate with fine-grained, query-conditioned evidence; a lightweight ranker then scores candidates over the grounded representations. To support this new setting, we further construct two benchmarks with underspecified multimodal queries, GoogleReview-MMTool and Yelp-MMTool . Comprehensive experiments on the constructed benchmarks show that IntentLens outperforms strong MLLM and retrieval baselines, and remains robust across unseen categories and datasets.
+
+## Caption of the target figure
+
+Figure 2 : The inference pipeline of IntentLens . The MLLM first performs tool-augmented reasoning to produce a clarified query representation and select relevant item-side tools. The selected tools are then applied to the candidate pool in a decoupled pass, yielding fine-grained item representations. Finally, a lightweight dual-encoder ranker scores candidates against the grounded query to enable efficient recommendations.
+
+## S9: 4 The Proposed IntentLens Framework
+
+We propose IntentLens , a two-stage framework for multimodal recommendation with underspecified user queries. The overall framework is shown in Figure 2 . In the first stage, an MLLM performs tool-augmented reasoning to disambiguate user intent and produces a grounded query representation. As part of this stage, the model predicts item-side tools relevant to the current query; these tools are then applied to the candidate pool in a decoupled pass, yielding fine-grained item representations. In the second stage, a lightweight dual-encoder ranker scores the grounded query against enriched candidate-item representations to enable efficient retrieval over large candidate pools.
+
+## S11: User Intent Disambiguation.
+
+At inference time, the model resolves ambiguities in visual preference and user preference signals through user-side tools. We denote the user-side tool set by \mathcal{T}_{\mathrm{user}}=\{T_{\mathrm{vis}},T_{\mathrm{hist}}\} , where T_{\mathrm{vis}} extracts evidence from the query image and T_{\mathrm{hist}} retrieves relevant signals from the user history \mathcal{H}_{u} . Rather than multi-turn sequential tool reasoning, we adopt a two-round procedure for efficiency.
+
+i) In the first round , the policy \pi_{\theta} predicts an ordered tool plan, conditioned on the multimodal query (detailed prompt in Appendix C ):
+
+Each action a_{k}\in\mathcal{A}_{\mathrm{user}} is then executed by the external tool environment, producing observations
+
+ii) In the second round , observations \mathcal{O}_{q} are appended to the context, and the policy synthesizes them into a grounded query representation:
+
+The candidate set \mathcal{C} is excluded at this stage to avoid context expansion from large candidate pools.
+
+## S12: Decoupled Item Attribute Enrichment.
+
+\pi_{\theta} also predicts an item-side tool set \mathcal{T}_{\mathrm{item}}\subseteq\mathcal{T}_{\mathrm{all}} relevant to the current query. Unlike user-side tools, which require tool-augmented reasoning during inference, item-side tools are lightweight deterministic extractors. At inference time, the selected tools expose cached item attributes and review evidence without additional MLLM calls. For each candidate, we combine its base description and attributes, and the cached outputs associated with the selected item-side tools. We also include precomputed candidate-image color features corresponding to visual tools executed on the query side. The resulting representation is
+
+where \mathcal{O}_{q} denotes the query-side tool observations, and \operatorname{Render}_{\mathrm{item}} assembles the available fields in a fixed textual order. This decoupling keeps online MLLM inference focused on query understanding and tool selection, while item enrichment scales linearly with the candidate pool size for a fixed tool inventory and bounded field lengths.
+
+## S18: Dual-Encoder Scorer.
+
+We use a shared encoder to map the grounded query and enriched candidate descriptions into embeddings:
+
+where \mathrm{Enc}_{\phi} is a shared BGE-M3 encoder backbone with CLS pooling and L2 normalization. Candidates are ranked by the inner product of the query and candidate embeddings.
+
+## S44: C.1 Training Configuration.
+
+The visual tools are dominant_color, color_temperature, color_histogram, crop_region, and zoom_in. The user-memory tools are GetUserProfileSummary, RetrieveUserMemory, and GetMemoryNoteDetails. The item-attribute tools are GetReviewInsights, GetRating, GetPrice, GetHours, SearchByCondition, and GetItemProfile.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The user's image and query feed both the user-side tool plan and the item-side tool plan directly; the item-side plan does not wait for observations.
+- Item-side tool execution is not an MLLM call; it reads from an attribute cache and a BM25 index.
+- Each candidate item becomes a fine-grained description covering location, amenities, price, ratings and reviews, which only the item encoder consumes.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="824" viewBox="0 0 1600 824">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 824 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

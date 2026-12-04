@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="727" viewBox="0 0 1600 727">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: sans-serif; font-size: 16px; fill: #111; }
+    .t { font-size: 17px; font-weight: bold; }
+    .lab { font-size: 16px; font-weight: bold; fill: #444; }
+    .arr { fill: none; stroke: #333; stroke-width: 2; marker-end: url(#ah); }
+    .hqd { fill: #dbeafe; stroke: #1e40af; stroke-width: 2; }
+    .dqe { fill: #fde7c7; stroke: #9a3412; stroke-width: 2; }
+    .neu { fill: #f3f4f6; stroke: #4b5563; stroke-width: 2; }
+    .fus { fill: #dcfce7; stroke: #166534; stroke-width: 2.5; }
+  </style>
+
+  <!-- Title -->
+  <text x="800" y="45" text-anchor="middle" style="font-size:26px;font-weight:bold">LateAvg: decision-level posterior averaging for fish iris annotatability</text>
+
+  <!-- Branch labels -->
+  <text x="430" y="110" class="lab">Branch 1: handcrafted evidence (HQD)</text>
+  <text x="430" y="430" class="lab">Branch 2: deep evidence (DQE)</text>
+
+  <!-- A: Input -->
+  <rect x="20" y="340" width="160" height="80" rx="8" class="neu"/>
+  <text x="100" y="375" text-anchor="middle">Underwater</text>
+  <text x="100" y="400" text-anchor="middle">fish image</text>
+
+  <!-- B: Eye-region selection -->
+  <rect x="210" y="320" width="180" height="120" rx="8" class="neu"/>
+  <text x="300" y="355" text-anchor="middle" class="t">Eye-region</text>
+  <text x="300" y="378" text-anchor="middle" class="t">selection</text>
+  <text x="300" y="404" text-anchor="middle">accepted ROI,</text>
+  <text x="300" y="426" text-anchor="middle">or full image</text>
+
+  <!-- C: HQD descriptors -->
+  <rect x="430" y="120" width="230" height="240" rx="8" class="hqd"/>
+  <text x="445" y="150" class="t">Handcrafted Quality</text>
+  <text x="445" y="172" class="t">Descriptors (HQD)</text>
+  <text x="445" y="202">53-dim q<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">53</tspan></text>
+  <text x="445" y="230">• Intensity statistics</text>
+  <text x="445" y="252">• HSV illumination</text>
+  <text x="445" y="274">• Sharpness and edge</text>
+  <text x="445" y="296">• Noise statistics</text>
+  <text x="445" y="318">• GLCM texture</text>
+  <text x="445" y="340">• Gabor texture</text>
+
+  <!-- D: Standardization -->
+  <rect x="690" y="190" width="160" height="100" rx="8" class="hqd"/>
+  <text x="770" y="222" text-anchor="middle">Standardization</text>
+  <text x="770" y="246" text-anchor="middle">training-fold</text>
+  <text x="770" y="270" text-anchor="middle">statistics → q̄<tspan dy="5" font-size="12">i</tspan></text>
+
+  <!-- E: MLP (HQD) -->
+  <rect x="880" y="190" width="140" height="100" rx="8" class="hqd"/>
+  <text x="950" y="222" text-anchor="middle" class="t">MLP</text>
+  <text x="950" y="250" text-anchor="middle">53 → 128-d</text>
+
+  <!-- F: Logits and softmax (HQD) -->
+  <rect x="1050" y="190" width="150" height="100" rx="8" class="hqd"/>
+  <text x="1125" y="222" text-anchor="middle">Logits z<tspan dy="-6" font-size="12">HQD</tspan></text>
+  <text x="1125" y="250" text-anchor="middle">Softmax → p<tspan dy="-6" font-size="12">HQD</tspan></text>
+
+  <!-- G: Frozen MANIQA -->
+  <rect x="430" y="440" width="230" height="140" rx="8" class="dqe" style="stroke-dasharray:8 5"/>
+  <text x="445" y="470" class="t">Frozen MANIQA</text>
+  <text x="445" y="494">(pretrained on KonIQ-10k)</text>
+  <text x="445" y="518">token before heads</text>
+  <text x="445" y="542">784 tokens averaged</text>
+
+  <!-- H: Deep embedding -->
+  <rect x="690" y="450" width="160" height="120" rx="8" class="dqe"/>
+  <text x="770" y="482" text-anchor="middle">Deep Quality</text>
+  <text x="770" y="504" text-anchor="middle">Embedding</text>
+  <text x="770" y="530" text-anchor="middle">d<tspan dy="5" font-size="12">i</tspan><tspan dy="-5"> ∈ ℝ</tspan><tspan dy="-6" font-size="12">384</tspan></text>
+
+  <!-- I: MLP (DQE) -->
+  <rect x="880" y="460" width="140" height="100" rx="8" class="dqe"/>
+  <text x="950" y="492" text-anchor="middle" class="t">MLP</text>
+  <text x="950" y="520" text-anchor="middle">384 → 128-d</text>
+
+  <!-- J: Logits and softmax (DQE) -->
+  <rect x="1050" y="460" width="150" height="100" rx="8" class="dqe"/>
+  <text x="1125" y="492" text-anchor="middle">Logits z<tspan dy="-6" font-size="12">DQE</tspan></text>
+  <text x="1125" y="520" text-anchor="middle">Softmax → p<tspan dy="-6" font-size="12">DQE</tspan></text>
+
+  <!-- K: Equal posterior averaging -->
+  <rect x="1240" y="320" width="160" height="120" rx="8" class="fus"/>
+  <text x="1320" y="352" text-anchor="middle" class="t">Equal averaging</text>
+  <text x="1320" y="380" text-anchor="middle">½(p<tspan dy="-6" font-size="12">HQD</tspan><tspan dy="6"> + p</tspan><tspan dy="-6" font-size="12">DQE</tspan><tspan dy="6">)</tspan></text>
+  <text x="1320" y="408" text-anchor="middle">→ p<tspan dy="-6" font-size="12">LateAvg</tspan></text>
+
+  <!-- L: Prediction -->
+  <rect x="1430" y="320" width="160" height="120" rx="8" class="neu"/>
+  <text x="1510" y="352" text-anchor="middle" class="t">Final prediction</text>
+  <text x="1510" y="380" text-anchor="middle">ŷ = argmax</text>
+  <text x="1510" y="408" text-anchor="middle">over H, M, L</text>
+
+  <!-- Arrows -->
+  <path class="arr" d="M180 380 H210"/>
+  <path class="arr" d="M390 380 H410 V240 H430"/>
+  <path class="arr" d="M390 380 H410 V510 H430"/>
+  <path class="arr" d="M660 240 H690"/>
+  <path class="arr" d="M850 240 H880"/>
+  <path class="arr" d="M1020 240 H1050"/>
+  <path class="arr" d="M1200 240 H1220 V360 H1240"/>
+  <path class="arr" d="M660 510 H690"/>
+  <path class="arr" d="M850 510 H880"/>
+  <path class="arr" d="M1020 510 H1050"/>
+  <path class="arr" d="M1200 510 H1220 V400 H1240"/>
+  <path class="arr" d="M1400 380 H1430"/>
+
+  <!-- Notes -->
+  <text x="20" y="632">H = High, M = Medium, L = Low annotatability. Solid arrows: data flow. Dashed border: frozen pretrained backbone.</text>
+  <text x="20" y="660">HQD and DQE branches are trained in separate runs with reliability-weighted soft-label cross-entropy; no shared parameters.</text>
+</svg>

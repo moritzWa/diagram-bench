@@ -1,0 +1,99 @@
+Draw a scientific figure as an SVG.
+
+Below is the BRIEF for one figure of a research paper, copied verbatim from the paper's source (LaTeX or Markdown markup included): the paper's abstract, the figure's caption, and the full text of every section of the paper that refers to the figure or that the figure takes content from. The figure itself has been removed. Your task is to draw it: one diagram that shows what the caption says this figure shows, with the content that the sections give for it.
+
+<<<BRIEF
+## Abstract
+
+Abstract Electronic-structure calculations based on Kohn-Sham density functional theory remain indispensable in computational materials science and chemistry. Their computational cost, however, limits accessible system sizes and simulation times. At the same time, conventional machine-learning interatomic potentials (MLIPs), which are becoming the workhorse of large-scale materials modeling, usually target only energies and forces. They therefore leave out the quantum-operator-level information required to reconstruct band structures, densities of states, spatial charge distributions, and other electronic observables. Mandala fills this methodological gap. It is a modular software framework for learning block-sparse electronic-structure matrices with E(3)-equivariant graph neural networks. The framework is built around a unified representation of atom-resolved Hamiltonian, overlap, and density matrices, together with reusable abstractions for basis conversion, sparse block handling, irreducible representation mapping, graph construction, model definition, and training. This design allows Mandala to support heterogeneous chemical compositions, a wide range of neural architecture variants within one workflow, and multiple electronic-structure backends. Mandala evaluates selected observables directly from the predicted operators, including band energy, electron count, density of states, and band structure. This connects electronic-structure learning and observable-guided modeling while retaining a representation tied to quantum-mechanical operators rather than only scalar or vector targets as in MLIPs. In this form, Mandala is intended to complement atomistic interatomic potential workflows by resolving electronic structure and operator-derived observables within one scalable implementation.
+
+## Caption of the target figure
+
+Figure 3: E(3)-equivariant model architecture and operator-specific output heads. Periodic relative positions are expanded into radial features and spherical harmonics before node and edge encoders initialize irrep-valued latent states. Repeated message-passing layers form equivariant edge messages, aggregate them into node updates, and update edge features using configurable tensor products, nonlinearities, and residual paths. After the final layer, shared processing can branch by target operator, chemical pair, and edge class. The Hamiltonian, overlap, and density heads produce symmetry-adapted coefficients that the BlockIrrepMapper reconstructs as sparse orbital blocks, with an optional radial envelope applied during readout.
+
+## S8: 2.5 From equivariant local features to sparse operator prediction
+
+Mandala represents each operator X\in\{H,S,D\} as a sparse family of atom-pair blocks X_{ij}^{\bm{L}} , where i and j index atoms and \bm{L} labels periodic images. The block representation is converted into an irrep representation by a fixed change of basis,
+
+where a_{i} and a_{j} denote the atomic species of atoms i and j , and Q_{a_{i}a_{j}} is the species-pair-specific block-to-irrep transform. The inverse map reconstructs matrix blocks from predicted irrep vectors,
+
+which, in the orthonormal convention used internally, is a transpose. In the code these maps are materialized by the BlockIrrepMapper . The same component is reused by the data pipeline, the model heads, and the evaluation routines.
+
+## S10: 3.1 Software design goals, sparse data model, and periodic graph construction
+
+Figure 2 summarizes the data-loading and sample-construction path. The central data abstractions are BlockMatrix , IrrepsBlockData , and Snapshot . A Snapshot contains all matrices and metadata associated with one geometry, including positions and the simulation cell. This keeps Hamiltonian, overlap, and density predictions tied to a single physically consistent basis and sparse indexing scheme.
+
+Graph construction mirrors the sparse operator indexing. Nodes correspond to atoms, while edges correspond to self-interactions and neighbor interactions inside a cutoff radius. For periodic systems, each edge carries an integer shift vector \bm{L} and a relative displacement
+
+where \{\bm{a}_{\alpha}\} are the cell vectors. These displacements are used to construct radial embeddings and spherical-harmonic features. The directed periodic edge set is therefore
+
+## S11: 3.2 E(3)-equivariant message passing, readout heads, and architecture variants
+
+The network is composed of node encoders, edge encoders, a stack of equivariant message-passing blocks, and matrix-specific readout heads. Figure 3 summarizes the computational structure and configuration points of the model. We first introduce the base architecture and then describe the additional variants that extend it. If z_{i} denotes the atomic-species index of atom i , the initial node representation is
+
+so node encoders initialize scalar chemical features. One available edge-encoder variant first forms an edge-type embedding \bm{u}_{ij}=\mathrm{Emb}_{\mathrm{edge}}(t_{ij}) and a geometric feature \bm{g}_{ij}=\varphi(r_{ij})\oplus Y(\hat{\bm{r}}_{ij}) , and then applies
+
+If \bm{h}_{i}^{(t)} denotes node features and \bm{e}_{ij}^{(t)} denotes edge features at layer t , a generic Mandala message-passing step may be written as
+
+Here, \bm{h}_{i}^{(t)} denotes the irrep-valued latent feature carried by node i at message-passing layer t , \bm{e}_{ij}^{(t)} denotes the corresponding edge feature for the directed edge i\rightarrow j , \bm{m}_{ij}^{(t)} is the edge message constructed at that layer, \hat{\bm{r}}_{ij} is the unit vector along the relative displacement between atoms i and j , Y(\hat{\bm{r}}_{ij}) denotes the spherical-harmonic embedding of that direction, and \varphi(r_{ij}) denotes a radial distance embedding. The neighbor set \mathcal{N}(i) contains the atoms connected to node i within the graph cutoff. In this base form, \Phi_{\mathrm{edge}}^{(t)} and \Phi_{\mathrm{node}}^{(t)} are equivariant maps assembled from tensor products, equivariant linear layers, radial MLPs, parity-aware nonlinearities, and optional residual connections, while \mathrm{Agg} denotes a configurable aggregation rule such as summation or attention.
+
+In the concrete implementation, these updates are built from equivariant convolutions with radial weighting. Writing the concatenated local feature as
+
+the tensor-product stage produces
+
+followed by an optional equivariant nonlinearity
+
+and a radial MLP that returns one scalar coefficient per output irrep block,
+
+If \widetilde{\bm{z}}_{ij}^{(t,a)} denotes the a th output irrep slice, the weighted equivariant convolution is
+
+The node update then aggregates edge messages as
+
+while edge and node updates both admit optional self-connections and residual paths. In the sequential message block used by the code, node features are first updated from the current edges and only then are edge features updated using the new node state.
+
+The readout stage maps final latent features to the irrep content required by each matrix target. For a target operator X , the head predicts irrep vectors
+
+followed by inverse irrep-to-block conversion
+
+where \mathcal{B}_{i} and \mathcal{B}_{j} denote the complete species-specific orbital and shell metadata. This distinction permits different basis variants for the same element in different contexts. For richer readout variants, the edge used by the head may first be transformed through a tensor-square map,
+
+with the actual head input defined by
+
+The head can then branch by edge class,
+
+The most elaborate readout variants further split scalar and non-scalar output channels or factorize each predicted block into a normalized equivariant direction and a positive scalar magnitude. In the latter case one predicts
+
+and reconstructs the block prediction as
+
+Because heads share the same equivariant latent representation, Mandala can predict Hamiltonian, overlap, and density matrices jointly with only modest additional readout cost.
+
+This canonical architecture is the reference point for the configurable variants summarized in Table 1 . All variants retain the same sparse data model, block-to-irrep mapping, and training interface, so a controlled comparison changes the selected component without changing the surrounding workflow.
+BRIEF>>>
+
+WHAT TO DRAW
+
+- The caption says what the figure is about. The sections hold its content. Each section is in the BRIEF because it refers to the figure or because the figure shows something from it.
+- Show every component, connection, grouping and stated setting that the BRIEF describes as part of this figure's content. Where the BRIEF defines a component by a formula, show the formula with that component.
+- The BRIEF also contains text that is not this figure's content, such as results reported in the abstract or descriptions of other figures and tables. That text does not have to appear.
+- Show only what the BRIEF supports. Do not add components, connections, formulas, numbers or claims from general knowledge of the field or from what such systems usually contain. A title, a legend for your own encodings and generic tags such as "Input" and "Output" are fine.
+- The layout is your decision. There is no reference layout: any arrangement that is correct and easy to read is acceptable.
+
+What the published figure makes clear beyond this text. These are required content. How to arrange and draw them is up to you.
+
+- The edge encoder has two alternatives: an edge-type embedding combined with radial and spherical-harmonic features by a tensor product, or a plain linear map of the radial features alone.
+- Head construction offers several options: shared or per-atom-pair heads, per-edge-class maps (for example separate on-site and off-site blocks), and final-block irreps chosen per species pair.
+
+Show these points in addition to the content of the BRIEF. Do not add anything that the BRIEF and these points do not support.
+
+OUTPUT FORMAT (hard requirements)
+
+- Reply with one complete, standalone SVG document and nothing else: no explanation, no markdown fence. Your reply starts with `<svg` and ends with `</svg>`.
+- Root element: `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1214" viewBox="0 0 1600 1214">`. Everything must lie inside this canvas. It is rendered at exactly 1600 by 1214 pixels on a white background.
+- Self-contained. No `<image>`, `<script>`, `<foreignObject>` or animation. No reference to anything outside the document: no external files, stylesheets, fonts or links. Internal `<defs>`, `<marker>`, gradients and a `<style>` element are allowed.
+- All text is real SVG text (`<text>` and `<tspan>`), never outlines or paths. Use only the generic font families `sans-serif`, `serif` and `monospace`. They are rendered with fonts that have the metrics of Arial, Times New Roman and Courier New.
+- Mathematics is written with Unicode characters, and subscripts and superscripts are `<tspan>` elements with a `dy` offset and a smaller font size. No LaTeX markup and no MathML.
+- No text smaller than 16 px. Subscripts and superscripts no smaller than 11 px.
+
+HOW IT IS EVALUATED
+
+The rendered image is inspected for flaws in three areas: fidelity to the BRIEF (everything the figure should show is present and correct, and nothing unsupported is added), legibility (no overlapping, clipped, undersized or low-contrast text) and layout (connections that can be followed, clear grouping, sensible use of the canvas). The inspection is strict: a single overlapping label, a single arrow to the wrong element or a single invented detail counts as a flaw. It is also tested whether a reader who sees only your image, without the caption or the text, can answer questions about the content. The detailed checklist is not disclosed.

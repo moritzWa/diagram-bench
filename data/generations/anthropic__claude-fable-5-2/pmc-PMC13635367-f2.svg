@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="845" viewBox="0 0 1600 845">
+<defs>
+<marker id="ah" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#222"/></marker>
+<style>
+text{font-family:sans-serif;font-size:16px;fill:#111}
+.t{font-weight:bold;font-size:18px}
+.h{font-weight:bold;font-size:22px}
+.b{font-weight:bold}
+.ar{stroke:#222;stroke-width:2;fill:none;marker-end:url(#ah)}
+</style>
+</defs>
+<rect width="1600" height="845" fill="#fff"/>
+<text x="800" y="40" text-anchor="middle" class="h">Overall architecture: MCTS-guided multi-agent leaf disease diagnosis</text>
+
+<!-- Left column -->
+<rect x="20" y="110" width="230" height="190" rx="8" fill="#f1f8e9" stroke="#558b2f" stroke-width="2"/>
+<text x="135" y="135" text-anchor="middle" class="t">Input leaf image</text>
+<path d="M65,225 Q135,130 205,225 Q135,300 65,225 Z" fill="#7cb342" stroke="#33691e" stroke-width="2"/>
+<path d="M65,225 L205,225" stroke="#33691e" stroke-width="2"/>
+<circle cx="115" cy="205" r="9" fill="#6d4c41"/><circle cx="155" cy="245" r="7" fill="#6d4c41"/><circle cx="165" cy="200" r="5" fill="#6d4c41"/>
+<path class="ar" d="M135,300 L135,350"/>
+<rect x="20" y="350" width="230" height="170" rx="8" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
+<text x="135" y="377" text-anchor="middle" class="t">Initial search state</text>
+<text x="32" y="410">• original image</text>
+<text x="32" y="440">• empty textual evidence</text>
+<text x="46" y="462">chain</text>
+<text x="32" y="492">• empty action history</text>
+<path class="ar" d="M250,435 L300,435"/>
+
+<!-- Loop group -->
+<rect x="280" y="70" width="860" height="750" rx="12" fill="#fafafa" stroke="#777" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="710" y="95" text-anchor="middle" class="t">Iterative decision loop (MCTS + executor agent + classifier agent)</text>
+
+<!-- MCTS planner -->
+<rect x="300" y="110" width="340" height="590" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="2"/>
+<text x="470" y="136" text-anchor="middle" class="t">MCTS planner (decision engine)</text>
+<text x="470" y="160" text-anchor="middle">each step: pick an observation</text>
+<text x="470" y="180" text-anchor="middle">action or a classification action</text>
+<g>
+<rect x="312" y="192" width="316" height="82" rx="6" fill="#fff" stroke="#1565c0"/>
+<text x="322" y="214" class="b">1. Selection</text>
+<text x="322" y="238">descend by a* = argmax UCT(S′)</text>
+<text x="322" y="262">C = 1.4; UCT = ∞ if N(S′) = 0</text>
+<rect x="312" y="280" width="316" height="82" rx="6" fill="#fff" stroke="#1565c0"/>
+<text x="322" y="302" class="b">2. Expansion</text>
+<text x="322" y="326">execute an untried action →</text>
+<text x="322" y="350">new child node S<tspan dy="4" font-size="12">new</tspan></text>
+<rect x="312" y="368" width="316" height="82" rx="6" fill="#fff" stroke="#1565c0"/>
+<text x="322" y="390" class="b">3. Simulation</text>
+<text x="322" y="414">random rollout until a classification</text>
+<text x="322" y="438">action / terminal state → reward r</text>
+<rect x="312" y="456" width="316" height="82" rx="6" fill="#fff" stroke="#1565c0"/>
+<text x="322" y="478" class="b">4. Backpropagation</text>
+<text x="322" y="502">N(S) ← N(S) + 1</text>
+<text x="322" y="526">Q(S) ← Q(S) + r  on visited path</text>
+<rect x="312" y="544" width="316" height="82" rx="6" fill="#fff" stroke="#1565c0"/>
+<text x="322" y="566" class="b">5. Optimal path selection</text>
+<text x="322" y="590">correct classification with the</text>
+<text x="322" y="614">shortest path (best path p*)</text>
+</g>
+<text x="470" y="650" text-anchor="middle">repeat 1–4: n = 1500 iterations</text>
+<text x="470" y="674" text-anchor="middle">max depth = number of actions</text>
+
+<!-- Executor -->
+<rect x="840" y="110" width="280" height="130" rx="8" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+<text x="980" y="140" text-anchor="middle" class="t">Executor agent</text>
+<text x="980" y="170" text-anchor="middle">region-specific observation</text>
+<text x="980" y="194" text-anchor="middle">of the leaf image → structured</text>
+<text x="980" y="218" text-anchor="middle">textual evidence</text>
+
+<!-- State -->
+<rect x="840" y="310" width="280" height="160" rx="8" fill="#fffde7" stroke="#f9a825" stroke-width="2"/>
+<text x="980" y="338" text-anchor="middle" class="t">Updated state</text>
+<text x="852" y="368">Visual: input image (fixed)</text>
+<text x="852" y="396">Textual: history of action–result</text>
+<text x="852" y="418">text; each new observation</text>
+<text x="852" y="440">is appended</text>
+
+<!-- Classifier -->
+<rect x="840" y="540" width="280" height="160" rx="8" fill="#fce4ec" stroke="#ad1457" stroke-width="2"/>
+<text x="980" y="568" text-anchor="middle" class="t">Classifier agent</text>
+<text x="980" y="596" text-anchor="middle">predicts 1 of 5 disease types:</text>
+<text x="980" y="622" text-anchor="middle">Healthy</text>
+<text x="980" y="648" text-anchor="middle">General / Severe Early Blight</text>
+<text x="980" y="674" text-anchor="middle">General / Severe Late Blight</text>
+
+<!-- arrows inside loop -->
+<path class="ar" d="M640,175 L840,175"/>
+<text x="740" y="162" text-anchor="middle">observation action</text>
+<path class="ar" d="M980,240 L980,310"/>
+<text x="992" y="281">append observation</text>
+<path class="ar" d="M840,390 L640,390"/>
+<text x="740" y="378" text-anchor="middle">updated state read</text>
+<text x="740" y="412" text-anchor="middle">for next action</text>
+<path class="ar" d="M980,470 L980,540"/>
+<text x="992" y="511">image + text</text>
+<path class="ar" d="M640,585 L840,585"/>
+<text x="740" y="573" text-anchor="middle">classification action</text>
+<path class="ar" d="M840,650 L640,650"/>
+<text x="740" y="672" text-anchor="middle">predicted disease type</text>
+<text x="740" y="694" text-anchor="middle">+ reward r</text>
+
+<!-- termination -->
+<rect x="300" y="730" width="820" height="70" rx="8" fill="#ede7f6" stroke="#4527a0" stroke-width="2"/>
+<text x="710" y="758" text-anchor="middle" class="b">Termination: maximum steps reached</text>
+<text x="710" y="784" text-anchor="middle">MCTS returns the highest-reward diagnostic path (reasoning chain)</text>
+<path class="ar" d="M1120,765 L1165,765 L1165,200 L1190,200"/>
+
+<!-- Right column -->
+<rect x="1190" y="110" width="390" height="180" rx="8" fill="#ede7f6" stroke="#4527a0" stroke-width="2"/>
+<text x="1385" y="138" text-anchor="middle" class="t">Inputs to the governance step</text>
+<text x="1204" y="170">• classification result (diagnosis)</text>
+<text x="1204" y="200">• reasoning chain: observation text</text>
+<text x="1218" y="222">along the best path</text>
+<text x="1204" y="252">• leaf image (original input)</text>
+<path class="ar" d="M1385,290 L1385,340"/>
+<rect x="1190" y="340" width="390" height="90" rx="8" fill="#fff3e0" stroke="#e65100" stroke-width="2"/>
+<text x="1385" y="375" text-anchor="middle" class="t">Qwen3-VL-Plus (MLLM)</text>
+<text x="1385" y="403" text-anchor="middle">generates cause and control strategy</text>
+<path class="ar" d="M1385,430 L1385,480"/>
+<rect x="1190" y="480" width="390" height="320" rx="8" fill="#e0f2f1" stroke="#00695c" stroke-width="2"/>
+<text x="1385" y="510" text-anchor="middle" class="t">Final output: diagnosis</text>
+<text x="1204" y="548">• Predicted disease type</text>
+<text x="1204" y="584">• Reasoning trajectory (interpretable)</text>
+<text x="1204" y="620">• Diagnostic cause</text>
+<text x="1204" y="656">• Control strategy:</text>
+<text x="1232" y="686">– cultural control</text>
+<text x="1232" y="716">– chemical control</text>
+</svg>
